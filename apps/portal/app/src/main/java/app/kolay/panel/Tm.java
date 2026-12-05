@@ -1,12 +1,28 @@
 package app.kolay.panel;
 
 import java.net.URI;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
-/** Tema adı ve WebView çerezi (saf Java; çerez `tema` = sicak|atlas|takimyildiz). */
+/** Tema adı, WebView çerezi ve host/domain eşleştirme yardımcıları (saf Java). */
 final class Tm {
     private Tm() {}
     static final String SICAK = "sicak", ATLAS = "atlas", TAKIM = "takimyildiz";
+
+    private static final Set<String> MULTI_TENANT_2 = new HashSet<>(Arrays.asList(
+        "ts.net", "github.io", "herokuapp.com", "appspot.com", "blogspot.com",
+        "pages.dev", "workers.dev", "netlify.app", "vercel.app"
+    ));
+    private static final Set<String> CC_SLD = new HashSet<>(Arrays.asList(
+        "co", "com", "org", "net", "edu", "gov", "mil", "ac", "nom", "bel",
+        "pol", "k12", "av", "dr", "gen", "biz", "info", "name", "pro", "web", "tel", "me"
+    ));
+    private static final String[] AUTH_PREFIXES = {
+        "auth.", "sso.", "login.", "id.", "iam.", "keycloak.", "authentik.", "authelia.", "oauth.", "oidc."
+    };
 
     /** Kayıtlı değeri çevirir: eski "portal" -> sicak, eski "gece" ve kayıtsız -> takimyildiz. */
     static String norm(String raw) {
@@ -20,7 +36,7 @@ final class Tm {
         return host.matches("^\\d{1,3}(\\.\\d{1,3}){3}$") || host.indexOf(':') >= 0;
     }
 
-    private static String hostOf(String url) {
+    static String hostOf(String url) {
         if (url == null) return "";
         String s = Net.norm(url);
         if (s.isEmpty()) return "";
@@ -32,14 +48,88 @@ final class Tm {
         }
     }
 
-    /** İki adres aynı kök ve alt alanını paylaşıyorsa (ör. example.com & desk.example.com) kök alanı döndürür. */
+    private static boolean isPublicSuffixTwo(String cand, String sld, String tld) {
+        if (MULTI_TENANT_2.contains(cand)) return true;
+        return tld.length() == 2 && CC_SLD.contains(sld);
+    }
+
+    /** İki adres aynı kök/üst alanı paylaşıyorsa (ör. example.com & desk.example.com veya a.example.com & b.example.com) ortak alanı döndürür. */
     static String sharedDomain(String urlA, String urlB) {
         String a = hostOf(urlA), b = hostOf(urlB);
         if (isIpOrLocal(a) || isIpOrLocal(b)) return null;
         if (a.equals(b)) return a;
         if (b.endsWith("." + a)) return a;
         if (a.endsWith("." + b)) return b;
-        return null;
+        String[] pa = a.split("\\."), pb = b.split("\\.");
+        int common = 0;
+        while (common < pa.length && common < pb.length
+            && pa[pa.length - 1 - common].equals(pb[pb.length - 1 - common])) {
+            common++;
+        }
+        if (common < 2) return null;
+        StringBuilder sb = new StringBuilder();
+        for (int i = pa.length - common; i < pa.length; i++) {
+            if (sb.length() > 0) sb.append('.');
+            sb.append(pa[i]);
+        }
+        String cand = sb.toString();
+        if (common == 2 && isPublicSuffixTwo(cand, pa[pa.length - 2], pa[pa.length - 1])) return null;
+        return cand;
+    }
+
+    /** Verilen URL'nin tüm yapılandırılmış URL'lerle paylaştığı en geniş kök çerez alanını döndürür. */
+    static String sharedDomain(String url, List<String> allUrls) {
+        if (url == null || allUrls == null) return null;
+        String host = hostOf(url);
+        if (isIpOrLocal(host)) return null;
+        String best = null;
+        for (String other : allUrls) {
+            String oh = hostOf(other);
+            if (oh.isEmpty() || oh.equals(host)) continue;
+            String s = sharedDomain(url, other);
+            if (s != null && (best == null || s.length() < best.length())) best = s;
+        }
+        return best;
+    }
+
+    /** Verilen URL listesindeki eşleşen ortak çerez alanını döndürür. */
+    static String sharedDomain(List<String> urls) {
+        if (urls == null || urls.size() < 2) return null;
+        String best = null;
+        for (int i = 0; i < urls.size(); i++) {
+            String s = sharedDomain(urls.get(i), urls);
+            if (s != null && (best == null || s.length() < best.length())) best = s;
+        }
+        return best;
+    }
+
+    static boolean isInternalHost(String host, List<String> configuredUrls) {
+        if (host == null || host.isEmpty() || configuredUrls == null) return false;
+        String h = host.toLowerCase(Locale.US);
+        boolean allowTs = false;
+        for (String u : configuredUrls) {
+            String cfg = hostOf(u);
+            if (cfg.isEmpty()) continue;
+            if (cfg.endsWith(".ts.net")) allowTs = true;
+            if (h.equals(cfg)) return true;
+            if (!isIpOrLocal(cfg) && cfg.indexOf('.') >= 0 && h.endsWith("." + cfg)) return true;
+        }
+        return allowTs && h.endsWith(".ts.net");
+    }
+
+    static boolean isAuthUrl(String host, String path, List<String> configuredUrls) {
+        if (host == null || host.isEmpty()) return false;
+        String h = host.toLowerCase(Locale.US);
+        if (h.endsWith(".cloudflareaccess.com") || "cloudflareaccess.com".equals(h)
+            || "login.tailscale.com".equals(h) || "auth.tailscale.com".equals(h)
+            || "accounts.google.com".equals(h) || "login.microsoftonline.com".equals(h)
+            || "appleid.apple.com".equals(h)) return true;
+        if ("github.com".equals(h) && path != null
+            && (path.startsWith("/login") || path.equals("/session"))) return true;
+        for (String p : AUTH_PREFIXES) {
+            if (h.startsWith(p) && sharedDomain("https://" + h, configuredUrls) != null) return true;
+        }
+        return false;
     }
 
     static String cookie(String theme, String host) {

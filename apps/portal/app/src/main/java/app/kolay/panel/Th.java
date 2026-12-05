@@ -1,9 +1,15 @@
 package app.kolay.panel;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
+import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
 
@@ -34,12 +40,14 @@ final class Th {
     }
 
     /** Durum/gezinme çubuğu simgeleri: açık temada koyu. */
+    @SuppressWarnings("deprecation")
     static int barFlags() {
         if (!light) return 0;
         int f = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
         if (Build.VERSION.SDK_INT >= 26) f |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         return f;
     }
+    @SuppressWarnings("deprecation")
     static void bars(Window w, int nav) {
         w.setStatusBarColor(bg);
         w.setNavigationBarColor(light && Build.VERSION.SDK_INT < 26 ? ink : nav);   // API 24-25: gezinme simgeleri hep beyaz
@@ -54,6 +62,19 @@ final class Th {
     static GradientDrawable sheet(int fill) {
         GradientDrawable g = new GradientDrawable(); g.setColor(fill); float r = dp(20);
         g.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0}); return g;
+    }
+    static Drawable barBg(int fill, int border, boolean top) {
+        int h = Math.max(1, dp(1));
+        LayerDrawable ld = new LayerDrawable(new Drawable[]{new ColorDrawable(fill), new ColorDrawable(border)});
+        ld.setLayerHeight(1, h);
+        ld.setLayerGravity(1, top ? Gravity.TOP : Gravity.BOTTOM);
+        return ld;
+    }
+    static Drawable ripple(int color, Drawable content) {
+        return new RippleDrawable(ColorStateList.valueOf(color), content, null);
+    }
+    static Drawable rippleBorderless(int color, Drawable mask) {
+        return new RippleDrawable(ColorStateList.valueOf(color), null, mask);
     }
     static int alpha(int c, int a) { return Color.argb(a, Color.red(c), Color.green(c), Color.blue(c)); }
 }

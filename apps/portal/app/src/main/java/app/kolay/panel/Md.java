@@ -32,7 +32,7 @@ final class Md {
         SpannableStringBuilder o = new SpannableStringBuilder(); last = 0;
         while (m.find()) {
             o.append(b.subSequence(last, m.start()));
-            int a = o.length(); o.append(m.group(1));
+            int a = o.length(); o.append(b.subSequence(m.start(1), m.end(1)));
             o.setSpan(new URLSpan(m.group(2)), a, o.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             o.setSpan(new ForegroundColorSpan(linkColor), a, o.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             last = m.end();

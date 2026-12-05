@@ -75,8 +75,26 @@ public class PureTest {
         ok("sicak".equals(Tm.norm("portal")) && "takimyildiz".equals(Tm.norm("gece")) && "takimyildiz".equals(Tm.norm(null)) && "atlas".equals(Tm.norm("atlas")) && "sicak".equals(Tm.norm("sicak")) && "takimyildiz".equals(Tm.norm("x")), "Tm.norm eski/yeni tema degerleri");
         String shared = Tm.sharedDomain("https://example.com", "https://desk.example.com");
         ok("example.com".equals(shared)
+            && "example.com".equals(Tm.sharedDomain("https://portal.example.com", "https://desk.example.com"))
+            && Tm.sharedDomain("https://a.co.uk", "https://b.co.uk") == null
+            && Tm.sharedDomain("https://a.com.tr", "https://b.com.tr") == null
+            && Tm.sharedDomain("https://a.ts.net", "https://b.ts.net") == null
+            && "tail123.ts.net".equals(Tm.sharedDomain("https://a.tail123.ts.net", "https://b.tail123.ts.net"))
             && Tm.sharedDomain("https://example.com", "https://other.org") == null
             && Tm.sharedDomain("http://192.168.1.10", "http://192.168.1.10:7810") == null, "Tm.sharedDomain");
+        java.util.List<String> allCfg = Arrays.asList("http://192.168.1.10:8080", "https://panel.example.com", "https://beyin.example.com", "https://portal.example.com", "https://other.org");
+        ok("example.com".equals(Tm.sharedDomain("https://beyin.example.com", allCfg))
+            && "example.com".equals(Tm.sharedDomain("https://panel.example.com", allCfg))
+            && Tm.sharedDomain("https://other.org", allCfg) == null
+            && Tm.sharedDomain("http://192.168.1.10:8080", allCfg) == null
+            && "example.com".equals(Tm.sharedDomain(Arrays.asList("http://192.168.1.10", "https://beyin.example.com", "https://portal.example.com"))), "Tm.sharedDomain coklu adres");
+        ok(Tm.isInternalHost("panel.example.com", allCfg)
+            && Tm.isInternalHost("sub.portal.example.com", allCfg)
+            && !Tm.isInternalHost("github.com", allCfg)
+            && Tm.isAuthUrl("team.cloudflareaccess.com", "/cdn-cgi/access", allCfg)
+            && Tm.isAuthUrl("auth.example.com", "/authorize", allCfg)
+            && Tm.isAuthUrl("github.com", "/login/oauth/authorize", allCfg)
+            && !Tm.isAuthUrl("github.com", "/makolay322/Kolay-Portal", allCfg), "Tm.isInternalHost / Tm.isAuthUrl");
         ok(Tm.cookie("atlas", "192.168.1.10", shared).equals("tema=atlas; path=/; max-age=31536000; SameSite=Lax")
             && Tm.cookie("sicak", "example.com", shared).endsWith("; domain=.example.com")
             && Tm.cookie("sicak", "desk.example.com", shared).endsWith("; domain=.example.com")

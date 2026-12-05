@@ -59,13 +59,19 @@ class Upd {
 
     /** Önden çağrılır (açılış / "Güncellemeyi denetle"). force = kullanıcı istedi: hemen kur. */
     static void check(final Activity a, final boolean force) {
+        check(a, force, null);
+    }
+
+    static void check(final Activity a, final boolean force, final Runnable onDone) {
         final Context c = a.getApplicationContext();
         UpdJob.schedule(c);
         new Thread(() -> {
             String r = run(c, force);
-            if (r == null) return;
-            if ("ready".equals(r)) a.runOnUiThread(() -> offer(a, force));
-            else if (force) a.runOnUiThread(() -> Toast.makeText(a, r, Toast.LENGTH_SHORT).show());
+            a.runOnUiThread(() -> {
+                if ("ready".equals(r)) offer(a, force);
+                else if (r != null && force) Toast.makeText(a, r, Toast.LENGTH_SHORT).show();
+                if (onDone != null) onDone.run();
+            });
         }, "upd").start();
     }
 
