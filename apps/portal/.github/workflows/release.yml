@@ -1,0 +1,58 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'build.sh', 'version.properties', 'tools/release.sh']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version name to publish (empty = automatic)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Privacy and secret scan
+        run: |
+          if git ls-files | grep -E '\.(jks|keystore|apk|pem)$'; then
+            echo "::error::binary keystore or apk committed"
+            exit 1
+          fi
+          if git grep -nIE 'BEGIN (EC |RSA )?PRIVATE KEY|AIza[0-9A-Za-z_-]{35}|gemini\.key=|/home/[a-z]|/Users/[a-z]|10\.0\.0\.[0-9]' -- . ':!.github' ':!SECURITY.md' ':!CLAUDE.md' ':!docs'; then
+            echo "::error::possible secret committed"
+            exit 1
+          fi
+
+      - name: Run unit tests
+        run: ./tests/run.sh
+
+      - name: Build, sign, publish
+        env:
+          UPDATE_KEY_PEM: ${{ secrets.UPDATE_KEY_PEM }}
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          GH_TOKEN: ${{ github.token }}
+          VERSION_NAME: ${{ inputs.version }}
+        run: tools/release.sh "$VERSION_NAME"
