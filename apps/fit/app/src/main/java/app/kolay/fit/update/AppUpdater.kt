@@ -2,7 +2,6 @@ package app.kolay.fit.update
 
 import android.Manifest
 import android.app.Activity
-import android.app.AlertDialog
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -22,6 +21,9 @@ import app.kolay.fit.MainActivity
 import app.kolay.fit.R
 import app.kolay.fit.data.StateStorage
 import app.kolay.fit.model.AppLanguage
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -52,6 +54,11 @@ object AppUpdater {
     private const val LAUNCH_COOLDOWN_MS = 5L * 60 * 1000
     private const val OFFER_COOLDOWN_MS = 24L * 60 * 60 * 1000
     private const val MAX_APK_BYTES = 50L shl 20
+
+    data class PendingUpdateOffer(val versionName: String, val versionCode: Long)
+
+    private val _pendingOffer = MutableStateFlow<PendingUpdateOffer?>(null)
+    val pendingOffer: StateFlow<PendingUpdateOffer?> = _pendingOffer.asStateFlow()
 
     fun trustedHost(host: String?): Boolean =
         host != null && (host == "github.com" || host.endsWith(".githubusercontent.com"))
@@ -175,25 +182,23 @@ object AppUpdater {
             return
         }
         p.edit().putLong("offered_vc", stagedVc).putLong("offered_at", now).apply()
-        val tr = lang(activity) == AppLanguage.TR
-        try {
-            AlertDialog.Builder(activity)
-                .setTitle(if (tr) "Yeni sürüm hazır" else "Update ready")
-                .setMessage(
-                    if (tr) "Kolay Fit ${stagedName(activity)} indirildi ve doğrulandı. Şimdi kurulsun mu?"
-                    else "Kolay Fit ${stagedName(activity)} has been downloaded and verified. Install now?"
-                )
-                .setPositiveButton(if (tr) "Şimdi kur" else "Install now") { _, _ -> installFg(activity) }
-                .setNegativeButton(if (tr) "Sonra" else "Later") { _, _ ->
-                    p.edit().putLong("offered_vc", stagedVc).putLong("offered_at", System.currentTimeMillis()).apply()
-                }
-                .setOnCancelListener {
-                    p.edit().putLong("offered_vc", stagedVc).putLong("offered_at", System.currentTimeMillis()).apply()
-                }
-                .show()
-        } catch (_: RuntimeException) {
-            // Avoid BadTokenException if window tears down concurrently.
+        _pendingOffer.value = PendingUpdateOffer(stagedName(activity), stagedVc)
+    }
+
+    fun acceptPendingOffer(activity: Activity) {
+        _pendingOffer.value = null
+        installFg(activity)
+    }
+
+    fun dismissPendingOffer(context: Context) {
+        val current = _pendingOffer.value
+        if (current != null) {
+            sp(context).edit()
+                .putLong("offered_vc", current.versionCode)
+                .putLong("offered_at", System.currentTimeMillis())
+                .apply()
         }
+        _pendingOffer.value = null
     }
 
     fun installFg(activity: Activity) {
@@ -202,7 +207,7 @@ object AppUpdater {
             Toast.makeText(
                 activity,
                 if (tr) "Kurulum için önce 'Bu kaynaktan yüklemeye izin ver' ayarını açın."
-                else "Please allow 'Install unknown apps' for Kolay Fit first.",
+                else "Please allow 'Install unknown apps' for Fit first.",
                 Toast.LENGTH_LONG
             ).show()
             activity.startActivity(
@@ -215,7 +220,7 @@ object AppUpdater {
         }
         Toast.makeText(
             activity,
-            if (tr) "Kolay Fit güncelleniyor…" else "Updating Kolay Fit…",
+            if (tr) "Fit güncelleniyor…" else "Updating Fit…",
             Toast.LENGTH_SHORT
         ).show()
         Thread({
@@ -289,7 +294,7 @@ object AppUpdater {
         ready(c)
         if (vc > 0 && installedVersionCode(c) >= vc) {
             val tr = lang(c) == AppLanguage.TR
-            val title = if (tr) "Kolay Fit güncellendi (v${installedVersionName(c)})" else "Kolay Fit updated (v${installedVersionName(c)})"
+            val title = if (tr) "Fit güncellendi (v${installedVersionName(c)})" else "Fit updated (v${installedVersionName(c)})"
             val body = if (tr) "Açmak için dokunun." else "Tap to open."
             notifyUpdate(c, NOTIF_DONE, title, body, openAppIntent(c))
         }
@@ -364,6 +369,7 @@ object AppUpdater {
     }
 
     fun clear(c: Context) {
+        _pendingOffer.value = null
         stagedFile(c).delete()
         sp(c).edit()
             .remove("staged_vc")
