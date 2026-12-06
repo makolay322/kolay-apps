@@ -9,6 +9,7 @@ import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -38,6 +39,8 @@ final class SettingsView extends LinearLayout {
     private final Map<String, Boolean> revealed = new HashMap<>();
     private final Map<String, TextView> toggleBtns = new HashMap<>();
     private final TextView act, verTv, updBtn;
+    private final TextView jumpSec, jEv, jBeyin, jHaber, jPortal, jDesk;
+    private final HorizontalScrollView jumpRow;
 
     SettingsView(MainActivity a) {
         super(a); this.a = a;
@@ -45,7 +48,6 @@ final class SettingsView extends LinearLayout {
         setBackgroundColor(Th.bg);
         setClickable(true);
 
-        // Sabit üst çubuk: başlık + Kapat + Kaydet
         LinearLayout hd = Ui.header(a, "Ayarlar");
         hd.setPadding(Ui.dp(16), Ui.dp(6), Ui.dp(12), Ui.dp(6));
         TextView close = Ui.button(a, "Kapat", false);
@@ -67,6 +69,23 @@ final class SettingsView extends LinearLayout {
         LinearLayout b = new LinearLayout(a); b.setOrientation(VERTICAL);
         b.setPadding(Ui.dp(16), Ui.dp(4), Ui.dp(16), Ui.dp(32));
 
+        jumpSec = Ui.tv(a, "Hızlı geçiş", 13, Th.accentInk, true);
+        jumpSec.setPadding(0, Ui.dp(16), 0, Ui.dp(6));
+        b.addView(jumpSec);
+
+        jumpRow = new HorizontalScrollView(a);
+        jumpRow.setHorizontalScrollBarEnabled(false);
+        jumpRow.setOverScrollMode(OVER_SCROLL_NEVER);
+        LinearLayout jChips = new LinearLayout(a);
+        jChips.setOrientation(HORIZONTAL);
+        jEv = jumpChip(jChips, "Ev", () -> { a.closeSettings(); a.openPanelPath("/ev"); }, false);
+        jBeyin = jumpChip(jChips, "Beyin", () -> { a.closeSettings(); a.openPanelPath("/"); }, true);
+        jHaber = jumpChip(jChips, "Haber", () -> { a.closeSettings(); a.openPanelPath("/haber"); }, true);
+        jPortal = jumpChip(jChips, "Portal", () -> { a.closeSettings(); a.openRemoteUrl(false); }, true);
+        jDesk = jumpChip(jChips, "Desk", () -> { a.closeSettings(); a.openRemoteUrl(true); }, true);
+        jumpRow.addView(jChips);
+        b.addView(jumpRow);
+
         sec(b, "Bağlantı (etkin)");
         act = Ui.tv(a, "", 13, Th.ink2, false); act.setLineSpacing(0, 1.2f);
         act.setBackground(Th.box(Th.surface, 12, Th.line));
@@ -81,21 +100,16 @@ final class SettingsView extends LinearLayout {
         LayoutParams rp = new LayoutParams(-1, -2); rp.topMargin = Ui.dp(8);
         b.addView(repick, rp);
 
-        sec(b, "Bildirimler (ntfy)");
-        field(b, Store.NTFY_URLS, "ntfy adres(ler)i — LAN / Tailscale / HTTPS (yedek), virgülle", false, false);
-        field(b, Store.NTFY_TOPICS, "Konular — virgülle (örn. alerts,media,home)", false, false);
-        field(b, Store.NTFY_USER, "Kullanıcı (isteğe bağlı)", false, true);
-        field(b, Store.NTFY_PASS, "Parola (isteğe bağlı)", true, true);
-
-        sec(b, "Haber API");
-        field(b, Store.NEWS_URLS, "Haber API adres(ler)i — virgülle", false, false);
-        field(b, Store.NEWS_TOKEN, "Token", true, true);
-
         sec(b, "Adresler");
-        field(b, Store.PANEL_URLS, "Sunucu paneli adres(ler)i — virgülle", false, false);
-        field(b, Store.BEYIN_URLS, "Notlar / Beyin adres(ler)i — virgülle (Beyin sekmesi)", false, false);
-        field(b, Store.PORTAL_URL, "Portal — uzak erişim adresi (HTTPS)", false, false);
-        field(b, Store.DESK_URL, "Desk — Panel sekmesinde Desk kısayolu (isteğe bağlı)", false, false);
+        field(b, Store.PANEL_URLS, "Sunucu paneli adres(ler)i — LAN / Tailscale, virgülle", false);
+        field(b, Store.PORTAL_URL, "Portal — ev dışı uzak erişim adresi (HTTPS)", false);
+        field(b, Store.DESK_URL, "Desk — ikinci Portal kısayolu (isteğe bağlı)", false);
+
+        sec(b, "Arka plan bildirimleri (ntfy)");
+        field(b, Store.NTFY_URLS, "ntfy adres(ler)i — LAN / Tailscale / HTTPS (yedek), virgülle", false);
+        field(b, Store.NTFY_TOPICS, "Konular — virgülle (örn. sunucu,haber,medya,ev)", false);
+        field(b, Store.NTFY_USER, "Kullanıcı (isteğe bağlı)", false);
+        field(b, Store.NTFY_PASS, "Parola (isteğe bağlı)", true);
 
         sec(b, "Tema");
         LinearLayout th = new LinearLayout(a);
@@ -137,6 +151,15 @@ final class SettingsView extends LinearLayout {
         refreshActive();
     }
 
+    private TextView jumpChip(LinearLayout row, String label, Runnable onTap, boolean gap) {
+        TextView c = Ui.chip(a, label, false);
+        LayoutParams lp = new LayoutParams(-2, -2);
+        if (gap) lp.leftMargin = Ui.dp(8);
+        c.setOnClickListener(v -> onTap.run());
+        row.addView(c, lp);
+        return c;
+    }
+
     private void checkUpdateUi() {
         updBtn.setEnabled(false);
         updBtn.setAlpha(0.6f);
@@ -172,7 +195,7 @@ final class SettingsView extends LinearLayout {
         TextView h = Ui.tv(a, t, 13, Th.accentInk, true); h.setPadding(0, Ui.dp(20), 0, Ui.dp(6)); b.addView(h);
     }
 
-    private void field(LinearLayout b, final String key, String label, final boolean pass, boolean secret) {
+    private void field(LinearLayout b, final String key, String label, final boolean pass) {
         b.addView(Ui.tv(a, label, 12, Th.ink3, false));
         final EditText e = new EditText(a);
         e.setTextSize(16); e.setTextColor(Th.ink); e.setHintTextColor(Th.ink3);
@@ -252,8 +275,7 @@ final class SettingsView extends LinearLayout {
         for (Map.Entry<String, EditText> en : f.entrySet()) {
             String key = en.getKey();
             EditText e = en.getValue();
-            boolean isPass = Store.NTFY_PASS.equals(key) || Store.NEWS_TOKEN.equals(key);
-            if (isPass) {
+            if (Store.NTFY_PASS.equals(key)) {
                 cleared.put(key, false);
                 e.setText("");
                 e.setHint(Store.isSet(a, key) ? "•••••••• (kayıtlı; boş = değiştirme)" : "");
@@ -290,8 +312,7 @@ final class SettingsView extends LinearLayout {
                 String key = en.getKey();
                 EditText e = en.getValue();
                 if (d.values.containsKey(key)) e.setText(d.values.get(key));
-                boolean isPass = Store.NTFY_PASS.equals(key) || Store.NEWS_TOKEN.equals(key);
-                if (isPass) {
+                if (Store.NTFY_PASS.equals(key)) {
                     boolean cl = Boolean.TRUE.equals(d.cleared.get(key));
                     cleared.put(key, cl);
                     if (cl && e.getText().toString().isEmpty()) {
@@ -308,12 +329,21 @@ final class SettingsView extends LinearLayout {
     }
 
     void refreshActive() {
-        String beyinInfo = Store.urls(a, Store.BEYIN_URLS).isEmpty() ? "ayarlı değil" : show("beyin");
-        act.setText("ntfy: " + show("ntfy")
-            + "\nHaber: " + show("news")
-            + "\nSunucu paneli: " + show("panel")
-            + "\nBeyin: " + beyinInfo
-            + (a.lanDown ? "\n⚠ Yerel sunuculara ulaşılamıyor: Panel → Portal kullanılıyor" : ""));
+        boolean hasPanel = !Store.urls(a, Store.PANEL_URLS).isEmpty();
+        boolean hasPortal = !Net.norm(Store.get(a, Store.PORTAL_URL)).isEmpty();
+        boolean hasDesk = !Net.norm(Store.get(a, Store.DESK_URL)).isEmpty();
+        boolean anyJump = hasPanel || hasPortal || hasDesk;
+        jumpSec.setVisibility(anyJump ? VISIBLE : GONE);
+        jumpRow.setVisibility(anyJump ? VISIBLE : GONE);
+        jEv.setVisibility(hasPanel ? VISIBLE : GONE);
+        jBeyin.setVisibility(hasPanel ? VISIBLE : GONE);
+        jHaber.setVisibility(hasPanel ? VISIBLE : GONE);
+        jPortal.setVisibility(hasPortal ? VISIBLE : GONE);
+        jDesk.setVisibility(hasDesk ? VISIBLE : GONE);
+
+        act.setText("Panel: " + show("panel")
+            + "\nntfy: " + show("ntfy")
+            + (a.lanDown ? "\n⚠ Yerel sunucuya ulaşılamıyor" : ""));
         refreshVersion();
     }
 
@@ -327,8 +357,7 @@ final class SettingsView extends LinearLayout {
             for (Map.Entry<String, EditText> e : f.entrySet()) {
                 String key = e.getKey();
                 String v = e.getValue().getText().toString().trim();
-                boolean pass = Store.NTFY_PASS.equals(key) || Store.NEWS_TOKEN.equals(key);
-                if (pass && v.isEmpty()) {
+                if (Store.NTFY_PASS.equals(key) && v.isEmpty()) {
                     if (Boolean.TRUE.equals(cleared.get(key))) Store.set(a, key, "");
                     continue;
                 }

@@ -25,28 +25,12 @@ public class PureTest {
         ok(Json.arr(Json.obj(o).get("a")).size() == 5 && "xç\n".equals(Json.arr(Json.obj(o).get("a")).get(2)), "Json temel + unicode kacisi");
         try { Json.parse("{bad"); ok(false, "Json hatali girdi"); } catch (RuntimeException e) { ok(true, "Json hatali girdi reddedilir"); }
 
-        final String items = "{\"items\":[{\"id\":42,\"title\":\"T\",\"summary\":\"S\",\"url\":\"https://x/y\",\"image\":null,\"source\":\"A\","
-            + "\"sources\":[{\"name\":\"A\",\"url\":\"https://a\"},{\"name\":\"B\",\"url\":\"https://b\"}],\"category\":\"Dunya\",\"importance\":3,\"ts\":1796400000},"
-            + "{\"id\":41,\"title\":\"U\",\"summary\":\"\",\"url\":null,\"image\":\"https://i/1.jpg\",\"source\":\"C\",\"sources\":[],\"category\":\"\",\"importance\":1,\"ts\":1}],\"next_before_id\":41}";
-        NewsApi.Page p = NewsApi.parsePage(items);
-        ok(p.items.size() == 2 && p.nextBeforeId == 41 && p.items.get(0).sources.size() == 2 && p.items.get(0).image == null && "https://i/1.jpg".equals(p.items.get(1).image), "NewsApi.parsePage");
-        ok(NewsApi.parsePage("{\"items\":[],\"next_before_id\":null}").nextBeforeId == -1, "next_before_id null -> -1");
-        NewsApi.Status st = NewsApi.parseStatus("{\"running\":true,\"last_run\":5,\"new_items\":2,\"pending\":7,\"error\":null}");
-        ok(st.running && st.pending == 7 && st.error == null, "NewsApi.parseStatus");
-
-        final String[] seen = new String[3];
+        final String items = "{\"ok\":true}";
         HttpServer hs = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        hs.createContext("/api/items", x -> { if (!"Bearer TOK".equals(x.getRequestHeaders().getFirst("Authorization"))) { send(x, 401, "{}"); return; } seen[0] = x.getRequestURI().getQuery(); send(x, 200, items); });
-        hs.createContext("/api/refresh", x -> { seen[1] = x.getRequestMethod(); send(x, 200, "{\"status\":\"started\"}"); });
-        hs.createContext("/api/status", x -> send(x, x.getRequestHeaders().getFirst("Authorization") == null ? 401 : 200, "{\"running\":false,\"last_run\":9,\"new_items\":1,\"pending\":0,\"error\":null}"));
+        hs.createContext("/api/items", x -> send(x, 401, "{}"));
+        hs.createContext("/api/status", x -> send(x, 200, items));
         hs.start();
         String base = "http://127.0.0.1:" + hs.getAddress().getPort();
-        NewsApi api = new NewsApi(base, "TOK");
-        NewsApi.Page pg = api.items(50, 30);
-        ok(pg.items.size() == 2 && seen[0].contains("before_id=50") && seen[0].contains("limit=30"), "items?before_id&limit istemci");
-        ok("started".equals(api.refresh()) && "POST".equals(seen[1]), "POST /api/refresh");
-        ok(!api.status().running && api.status().lastRun == 9, "GET /api/status");
-        try { new NewsApi(base, "BAD").items(0, 30); ok(false, "401"); } catch (Exception e) { ok(e.getMessage().contains("401"), "yanlis token -> 401 mesaji"); }
 
         HttpServer slow = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         slow.createContext("/", x -> { try { Thread.sleep(3000); } catch (Exception e) { } send(x, 200, "{}"); }); slow.start();

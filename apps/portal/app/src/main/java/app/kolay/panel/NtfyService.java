@@ -64,7 +64,7 @@ public class NtfyService extends Service {
         return Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, ch) : new Notification.Builder(this);
     }
     private PendingIntent open() {
-        Intent i = new Intent(this, MainActivity.class).putExtra("tab", 3).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        Intent i = new Intent(this, MainActivity.class).putExtra("path", "/bildirimler").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         return PendingIntent.getActivity(this, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
     private Notification ongoing(String text) {
@@ -154,9 +154,8 @@ public class NtfyService extends Service {
                 NtfyMsg m = NtfyMsg.parse(line);
                 if (m == null) continue;
                 boolean hist = first && m.time < started - 5;
-                if (db.insert(m, hist)) {
-                    if (!hist) notify(m);
-                    Bus.fire();
+                if (db.insert(m, hist) && !hist) {
+                    notify(m);
                 }
                 if (!hist && m.time > p.getLong("ntfy_since", 0)) p.edit().putLong("ntfy_since", m.time).apply();
             }

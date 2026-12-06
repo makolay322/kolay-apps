@@ -7,8 +7,12 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.drawable.ClipDrawable;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.Uri;
@@ -17,102 +21,213 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 
-/** Kabuk: altta 5 sekme (Ev, Beyin, Haber, Bildirim, Panel) + ayarlar katmanı. */
+/** Tam ekran WebWrapper kabuğu: tüm sekmeler Panel web arayüzünde (:80); arka plan ntfy push ve ev dışı yedek Portal korunur. */
 public class MainActivity extends Activity {
-    static final int[] ICONS = {R.drawable.ic_home, R.drawable.ic_beyin, R.drawable.ic_news, R.drawable.ic_bell, R.drawable.ic_panel};
-    static final String[] NAMES = {"Ev", "Beyin", "Haber", "Bildirim", "Panel"};
     static final int REQ_FILE = 41;
 
-    FrameLayout root, content;
-    WebPane home, beyin; NewsView news; NotifView notif; PanelHubPane panelHub; SettingsView settings;
-    final View[] panes = new View[5];
-    final ImageView[] tabIcons = new ImageView[5];
-    final TextView[] tabLabels = new TextView[5];
-    TextView badge;
-    int cur = -1;
-    int lastTab = 0;
-    private boolean firstProbe = true;
-    static volatile boolean foreground;   // UpdJob/UpdReceiver: uygulama ekrandayken otomatik kurulum yapılmaz
-    volatile boolean lanDown;             // Yerel/özel ağ adaylarının hiçbiri erişilemiyor -> Portal kullanılır
-    private final java.util.concurrent.atomic.AtomicBoolean picking = new java.util.concurrent.atomic.AtomicBoolean();
+    FrameLayout root;
+    WebView web;
+    ProgressBar prog;
+    LinearLayout err;
+    TextView errMsg, errPortalBtn;
+    ImageView remoteFab;
+    SettingsView settings;
+
+    static volatile boolean foreground;
+    volatile boolean lanDown;
+    volatile boolean remoteMode;
+    private String activePanel = "";
+    private String pendingPath = "/ev";
+    private String lastUrl = "";
+    private final AtomicBoolean picking = new AtomicBoolean();
+
     Dl dl;
-    View customView; WebChromeClient.CustomViewCallback customCb; WebView customOwner;
+    View customView; WebChromeClient.CustomViewCallback customCb;
     ValueCallback<Uri[]> fileCb;
     ConnectivityManager.NetworkCallback netCb; boolean netFirst = true;
-    final Runnable badgeRx = this::updateBadge;
 
     @Override protected void onCreate(Bundle b) {
         Th.load(this);
         if (Th.light) setTheme(R.style.AppThemeLight);
         super.onCreate(b);
-        Th.bars(getWindow(), Th.surface);
+        Th.bars(getWindow(), Th.bg);
         themeCookies();
         if (Build.VERSION.SDK_INT >= 28) getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         dl = new Dl(this);
         IntentFilter df = new IntentFilter(android.app.DownloadManager.ACTION_DOWNLOAD_COMPLETE);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(dl.dlDone, df, Context.RECEIVER_NOT_EXPORTED); else registerReceiver(dl.dlDone, df);
 
-        root = new FrameLayout(this); root.setBackgroundColor(Th.bg); root.setFitsSystemWindows(true);
-        LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL);
-        content = new FrameLayout(this);
-        col.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
-        col.addView(tabBar());
-        root.addView(col, new FrameLayout.LayoutParams(-1, -1));
-        setContentView(root);
+        root = new FrameLayout(this);
+        root.setBackgroundColor(Th.bg);
+        root.setFitsSystemWindows(true);
 
-        home = new WebPane(this, dl, false, "Ev", "/ev?app=1");
-        beyin = new WebPane(this, dl, false, "Beyin", "/", Store.BEYIN_URLS);
-        news = new NewsView(this);
-        notif = new NotifView(this);
-        panelHub = new PanelHubPane(this, dl);
-        panes[0] = home; panes[1] = beyin; panes[2] = news; panes[3] = notif; panes[4] = panelHub;
-        for (View v : panes) { v.setVisibility(View.GONE); content.addView(v, new FrameLayout.LayoutParams(-1, -1)); }
+        web = createWeb();
+        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
 
-        settings = new SettingsView(this); settings.setVisibility(View.GONE);
+        prog = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        prog.setMax(100);
+        LayerDrawable ld = new LayerDrawable(new Drawable[]{
+            new ColorDrawable(Color.TRANSPARENT),
+            new ClipDrawable(new ColorDrawable(Th.accent), Gravity.START, ClipDrawable.HORIZONTAL)
+        });
+        ld.setId(0, android.R.id.background);
+        ld.setId(1, android.R.id.progress);
+        prog.setProgressDrawable(ld);
+        prog.setVisibility(View.GONE);
+        root.addView(prog, new FrameLayout.LayoutParams(-1, Math.max(1, Ui.dp(2)), Gravity.TOP));
+
+        err = buildErrorView();
+        root.addView(err, new FrameLayout.LayoutParams(-1, -1));
+
+        remoteFab = new ImageView(this);
+        remoteFab.setImageResource(R.drawable.ic_gear);
+        remoteFab.setColorFilter(Th.ink);
+        int fp = Ui.dp(10);
+        remoteFab.setPadding(fp, fp, fp, fp);
+        remoteFab.setContentDescription("Ayarlar");
+        remoteFab.setBackground(Th.ripple(Th.alpha(Th.accent, 48), Th.box(Th.alpha(Th.surface, 230), 22, Th.line)));
+        remoteFab.setElevation(Ui.dp(4));
+        remoteFab.setOnClickListener(v -> openSettings());
+        remoteFab.setVisibility(View.GONE);
+        FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(Ui.dp(44), Ui.dp(44), Gravity.BOTTOM | Gravity.END);
+        rlp.rightMargin = Ui.dp(14);
+        rlp.bottomMargin = Ui.dp(16);
+        root.addView(remoteFab, rlp);
+
+        settings = new SettingsView(this);
+        settings.setVisibility(View.GONE);
         root.addView(settings, new FrameLayout.LayoutParams(-1, -1));
+
+        setContentView(root);
 
         NtfyService.channels(this);
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 11);
         NtfyService.start(this);
 
-        if (b != null) panelHub.restoreMode(b.getInt("panelMode", 0));
-        int tab = getIntent().getIntExtra("tab", b != null ? b.getInt("tab", 0) : 0);
-        lastTab = (tab >= 0 && tab <= 4) ? tab : 0;
-        boolean unconfigured = Store.urls(this, Store.PANEL_URLS).isEmpty()
-            && Store.urls(this, Store.BEYIN_URLS).isEmpty()
-            && Store.get(this, Store.PORTAL_URL).isEmpty()
-            && Store.urls(this, Store.NEWS_URLS).isEmpty()
-            && Store.urls(this, Store.NTFY_URLS).isEmpty();
+        String p = getIntent().getStringExtra("path");
+        if (p == null && b != null) p = b.getString("path");
+        pendingPath = normalizePath(p);
+        activePanel = Store.active(this, "panel");
 
-        select(lastTab);
-
+        boolean unconfigured = isUnconfigured();
         if (SettingsView.hasPendingDraft()) {
             settings.restoreDraft(SettingsView.takePendingDraft());
         } else if (unconfigured) {
+            showError("Henüz sunucu adresi ayarlanmadı\n\nAyarlar'dan Panel (veya uzak Portal) adresini girin.");
             openSettings();
+        } else if (b != null && b.getBoolean("remoteMode", false) && hasRemote()) {
+            openRemoteUrl(b.getBoolean("remoteDesk", false));
+        } else {
+            connect(pendingPath, true);
         }
-        reselect();
-        Bus.add(badgeRx);
         watchNetwork();
+    }
+
+    private LinearLayout buildErrorView() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER);
+        box.setBackgroundColor(Th.bg);
+        box.setPadding(Ui.dp(32), Ui.dp(32), Ui.dp(32), Ui.dp(32));
+        box.setClickable(true);
+        box.setVisibility(View.GONE);
+
+        errMsg = Ui.tv(this, "", 16, Th.ink, false);
+        errMsg.setGravity(Gravity.CENTER);
+        box.addView(errMsg);
+
+        TextView retry = Ui.button(this, "Yeniden dene", true);
+        LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2);
+        rl.topMargin = Ui.dp(24);
+        retry.setOnClickListener(v -> connect(pendingPath, true));
+        box.addView(retry, rl);
+
+        errPortalBtn = Ui.button(this, "Uzak Portal'ı aç", false);
+        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-1, -2);
+        pl.topMargin = Ui.dp(10);
+        errPortalBtn.setOnClickListener(v -> openRemoteUrl(false));
+        box.addView(errPortalBtn, pl);
+
+        TextView cfg = Ui.button(this, "Ayarlar", false);
+        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, -2);
+        cl.topMargin = Ui.dp(10);
+        cfg.setOnClickListener(v -> openSettings());
+        box.addView(cfg, cl);
+        return box;
+    }
+
+    private WebView createWeb() {
+        WebView w = new WebView(this);
+        w.setBackgroundColor(Th.bg);
+        WebSettings s = w.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setLoadWithOverviewMode(true);
+        s.setUseWideViewPort(true);
+        w.setWebViewClient(new Client());
+        w.setWebChromeClient(new WebChromeClient() {
+            @Override public void onProgressChanged(WebView view, int p) {
+                if (view != web) return;
+                prog.setProgress(p);
+                prog.setVisibility(p >= 100 ? View.GONE : View.VISIBLE);
+            }
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                pickFiles(cb, params);
+                return true;
+            }
+            @Override public void onShowCustomView(View v, CustomViewCallback cb) { showCustom(v, cb); }
+            @Override public void onHideCustomView() { hideCustom(); }
+        });
+        w.addJavascriptInterface(dl.new DlBridge(), "PortalDl");
+        w.setDownloadListener((url, ua, cd, mime, len) -> dl.download(w, url, ua, cd, mime));
+        return w;
+    }
+
+    private static String normalizePath(String p) {
+        if (p == null) return "/ev";
+        p = p.trim();
+        if (p.isEmpty() || !p.startsWith("/")) return "/ev";
+        return p;
+    }
+
+    private boolean isUnconfigured() {
+        return Store.urls(this, Store.PANEL_URLS).isEmpty()
+            && Store.get(this, Store.PORTAL_URL).trim().isEmpty()
+            && Store.get(this, Store.DESK_URL).trim().isEmpty()
+            && Store.urls(this, Store.NTFY_URLS).isEmpty();
+    }
+
+    boolean hasRemote() {
+        return !Net.norm(Store.get(this, Store.PORTAL_URL)).isEmpty()
+            || !Net.norm(Store.get(this, Store.DESK_URL)).isEmpty();
     }
 
     @Override protected void onStart() {
@@ -122,8 +237,9 @@ public class MainActivity extends Activity {
 
     @Override protected void onSaveInstanceState(Bundle o) {
         super.onSaveInstanceState(o);
-        o.putInt("tab", cur >= 0 ? cur : lastTab);
-        o.putInt("panelMode", panelHub != null ? panelHub.getMode() : 0);
+        o.putString("path", pendingPath);
+        o.putBoolean("remoteMode", remoteMode);
+        o.putBoolean("remoteDesk", isDeskUrl(lastUrl));
         if (settings != null && settings.getVisibility() == View.VISIBLE) settings.stashDraft();
     }
 
@@ -132,74 +248,84 @@ public class MainActivity extends Activity {
         setIntent(i);
         if (customView != null) hideCustom();
         if (settings != null && settings.getVisibility() == View.VISIBLE) closeSettings();
-        if (i != null && i.hasExtra("tab")) select(i.getIntExtra("tab", 0));
+        if (i != null && i.hasExtra("path")) {
+            String target = normalizePath(i.getStringExtra("path"));
+            pendingPath = target;
+            if (!activePanel.isEmpty() && !lanDown) openPanelPath(target);
+            else connect(target, true);
+        }
     }
 
     @Override public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        Th.density = getResources().getDisplayMetrics().density;
-        if (customView == null) Th.bars(getWindow(), Th.surface);
+        if (customView == null) Th.bars(getWindow(), Th.bg);
         else immersive(true);
     }
 
     @Override public void onRequestPermissionsResult(int rc, String[] p, int[] r) { NtfyService.start(this); }
 
-    private View tabBar() {
-        LinearLayout bar = new LinearLayout(this); bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setBackground(Th.barBg(Th.surface, Th.line, true));
-        bar.setPadding(0, Ui.dp(4), 0, Ui.dp(4));
-        for (int i = 0; i < 5; i++) {
-            final int idx = i;
-            FrameLayout cell = new FrameLayout(this);
-            cell.setBackground(Th.rippleBorderless(Th.alpha(Th.accent, 42), new ColorDrawable(Color.WHITE)));
-            LinearLayout it = new LinearLayout(this); it.setOrientation(LinearLayout.VERTICAL); it.setGravity(Gravity.CENTER);
-            ImageView ic = new ImageView(this); ic.setImageResource(ICONS[i]); ic.setPadding(Ui.dp(2), Ui.dp(2), Ui.dp(2), Ui.dp(2));
-            it.addView(ic, new LinearLayout.LayoutParams(Ui.dp(28), Ui.dp(28)));
-            TextView l = Ui.tv(this, NAMES[i], 11, Th.ink3, true); l.setGravity(Gravity.CENTER);
-            l.setSingleLine(true); l.setEllipsize(TextUtils.TruncateAt.END); l.setPadding(Ui.dp(2), 0, Ui.dp(2), 0);
-            it.addView(l);
-            tabIcons[i] = ic; tabLabels[i] = l;
-            cell.addView(it, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
-            if (i == 3) {
-                badge = Ui.tv(this, "", 10, Th.onAccent, true); badge.setGravity(Gravity.CENTER);
-                badge.setBackground(Th.box(Th.accent, 9, 0)); badge.setMinWidth(Ui.dp(18)); badge.setPadding(Ui.dp(4), 0, Ui.dp(4), 0); badge.setVisibility(View.GONE);
-                FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(-2, Ui.dp(18), Gravity.CENTER_HORIZONTAL | Gravity.TOP); bp.leftMargin = Ui.dp(22); bp.topMargin = Ui.dp(0);
-                cell.addView(badge, bp);
-            }
-            cell.setMinimumHeight(Ui.dp(52));
-            cell.setOnClickListener(v -> select(idx));
-            bar.addView(cell, new LinearLayout.LayoutParams(0, Ui.dp(52), 1));
+    private void showError(String msg) {
+        runOnUiThread(() -> {
+            prog.setVisibility(View.GONE);
+            remoteFab.setVisibility(View.GONE);
+            errMsg.setText(msg);
+            errPortalBtn.setVisibility(hasRemote() ? View.VISIBLE : View.GONE);
+            err.setVisibility(View.VISIBLE);
+        });
+    }
+
+    private void loadWebUrl(String url, boolean remote) {
+        err.setVisibility(View.GONE);
+        remoteMode = remote;
+        remoteFab.setVisibility(remote ? View.VISIBLE : View.GONE);
+        lastUrl = url;
+        web.loadUrl(url);
+    }
+
+    void openPanelPath(String path) {
+        pendingPath = normalizePath(path);
+        if (!activePanel.isEmpty() && !lanDown) {
+            loadWebUrl(activePanel + pendingPath, false);
+        } else {
+            connect(pendingPath, true);
         }
-        return bar;
     }
 
-    void select(int i) {
-        if (i < 0 || i > 4) i = 0;
-        if (cur == 3 && i != 3) notif.onHidden();
-        cur = i;
-        lastTab = i;
-        for (int k = 0; k < 5; k++) {
-            boolean s = k == i;
-            if (panes[k] != null) panes[k].setVisibility(s ? View.VISIBLE : View.GONE);
-            tabIcons[k].setColorFilter(s ? Th.accent : Th.ink3); tabLabels[k].setTextColor(s ? Th.accentInk : Th.ink3);
+    void openRemoteUrl(boolean toDesk) {
+        String p = Net.norm(Store.get(this, Store.PORTAL_URL));
+        String d = Net.norm(Store.get(this, Store.DESK_URL));
+        String u = toDesk ? (d.isEmpty() ? p : d) : (p.isEmpty() ? d : p);
+        if (u.isEmpty()) {
+            showError("Uzak Portal adresi henüz ayarlanmadı\n\nAyarlar'dan Portal adresini girin.");
+            return;
         }
-        if (i == 0) home.onShown();
-        else if (i == 1) beyin.onShown();
-        else if (i == 2) news.onShown();
-        else if (i == 3) notif.onShown();
-        else panelHub.onShown();
-        updateBadge();
+        loadWebUrl(u + "/", true);
     }
 
-    void updateBadge() {
-        new Thread(() -> {
-            final int n = NtfyDb.get(this).unread();
-            runOnUiThread(() -> { badge.setText(n > 99 ? "99+" : String.valueOf(n)); badge.setVisibility(n > 0 ? View.VISIBLE : View.GONE); });
-        }).start();
+    private boolean isTrustedCurrentPage() {
+        if (web == null) return false;
+        String cur = web.getUrl();
+        if (cur == null || cur.isEmpty()) cur = lastUrl;
+        if (cur == null || cur.isEmpty()) return false;
+        try {
+            String h = Uri.parse(cur).getHost();
+            return h != null && Tm.isInternalHost(h, allConfiguredUrls());
+        } catch (Exception e) {
+            return false;
+        }
     }
 
-    // ---- ayarlar ----
+    void openSettingsFromWeb() {
+        if (isTrustedCurrentPage()) openSettings();
+    }
+
+    void openRemoteFromWeb(String which) {
+        if (!isTrustedCurrentPage()) return;
+        openRemoteUrl("desk".equals(which));
+    }
+
     void openSettings() { settings.open(); }
+
     void closeSettings() {
         hideIme();
         settings.setVisibility(View.GONE);
@@ -217,10 +343,7 @@ public class MainActivity extends Activity {
     void themeCookies() {
         try {
             CookieManager cm = CookieManager.getInstance();
-            List<String> all = new ArrayList<>();
-            for (String k : new String[]{Store.PANEL_URLS, Store.BEYIN_URLS, Store.PORTAL_URL, Store.DESK_URL}) {
-                all.addAll(Store.urls(this, k));
-            }
+            List<String> all = allConfiguredUrls();
             for (String u : all) {
                 String shared = Tm.sharedDomain(u, all);
                 cm.setCookie(u, Tm.cookie(Th.name, Uri.parse(u).getHost(), shared));
@@ -231,64 +354,60 @@ public class MainActivity extends Activity {
 
     void afterSave() {
         themeCookies();
-        Store.setActive(this, "news", "");
-        Store.setActive(this, "beyin", "");
         NtfyService.poke(this);
-        reselect();
         closeSettings();
-        home.start();
-        beyin.start();
-        if (news.isStarted() || cur == 2) news.reload();
-        panelHub.afterSave();
+        activePanel = "";
+        connect(pendingPath, true);
     }
 
-    void checkUpdate(Runnable onDone) {
-        Upd.check(this, true, onDone);
-    }
+    void checkUpdate(Runnable onDone) { Upd.check(this, true, onDone); }
 
-    void toast(String m) { runOnUiThread(() -> android.widget.Toast.makeText(this, m, android.widget.Toast.LENGTH_LONG).show()); }
+    void toast(String m) { runOnUiThread(() -> Toast.makeText(this, m, Toast.LENGTH_LONG).show()); }
 
-    /** Yerel ve uzak servisler için en hızlı adresi paralel seçer (arka planda). */
-    void reselect() {
+    void reselect() { connect(pendingPath, false); }
+
+    void connect(final String path, final boolean loadTarget) {
+        pendingPath = normalizePath(path);
         if (!picking.compareAndSet(false, true)) return;
         new Thread(() -> {
-            ExecutorService ex = Executors.newFixedThreadPool(4);
+            ExecutorService ex = Executors.newFixedThreadPool(2);
             try {
                 final List<String> panelUrls = Store.urls(this, Store.PANEL_URLS);
-                final List<String> beyinUrls = Store.urls(this, Store.BEYIN_URLS);
-                final List<String> newsUrls = Store.urls(this, Store.NEWS_URLS);
                 final List<String> ntfyUrls = Store.urls(this, Store.NTFY_URLS);
-                final AtomicReferenceArray<String> res = new AtomicReferenceArray<>(4);
-                final CountDownLatch latch = new CountDownLatch(4);
-                ex.execute(() -> { try { res.set(0, Net.pick(panelUrls, "/", 1500)); } finally { latch.countDown(); } });
-                ex.execute(() -> { try { res.set(1, Net.pick(beyinUrls, "/", 1500)); } finally { latch.countDown(); } });
-                ex.execute(() -> { try { res.set(2, Net.pick(newsUrls, "/api/status", 1500)); } finally { latch.countDown(); } });
-                ex.execute(() -> { try { res.set(3, Net.pick(ntfyUrls, "/v1/health", 1500)); } finally { latch.countDown(); } });
+                final AtomicReferenceArray<String> res = new AtomicReferenceArray<>(2);
+                final CountDownLatch latch = new CountDownLatch(2);
+                ex.execute(() -> { try { res.set(0, Net.pick(panelUrls, "/api/health", 1500)); } finally { latch.countDown(); } });
+                ex.execute(() -> { try { res.set(1, Net.pick(ntfyUrls, "/v1/health", 1500)); } finally { latch.countDown(); } });
                 try { latch.await(2500, TimeUnit.MILLISECONDS); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
 
-                final String p = res.get(0), by = res.get(1), n = res.get(2), nt = res.get(3);
+                final String p = res.get(0), nt = res.get(1);
                 Store.setActive(this, "panel", p);
-                Store.setActive(this, "beyin", by);
-                Store.setActive(this, "news", n);
                 Store.setActive(this, "ntfy", nt);
-
-                final boolean anyLocalConfigured = !panelUrls.isEmpty() || !newsUrls.isEmpty() || !beyinUrls.isEmpty();
-                final boolean hasRemote = !Store.get(this, Store.PORTAL_URL).isEmpty() || !Store.get(this, Store.DESK_URL).isEmpty();
-                final boolean down = anyLocalConfigured && p == null && n == null && by == null;
-                final boolean was = lanDown;
+                final boolean wasDown = lanDown;
+                final boolean down = !panelUrls.isEmpty() && p == null;
                 lanDown = down;
-                panelHub.rebase(p); home.rebase(p); beyin.rebase(by);
+                activePanel = p != null ? p : "";
+
                 runOnUiThread(() -> {
-                    boolean isFirst = firstProbe;
-                    firstProbe = false;
                     settings.refreshActive();
-                    if (down && hasRemote && (isFirst || !was) && (cur == 0 || cur == 1 || cur == 2 || (cur == 4 && panelHub.isSunucu()))) {
-                        panelHub.showPortal(false);
-                        select(4);
-                    } else if (!down && was && (cur == 2 || news.isStarted())) {
-                        news.reload();
+                    boolean errShowing = err.getVisibility() == View.VISIBLE;
+                    if (p != null) {
+                        if (loadTarget || errShowing || TextUtils.isEmpty(lastUrl)) {
+                            loadWebUrl(p + pendingPath, false);
+                        } else if (wasDown && remoteMode) {
+                            Toast.makeText(this, "Ev ağına bağlanıldı (Ayarlar'dan Panel'e geçebilirsiniz)", Toast.LENGTH_SHORT).show();
+                        }
+                    } else if (hasRemote()) {
+                        if (loadTarget || errShowing || !remoteMode) {
+                            openRemoteUrl(false);
+                        }
+                    } else if (loadTarget || errShowing || TextUtils.isEmpty(lastUrl)) {
+                        String msg = panelUrls.isEmpty()
+                            ? "Sunucu paneli adresi henüz ayarlanmadı\n\nAyarlar'dan Panel (veya uzak Portal) adresini girin."
+                            : "Sunucuya şu an ulaşılamıyor\n\nAğ gelince veya yenileyince yeniden denenir.\n\n" + String.join("\n", panelUrls);
+                        showError(msg);
                     }
-                    if (down) root.postDelayed(this::reselect, 15000);
+                    if (down) root.postDelayed(() -> connect(pendingPath, false), 15000);
                 });
             } finally {
                 ex.shutdownNow();
@@ -299,9 +418,28 @@ public class MainActivity extends Activity {
 
     private void watchNetwork() {
         netCb = new ConnectivityManager.NetworkCallback() {
-            @Override public void onAvailable(Network n) { reselect(); if (netFirst) netFirst = false; else NtfyService.poke(MainActivity.this); }
+            @Override public void onAvailable(Network n) {
+                connect(pendingPath, false);
+                if (netFirst) netFirst = false; else NtfyService.poke(MainActivity.this);
+            }
         };
         try { getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(netCb); } catch (Exception ignored) {}
+    }
+
+    private List<String> allConfiguredUrls() {
+        List<String> out = new ArrayList<>();
+        for (String k : new String[]{Store.PANEL_URLS, Store.PORTAL_URL, Store.DESK_URL}) {
+            out.addAll(Store.urls(this, k));
+        }
+        return out;
+    }
+
+    private boolean isDeskUrl(String u) {
+        if (u == null || u.isEmpty()) return false;
+        String d = Net.norm(Store.get(this, Store.DESK_URL));
+        if (d.isEmpty()) return false;
+        String uh = Tm.hostOf(u), dh = Tm.hostOf(d);
+        return (!uh.isEmpty() && uh.equals(dh)) || u.startsWith(d);
     }
 
     // ---- dosya seçici (<input type="file">) ----
@@ -356,14 +494,14 @@ public class MainActivity extends Activity {
     }
 
     // ---- tam ekran video ----
-    void showCustom(WebView owner, View v, WebChromeClient.CustomViewCallback cb) {
+    void showCustom(View v, WebChromeClient.CustomViewCallback cb) {
         if (customView != null) { cb.onCustomViewHidden(); return; }
-        customView = v; customCb = cb; customOwner = owner;
+        customView = v; customCb = cb;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         v.setBackgroundColor(Color.BLACK);
         root.addView(v, new FrameLayout.LayoutParams(-1, -1));
         immersive(true);
-        owner.evaluateJavascript("(function(){var e=document.fullscreenElement||document.webkitFullscreenElement;"
+        web.evaluateJavascript("(function(){var e=document.fullscreenElement||document.webkitFullscreenElement;"
             + "var v=e&&(e.tagName=='VIDEO'?e:e.querySelector('video'));"
             + "if(!v){var a=document.querySelectorAll('video');for(var i=0;i<a.length;i++)if(!a[i].paused){v=a[i];break}}"
             + "return v&&v.videoWidth&&v.videoWidth<v.videoHeight?1:0})()", r -> {
@@ -372,7 +510,7 @@ public class MainActivity extends Activity {
     }
     void hideCustom() {
         if (customView == null) return;
-        root.removeView(customView); customView = null; customOwner = null;
+        root.removeView(customView); customView = null;
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         customCb.onCustomViewHidden(); immersive(false);
@@ -384,24 +522,22 @@ public class MainActivity extends Activity {
             : Th.barFlags());
     }
 
-    private WebPane[] webPanes() {
-        return panelHub == null ? new WebPane[]{home, beyin} : new WebPane[]{home, beyin, panelHub.panel, panelHub.portal};
-    }
-
     @Override protected void onResume() {
         super.onResume();
         foreground = true;
-        for (WebPane wp : webPanes()) if (wp != null) wp.onResumePane();
+        if (web != null) web.onResume();
         Upd.clearNotifs(this);
-        if (cur == 3) notif.refresh(); else updateBadge();
     }
     @Override protected void onPause() {
         foreground = false;
-        for (WebPane wp : webPanes()) if (wp != null) wp.onPausePane();
+        if (web != null) web.onPause();
         try { CookieManager.getInstance().flush(); } catch (Exception ignored) {}
         super.onPause();
     }
-    @Override protected void onStop() { super.onStop(); if (!isChangingConfigurations() && Upd.ready(this)) UpdJob.scheduleInstall(this, UpdJob.INSTALL_DELAY_MS); }
+    @Override protected void onStop() {
+        super.onStop();
+        if (!isChangingConfigurations() && Upd.ready(this)) UpdJob.scheduleInstall(this, UpdJob.INSTALL_DELAY_MS);
+    }
 
     @Override protected void onDestroy() {
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -409,9 +545,14 @@ public class MainActivity extends Activity {
         if (!isChangingConfigurations()) SettingsView.clearDraft();
         try { unregisterReceiver(dl.dlDone); } catch (Exception ignored) {}
         try { getSystemService(ConnectivityManager.class).unregisterNetworkCallback(netCb); } catch (Exception ignored) {}
-        if (notif != null) { Bus.remove(notif.getOnNew()); notif.shutdown(); }
-        Bus.remove(badgeRx);
-        for (WebPane wp : webPanes()) if (wp != null) wp.onDestroyPane();
+        if (web != null) {
+            try {
+                web.stopLoading();
+                web.setWebChromeClient(null);
+                if (web.getParent() instanceof ViewGroup) ((ViewGroup) web.getParent()).removeView(web);
+                web.destroy();
+            } catch (Exception ignored) {}
+        }
         super.onDestroy();
     }
 
@@ -419,10 +560,51 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed() {
         if (customView != null) { hideCustom(); return; }
         if (settings.getVisibility() == View.VISIBLE) { closeSettings(); return; }
-        if (cur == 0 && home.back()) return;
-        if (cur == 1 && beyin.back()) return;
-        if (cur == 4 && panelHub.back()) return;
-        if (cur != 0) { select(0); return; }
+        if (web != null && web.canGoBack()) { web.goBack(); return; }
         super.onBackPressed();
+    }
+
+    private final class Client extends WebViewClient {
+        @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+            Uri u = r.getUrl();
+            String sc = u.getScheme(), h = u.getHost();
+            if (h == null || (!"http".equals(sc) && !"https".equals(sc))) return false;
+            List<String> allUrls = allConfiguredUrls();
+            if (Tm.isInternalHost(h, allUrls) || Tm.isAuthUrl(h, u.getPath(), allUrls)) return false;
+            try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { return false; }
+            return true;
+        }
+        @Override public void onPageStarted(WebView v, String url, Bitmap favicon) {
+            if (url != null && !url.isEmpty()) lastUrl = url;
+            prog.setProgress(5);
+            prog.setVisibility(View.VISIBLE);
+        }
+        @Override public void onPageFinished(WebView v, String url) {
+            if (url != null && !url.isEmpty()) lastUrl = url;
+            prog.setVisibility(View.GONE);
+            v.evaluateJavascript("document.documentElement.style.setProperty('--sai-t','0px','important')", null);
+            v.evaluateJavascript(Dl.BLOB_SHIM, null);
+        }
+        @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+            if (r.isForMainFrame()) {
+                prog.setVisibility(View.GONE);
+                showError("Bağlantı kurulamadı\n" + e.getDescription());
+            }
+        }
+        @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+            if (Build.VERSION.SDK_INT < 26) return false;
+            if (v != web) return true;
+            if (customView != null) hideCustom();
+            String u = web.getUrl();
+            if (u == null || u.isEmpty()) u = lastUrl;
+            root.removeView(web);
+            try { web.setWebChromeClient(null); web.destroy(); } catch (Exception ignored) {}
+            web = createWeb();
+            root.addView(web, 0, new FrameLayout.LayoutParams(-1, -1));
+            prog.setVisibility(View.GONE);
+            if (u != null && !u.isEmpty()) web.loadUrl(u);
+            else connect(pendingPath, true);
+            return true;
+        }
     }
 }

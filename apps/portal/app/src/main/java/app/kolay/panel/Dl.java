@@ -57,6 +57,12 @@ final class Dl {
             } catch (Exception e) { toast("İndirme başarısız: " + e.getMessage()); }
         }
         @JavascriptInterface public void fail(String m) { toast("İndirme başarısız: " + m); }
+        @JavascriptInterface public void openSettings() {
+            if (act instanceof MainActivity) act.runOnUiThread(((MainActivity) act)::openSettingsFromWeb);
+        }
+        @JavascriptInterface public void openRemote(String which) {
+            if (act instanceof MainActivity) act.runOnUiThread(() -> ((MainActivity) act).openRemoteFromWeb(which));
+        }
     }
 
     void toast(String m) { act.runOnUiThread(() -> Toast.makeText(act, m, Toast.LENGTH_LONG).show()); }
