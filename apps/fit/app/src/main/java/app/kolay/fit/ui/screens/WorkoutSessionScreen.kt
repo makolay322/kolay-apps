@@ -20,12 +20,12 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Pause
@@ -58,9 +58,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.kolay.fit.data.ExerciseCatalog
 import app.kolay.fit.model.Equipment
+import app.kolay.fit.model.InjuryZone
 import app.kolay.fit.model.RpeFeedback
 import app.kolay.fit.ui.ActiveSessionState
 import app.kolay.fit.ui.PostWorkoutSummary
+import app.kolay.fit.ui.UnilateralPhase
 import app.kolay.fit.ui.components.AchievementMedallion
 import app.kolay.fit.ui.components.ConfettiBurstCanvas
 import app.kolay.fit.ui.components.FitCard
@@ -75,10 +77,13 @@ import app.kolay.fit.ui.theme.tabular
 @Composable
 fun WorkoutSessionScreen(
     session: ActiveSessionState,
+    injuryZones: Set<InjuryZone>,
+    excludedIds: Set<String>,
     onToggleSet: (Int, Int) -> Unit,
     onSelectExercise: (Int) -> Unit,
     onAdjustWeight: (String, Float) -> Unit,
     onSwapBodyweight: () -> Unit,
+    onExcludeAndReplace: () -> Unit,
     onToggleExerciseTimer: () -> Unit,
     onResetExerciseTimer: () -> Unit,
     onAdjustRest: (Int) -> Unit,
@@ -97,7 +102,7 @@ fun WorkoutSessionScreen(
     val effectiveId = session.effectiveExerciseId(idx)
     val exercise = ExerciseCatalog.findById(effectiveId) ?: return
     val isSwapped = session.activeExerciseIds[idx] != null
-    val bwFallback = ExerciseCatalog.bodyweightAlternative(effectiveId)
+    val bwFallback = ExerciseCatalog.bodyweightAlternative(effectiveId, injuryZones, excludedIds)
 
     val completedSets = session.completedSetsByExercise[effectiveId].orEmpty()
     val unit = if (exercise.isTimeBased) s.secUnit else s.repsUnit
@@ -113,7 +118,6 @@ fun WorkoutSessionScreen(
             .windowInsetsPadding(WindowInsets.navigationBars)
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
-        // Top header
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -154,14 +158,15 @@ fun WorkoutSessionScreen(
 
         Spacer(Modifier.height(10.dp))
 
-        // Exercise step pills
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             session.dayPlan.exercises.forEachIndexed { stepIdx, item ->
                 val stepId = session.effectiveExerciseId(stepIdx)
-                val stepDone = (session.completedSetsByExercise[stepId]?.size ?: 0) >= item.sets
+                val stepEx = ExerciseCatalog.findById(stepId)
+                val requiredChecks = if (stepEx?.isUnilateral == true && !stepEx.isTimeBased) item.sets * 2 else item.sets
+                val stepDone = (session.completedSetsByExercise[stepId]?.size ?: 0) >= requiredChecks
                 val isCurrent = stepIdx == idx
                 Box(
                     modifier = Modifier
@@ -198,7 +203,17 @@ fun WorkoutSessionScreen(
                             style = MaterialTheme.typography.labelLarge,
                             color = colors.accent
                         )
-                        if (isSwapped) {
+                        if (exercise.isUnilateral) {
+                            Text(
+                                text = s.unilateralBadge,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colors.info,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(colors.well)
+                                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        } else if (isSwapped) {
                             Text(
                                 text = s.swappedBadge,
                                 style = MaterialTheme.typography.labelMedium,
@@ -213,27 +228,42 @@ fun WorkoutSessionScreen(
                         color = colors.ink
                     )
                     Spacer(Modifier.height(6.dp))
+                    val uniNote = if (exercise.isUnilateral) " (${s.unilateralBadge})" else ""
                     Text(
-                        text = "${planned.sets} ${s.setsLabel} × ${planned.repsOrSec} $unit",
+                        text = "${planned.sets} ${s.setsLabel} × ${planned.repsOrSec} $unit$uniNote",
                         style = MaterialTheme.typography.titleLarge.tabular(),
                         color = colors.ink2
                     )
 
-                    if (bwFallback != null) {
-                        Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (bwFallback != null) {
+                            OutlinedButton(
+                                onClick = onSwapBodyweight,
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(colors.buttonRadius)
+                            ) {
+                                Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text(s.swapBodyweightBtn, maxLines = 1)
+                            }
+                        }
                         OutlinedButton(
-                            onClick = onSwapBodyweight,
+                            onClick = onExcludeAndReplace,
+                            modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(colors.buttonRadius)
                         ) {
-                            Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("${s.swapBodyweightBtn} (${bwFallback.name.text(lang)})")
+                            Icon(Icons.Rounded.Block, contentDescription = null, modifier = Modifier.size(16.dp), tint = colors.danger)
+                            Spacer(Modifier.width(4.dp))
+                            Text(s.cantDoSwapBtn, color = colors.danger, maxLines = 1)
                         }
                     }
                 }
             }
 
-            // Optional Weight Stepper for gear exercises
             if (isWeighted) {
                 item {
                     FitCard {
@@ -261,17 +291,39 @@ fun WorkoutSessionScreen(
                 }
             }
 
-            // Time-based Exercise Built-in Countdown Timer
+            // Time-based Exercise Built-in Countdown Timer (with Right -> Switch -> Left guidance!)
             if (exercise.isTimeBased) {
                 item {
-                    FitCard {
+                    val phaseText = when (session.unilateralPhase) {
+                        UnilateralPhase.RIGHT -> s.unilateralRightSide
+                        UnilateralPhase.SWITCHING -> s.unilateralSwitchPrompt
+                        UnilateralPhase.LEFT -> s.unilateralLeftSide
+                        UnilateralPhase.NONE -> null
+                    }
+                    val phaseColor = when (session.unilateralPhase) {
+                        UnilateralPhase.RIGHT -> colors.info
+                        UnilateralPhase.SWITCHING -> colors.warn
+                        UnilateralPhase.LEFT -> colors.ok
+                        UnilateralPhase.NONE -> colors.info
+                    }
+
+                    FitCard(highlighted = session.unilateralPhase == UnilateralPhase.SWITCHING) {
+                        if (phaseText != null) {
+                            Text(
+                                text = phaseText,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = phaseColor,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(Modifier.height(6.dp))
+                        }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.Timer, contentDescription = null, tint = colors.info)
+                                Icon(Icons.Rounded.Timer, contentDescription = null, tint = phaseColor)
                                 Spacer(Modifier.width(8.dp))
                                 Text(
                                     text = formatMmSs(session.exerciseTimerRemainingSec),
@@ -290,7 +342,7 @@ fun WorkoutSessionScreen(
                                     onClick = onToggleExerciseTimer,
                                     shape = RoundedCornerShape(colors.buttonRadius),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = colors.info,
+                                        containerColor = phaseColor,
                                         contentColor = colors.onAccent
                                     )
                                 ) {
@@ -308,54 +360,72 @@ fun WorkoutSessionScreen(
                 }
             }
 
-            // Interactive Set Checklist
+            // Interactive Set Checklist (Paired Right + Left buttons for rep-based unilateral exercises!)
             item {
                 FitCard {
                     Text(s.setsLabel, style = MaterialTheme.typography.titleMedium, color = colors.ink)
                     Spacer(Modifier.height(10.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        for (setNum in 1..planned.sets) {
-                            val done = setNum in completedSets
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(54.dp)
-                                    .clip(RoundedCornerShape(colors.buttonRadius))
-                                    .background(if (done) colors.ok else colors.well)
-                                    .border(
-                                        1.dp,
-                                        if (done) colors.ok else colors.lineStrong,
-                                        RoundedCornerShape(colors.buttonRadius)
+                    if (exercise.isUnilateral && !exercise.isTimeBased) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            for (setNum in 1..planned.sets) {
+                                val rightKey = (setNum - 1) * 2 + 1
+                                val leftKey = (setNum - 1) * 2 + 2
+                                val rightDone = rightKey in completedSets
+                                val leftDone = leftKey in completedSets
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "#$setNum",
+                                        style = MaterialTheme.typography.labelLarge.tabular(),
+                                        color = colors.ink2,
+                                        modifier = Modifier.width(28.dp)
                                     )
-                                    .clickable {
+                                    SetCheckTile(
+                                        label = s.unilateralRightSide.take(3),
+                                        done = rightDone,
+                                        onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            onToggleSet(idx, rightKey)
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    SetCheckTile(
+                                        label = s.unilateralLeftSide.take(3),
+                                        done = leftDone,
+                                        onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            onToggleSet(idx, leftKey)
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            for (setNum in 1..planned.sets) {
+                                val done = setNum in completedSets
+                                SetCheckTile(
+                                    label = "$setNum",
+                                    done = done,
+                                    onClick = {
                                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         onToggleSet(idx, setNum)
                                     },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (done) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Check,
-                                        contentDescription = null,
-                                        tint = colors.onAccent
-                                    )
-                                } else {
-                                    Text(
-                                        text = "$setNum",
-                                        style = MaterialTheme.typography.titleMedium.tabular(),
-                                        color = colors.ink
-                                    )
-                                }
+                                    modifier = Modifier.weight(1f)
+                                )
                             }
                         }
                     }
                 }
             }
 
-            // Form cues
             item {
                 FitCard {
                     Text(s.formCuesTitle, style = MaterialTheme.typography.titleMedium, color = colors.ink)
@@ -365,7 +435,6 @@ fun WorkoutSessionScreen(
             }
         }
 
-        // Rest Timer Bar (when active)
         if (session.restRemainingSec > 0) {
             Spacer(Modifier.height(8.dp))
             FitCard(highlighted = true) {
@@ -393,7 +462,6 @@ fun WorkoutSessionScreen(
 
         Spacer(Modifier.height(10.dp))
 
-        // Bottom Prev / Next / Finish buttons
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -453,6 +521,38 @@ fun WorkoutSessionScreen(
                 }
             }
         )
+    }
+}
+
+@Composable
+private fun SetCheckTile(
+    label: String,
+    done: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = LocalFitColors.current
+    Box(
+        modifier = modifier
+            .height(50.dp)
+            .clip(RoundedCornerShape(colors.buttonRadius))
+            .background(if (done) colors.ok else colors.well)
+            .border(
+                1.dp,
+                if (done) colors.ok else colors.lineStrong,
+                RoundedCornerShape(colors.buttonRadius)
+            )
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        if (done) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(18.dp))
+                Text(label, style = MaterialTheme.typography.labelLarge.tabular(), color = colors.onAccent, fontWeight = FontWeight.Bold)
+            }
+        } else {
+            Text(label, style = MaterialTheme.typography.titleMedium.tabular(), color = colors.ink)
+        }
     }
 }
 

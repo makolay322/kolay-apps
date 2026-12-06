@@ -6,6 +6,7 @@ import app.kolay.fit.model.Equipment
 import app.kolay.fit.model.Exercise
 import app.kolay.fit.model.ExerciseProgress
 import app.kolay.fit.model.FocusArea
+import app.kolay.fit.model.InjuryZone
 import app.kolay.fit.model.PlannedExercise
 import app.kolay.fit.model.ProgressionSuggestion
 import app.kolay.fit.model.RpeFeedback
@@ -21,13 +22,14 @@ object ProgressionEngine {
         rpe: RpeFeedback,
         progressMap: Map<String, ExerciseProgress>,
         userEquipment: Set<Equipment>,
-        existingSuggestions: List<ProgressionSuggestion>
+        existingSuggestions: List<ProgressionSuggestion>,
+        injuryZones: Set<InjuryZone> = emptySet(),
+        excludedExerciseIds: Set<String> = emptySet()
     ): Pair<Map<String, ExerciseProgress>, List<ProgressionSuggestion>> {
         val updatedProgress = progressMap.toMutableMap()
         val newSuggestions = existingSuggestions.toMutableList()
 
         val dayPlan = program?.days?.firstOrNull { it.dayIndex == completedDayIndex }
-        val allowedEquip = ExerciseCatalog.effectiveEquipment(userEquipment)
 
         for (exId in completedExerciseIds) {
             val catalogEx = ExerciseCatalog.findById(exId) ?: continue
@@ -59,8 +61,10 @@ object ProgressionEngine {
             )
             updatedProgress[exId] = updatedEntry
 
-            // Avoid duplicate pending suggestions for the same exercise
             if (newSuggestions.any { it.exerciseId == exId && it.dayIndex == completedDayIndex }) {
+                continue
+            }
+            if (exId in excludedExerciseIds) {
                 continue
             }
 
@@ -69,7 +73,9 @@ object ProgressionEngine {
                     catalogEx = catalogEx,
                     progress = updatedEntry,
                     dayIndex = completedDayIndex,
-                    allowedEquip = allowedEquip,
+                    userEquipment = userEquipment,
+                    injuryZones = injuryZones,
+                    excludedIds = excludedExerciseIds,
                     isTooEasy = (rpe == RpeFeedback.TOO_EASY)
                 )?.let { newSuggestions.add(it) }
             } else if (nextExhaustingStreak >= 2 && newSuggestions.size < 3 && completedDayIndex >= 0) {
@@ -77,7 +83,9 @@ object ProgressionEngine {
                     catalogEx = catalogEx,
                     progress = updatedEntry,
                     dayIndex = completedDayIndex,
-                    allowedEquip = allowedEquip
+                    userEquipment = userEquipment,
+                    injuryZones = injuryZones,
+                    excludedIds = excludedExerciseIds
                 )?.let { newSuggestions.add(it) }
             }
         }
@@ -105,7 +113,6 @@ object ProgressionEngine {
             consecutiveExhausting = 0,
             lastRpe = existingTarget?.lastRpe
         )
-        // Reset streak counters on old ID if exercise swapped
         updatedProgress[suggestion.exerciseId]?.let { old ->
             if (suggestion.newExerciseId != null && suggestion.newExerciseId != suggestion.exerciseId) {
                 updatedProgress[suggestion.exerciseId] = old.copy(
@@ -146,7 +153,9 @@ object ProgressionEngine {
         catalogEx: Exercise,
         progress: ExerciseProgress,
         dayIndex: Int,
-        allowedEquip: Set<Equipment>,
+        userEquipment: Set<Equipment>,
+        injuryZones: Set<InjuryZone>,
+        excludedIds: Set<String>,
         isTooEasy: Boolean
     ): ProgressionSuggestion? {
         val before = formatSummary(catalogEx, progress.currentSets, progress.currentRepsOrSec, progress.currentWeightKg)
@@ -162,13 +171,12 @@ object ProgressionEngine {
             )
         }
 
-        // 1. Time-based progression
         if (catalogEx.isTimeBased) {
             if (progress.currentRepsOrSec < 60) {
                 val nextSec = (progress.currentRepsOrSec + 10).coerceAtMost(60)
                 val after = formatSummary(catalogEx, progress.currentSets, nextSec, progress.currentWeightKg)
                 return ProgressionSuggestion(
-                    id = "sug_${catalogEx.id}_${dayIndex}",
+                    id = "sug_${catalogEx.id}_$dayIndex",
                     exerciseId = catalogEx.id,
                     dayIndex = dayIndex,
                     reason = reason,
@@ -184,7 +192,7 @@ object ProgressionEngine {
                 val nextSets = progress.currentSets + 1
                 val after = formatSummary(catalogEx, nextSets, 45, progress.currentWeightKg)
                 return ProgressionSuggestion(
-                    id = "sug_${catalogEx.id}_${dayIndex}",
+                    id = "sug_${catalogEx.id}_$dayIndex",
                     exerciseId = catalogEx.id,
                     dayIndex = dayIndex,
                     reason = reason,
@@ -198,7 +206,6 @@ object ProgressionEngine {
             }
         }
 
-        // 2. Weighted overload when reps hit upper window
         val currentW = progress.currentWeightKg
         val isWeighted = catalogEx.requiredEquipment in setOf(
             Equipment.DUMBBELLS, Equipment.KETTLEBELL, Equipment.BARBELL_BENCH, Equipment.FULL_GYM
@@ -209,7 +216,7 @@ object ProgressionEngine {
             val resetReps = (progress.currentRepsOrSec - 2).coerceAtLeast(8)
             val after = formatSummary(catalogEx, progress.currentSets, resetReps, nextWeight)
             return ProgressionSuggestion(
-                id = "sug_${catalogEx.id}_${dayIndex}",
+                id = "sug_${catalogEx.id}_$dayIndex",
                 exerciseId = catalogEx.id,
                 dayIndex = dayIndex,
                 reason = reason,
@@ -222,13 +229,12 @@ object ProgressionEngine {
             )
         }
 
-        // 3. Rep increase
         if (!catalogEx.isTimeBased && progress.currentRepsOrSec < 15) {
             val repStep = if (catalogEx.difficultyTier >= 4) 1 else 2
             val nextReps = (progress.currentRepsOrSec + repStep).coerceAtMost(15)
             val after = formatSummary(catalogEx, progress.currentSets, nextReps, progress.currentWeightKg)
             return ProgressionSuggestion(
-                id = "sug_${catalogEx.id}_${dayIndex}",
+                id = "sug_${catalogEx.id}_$dayIndex",
                 exerciseId = catalogEx.id,
                 dayIndex = dayIndex,
                 reason = reason,
@@ -241,13 +247,12 @@ object ProgressionEngine {
             )
         }
 
-        // 4. Add a set up to 4
         if (progress.currentSets < 4) {
             val nextSets = progress.currentSets + 1
             val modReps = if (catalogEx.isTimeBased) progress.currentRepsOrSec else (progress.currentRepsOrSec - 2).coerceAtLeast(8)
             val after = formatSummary(catalogEx, nextSets, modReps, progress.currentWeightKg)
             return ProgressionSuggestion(
-                id = "sug_${catalogEx.id}_${dayIndex}",
+                id = "sug_${catalogEx.id}_$dayIndex",
                 exerciseId = catalogEx.id,
                 dayIndex = dayIndex,
                 reason = reason,
@@ -260,12 +265,11 @@ object ProgressionEngine {
             )
         }
 
-        // 5. Exercise variation upgrade if harder variation fits user's equipment
         val harderEx = catalogEx.harderExerciseId?.let { ExerciseCatalog.findById(it) }
-        if (harderEx != null && harderEx.requiredEquipment in allowedEquip) {
+        if (harderEx != null && ExerciseCatalog.isAllowed(harderEx, userEquipment, injuryZones, excludedIds)) {
             val after = "${harderEx.name.tr} (${harderEx.baseSets}x${harderEx.baseRepsOrSec})"
             return ProgressionSuggestion(
-                id = "sug_${catalogEx.id}_${dayIndex}",
+                id = "sug_${catalogEx.id}_$dayIndex",
                 exerciseId = catalogEx.id,
                 dayIndex = dayIndex,
                 reason = BiText(
@@ -289,7 +293,9 @@ object ProgressionEngine {
         catalogEx: Exercise,
         progress: ExerciseProgress,
         dayIndex: Int,
-        allowedEquip: Set<Equipment>
+        userEquipment: Set<Equipment>,
+        injuryZones: Set<InjuryZone>,
+        excludedIds: Set<String>
     ): ProgressionSuggestion? {
         val before = formatSummary(catalogEx, progress.currentSets, progress.currentRepsOrSec, progress.currentWeightKg)
         val reason = BiText(
@@ -301,7 +307,7 @@ object ProgressionEngine {
             val nextSets = progress.currentSets - 1
             val after = formatSummary(catalogEx, nextSets, progress.currentRepsOrSec, progress.currentWeightKg)
             return ProgressionSuggestion(
-                id = "deload_${catalogEx.id}_${dayIndex}",
+                id = "deload_${catalogEx.id}_$dayIndex",
                 exerciseId = catalogEx.id,
                 dayIndex = dayIndex,
                 reason = reason,
@@ -316,10 +322,10 @@ object ProgressionEngine {
         }
 
         val easierEx = catalogEx.easierExerciseId?.let { ExerciseCatalog.findById(it) }
-        if (easierEx != null && easierEx.requiredEquipment in allowedEquip) {
+        if (easierEx != null && ExerciseCatalog.isAllowed(easierEx, userEquipment, injuryZones, excludedIds)) {
             val after = "${easierEx.name.tr} (${easierEx.baseSets}x${easierEx.baseRepsOrSec})"
             return ProgressionSuggestion(
-                id = "deload_${catalogEx.id}_${dayIndex}",
+                id = "deload_${catalogEx.id}_$dayIndex",
                 exerciseId = catalogEx.id,
                 dayIndex = dayIndex,
                 reason = reason,

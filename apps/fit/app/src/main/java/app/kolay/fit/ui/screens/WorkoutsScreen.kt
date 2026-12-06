@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,6 +21,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -68,8 +71,10 @@ fun WorkoutsScreen(
     state: AppState,
     templates: List<ProgramTemplate>,
     onStartDay: (WorkoutDayPlan) -> Unit,
+    onStartCardio: (Int) -> Unit,
     onSelectTemplate: (String) -> Unit,
-    onRegeneratePlan: () -> Unit
+    onRegeneratePlan: () -> Unit,
+    onToggleExcludeExercise: (String) -> Unit
 ) {
     val s = LocalStrings.current
     val lang = LocalLang.current
@@ -80,7 +85,6 @@ fun WorkoutsScreen(
     var selectedExerciseDetail by remember { mutableStateOf<Exercise?>(null) }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // Segmented top tabs
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -105,6 +109,7 @@ fun WorkoutsScreen(
             ProgramTabContent(
                 state = state,
                 onStartDay = onStartDay,
+                onStartCardio = onStartCardio,
                 onOpenTemplates = { showTemplatesSheet = true },
                 onRegeneratePlan = onRegeneratePlan,
                 onInspectExercise = { selectedExerciseDetail = it }
@@ -160,12 +165,17 @@ fun WorkoutsScreen(
     }
 
     selectedExerciseDetail?.let { ex ->
+        val isExcluded = ex.id in state.profile.excludedExerciseIds
         ModalBottomSheet(
             onDismissRequest = { selectedExerciseDetail = null },
             containerColor = colors.surface
         ) {
             ExerciseDetailSheet(
                 exercise = ex,
+                isExcluded = isExcluded,
+                onToggleExclude = {
+                    onToggleExcludeExercise(ex.id)
+                },
                 onNavigateTo = { targetId ->
                     ExerciseCatalog.findById(targetId)?.let { selectedExerciseDetail = it }
                 }
@@ -178,6 +188,7 @@ fun WorkoutsScreen(
 private fun ProgramTabContent(
     state: AppState,
     onStartDay: (WorkoutDayPlan) -> Unit,
+    onStartCardio: (Int) -> Unit,
     onOpenTemplates: () -> Unit,
     onRegeneratePlan: () -> Unit,
     onInspectExercise: (Exercise) -> Unit
@@ -194,6 +205,33 @@ private fun ProgramTabContent(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // Standalone Express Cardio / HIIT Launcher
+        item {
+            FitCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.DirectionsRun, contentDescription = null, tint = colors.info, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(s.quickCardioSection, style = MaterialTheme.typography.titleMedium, color = colors.ink)
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(s.quickCardioSub, style = MaterialTheme.typography.bodySmall, color = colors.ink2)
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf(10, 20, 30).forEach { min ->
+                        SelectableChip(
+                            label = "$min ${s.minUnit}",
+                            selected = false,
+                            onClick = { onStartCardio(min) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+        }
+
         if (program != null) {
             item {
                 val phase = ProgramGenerator.weekPhaseLabel(program.currentWeek, program.totalWeeks).text(lang)
@@ -268,6 +306,7 @@ private fun ProgramTabContent(
                             if (ex != null) {
                                 val unit = if (ex.isTimeBased) s.secUnit else s.repsUnit
                                 val wt = planned.weightKg?.let { " · ${it.toInt()} kg" } ?: ""
+                                val uniTag = if (ex.isUnilateral) " · ${s.unilateralBadge}" else ""
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -280,7 +319,7 @@ private fun ProgramTabContent(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(ex.name.text(lang), style = MaterialTheme.typography.bodyMedium, color = colors.ink)
                                         Text(
-                                            text = "${ex.muscleGroup.label(lang)} · ${ex.requiredEquipment.label(lang)}",
+                                            text = "${ex.muscleGroup.label(lang)} · ${ex.requiredEquipment.label(lang)}$uniTag",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = colors.ink3
                                         )
@@ -344,7 +383,11 @@ private fun ExercisesLibraryTab(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .imePadding()
+    ) {
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
@@ -390,6 +433,7 @@ private fun ExercisesLibraryTab(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(filtered, key = { it.id }) { ex ->
+                val isExcluded = ex.id in state.profile.excludedExerciseIds
                 FitCard(onClick = { onInspectExercise(ex) }) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -399,23 +443,40 @@ private fun ExercisesLibraryTab(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(ex.name.text(lang), style = MaterialTheme.typography.titleMedium, color = colors.ink)
                             Spacer(Modifier.height(2.dp))
+                            val uniStr = if (ex.isUnilateral) " · ${s.unilateralBadge}" else ""
                             Text(
-                                text = "${ex.muscleGroup.label(lang)} · ${ex.requiredEquipment.label(lang)}",
+                                text = "${ex.muscleGroup.label(lang)} · ${ex.requiredEquipment.label(lang)}$uniStr",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colors.ink2
                             )
                         }
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(colors.accentSoft)
-                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                        ) {
-                            Text(
-                                text = "${ex.difficultyTier}/5",
-                                style = MaterialTheme.typography.labelMedium.tabular(),
-                                color = colors.accent
-                            )
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (isExcluded) {
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .background(colors.danger.copy(alpha = 0.2f))
+                                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                                ) {
+                                    Text(
+                                        text = s.excludedBadge,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = colors.danger
+                                    )
+                                }
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(colors.accentSoft)
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    text = "${ex.difficultyTier}/5",
+                                    style = MaterialTheme.typography.labelMedium.tabular(),
+                                    color = colors.accent
+                                )
+                            }
                         }
                     }
                 }
@@ -428,6 +489,8 @@ private fun ExercisesLibraryTab(
 @Composable
 private fun ExerciseDetailSheet(
     exercise: Exercise,
+    isExcluded: Boolean,
+    onToggleExclude: () -> Unit,
     onNavigateTo: (String) -> Unit
 ) {
     val s = LocalStrings.current
@@ -449,16 +512,50 @@ private fun ExerciseDetailSheet(
             style = MaterialTheme.typography.labelLarge,
             color = colors.accent
         )
-        Text(
-            text = "${exercise.baseSets}×${exercise.baseRepsOrSec} $unit · ${s.difficultyLabel}: ${exercise.difficultyTier}/5",
-            style = MaterialTheme.typography.bodyMedium.tabular(),
-            color = colors.ink2
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "${exercise.baseSets}×${exercise.baseRepsOrSec} $unit · ${s.difficultyLabel}: ${exercise.difficultyTier}/5",
+                style = MaterialTheme.typography.bodyMedium.tabular(),
+                color = colors.ink2
+            )
+            if (exercise.isUnilateral) {
+                Text(
+                    text = s.unilateralBadge,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.info,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(colors.well)
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                )
+            }
+        }
+
+        if (exercise.injuryTags.isNotEmpty()) {
+            Text(
+                text = exercise.injuryTags.joinToString(" · ") { it.label(lang) },
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.warn
+            )
+        }
 
         FitCard {
             Text(s.formCuesTitle, style = MaterialTheme.typography.titleMedium, color = colors.ink)
             Spacer(Modifier.height(6.dp))
             Text(exercise.cues.text(lang), style = MaterialTheme.typography.bodyMedium, color = colors.ink2)
+        }
+
+        OutlinedButton(
+            onClick = onToggleExclude,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(colors.buttonRadius)
+        ) {
+            Icon(Icons.Rounded.Block, contentDescription = null, modifier = Modifier.size(18.dp), tint = if (isExcluded) colors.ok else colors.danger)
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = if (isExcluded) s.restoreExerciseBtn else s.excludeExerciseBtn,
+                color = if (isExcluded) colors.ok else colors.danger
+            )
         }
 
         val easier = exercise.easierExerciseId?.let { ExerciseCatalog.findById(it) }

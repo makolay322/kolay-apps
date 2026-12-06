@@ -12,12 +12,31 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.kolay.fit.R
 import app.kolay.fit.model.AppThemeMode
+
+val SoraFontFamily = FontFamily(
+    Font(R.font.sora_semibold, FontWeight.SemiBold),
+    Font(R.font.sora_bold, FontWeight.Bold)
+)
+
+val JakartaFontFamily = FontFamily(
+    Font(R.font.jakarta_regular, FontWeight.Normal),
+    Font(R.font.jakarta_medium, FontWeight.Medium),
+    Font(R.font.jakarta_semibold, FontWeight.SemiBold),
+    Font(R.font.jakarta_bold, FontWeight.Bold)
+)
+
+val LoraFontFamily = FontFamily(
+    Font(R.font.lora_semibold, FontWeight.SemiBold),
+    Font(R.font.lora_bold, FontWeight.Bold)
+)
 
 @Immutable
 data class KolayFitColors(
@@ -146,8 +165,8 @@ fun KolayFitTheme(
     content: @Composable () -> Unit
 ) {
     val fitColors = colorsForTheme(themeMode)
-    val headFamily = if (themeMode == AppThemeMode.ATLAS) FontFamily.Serif else FontFamily.SansSerif
-    val bodyFamily = FontFamily.SansSerif
+    val headFamily = if (themeMode == AppThemeMode.ATLAS) LoraFontFamily else SoraFontFamily
+    val bodyFamily = JakartaFontFamily
 
     val m3Scheme = if (fitColors.isDark) {
         darkColorScheme(
@@ -199,26 +218,28 @@ fun KolayFitTheme(
             fontWeight = FontWeight.Bold,
             fontSize = 30.sp,
             lineHeight = 36.sp,
-            letterSpacing = (-0.3).sp
+            letterSpacing = (-0.4).sp
         ),
         headlineMedium = TextStyle(
             fontFamily = headFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 24.sp,
             lineHeight = 30.sp,
-            letterSpacing = (-0.2).sp
+            letterSpacing = (-0.25).sp
         ),
         headlineSmall = TextStyle(
             fontFamily = headFamily,
             fontWeight = FontWeight.SemiBold,
             fontSize = 20.sp,
-            lineHeight = 26.sp
+            lineHeight = 26.sp,
+            letterSpacing = (-0.15).sp
         ),
         titleLarge = TextStyle(
             fontFamily = headFamily,
             fontWeight = FontWeight.SemiBold,
             fontSize = 18.sp,
-            lineHeight = 24.sp
+            lineHeight = 24.sp,
+            letterSpacing = (-0.1).sp
         ),
         titleMedium = TextStyle(
             fontFamily = bodyFamily,
