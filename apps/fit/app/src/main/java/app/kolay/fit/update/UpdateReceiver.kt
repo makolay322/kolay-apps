@@ -24,8 +24,8 @@ class UpdateReceiver : BroadcastReceiver() {
             }
             if (confirm == null) return
             confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            val title = if (tr) "Kolay Fit güncellemesi hazır (${AppUpdater.stagedName(context)})"
-            else "Kolay Fit update ready (${AppUpdater.stagedName(context)})"
+            val title = if (tr) "Fit güncellemesi hazır (${AppUpdater.stagedName(context)})"
+            else "Fit update ready (${AppUpdater.stagedName(context)})"
             val body = if (tr) "Kurmak için dokunun ve onaylayın." else "Tap to install and confirm."
             if (!MainActivity.foreground) {
                 AppUpdater.notifyUpdate(context, AppUpdater.NOTIF_READY, title, body, confirm)

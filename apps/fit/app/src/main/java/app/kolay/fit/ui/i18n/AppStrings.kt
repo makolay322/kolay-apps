@@ -227,7 +227,7 @@ data class AppStrings(
 
 fun stringsFor(lang: AppLanguage): AppStrings = when (lang) {
     AppLanguage.TR -> AppStrings(
-        appName = "Kolay Fit",
+        appName = "Fit",
         navToday = "Bugün",
         navWorkouts = "Antrenman",
         navNutrition = "Beslenme",
@@ -435,7 +435,7 @@ fun stringsFor(lang: AppLanguage): AppStrings = when (lang) {
     )
 
     AppLanguage.EN -> AppStrings(
-        appName = "Kolay Fit",
+        appName = "Fit",
         navToday = "Today",
         navWorkouts = "Workouts",
         navNutrition = "Nutrition",

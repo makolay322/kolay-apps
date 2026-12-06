@@ -21,8 +21,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -209,7 +209,7 @@ private fun ProgramTabContent(
         item {
             FitCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.DirectionsRun, contentDescription = null, tint = colors.info, modifier = Modifier.size(20.dp))
+                    Icon(Icons.AutoMirrored.Rounded.DirectionsRun, contentDescription = null, tint = colors.info, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(s.quickCardioSection, style = MaterialTheme.typography.titleMedium, color = colors.ink)
                 }
