@@ -6,6 +6,7 @@ import app.kolay.fit.model.Equipment
 import app.kolay.fit.model.Exercise
 import app.kolay.fit.model.FocusArea
 import app.kolay.fit.model.IntensityLevel
+import app.kolay.fit.model.MovementPattern
 import app.kolay.fit.model.PlannedExercise
 import app.kolay.fit.model.ProgramTemplate
 import app.kolay.fit.model.UserProfile
@@ -19,8 +20,8 @@ object ProgramTemplateCatalog {
             key = "adaptive_custom",
             title = BiText("Kişisel Akıllı Plan", "Personal Smart Plan"),
             description = BiText(
-                "Yaş, beden, ekipman, odak alanların ve sürene göre tamamen sana özel plan.",
-                "Tailored to your exact age, equipment, focus areas, and weekly schedule."
+                "Yaş, beden, ekipman, sakatlık koruması ve odak alanlarına göre tamamen sana özel dengeli plan.",
+                "Balanced plan tailored to your body, equipment, injury exclusions, focus areas, and schedule."
             ),
             defaultWeeks = 8,
             recommendedDaysPerWeek = 3,
@@ -31,8 +32,8 @@ object ProgramTemplateCatalog {
             key = "starter_4w",
             title = BiText("4 Haftalık Başlangıç Kıvılcımı", "4-Week Starter Spark"),
             description = BiText(
-                "Eklem dostu, alışkanlık kazandıran dengeli tüm vücut ve hafif kardiyo akışı.",
-                "Joint-friendly full body & light cardio designed to lock in a lasting habit."
+                "Eklem dostu, alışkanlık kazandıran dengeli tüm vücut ve tempolu kardiyo akışı.",
+                "Joint-friendly full body & brisk cardio designed to build a lasting habit."
             ),
             defaultWeeks = 4,
             recommendedDaysPerWeek = 3,
@@ -43,19 +44,19 @@ object ProgramTemplateCatalog {
             key = "upper_lower_8w",
             title = BiText("8 Haftalık Üst / Alt Güç", "8-Week Upper / Lower Split"),
             description = BiText(
-                "Üst vücut, alt vücut ve core dengesiyle kademeli güç ve hacim artışı.",
-                "Balanced upper body, lower body, and core progression for steady strength gains."
+                "İtiş-çekiş simetrili üst vücut, alt vücut, core ve kardiyo bitirişleriyle güç artışı.",
+                "Push-pull balanced upper body, lower body, core, and cardio conditioning split."
             ),
             defaultWeeks = 8,
             recommendedDaysPerWeek = 4,
-            focusAreas = setOf(FocusArea.UPPER_BODY, FocusArea.LOWER_BODY, FocusArea.CORE),
+            focusAreas = setOf(FocusArea.UPPER_BODY, FocusArea.LOWER_BODY, FocusArea.CARDIO),
             intensityHint = IntensityLevel.INTERMEDIATE
         ),
         ProgramTemplate(
             key = "transform_12w",
             title = BiText("12 Haftalık Uzun Dönüşüm", "12-Week Transformation"),
             description = BiText(
-                "Uzun vadeli dönemlendirilmiş program: temel form, hacim artışı ve zirve dayanıklılık.",
+                "Uzun vadeli dönemlendirilmiş program: temel form, hacim artışı ve zirve kondisyon.",
                 "Long-term periodized plan moving from solid foundation to volume and peak conditioning."
             ),
             defaultWeeks = 12,
@@ -67,12 +68,12 @@ object ProgramTemplateCatalog {
             key = "home_bodyweight_6w",
             title = BiText("Evde Ekipmansız Hızlı Form", "6-Week Bodyweight Flow"),
             description = BiText(
-                "Sıfır ekipmanla her yerde yapılabilen, progressif şınav, squat ve core zinciri.",
-                "Zero-gear anywhere routine with progressive push-ups, squats, and core control."
+                "Sıfır ekipmanla her yerde yapılabilen, simetrik itiş/çekiş, squat ve kardiyo zinciri.",
+                "Zero-gear anywhere routine with symmetric push/pull, squats, core, and cardio."
             ),
             defaultWeeks = 6,
             recommendedDaysPerWeek = 3,
-            focusAreas = setOf(FocusArea.UPPER_BODY, FocusArea.LOWER_BODY, FocusArea.CORE),
+            focusAreas = setOf(FocusArea.FULL_BODY, FocusArea.CARDIO),
             intensityHint = IntensityLevel.INTERMEDIATE
         ),
         ProgramTemplate(
@@ -116,15 +117,14 @@ object ProgramGenerator {
         }
 
         val effectiveIntensity = if (isCustom) profile.experienceLevel else {
-            // Respect user's lower experience if they are beginner
             if (profile.experienceLevel == IntensityLevel.BEGINNER) IntensityLevel.BEGINNER
             else template.intensityHint
         }
 
-        val daysCount = (if (isCustom) profile.daysPerWeek else profile.daysPerWeek.coerceIn(2, 6)).coerceIn(2, 6)
+        val daysCount = profile.daysPerWeek.coerceIn(2, 6)
         val totalWeeks = if (isCustom) profile.programWeeks else template.defaultWeeks
 
-        val heightM = (profile.heightCm.coerceIn(120, 230)) / 100f
+        val heightM = profile.heightCm.coerceIn(120, 230) / 100f
         val bmi = profile.weightKg / (heightM * heightM)
         val preferLowImpact = profile.age >= 55 || bmi >= 32f || effectiveIntensity == IntensityLevel.BEGINNER
 
@@ -141,8 +141,13 @@ object ProgramGenerator {
             else -> 8
         }
 
-        val available = ExerciseCatalog.availableFor(effectiveEquipment)
-        val dayFocusSequence = buildDayFocusSequence(effectiveFocus, daysCount)
+        val available = ExerciseCatalog.availableFor(
+            owned = effectiveEquipment,
+            injuries = profile.injuryZones,
+            excludedIds = profile.excludedExerciseIds
+        )
+        val includeCardio = profile.includeCardio || FocusArea.CARDIO in effectiveFocus
+        val dayFocusSequence = buildDayFocusSequence(effectiveFocus, daysCount, includeCardio)
 
         val days = dayFocusSequence.mapIndexed { idx, dayFocus ->
             val picked = pickExercisesForDay(
@@ -151,6 +156,7 @@ object ProgramGenerator {
                 desiredCount = exerciseCount,
                 maxTier = maxTier,
                 preferLowImpact = preferLowImpact,
+                includeCardioFinisher = includeCardio,
                 seedOffset = idx
             )
             val planned = picked.map { ex ->
@@ -168,7 +174,7 @@ object ProgramGenerator {
         }
 
         return WorkoutProgram(
-            id = "prog_${template.key}_${todayIso}",
+            id = "prog_${template.key}_$todayIso",
             templateKey = template.key,
             title = template.title,
             description = template.description,
@@ -181,11 +187,59 @@ object ProgramGenerator {
         )
     }
 
+    fun generateCardioSession(minutes: Int, profile: UserProfile): WorkoutDayPlan {
+        val available = ExerciseCatalog.availableFor(
+            owned = profile.equipment,
+            injuries = profile.injuryZones,
+            excludedIds = profile.excludedExerciseIds
+        )
+        val maxTier = if (profile.experienceLevel == IntensityLevel.BEGINNER) 2 else 4
+        val preferLowImpact = profile.age >= 55 || profile.experienceLevel == IntensityLevel.BEGINNER
+        val count = when {
+            minutes <= 12 -> 4
+            minutes <= 22 -> 6
+            else -> 8
+        }
+        val picked = pickExercisesForDay(
+            available = available,
+            focus = FocusArea.CARDIO,
+            desiredCount = count,
+            maxTier = maxTier,
+            preferLowImpact = preferLowImpact,
+            includeCardioFinisher = true,
+            seedOffset = minutes % 3
+        )
+        val setsCount = if (minutes >= 25) 3 else 2
+        val planned = picked.map { ex ->
+            PlannedExercise(
+                exerciseId = ex.id,
+                sets = setsCount,
+                repsOrSec = if (ex.isTimeBased) 40 else 12,
+                restSec = 25
+            )
+        }
+        return WorkoutDayPlan(
+            dayIndex = -1,
+            title = BiText("Hızlı Kardiyo ($minutes dk)", "Express Cardio ($minutes min)"),
+            subtitle = BiText("Kalp atışı & yağ yakımı HIIT akışı", "Heart-rate & fat-burn intervals"),
+            focusTag = FocusArea.CARDIO,
+            exercises = planned,
+            estimatedMinutes = minutes
+        )
+    }
+
     fun generateExpressDay(
         focus: FocusArea,
         profile: UserProfile
     ): WorkoutDayPlan {
-        val available = ExerciseCatalog.availableFor(profile.equipment)
+        if (focus == FocusArea.CARDIO) {
+            return generateCardioSession(12, profile)
+        }
+        val available = ExerciseCatalog.availableFor(
+            owned = profile.equipment,
+            injuries = profile.injuryZones,
+            excludedIds = profile.excludedExerciseIds
+        )
         val maxTier = if (profile.experienceLevel == IntensityLevel.BEGINNER) 2 else 3
         val preferLowImpact = profile.age >= 55 || profile.experienceLevel == IntensityLevel.BEGINNER
         val picked = pickExercisesForDay(
@@ -194,6 +248,7 @@ object ProgramGenerator {
             desiredCount = 4,
             maxTier = maxTier,
             preferLowImpact = preferLowImpact,
+            includeCardioFinisher = false,
             seedOffset = 0
         )
         val planned = picked.map { ex ->
@@ -206,11 +261,7 @@ object ProgramGenerator {
         }
         return WorkoutDayPlan(
             dayIndex = -1,
-            title = if (focus == FocusArea.MOBILITY) {
-                BiText("Ekspres Mobilite & Esneme", "Express Mobility Flow")
-            } else {
-                BiText("Ekspres Hızlı Kardiyo", "Express Quick Cardio")
-            },
+            title = BiText("Ekspres Mobilite & Esneme", "Express Mobility Flow"),
             subtitle = BiText("Dinlenme günü hafif aktivite", "Light recovery day booster"),
             focusTag = focus,
             exercises = planned,
@@ -235,19 +286,22 @@ object ProgramGenerator {
         }
     }
 
-    private fun buildDayFocusSequence(focusAreas: Set<FocusArea>, daysCount: Int): List<FocusArea> {
+    private fun buildDayFocusSequence(
+        focusAreas: Set<FocusArea>,
+        daysCount: Int,
+        includeCardio: Boolean
+    ): List<FocusArea> {
         val clean = focusAreas.ifEmpty { setOf(FocusArea.FULL_BODY) }
 
         if (FocusArea.FULL_BODY in clean && clean.size == 1) {
             return List(daysCount) { idx ->
                 when {
-                    daysCount >= 4 && idx % 3 == 2 -> FocusArea.CARDIO
+                    includeCardio && daysCount >= 3 && idx == daysCount - 1 -> FocusArea.CARDIO
                     else -> FocusArea.FULL_BODY
                 }
             }
         }
 
-        val ordered = mutableListOf<FocusArea>()
         val priorityOrder = listOf(
             FocusArea.UPPER_BODY,
             FocusArea.LOWER_BODY,
@@ -255,8 +309,13 @@ object ProgramGenerator {
             FocusArea.CORE,
             FocusArea.FULL_BODY,
             FocusArea.MOBILITY
-        ).filter { it in clean }
+        ).filter { it in clean }.toMutableList()
 
+        if (includeCardio && FocusArea.CARDIO !in priorityOrder && priorityOrder != listOf(FocusArea.MOBILITY) && daysCount >= 3) {
+            priorityOrder.add(FocusArea.CARDIO)
+        }
+
+        val ordered = mutableListOf<FocusArea>()
         var i = 0
         while (ordered.size < daysCount) {
             ordered.add(priorityOrder[i % priorityOrder.size])
@@ -271,6 +330,7 @@ object ProgramGenerator {
         desiredCount: Int,
         maxTier: Int,
         preferLowImpact: Boolean,
+        includeCardioFinisher: Boolean,
         seedOffset: Int
     ): List<Exercise> {
         val filtered = available.filter { ex ->
@@ -281,62 +341,118 @@ object ProgramGenerator {
 
         val selected = mutableListOf<Exercise>()
 
-        fun addFromPool(pool: List<Exercise>, count: Int) {
-            if (pool.isEmpty() || count <= 0) return
-            // Prefer non-bodyweight (owned gear) first if user selected equipment beyond bodyweight,
-            // while keeping variety via seedOffset.
+        fun addOneFrom(pool: List<Exercise>): Boolean {
+            if (pool.isEmpty() || selected.size >= desiredCount) return false
             val sorted = pool.sortedWith(
                 compareByDescending<Exercise> { it.requiredEquipment != Equipment.BODYWEIGHT }
                     .thenByDescending { it.difficultyTier }
             )
-            var added = 0
             val start = seedOffset % sorted.size
             for (step in sorted.indices) {
                 val item = sorted[(start + step) % sorted.size]
                 if (selected.none { it.id == item.id }) {
                     selected.add(item)
-                    added++
-                    if (added >= count || selected.size >= desiredCount) break
+                    return true
+                }
+            }
+            return false
+        }
+
+        fun addCountFrom(pool: List<Exercise>, count: Int) {
+            repeat(count) {
+                if (!addOneFrom(pool)) return
+            }
+        }
+
+        val pushes = filtered.filter { it.movementPattern == MovementPattern.PUSH }
+        val pulls = filtered.filter { it.movementPattern == MovementPattern.PULL }
+        val quads = filtered.filter { it.movementPattern == MovementPattern.QUAD }
+        val hinges = filtered.filter { it.movementPattern == MovementPattern.HINGE }
+        val cores = filtered.filter { it.movementPattern == MovementPattern.CORE }
+        val cardios = filtered.filter { it.movementPattern == MovementPattern.CARDIO }
+        val mobilities = filtered.filter { it.movementPattern == MovementPattern.MOBILITY }
+
+        when (focus) {
+            FocusArea.UPPER_BODY -> {
+                val hasFinisher = includeCardioFinisher && desiredCount >= 5 && cardios.isNotEmpty()
+                val upperSlots = (desiredCount - 1 - (if (hasFinisher) 1 else 0)).coerceAtLeast(2)
+                val pairs = upperSlots / 2
+                for (p in 0 until pairs) {
+                    addOneFrom(pushes)
+                    addOneFrom(pulls)
+                }
+                if (upperSlots % 2 == 1) {
+                    if (!addOneFrom(pulls)) addOneFrom(pushes)
+                }
+                addOneFrom(cores)
+                if (hasFinisher) addOneFrom(cardios)
+            }
+
+            FocusArea.LOWER_BODY -> {
+                val hasFinisher = includeCardioFinisher && desiredCount >= 5 && cardios.isNotEmpty()
+                val lowerSlots = (desiredCount - 1 - (if (hasFinisher) 1 else 0)).coerceAtLeast(2)
+                val pairs = lowerSlots / 2
+                for (p in 0 until pairs) {
+                    addOneFrom(quads)
+                    addOneFrom(hinges)
+                }
+                if (lowerSlots % 2 == 1) {
+                    if (!addOneFrom(quads)) addOneFrom(hinges)
+                }
+                addOneFrom(cores)
+                if (hasFinisher) addOneFrom(cardios)
+            }
+
+            FocusArea.CARDIO -> {
+                val cardioSlots = ((desiredCount * 2) / 3).coerceAtLeast(2)
+                addCountFrom(cardios, cardioSlots)
+                addOneFrom(cores)
+                addOneFrom(mobilities)
+            }
+
+            FocusArea.CORE -> {
+                addCountFrom(cores, (desiredCount - 2).coerceAtLeast(2))
+                if (includeCardioFinisher) addOneFrom(cardios)
+                addOneFrom(mobilities)
+            }
+
+            FocusArea.MOBILITY -> {
+                addCountFrom(mobilities, desiredCount)
+            }
+
+            FocusArea.FULL_BODY -> {
+                // Core balanced circuit: Push + Pull + Quad + Hinge + Core + Cardio
+                addOneFrom(pushes)
+                addOneFrom(pulls)
+                addOneFrom(quads)
+                if (desiredCount >= 6 || !includeCardioFinisher) {
+                    addOneFrom(hinges)
+                }
+                addOneFrom(cores)
+                if (includeCardioFinisher) {
+                    addOneFrom(cardios)
+                } else {
+                    addOneFrom(hinges)
+                }
+                // Scale remaining slots symmetrically for 45/60 min sessions
+                while (selected.size < desiredCount) {
+                    val before = selected.size
+                    addOneFrom(pushes)
+                    addOneFrom(pulls)
+                    addOneFrom(hinges)
+                    addOneFrom(quads)
+                    if (includeCardioFinisher) addOneFrom(cardios)
+                    if (selected.size == before) break
                 }
             }
         }
 
-        when (focus) {
-            FocusArea.UPPER_BODY -> {
-                addFromPool(filtered.filter { it.focusArea == FocusArea.UPPER_BODY }, desiredCount - 1)
-                addFromPool(filtered.filter { it.focusArea == FocusArea.CORE }, 1)
-            }
-            FocusArea.LOWER_BODY -> {
-                addFromPool(filtered.filter { it.focusArea == FocusArea.LOWER_BODY }, desiredCount - 1)
-                addFromPool(filtered.filter { it.focusArea == FocusArea.CORE }, 1)
-            }
-            FocusArea.CARDIO -> {
-                addFromPool(filtered.filter { it.focusArea == FocusArea.CARDIO }, (desiredCount * 2) / 3)
-                addFromPool(filtered.filter { it.focusArea == FocusArea.CORE }, 1)
-                addFromPool(filtered.filter { it.focusArea == FocusArea.LOWER_BODY }, 1)
-            }
-            FocusArea.CORE -> {
-                addFromPool(filtered.filter { it.focusArea == FocusArea.CORE }, desiredCount - 1)
-                addFromPool(filtered.filter { it.focusArea == FocusArea.MOBILITY }, 1)
-            }
-            FocusArea.MOBILITY -> {
-                addFromPool(filtered.filter { it.focusArea == FocusArea.MOBILITY }, desiredCount)
-            }
-            FocusArea.FULL_BODY -> {
-                addFromPool(filtered.filter { it.focusArea == FocusArea.UPPER_BODY }, 2)
-                addFromPool(filtered.filter { it.focusArea == FocusArea.LOWER_BODY }, 2)
-                addFromPool(filtered.filter { it.focusArea == FocusArea.CORE }, 1)
-                addFromPool(filtered.filter { it.focusArea == FocusArea.CARDIO }, 1)
-                addFromPool(filtered.filter { it.focusArea == FocusArea.MOBILITY }, 1)
-            }
-        }
-
-        // Top up from matching focus or full pool if still short
+        // Fallback top-up from matching focus or entire safe pool
         if (selected.size < desiredCount) {
-            addFromPool(filtered.filter { it.focusArea == focus }, desiredCount - selected.size)
+            addCountFrom(filtered.filter { it.focusArea == focus }, desiredCount - selected.size)
         }
         if (selected.size < desiredCount) {
-            addFromPool(available, desiredCount - selected.size)
+            addCountFrom(available, desiredCount - selected.size)
         }
 
         return selected.take(desiredCount)
@@ -388,9 +504,11 @@ object ProgramGenerator {
 
     private fun estimateDurationMinutes(exercises: List<PlannedExercise>): Int {
         val totalSec = exercises.sumOf { p ->
-            val workSecPerSet = 35
+            val ex = ExerciseCatalog.findById(p.exerciseId)
+            val sides = if (ex?.isUnilateral == true) 2 else 1
+            val workSecPerSet = 35 * sides
             p.sets * workSecPerSet + (p.sets * p.restSec)
-        } + 120 // warm-up/transition buffer
+        } + 120
         return (totalSec / 60f).roundToInt().coerceAtLeast(10)
     }
 
@@ -404,11 +522,11 @@ object ProgramGenerator {
     }
 
     private fun daySubtitle(focus: FocusArea): BiText = when (focus) {
-        FocusArea.UPPER_BODY -> BiText("İtiş, çekiş ve duruş odaklı", "Push, pull & posture strength")
+        FocusArea.UPPER_BODY -> BiText("İtiş-çekiş dengeli üst gövde", "Balanced push & pull strength")
         FocusArea.LOWER_BODY -> BiText("Bacak, kalça ve denge gelişimi", "Legs, glutes & stability")
         FocusArea.CARDIO -> BiText("Kondisyon ve kalori yakımı", "Endurance & energy burn")
         FocusArea.CORE -> BiText("Omurga sağlığı ve karın gücü", "Spine stability & core power")
-        FocusArea.FULL_BODY -> BiText("Dengeli tam vücut çalışması", "Balanced head-to-toe session")
+        FocusArea.FULL_BODY -> BiText("Simetrik tüm vücut + kardiyo", "Symmetric full-body + cardio")
         FocusArea.MOBILITY -> BiText("Eklem açısı ve rahatlama", "Joint range & recovery")
     }
 }

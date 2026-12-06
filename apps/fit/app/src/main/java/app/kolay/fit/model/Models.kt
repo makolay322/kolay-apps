@@ -92,12 +92,45 @@ enum class MuscleGroup {
 }
 
 @Serializable
+enum class MovementPattern {
+    PUSH,
+    PULL,
+    QUAD,
+    HINGE,
+    CORE,
+    CARDIO,
+    MOBILITY
+}
+
+@Serializable
+enum class InjuryZone {
+    KNEE,
+    LOWER_BACK,
+    SHOULDER,
+    WRIST,
+    NECK,
+    ANKLE
+}
+
+enum class StatsRange {
+    DAYS_7,
+    DAYS_30,
+    ALL_TIME
+}
+
+@Serializable
 enum class RpeFeedback {
     TOO_EASY,
     JUST_RIGHT,
     HARD,
     EXHAUSTING
 }
+
+@Serializable
+data class WeightEntry(
+    val dateIso: String,
+    val weightKg: Float
+)
 
 @Serializable
 data class UserProfile(
@@ -120,7 +153,10 @@ data class UserProfile(
     val reminderHour: Int = 18,
     val reminderMinute: Int = 30,
     val eveningStreakNudgeEnabled: Boolean = true,
-    val onboardingCompleted: Boolean = false
+    val onboardingCompleted: Boolean = false,
+    val injuryZones: Set<InjuryZone> = emptySet(),
+    val excludedExerciseIds: Set<String> = emptySet(),
+    val includeCardio: Boolean = true
 )
 
 @Serializable
@@ -140,7 +176,10 @@ data class Exercise(
     val harderExerciseId: String? = null,
     val easierExerciseId: String? = null,
     val bodyweightFallbackId: String? = null,
-    val lowImpact: Boolean = false
+    val lowImpact: Boolean = false,
+    val isUnilateral: Boolean = false,
+    val movementPattern: MovementPattern = MovementPattern.CORE,
+    val injuryTags: Set<InjuryZone> = emptySet()
 )
 
 @Serializable
@@ -216,7 +255,8 @@ data class WorkoutLog(
     val totalSets: Int,
     val estimatedCaloriesBurned: Int,
     val rpe: RpeFeedback,
-    val xpEarned: Int
+    val xpEarned: Int,
+    val focusTag: FocusArea = FocusArea.FULL_BODY
 )
 
 @Serializable
@@ -255,7 +295,8 @@ data class AppState(
     val calorieEntries: List<CalorieEntry> = emptyList(),
     val gamification: GamificationState = GamificationState(),
     val language: AppLanguage = AppLanguage.TR,
-    val theme: AppThemeMode = AppThemeMode.TAKIMYILDIZ
+    val theme: AppThemeMode = AppThemeMode.TAKIMYILDIZ,
+    val weightHistory: List<WeightEntry> = emptyList()
 )
 
 enum class AchievementCategory {

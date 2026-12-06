@@ -5,6 +5,7 @@ import app.kolay.fit.domain.ProgressionEngine
 import app.kolay.fit.model.Equipment
 import app.kolay.fit.model.ExerciseProgress
 import app.kolay.fit.model.FocusArea
+import app.kolay.fit.model.InjuryZone
 import app.kolay.fit.model.RpeFeedback
 import app.kolay.fit.model.UserProfile
 import org.junit.Assert.assertEquals
@@ -89,11 +90,10 @@ class ProgressionEngineTest {
     }
 
     @Test
-    fun `exercise variation upgrade respects user equipment`() {
+    fun `exercise variation upgrade respects user equipment and exclusions`() {
         val profile = UserProfile(equipment = setOf(Equipment.BODYWEIGHT))
         val program = ProgramGenerator.generateProgram(profile, "home_bodyweight_6w", "2026-12-06")
         val day = program.days.first()
-        // Seed "pushup" at ceiling (4 sets x 15 reps)
         val seededProgress = mapOf(
             "pushup" to ExerciseProgress(
                 exerciseId = "pushup",
@@ -116,5 +116,19 @@ class ProgressionEngineTest {
         )
         assertTrue(suggestions.isNotEmpty())
         assertEquals("diamond_pushup", suggestions.first().newExerciseId)
+
+        // If diamond_pushup is excluded or SHOULDER injury selected, must NOT suggest diamond_pushup
+        val (_, blockedSuggestions) = ProgressionEngine.evaluateAfterWorkout(
+            program = program,
+            completedDayIndex = day.dayIndex,
+            completedExerciseIds = listOf("pushup"),
+            loggedWeights = emptyMap(),
+            rpe = RpeFeedback.JUST_RIGHT,
+            progressMap = seededProgress,
+            userEquipment = setOf(Equipment.BODYWEIGHT),
+            existingSuggestions = emptyList(),
+            injuryZones = setOf(InjuryZone.SHOULDER)
+        )
+        assertTrue(blockedSuggestions.isEmpty())
     }
 }

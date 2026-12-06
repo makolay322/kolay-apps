@@ -12,37 +12,47 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.kolay.fit.data.ExerciseCatalog
 import app.kolay.fit.domain.GamificationEngine
 import app.kolay.fit.domain.NutritionTargets
-import app.kolay.fit.domain.ProgramGenerator
 import app.kolay.fit.model.AppLanguage
 import app.kolay.fit.model.AppState
 import app.kolay.fit.model.DailyQuest
@@ -63,6 +73,7 @@ import java.time.LocalTime
 import java.time.format.TextStyle
 import java.util.Locale
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     state: AppState,
@@ -74,13 +85,15 @@ fun HomeScreen(
     onStartExpress: (FocusArea) -> Unit,
     onApplyOverload: (ProgressionSuggestion) -> Unit,
     onDismissOverload: (String) -> Unit,
-    onQuickAddNutrition: (Int, Int) -> Unit,
+    onQuickAddNutrition: (Int, Int, String) -> Unit,
     onOpenNutritionTab: () -> Unit,
     onOpenProgressTab: () -> Unit
 ) {
     val s = LocalStrings.current
     val lang = LocalLang.current
     val colors = LocalFitColors.current
+
+    var showCustomNutritionSheet by remember { mutableStateOf(false) }
 
     val hour = LocalTime.now().hour
     val greeting = when {
@@ -108,7 +121,6 @@ fun HomeScreen(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Top header with Streak Flame + Level XP pill
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -176,7 +188,6 @@ fun HomeScreen(
             }
         }
 
-        // Streak Freeze Rescue Banner
         if (rescuedYesterday) {
             item {
                 FitCard(highlighted = true) {
@@ -198,7 +209,6 @@ fun HomeScreen(
             }
         }
 
-        // HERO: Today's Workout OR Recovery Day
         item {
             val prog = state.activeProgram
             FitCard(highlighted = true) {
@@ -298,7 +308,6 @@ fun HomeScreen(
             }
         }
 
-        // Progressive Overload Suggestion Card (when ready!)
         val topSuggestion = state.pendingSuggestions.firstOrNull()
         if (topSuggestion != null) {
             item {
@@ -306,7 +315,7 @@ fun HomeScreen(
                 FitCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            imageVector = Icons.Rounded.TrendingUp,
+                            imageVector = Icons.AutoMirrored.Rounded.TrendingUp,
                             contentDescription = null,
                             tint = if (topSuggestion.isDeload) colors.warn else colors.ok,
                             modifier = Modifier.size(20.dp)
@@ -374,7 +383,6 @@ fun HomeScreen(
             }
         }
 
-        // Daily Quests Card (Duolingo style)
         item {
             val allQuestsDone = quests.isNotEmpty() && quests.all { it.isCompleted }
             FitCard {
@@ -453,7 +461,7 @@ fun HomeScreen(
             }
         }
 
-        // Quick Nutrition Snapshot Card
+        // Quick Nutrition Snapshot with flexible inputs
         item {
             FitCard {
                 Row(
@@ -497,25 +505,36 @@ fun HomeScreen(
                 Spacer(Modifier.height(12.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     SelectableChip(
-                        label = "+250 kcal",
+                        label = "+100 kcal",
                         selected = false,
-                        onClick = { onQuickAddNutrition(250, 0) },
+                        onClick = { onQuickAddNutrition(100, 0, "") },
                         modifier = Modifier.weight(1f)
                     )
                     SelectableChip(
-                        label = "+25g protein",
+                        label = "+10g P",
                         selected = false,
-                        onClick = { onQuickAddNutrition(140, 25) },
-                        modifier = Modifier.weight(1f)
+                        onClick = { onQuickAddNutrition(0, 10, "") },
+                        modifier = Modifier.weight(0.9f)
+                    )
+                    SelectableChip(
+                        label = "+15g P",
+                        selected = false,
+                        onClick = { onQuickAddNutrition(0, 15, "") },
+                        modifier = Modifier.weight(0.9f)
+                    )
+                    SelectableChip(
+                        label = s.customQuickLogBtn,
+                        selected = true,
+                        onClick = { showCustomNutritionSheet = true },
+                        modifier = Modifier.weight(1.1f)
                     )
                 }
             }
         }
 
-        // Last 7 Days Rhythm Row + Coach Note
         item {
             val locale = if (lang == AppLanguage.TR) Locale("tr", "TR") else Locale.ENGLISH
             val today = LocalDate.now()
@@ -593,6 +612,114 @@ fun HomeScreen(
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(coachNote, style = MaterialTheme.typography.bodyMedium, color = colors.ink2)
+            }
+        }
+    }
+
+    if (showCustomNutritionSheet) {
+        var calStr by remember { mutableStateOf("") }
+        var proStr by remember { mutableStateOf("") }
+        var noteStr by remember { mutableStateOf("") }
+        var autoKcal by remember { mutableStateOf(false) }
+
+        ModalBottomSheet(
+            onDismissRequest = { showCustomNutritionSheet = false },
+            containerColor = colors.surface
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .imePadding()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(s.quickAddTitle, style = MaterialTheme.typography.headlineSmall, color = colors.ink)
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(5, 10, 15, 20, 30).forEach { g ->
+                        SelectableChip(
+                            label = "+${g}g",
+                            selected = false,
+                            onClick = {
+                                val kcal = if (autoKcal) g * 4 else 0
+                                onQuickAddNutrition(kcal, g, "")
+                                showCustomNutritionSheet = false
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(50, 100, 250, 500).forEach { k ->
+                        SelectableChip(
+                            label = "+$k",
+                            selected = false,
+                            onClick = {
+                                onQuickAddNutrition(k, 0, "")
+                                showCustomNutritionSheet = false
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = calStr,
+                        onValueChange = { v -> calStr = v.filter { it.isDigit() }.take(4) },
+                        label = { Text(s.customCaloriesHint) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = proStr,
+                        onValueChange = { v -> proStr = v.filter { it.isDigit() }.take(3) },
+                        label = { Text(s.customProteinHint) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(s.autoKcalFromProteinToggle, style = MaterialTheme.typography.bodyMedium, color = colors.ink2, modifier = Modifier.weight(1f))
+                    Switch(checked = autoKcal, onCheckedChange = { autoKcal = it })
+                }
+
+                OutlinedTextField(
+                    value = noteStr,
+                    onValueChange = { if (it.length <= 40) noteStr = it },
+                    placeholder = { Text(s.optionalNoteHint) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Button(
+                    onClick = {
+                        val pro = proStr.toIntOrNull() ?: 0
+                        val calRaw = calStr.toIntOrNull() ?: 0
+                        val finalCal = if (calRaw == 0 && autoKcal && pro > 0) pro * 4 else calRaw
+                        if (finalCal > 0 || pro > 0) {
+                            onQuickAddNutrition(finalCal, pro, noteStr)
+                            showCustomNutritionSheet = false
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                    shape = RoundedCornerShape(colors.buttonRadius),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colors.accent,
+                        contentColor = colors.onAccent
+                    )
+                ) {
+                    Text(s.addEntryBtn, fontWeight = FontWeight.Bold)
+                }
             }
         }
     }

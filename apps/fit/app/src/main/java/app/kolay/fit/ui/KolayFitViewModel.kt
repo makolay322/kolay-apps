@@ -17,10 +17,12 @@ import app.kolay.fit.model.AppThemeMode
 import app.kolay.fit.model.CalorieEntry
 import app.kolay.fit.model.DailyQuest
 import app.kolay.fit.model.FocusArea
-import app.kolay.fit.model.PlannedExercise
+import app.kolay.fit.model.GamificationState
+import app.kolay.fit.model.InjuryZone
 import app.kolay.fit.model.ProgressionSuggestion
 import app.kolay.fit.model.RpeFeedback
 import app.kolay.fit.model.UserProfile
+import app.kolay.fit.model.WeightEntry
 import app.kolay.fit.model.WorkoutDayPlan
 import app.kolay.fit.model.WorkoutLog
 import app.kolay.fit.notifications.ReminderScheduler
@@ -37,17 +39,25 @@ import java.time.LocalTime
 import java.util.UUID
 import kotlin.math.roundToInt
 
+enum class UnilateralPhase {
+    NONE,
+    RIGHT,
+    SWITCHING,
+    LEFT
+}
+
 data class ActiveSessionState(
     val dayPlan: WorkoutDayPlan,
     val currentExerciseIndex: Int = 0,
     val completedSetsByExercise: Map<String, Set<Int>> = emptyMap(),
-    val activeExerciseIds: Map<Int, String> = emptyMap(), // index -> possibly swapped exerciseId
+    val activeExerciseIds: Map<Int, String> = emptyMap(),
     val loggedWeights: Map<String, Float?> = emptyMap(),
     val elapsedWorkoutSec: Int = 0,
     val restRemainingSec: Int = 0,
     val restTotalSec: Int = 0,
     val exerciseTimerRemainingSec: Int = 0,
-    val exerciseTimerRunning: Boolean = false
+    val exerciseTimerRunning: Boolean = false,
+    val unilateralPhase: UnilateralPhase = UnilateralPhase.NONE
 ) {
     fun effectiveExerciseId(index: Int): String =
         activeExerciseIds[index] ?: dayPlan.exercises[index].exerciseId
@@ -115,7 +125,16 @@ class KolayFitViewModel(application: Application) : AndroidViewModel(application
         } else {
             loaded.activeProgram
         }
-        return loaded.copy(gamification = refreshedGam, activeProgram = ensuredProgram)
+        val seededWeights = if (loaded.profile.onboardingCompleted && loaded.weightHistory.isEmpty()) {
+            listOf(WeightEntry(today, loaded.profile.weightKg))
+        } else {
+            loaded.weightHistory
+        }
+        return loaded.copy(
+            gamification = refreshedGam,
+            activeProgram = ensuredProgram,
+            weightHistory = seededWeights
+        )
     }
 
     private fun startSessionTicker() {
@@ -124,18 +143,76 @@ class KolayFitViewModel(application: Application) : AndroidViewModel(application
                 delay(1000L)
                 val current = _activeSession.value ?: continue
                 val nextRest = if (current.restRemainingSec > 0) current.restRemainingSec - 1 else 0
-                val nextExTimer = if (current.exerciseTimerRunning && current.exerciseTimerRemainingSec > 0) {
-                    current.exerciseTimerRemainingSec - 1
-                } else {
-                    current.exerciseTimerRemainingSec
+
+                if (!current.exerciseTimerRunning) {
+                    _activeSession.value = current.copy(
+                        elapsedWorkoutSec = current.elapsedWorkoutSec + 1,
+                        restRemainingSec = nextRest
+                    )
+                    continue
                 }
-                val stillRunning = current.exerciseTimerRunning && nextExTimer > 0
-                _activeSession.value = current.copy(
-                    elapsedWorkoutSec = current.elapsedWorkoutSec + 1,
-                    restRemainingSec = nextRest,
-                    exerciseTimerRemainingSec = nextExTimer,
-                    exerciseTimerRunning = stillRunning
-                )
+
+                val idx = current.currentExerciseIndex
+                val planned = current.dayPlan.exercises.getOrNull(idx)
+                val exId = current.effectiveExerciseId(idx)
+                val ex = ExerciseCatalog.findById(exId)
+                val nextExTimer = (current.exerciseTimerRemainingSec - 1).coerceAtLeast(0)
+
+                if (nextExTimer > 0) {
+                    _activeSession.value = current.copy(
+                        elapsedWorkoutSec = current.elapsedWorkoutSec + 1,
+                        restRemainingSec = nextRest,
+                        exerciseTimerRemainingSec = nextExTimer
+                    )
+                    continue
+                }
+
+                // Timer reached 0: handle unilateral transitions or set completion!
+                val targetSec = planned?.repsOrSec ?: ex?.baseRepsOrSec ?: 30
+                when (current.unilateralPhase) {
+                    UnilateralPhase.RIGHT -> {
+                        _activeSession.value = current.copy(
+                            elapsedWorkoutSec = current.elapsedWorkoutSec + 1,
+                            restRemainingSec = nextRest,
+                            unilateralPhase = UnilateralPhase.SWITCHING,
+                            exerciseTimerRemainingSec = 5,
+                            exerciseTimerRunning = true
+                        )
+                    }
+                    UnilateralPhase.SWITCHING -> {
+                        _activeSession.value = current.copy(
+                            elapsedWorkoutSec = current.elapsedWorkoutSec + 1,
+                            restRemainingSec = nextRest,
+                            unilateralPhase = UnilateralPhase.LEFT,
+                            exerciseTimerRemainingSec = targetSec,
+                            exerciseTimerRunning = true
+                        )
+                    }
+                    else -> {
+                        val completedMap = current.completedSetsByExercise.toMutableMap()
+                        val currentSet = completedMap[exId].orEmpty().toMutableSet()
+                        val maxSets = planned?.sets ?: 3
+                        val nextSetNum = (1..maxSets).firstOrNull { it !in currentSet }
+                        if (nextSetNum != null) {
+                            currentSet.add(nextSetNum)
+                            completedMap[exId] = currentSet
+                        }
+                        val nextPhase = if (ex?.isUnilateral == true && ex.isTimeBased) {
+                            UnilateralPhase.RIGHT
+                        } else {
+                            UnilateralPhase.NONE
+                        }
+                        _activeSession.value = current.copy(
+                            elapsedWorkoutSec = current.elapsedWorkoutSec + 1,
+                            completedSetsByExercise = completedMap,
+                            restRemainingSec = planned?.restSec ?: nextRest,
+                            restTotalSec = planned?.restSec ?: current.restTotalSec,
+                            exerciseTimerRemainingSec = targetSec,
+                            exerciseTimerRunning = false,
+                            unilateralPhase = nextPhase
+                        )
+                    }
+                }
             }
         }
     }
@@ -166,7 +243,8 @@ class KolayFitViewModel(application: Application) : AndroidViewModel(application
         val updated = _state.value.copy(
             profile = finalized,
             activeProgram = program,
-            pendingSuggestions = emptyList()
+            pendingSuggestions = emptyList(),
+            weightHistory = listOf(WeightEntry(today, finalized.weightKg))
         )
         persist(updated)
         ReminderScheduler.syncSchedule(getApplication(), finalized)
@@ -183,14 +261,81 @@ class KolayFitViewModel(application: Application) : AndroidViewModel(application
             current.activeProgram
         }
         val nextSuggestions = if (regenerateProgram) emptyList() else current.pendingSuggestions
+        val nextWeights = upsertWeightEntry(current.weightHistory, today, finalized.weightKg)
         persist(
             current.copy(
                 profile = finalized,
                 activeProgram = nextProgram,
-                pendingSuggestions = nextSuggestions
+                pendingSuggestions = nextSuggestions,
+                weightHistory = nextWeights
             )
         )
         ReminderScheduler.syncSchedule(getApplication(), finalized)
+    }
+
+    fun updateInjuries(injuries: Set<InjuryZone>) {
+        val current = _state.value
+        val updatedProfile = current.profile.copy(injuryZones = injuries)
+        val tpl = current.activeProgram?.templateKey ?: "adaptive_custom"
+        val refreshedProgram = ProgramGenerator.generateProgram(updatedProfile, tpl, todayIso())
+        persist(
+            current.copy(
+                profile = updatedProfile,
+                activeProgram = refreshedProgram,
+                pendingSuggestions = emptyList()
+            )
+        )
+    }
+
+    fun toggleExcludeExercise(exerciseId: String) {
+        val current = _state.value
+        val curExcluded = current.profile.excludedExerciseIds
+        val adding = exerciseId !in curExcluded
+        val nextExcluded = if (adding) curExcluded + exerciseId else curExcluded - exerciseId
+        val updatedProfile = current.profile.copy(excludedExerciseIds = nextExcluded)
+
+        var updatedProgram = current.activeProgram
+        if (adding && updatedProgram != null) {
+            val updatedDays = updatedProgram.days.map { day ->
+                val dayIds = day.exercises.map { it.exerciseId }.toMutableSet()
+                val newExs = day.exercises.map { planned ->
+                    if (planned.exerciseId != exerciseId) {
+                        planned
+                    } else {
+                        val rep = ExerciseCatalog.safeReplacement(
+                            exerciseId = exerciseId,
+                            owned = updatedProfile.equipment,
+                            injuries = updatedProfile.injuryZones,
+                            excludedIds = nextExcluded,
+                            avoidIds = dayIds
+                        )
+                        if (rep != null) {
+                            dayIds.add(rep.id)
+                            planned.copy(
+                                exerciseId = rep.id,
+                                sets = rep.baseSets,
+                                repsOrSec = rep.baseRepsOrSec,
+                                restSec = rep.baseRestSec
+                            )
+                        } else {
+                            planned
+                        }
+                    }
+                }
+                day.copy(exercises = newExs)
+            }
+            updatedProgram = updatedProgram.copy(days = updatedDays)
+        }
+
+        persist(
+            current.copy(
+                profile = updatedProfile,
+                activeProgram = updatedProgram,
+                pendingSuggestions = current.pendingSuggestions.filterNot {
+                    it.exerciseId == exerciseId || it.newExerciseId == exerciseId
+                }
+            )
+        )
     }
 
     fun updateReminderSettings(
@@ -249,14 +394,21 @@ class KolayFitViewModel(application: Application) : AndroidViewModel(application
         val firstEx = dayPlan.exercises.firstOrNull()?.let { ExerciseCatalog.findById(it.exerciseId) }
         val firstPlanned = dayPlan.exercises.firstOrNull()
         val initialTimer = if (firstEx?.isTimeBased == true && firstPlanned != null) firstPlanned.repsOrSec else 0
+        val initialPhase = if (firstEx?.isTimeBased == true && firstEx.isUnilateral) UnilateralPhase.RIGHT else UnilateralPhase.NONE
 
         _postSummary.value = null
         _activeSession.value = ActiveSessionState(
             dayPlan = dayPlan,
             currentExerciseIndex = 0,
             loggedWeights = initialWeights,
-            exerciseTimerRemainingSec = initialTimer
+            exerciseTimerRemainingSec = initialTimer,
+            unilateralPhase = initialPhase
         )
+    }
+
+    fun startCardioSession(minutes: Int) {
+        val day = ProgramGenerator.generateCardioSession(minutes, _state.value.profile)
+        startWorkout(day)
     }
 
     fun startExpressSession(focus: FocusArea) {
@@ -274,35 +426,45 @@ class KolayFitViewModel(application: Application) : AndroidViewModel(application
         val effectiveId = session.effectiveExerciseId(index)
         val ex = ExerciseCatalog.findById(effectiveId)
         val planned = session.dayPlan.exercises[index]
+        val phase = if (ex?.isTimeBased == true && ex.isUnilateral) UnilateralPhase.RIGHT else UnilateralPhase.NONE
         _activeSession.value = session.copy(
             currentExerciseIndex = index,
             exerciseTimerRemainingSec = if (ex?.isTimeBased == true) planned.repsOrSec else 0,
-            exerciseTimerRunning = false
+            exerciseTimerRunning = false,
+            unilateralPhase = phase
         )
     }
 
-    fun toggleSetCompleted(exerciseIndex: Int, setNumber: Int) {
+    fun toggleSetCompleted(exerciseIndex: Int, stepKey: Int) {
         val session = _activeSession.value ?: return
         val planned = session.dayPlan.exercises.getOrNull(exerciseIndex) ?: return
         val key = session.effectiveExerciseId(exerciseIndex)
+        val ex = ExerciseCatalog.findById(key)
         val currentSet = session.completedSetsByExercise[key].orEmpty().toMutableSet()
-        val added = if (setNumber in currentSet) {
-            currentSet.remove(setNumber)
+        val added = if (stepKey in currentSet) {
+            currentSet.remove(stepKey)
             false
         } else {
-            currentSet.add(setNumber)
+            currentSet.add(stepKey)
             true
         }
         val updatedMap = session.completedSetsByExercise.toMutableMap()
         updatedMap[key] = currentSet
 
-        val allSetsForExDone = currentSet.size >= planned.sets
-        val nextRest = if (added && !allSetsForExDone) planned.restSec else if (added) planned.restSec else session.restRemainingSec
+        // For rep-based unilateral exercises, stepKey encodes (setNum-1)*2 + (0=Right, 1=Left).
+        // Only start rest timer when BOTH sides of that set are checked!
+        val shouldStartRest = if (added && ex?.isUnilateral == true && !ex.isTimeBased) {
+            val pairKey = if (stepKey % 2 == 1) stepKey + 1 else stepKey - 1
+            pairKey in currentSet
+        } else {
+            added
+        }
 
+        val nextRest = if (shouldStartRest) planned.restSec else session.restRemainingSec
         _activeSession.value = session.copy(
             completedSetsByExercise = updatedMap,
             restRemainingSec = nextRest,
-            restTotalSec = if (added) planned.restSec else session.restTotalSec,
+            restTotalSec = if (shouldStartRest) planned.restSec else session.restTotalSec,
             exerciseTimerRunning = false
         )
     }
@@ -320,15 +482,83 @@ class KolayFitViewModel(application: Application) : AndroidViewModel(application
         val session = _activeSession.value ?: return
         val idx = session.currentExerciseIndex
         val currentId = session.effectiveExerciseId(idx)
-        val fallback = ExerciseCatalog.bodyweightAlternative(currentId) ?: return
+        val profile = _state.value.profile
+        val fallback = ExerciseCatalog.bodyweightAlternative(
+            currentId,
+            profile.injuryZones,
+            profile.excludedExerciseIds
+        ) ?: return
         val updatedSwaps = session.activeExerciseIds.toMutableMap()
         updatedSwaps[idx] = fallback.id
         val planned = session.dayPlan.exercises[idx]
+        val phase = if (fallback.isTimeBased && fallback.isUnilateral) UnilateralPhase.RIGHT else UnilateralPhase.NONE
         _activeSession.value = session.copy(
             activeExerciseIds = updatedSwaps,
             exerciseTimerRemainingSec = if (fallback.isTimeBased) planned.repsOrSec else 0,
-            exerciseTimerRunning = false
+            exerciseTimerRunning = false,
+            unilateralPhase = phase
         )
+    }
+
+    fun excludeAndReplaceCurrentExercise() {
+        val session = _activeSession.value ?: return
+        val idx = session.currentExerciseIndex
+        val currentId = session.effectiveExerciseId(idx)
+        val current = _state.value
+        val nextExcluded = current.profile.excludedExerciseIds + currentId
+        val avoidIds = session.dayPlan.exercises.indices.map { session.effectiveExerciseId(it) }.toSet()
+
+        val replacement = ExerciseCatalog.safeReplacement(
+            exerciseId = currentId,
+            owned = current.profile.equipment,
+            injuries = current.profile.injuryZones,
+            excludedIds = nextExcluded,
+            avoidIds = avoidIds
+        )
+
+        val updatedProfile = current.profile.copy(excludedExerciseIds = nextExcluded)
+        var updatedProgram = current.activeProgram
+        if (replacement != null && updatedProgram != null && session.dayPlan.dayIndex >= 0) {
+            updatedProgram = updatedProgram.copy(
+                days = updatedProgram.days.map { d ->
+                    if (d.dayIndex != session.dayPlan.dayIndex) d
+                    else d.copy(
+                        exercises = d.exercises.map { p ->
+                            if (p.exerciseId == currentId) {
+                                p.copy(
+                                    exerciseId = replacement.id,
+                                    sets = replacement.baseSets,
+                                    repsOrSec = replacement.baseRepsOrSec,
+                                    restSec = replacement.baseRestSec
+                                )
+                            } else p
+                        }
+                    )
+                }
+            )
+        }
+        persist(
+            current.copy(
+                profile = updatedProfile,
+                activeProgram = updatedProgram,
+                pendingSuggestions = current.pendingSuggestions.filterNot {
+                    it.exerciseId == currentId || it.newExerciseId == currentId
+                }
+            )
+        )
+
+        if (replacement != null) {
+            val updatedSwaps = session.activeExerciseIds.toMutableMap()
+            updatedSwaps[idx] = replacement.id
+            val planned = session.dayPlan.exercises[idx]
+            val phase = if (replacement.isTimeBased && replacement.isUnilateral) UnilateralPhase.RIGHT else UnilateralPhase.NONE
+            _activeSession.value = session.copy(
+                activeExerciseIds = updatedSwaps,
+                exerciseTimerRemainingSec = if (replacement.isTimeBased) planned.repsOrSec else 0,
+                exerciseTimerRunning = false,
+                unilateralPhase = phase
+            )
+        }
     }
 
     fun toggleExerciseTimer() {
@@ -339,19 +569,29 @@ class KolayFitViewModel(application: Application) : AndroidViewModel(application
         if (!ex.isTimeBased) return
         val planned = session.dayPlan.exercises[idx]
         val nextSec = if (session.exerciseTimerRemainingSec <= 0) planned.repsOrSec else session.exerciseTimerRemainingSec
+        val phase = if (ex.isUnilateral && session.unilateralPhase == UnilateralPhase.NONE) {
+            UnilateralPhase.RIGHT
+        } else {
+            session.unilateralPhase
+        }
         _activeSession.value = session.copy(
             exerciseTimerRemainingSec = nextSec,
-            exerciseTimerRunning = !session.exerciseTimerRunning
+            exerciseTimerRunning = !session.exerciseTimerRunning,
+            unilateralPhase = phase
         )
     }
 
     fun resetExerciseTimer() {
         val session = _activeSession.value ?: return
         val idx = session.currentExerciseIndex
+        val exId = session.effectiveExerciseId(idx)
+        val ex = ExerciseCatalog.findById(exId)
         val planned = session.dayPlan.exercises[idx]
+        val phase = if (ex?.isTimeBased == true && ex.isUnilateral) UnilateralPhase.RIGHT else UnilateralPhase.NONE
         _activeSession.value = session.copy(
             exerciseTimerRemainingSec = planned.repsOrSec,
-            exerciseTimerRunning = false
+            exerciseTimerRunning = false,
+            unilateralPhase = phase
         )
     }
 
@@ -373,18 +613,24 @@ class KolayFitViewModel(application: Application) : AndroidViewModel(application
 
         session.dayPlan.exercises.forEachIndexed { idx, planned ->
             val exId = session.effectiveExerciseId(idx)
-            val setsDone = session.completedSetsByExercise[exId]?.size ?: 0
+            val ex = ExerciseCatalog.findById(exId)
+            val rawChecked = session.completedSetsByExercise[exId]?.size ?: 0
+            val setsDone = if (ex?.isUnilateral == true && !ex.isTimeBased) {
+                (rawChecked + 1) / 2
+            } else {
+                rawChecked
+            }
             if (setsDone > 0) {
                 completedExercisesCount++
                 totalSetsDone += setsDone
                 completedIds.add(exId)
-                val met = ExerciseCatalog.findById(exId)?.metValue ?: 5.0f
-                val hours = (setsDone * (35f + planned.restSec * 0.4f)) / 3600f
+                val met = ex?.metValue ?: 5.0f
+                val sideMult = if (ex?.isUnilateral == true) 1.6f else 1.0f
+                val hours = (setsDone * (35f * sideMult + planned.restSec * 0.4f)) / 3600f
                 totalBurned += met * weightKg * hours
             }
         }
 
-        // If user clicked finish right away without ticking sets, credit at least 1 set per planned exercise
         if (totalSetsDone == 0) {
             totalSetsDone = session.dayPlan.exercises.sumOf { it.sets }
             completedExercisesCount = session.dayPlan.exercises.size
@@ -430,7 +676,8 @@ class KolayFitViewModel(application: Application) : AndroidViewModel(application
             totalSets = summary.totalSets,
             estimatedCaloriesBurned = summary.estimatedCaloriesBurned,
             rpe = rpe,
-            xpEarned = workoutXp
+            xpEarned = workoutXp,
+            focusTag = summary.dayPlan.focusTag
         )
 
         var gam = GamificationEngine.recordActivity(current.gamification, today)
@@ -467,7 +714,9 @@ class KolayFitViewModel(application: Application) : AndroidViewModel(application
             rpe = rpe,
             progressMap = current.exerciseProgress,
             userEquipment = current.profile.equipment,
-            existingSuggestions = current.pendingSuggestions
+            existingSuggestions = current.pendingSuggestions,
+            injuryZones = current.profile.injuryZones,
+            excludedExerciseIds = current.profile.excludedExerciseIds
         )
 
         val newlyAddedSuggestions = updatedSuggestions.filter { s ->
@@ -543,7 +792,7 @@ class KolayFitViewModel(application: Application) : AndroidViewModel(application
         )
     }
 
-    // ==================== NUTRITION / CALORIE COUNTER ====================
+    // ==================== NUTRITION & WEIGHT ====================
 
     fun addCalorieEntry(calories: Int, proteinGrams: Int, note: String = "") {
         val cleanCal = calories.coerceIn(0, 6000)
@@ -594,6 +843,15 @@ class KolayFitViewModel(application: Application) : AndroidViewModel(application
         persist(current.copy(profile = updatedProfile))
     }
 
+    fun logWeight(weightKg: Float) {
+        val clean = weightKg.coerceIn(35f, 250f)
+        val current = _state.value
+        val today = todayIso()
+        val updatedProfile = current.profile.copy(weightKg = clean)
+        val nextWeights = upsertWeightEntry(current.weightHistory, today, clean)
+        persist(current.copy(profile = updatedProfile, weightHistory = nextWeights))
+    }
+
     // ==================== GAMIFICATION SHOP & POPUPS ====================
 
     fun buyStreakFreeze(): Boolean {
@@ -612,7 +870,54 @@ class KolayFitViewModel(application: Application) : AndroidViewModel(application
         _badgePopup.value = emptyList()
     }
 
+    // ==================== PROGRESS & DATA RESET ====================
+
+    fun resetWorkoutAndGamificationProgress() {
+        val current = _state.value
+        val resetProg = current.activeProgram?.copy(
+            currentWeek = 1,
+            completedSessionsThisWeek = 0,
+            totalCompletedSessions = 0
+        )
+        persist(
+            current.copy(
+                activeProgram = resetProg,
+                exerciseProgress = emptyMap(),
+                pendingSuggestions = emptyList(),
+                workoutLogs = emptyList(),
+                gamification = GamificationState()
+            )
+        )
+    }
+
+    fun resetNutritionLogs() {
+        val current = _state.value
+        persist(current.copy(calorieEntries = emptyList()))
+    }
+
+    fun resetAllData() {
+        val current = _state.value
+        val blank = AppState(
+            language = current.language,
+            theme = current.theme
+        )
+        _activeSession.value = null
+        _postSummary.value = null
+        _badgePopup.value = emptyList()
+        persist(blank)
+        ReminderScheduler.syncSchedule(getApplication(), blank.profile)
+    }
+
     // ==================== INTERNAL HELPERS ====================
+
+    private fun upsertWeightEntry(
+        existing: List<WeightEntry>,
+        dateIso: String,
+        weightKg: Float
+    ): List<WeightEntry> {
+        val filtered = existing.filterNot { it.dateIso == dateIso } + WeightEntry(dateIso, weightKg)
+        return filtered.sortedBy { it.dateIso }.takeLast(60)
+    }
 
     private fun applyDailyQuestBonusAndAchievements(state: AppState, today: String): AppState {
         val calcTargets = NutritionCalculator.calculateTargets(state.profile)

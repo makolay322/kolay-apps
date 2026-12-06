@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,13 +47,15 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.kolay.fit.domain.HeatmapDay
 import app.kolay.fit.model.AchievementCategory
 import app.kolay.fit.model.AppLanguage
 import app.kolay.fit.model.AppThemeMode
-import app.kolay.fit.ui.i18n.LocalLang
+import app.kolay.fit.model.WeightEntry
 import app.kolay.fit.ui.i18n.LocalStrings
 import app.kolay.fit.ui.i18n.label
 import app.kolay.fit.ui.theme.LocalFitColors
@@ -301,7 +304,6 @@ fun AchievementMedallion(
         val r = this.size.minDimension / 2f
         val center = Offset(this.size.width / 2f, this.size.height / 2f)
 
-        // Stroke-free soft filled medallion base
         drawCircle(
             brush = if (unlocked) {
                 Brush.linearGradient(
@@ -329,7 +331,6 @@ fun AchievementMedallion(
                 drawPath(p, color = fgColor)
             }
             AchievementCategory.WORKOUT -> {
-                // Upward double athletic chevron
                 val p1 = Path().apply {
                     moveTo(center.x, center.y - r * 0.42f)
                     lineTo(center.x + r * 0.36f, center.y - r * 0.04f)
@@ -352,7 +353,6 @@ fun AchievementMedallion(
                 drawPath(p2, color = fgColor.copy(alpha = fgColor.alpha * 0.78f))
             }
             AchievementCategory.NUTRITION -> {
-                // Clean droplet / vitality core
                 val p = Path().apply {
                     moveTo(center.x, center.y - r * 0.46f)
                     cubicTo(center.x + r * 0.40f, center.y + r * 0.05f, center.x + r * 0.34f, center.y + r * 0.45f, center.x, center.y + r * 0.45f)
@@ -362,7 +362,6 @@ fun AchievementMedallion(
                 drawPath(p, color = fgColor)
             }
             AchievementCategory.MASTERY -> {
-                // 4-point constellation star
                 val p = Path().apply {
                     val outer = r * 0.48f
                     val inner = r * 0.17f
@@ -437,12 +436,12 @@ private data class ConfettiParticle(
 @Composable
 fun WeeklyBarChart(
     values: List<Pair<String, Int>>,
-    targetValue: Int,
+    targetValue: Int?,
     barColor: Color,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalFitColors.current
-    val maxVal = maxOf(targetValue, values.maxOfOrNull { it.second } ?: 1, 1)
+    val maxVal = maxOf(targetValue ?: 0, values.maxOfOrNull { it.second } ?: 1, 1)
 
     Column(modifier = modifier.fillMaxWidth()) {
         Canvas(
@@ -452,28 +451,30 @@ fun WeeklyBarChart(
         ) {
             val chartH = size.height - 8.dp.toPx()
             val slotW = size.width / values.size.coerceAtLeast(1)
-            val barW = (slotW * 0.48f).coerceAtMost(28.dp.toPx())
+            val barW = (slotW * 0.56f).coerceIn(4.dp.toPx(), 28.dp.toPx())
 
-            // Target dashed line
-            val targetY = chartH * (1f - (targetValue.toFloat() / maxVal.toFloat()).coerceIn(0f, 1f))
-            drawLine(
-                color = colors.ink3.copy(alpha = 0.55f),
-                start = Offset(0f, targetY),
-                end = Offset(size.width, targetY),
-                strokeWidth = 2f,
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f))
-            )
+            if (targetValue != null && targetValue > 0) {
+                val targetY = chartH * (1f - (targetValue.toFloat() / maxVal.toFloat()).coerceIn(0f, 1f))
+                drawLine(
+                    color = colors.ink3.copy(alpha = 0.55f),
+                    start = Offset(0f, targetY),
+                    end = Offset(size.width, targetY),
+                    strokeWidth = 2f,
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f))
+                )
+            }
 
             values.forEachIndexed { idx, (_, value) ->
                 val frac = (value.toFloat() / maxVal.toFloat()).coerceIn(0f, 1f)
                 val barH = (chartH * frac).coerceAtLeast(if (value > 0) 6.dp.toPx() else 2.dp.toPx())
                 val left = idx * slotW + (slotW - barW) / 2f
                 val top = chartH - barH
+                val hitTarget = targetValue == null || value >= targetValue * 0.85f
                 drawRoundRect(
-                    color = if (value >= targetValue * 0.9f) barColor else barColor.copy(alpha = 0.55f),
+                    color = if (hitTarget) barColor else barColor.copy(alpha = 0.50f),
                     topLeft = Offset(left, top),
                     size = Size(barW, barH),
-                    cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
+                    cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
                 )
             }
         }
@@ -485,9 +486,125 @@ fun WeeklyBarChart(
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.ink3,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    textAlign = TextAlign.Center,
                     maxLines = 1
                 )
+            }
+        }
+    }
+}
+
+@Composable
+fun ActivityHeatmapGrid(
+    days: List<HeatmapDay>,
+    modifier: Modifier = Modifier
+) {
+    val colors = LocalFitColors.current
+    val rows = days.chunked(7)
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        rows.forEach { weekRow ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                weekRow.forEach { day ->
+                    val cellColor = when (day.level) {
+                        2 -> colors.accent
+                        1 -> colors.accentSoft
+                        else -> colors.well
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .aspectRatio(1.45f)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(cellColor)
+                            .border(
+                                width = 0.75.dp,
+                                color = if (day.level == 2) colors.accent else colors.line,
+                                shape = RoundedCornerShape(4.dp)
+                            )
+                    )
+                }
+                repeat((7 - weekRow.size).coerceAtLeast(0)) {
+                    Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun WeightLineChart(
+    entries: List<WeightEntry>,
+    modifier: Modifier = Modifier
+) {
+    val colors = LocalFitColors.current
+    if (entries.isEmpty()) return
+    val recent = entries.takeLast(16)
+    val minW = (recent.minOf { it.weightKg } - 1.5f).coerceAtLeast(30f)
+    val maxW = (recent.maxOf { it.weightKg } + 1.5f).coerceAtLeast(minW + 2f)
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "%.1f kg".format(recent.first().weightKg),
+                style = MaterialTheme.typography.labelMedium.tabular(),
+                color = colors.ink3
+            )
+            Text(
+                text = "%.1f kg".format(recent.last().weightKg),
+                style = MaterialTheme.typography.titleMedium.tabular(),
+                color = colors.ok,
+                fontWeight = FontWeight.Bold
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(84.dp)
+        ) {
+            val pad = 8.dp.toPx()
+            val w = size.width - pad * 2
+            val h = size.height - pad * 2
+            val span = (maxW - minW).coerceAtLeast(0.5f)
+            val points = recent.mapIndexed { idx, entry ->
+                val x = if (recent.size == 1) size.width / 2f else pad + w * (idx.toFloat() / (recent.size - 1))
+                val y = pad + h * (1f - ((entry.weightKg - minW) / span).coerceIn(0f, 1f))
+                Offset(x, y)
+            }
+            if (points.size >= 2) {
+                val linePath = Path().apply {
+                    moveTo(points.first().x, points.first().y)
+                    for (i in 1 until points.size) {
+                        lineTo(points[i].x, points[i].y)
+                    }
+                }
+                val areaPath = Path().apply {
+                    addPath(linePath)
+                    lineTo(points.last().x, size.height)
+                    lineTo(points.first().x, size.height)
+                    close()
+                }
+                drawPath(
+                    path = areaPath,
+                    brush = Brush.verticalGradient(listOf(colors.ok.copy(alpha = 0.25f), Color.Transparent))
+                )
+                drawPath(
+                    path = linePath,
+                    color = colors.ok,
+                    style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+                )
+            }
+            points.forEach { pt ->
+                drawCircle(color = colors.ok, radius = 4.dp.toPx(), center = pt)
             }
         }
     }

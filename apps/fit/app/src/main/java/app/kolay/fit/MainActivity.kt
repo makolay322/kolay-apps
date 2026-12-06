@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
@@ -49,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kolay.fit.domain.ProgramTemplateCatalog
 import app.kolay.fit.model.AppThemeMode
+import app.kolay.fit.model.WorkoutDayPlan
 import app.kolay.fit.ui.KolayFitViewModel
 import app.kolay.fit.ui.components.AchievementMedallion
 import app.kolay.fit.ui.components.ThemeBackdrop
@@ -93,8 +93,6 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
-            val targets by viewModel.targets.collectAsStateWithLifecycle()
-            val quests by viewModel.dailyQuests.collectAsStateWithLifecycle()
             val activeSession by viewModel.activeSession.collectAsStateWithLifecycle()
             val postSummary by viewModel.postSummary.collectAsStateWithLifecycle()
             val badgePopup by viewModel.badgePopup.collectAsStateWithLifecycle()
@@ -131,10 +129,13 @@ class MainActivity : ComponentActivity() {
                             activeSession != null -> {
                                 WorkoutSessionScreen(
                                     session = activeSession!!,
+                                    injuryZones = state.profile.injuryZones,
+                                    excludedIds = state.profile.excludedExerciseIds,
                                     onToggleSet = viewModel::toggleSetCompleted,
                                     onSelectExercise = viewModel::selectExerciseInSession,
                                     onAdjustWeight = viewModel::adjustSessionWeight,
                                     onSwapBodyweight = viewModel::swapCurrentExerciseToBodyweight,
+                                    onExcludeAndReplace = viewModel::excludeAndReplaceCurrentExercise,
                                     onToggleExerciseTimer = viewModel::toggleExerciseTimer,
                                     onResetExerciseTimer = viewModel::resetExerciseTimer,
                                     onAdjustRest = viewModel::adjustRestTimer,
@@ -217,7 +218,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun MainTabsContent(
     viewModel: KolayFitViewModel,
-    onStartWorkout: (app.kolay.fit.model.WorkoutDayPlan) -> Unit
+    onStartWorkout: (WorkoutDayPlan) -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val targets by viewModel.targets.collectAsStateWithLifecycle()
@@ -290,7 +291,7 @@ private fun MainTabsContent(
                     onStartExpress = viewModel::startExpressSession,
                     onApplyOverload = viewModel::applyProgressionSuggestion,
                     onDismissOverload = viewModel::dismissProgressionSuggestion,
-                    onQuickAddNutrition = { kcal, pro -> viewModel.addCalorieEntry(kcal, pro, "") },
+                    onQuickAddNutrition = viewModel::addCalorieEntry,
                     onOpenNutritionTab = { tab = 2 },
                     onOpenProgressTab = { tab = 3 }
                 )
@@ -299,8 +300,10 @@ private fun MainTabsContent(
                     state = state,
                     templates = ProgramTemplateCatalog.templates,
                     onStartDay = onStartWorkout,
+                    onStartCardio = viewModel::startCardioSession,
                     onSelectTemplate = viewModel::selectProgramTemplate,
-                    onRegeneratePlan = viewModel::regenerateCurrentProgram
+                    onRegeneratePlan = viewModel::regenerateCurrentProgram,
+                    onToggleExcludeExercise = viewModel::toggleExcludeExercise
                 )
 
                 2 -> NutritionScreen(
@@ -314,12 +317,18 @@ private fun MainTabsContent(
 
                 3 -> ProgressProfileScreen(
                     state = state,
+                    todayIso = today,
                     onBuyFreeze = viewModel::buyStreakFreeze,
+                    onLogWeight = viewModel::logWeight,
                     onThemeChange = viewModel::setTheme,
                     onLanguageChange = viewModel::setLanguage,
                     onUpdateReminders = viewModel::updateReminderSettings,
                     onSendTestNotification = viewModel::sendTestNotification,
-                    onUpdateProfile = viewModel::updateProfileAndProgram
+                    onUpdateProfile = viewModel::updateProfileAndProgram,
+                    onToggleExcludeExercise = viewModel::toggleExcludeExercise,
+                    onResetWorkout = viewModel::resetWorkoutAndGamificationProgress,
+                    onResetNutrition = viewModel::resetNutritionLogs,
+                    onResetAll = viewModel::resetAllData
                 )
             }
         }

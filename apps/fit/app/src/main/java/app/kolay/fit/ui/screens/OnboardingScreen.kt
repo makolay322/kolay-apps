@@ -1,7 +1,6 @@
 package app.kolay.fit.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -11,6 +10,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
@@ -27,6 +27,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -47,6 +48,7 @@ import app.kolay.fit.model.Equipment
 import app.kolay.fit.model.FitnessGoal
 import app.kolay.fit.model.FocusArea
 import app.kolay.fit.model.Gender
+import app.kolay.fit.model.InjuryZone
 import app.kolay.fit.model.IntensityLevel
 import app.kolay.fit.model.UserProfile
 import app.kolay.fit.ui.components.FitCard
@@ -87,9 +89,9 @@ fun OnboardingScreen(
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.statusBars)
             .windowInsetsPadding(WindowInsets.navigationBars)
+            .imePadding()
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        // Top header: brand + language switch + progress
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -333,6 +335,30 @@ fun OnboardingScreen(
                             }
                         }
                     }
+
+                    FitCard {
+                        Text(s.injuryZonesLabel, style = MaterialTheme.typography.titleMedium, color = colors.ink)
+                        Spacer(Modifier.height(4.dp))
+                        Text(s.injuryZonesHint, style = MaterialTheme.typography.bodySmall, color = colors.ink2)
+                        Spacer(Modifier.height(10.dp))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            InjuryZone.entries.forEach { zone ->
+                                val selected = zone in draft.injuryZones
+                                SelectableChip(
+                                    label = zone.label(lang),
+                                    selected = selected,
+                                    onClick = {
+                                        val next = draft.injuryZones.toMutableSet()
+                                        if (selected) next.remove(zone) else next.add(zone)
+                                        draft = draft.copy(injuryZones = next)
+                                    }
+                                )
+                            }
+                        }
+                    }
                 }
 
                 4 -> {
@@ -389,6 +415,24 @@ fun OnboardingScreen(
                                 )
                             }
                         }
+
+                        Spacer(Modifier.height(14.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = s.includeCardioToggle,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = colors.ink,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Switch(
+                                checked = draft.includeCardio,
+                                onCheckedChange = { draft = draft.copy(includeCardio = it) }
+                            )
+                        }
                     }
 
                     FitCard(highlighted = true) {
@@ -415,7 +459,6 @@ fun OnboardingScreen(
             Spacer(Modifier.height(8.dp))
         }
 
-        // Navigation footer
         Row(
             modifier = Modifier
                 .fillMaxWidth()

@@ -4,12 +4,14 @@ import app.kolay.fit.model.BiText
 import app.kolay.fit.model.Equipment
 import app.kolay.fit.model.Exercise
 import app.kolay.fit.model.FocusArea
+import app.kolay.fit.model.InjuryZone
+import app.kolay.fit.model.MovementPattern
 import app.kolay.fit.model.MuscleGroup
 
 object ExerciseCatalog {
 
     val allExercises: List<Exercise> = listOf(
-        // ==================== UPPER BODY - PUSH (14) ====================
+        // ==================== UPPER BODY - PUSH (16) ====================
         Exercise(
             id = "wall_pushup",
             name = BiText("Duvar Şınavı", "Wall Push-up"),
@@ -27,7 +29,8 @@ object ExerciseCatalog {
                 "Hands shoulder-width on wall, body straight. Lower chest gently toward wall and press back."
             ),
             harderExerciseId = "incline_pushup",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PUSH
         ),
         Exercise(
             id = "incline_pushup",
@@ -47,7 +50,9 @@ object ExerciseCatalog {
             ),
             easierExerciseId = "wall_pushup",
             harderExerciseId = "pushup",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PUSH,
+            injuryTags = setOf(InjuryZone.WRIST)
         ),
         Exercise(
             id = "knee_pushup",
@@ -67,7 +72,9 @@ object ExerciseCatalog {
             ),
             easierExerciseId = "incline_pushup",
             harderExerciseId = "pushup",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PUSH,
+            injuryTags = setOf(InjuryZone.KNEE, InjuryZone.WRIST)
         ),
         Exercise(
             id = "pushup",
@@ -87,7 +94,9 @@ object ExerciseCatalog {
             ),
             easierExerciseId = "knee_pushup",
             harderExerciseId = "diamond_pushup",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PUSH,
+            injuryTags = setOf(InjuryZone.WRIST, InjuryZone.SHOULDER)
         ),
         Exercise(
             id = "diamond_pushup",
@@ -107,7 +116,9 @@ object ExerciseCatalog {
             ),
             easierExerciseId = "pushup",
             harderExerciseId = "decline_pushup",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PUSH,
+            injuryTags = setOf(InjuryZone.WRIST, InjuryZone.SHOULDER)
         ),
         Exercise(
             id = "decline_pushup",
@@ -126,7 +137,9 @@ object ExerciseCatalog {
                 "Feet elevated on a bench or step to target upper chest. Brace core throughout."
             ),
             easierExerciseId = "diamond_pushup",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PUSH,
+            injuryTags = setOf(InjuryZone.WRIST, InjuryZone.SHOULDER)
         ),
         Exercise(
             id = "pike_pushup",
@@ -145,7 +158,9 @@ object ExerciseCatalog {
                 "Pike hips high into an inverted V. Lower crown of head ahead of hands, press overhead."
             ),
             easierExerciseId = "pushup",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PUSH,
+            injuryTags = setOf(InjuryZone.SHOULDER, InjuryZone.WRIST, InjuryZone.NECK)
         ),
         Exercise(
             id = "db_floor_press",
@@ -165,7 +180,9 @@ object ExerciseCatalog {
             ),
             harderExerciseId = "db_bench_press",
             bodyweightFallbackId = "incline_pushup",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PUSH,
+            injuryTags = setOf(InjuryZone.SHOULDER)
         ),
         Exercise(
             id = "db_bench_press",
@@ -186,7 +203,9 @@ object ExerciseCatalog {
             easierExerciseId = "db_floor_press",
             harderExerciseId = "bb_bench_press",
             bodyweightFallbackId = "pushup",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PUSH,
+            injuryTags = setOf(InjuryZone.SHOULDER)
         ),
         Exercise(
             id = "db_shoulder_press",
@@ -206,7 +225,9 @@ object ExerciseCatalog {
             ),
             harderExerciseId = "bb_ohp",
             bodyweightFallbackId = "pike_pushup",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PUSH,
+            injuryTags = setOf(InjuryZone.SHOULDER, InjuryZone.NECK)
         ),
         Exercise(
             id = "db_lateral_raise",
@@ -225,7 +246,9 @@ object ExerciseCatalog {
                 "Soft bend in elbows. Raise arms to shoulder height without shrugging traps."
             ),
             bodyweightFallbackId = "prone_ytw",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PUSH,
+            injuryTags = setOf(InjuryZone.SHOULDER)
         ),
         Exercise(
             id = "db_tricep_ext",
@@ -244,7 +267,9 @@ object ExerciseCatalog {
                 "Keep upper arms locked beside ears, hinge only at elbows and extend fully."
             ),
             bodyweightFallbackId = "diamond_pushup",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PUSH,
+            injuryTags = setOf(InjuryZone.SHOULDER)
         ),
         Exercise(
             id = "band_chest_press",
@@ -263,7 +288,8 @@ object ExerciseCatalog {
                 "Loop band behind upper back, press forward at chest height and squeeze."
             ),
             bodyweightFallbackId = "pushup",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PUSH
         ),
         Exercise(
             id = "bb_bench_press",
@@ -283,7 +309,9 @@ object ExerciseCatalog {
             ),
             easierExerciseId = "db_bench_press",
             bodyweightFallbackId = "pushup",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PUSH,
+            injuryTags = setOf(InjuryZone.SHOULDER, InjuryZone.WRIST)
         ),
         Exercise(
             id = "bb_ohp",
@@ -303,10 +331,53 @@ object ExerciseCatalog {
             ),
             easierExerciseId = "db_shoulder_press",
             bodyweightFallbackId = "pike_pushup",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PUSH,
+            injuryTags = setOf(InjuryZone.SHOULDER, InjuryZone.NECK, InjuryZone.LOWER_BACK)
+        ),
+        Exercise(
+            id = "machine_chest_press",
+            name = BiText("Makine Göğüs / Kablo Presi", "Machine / Cable Chest Press"),
+            muscleGroup = MuscleGroup.CHEST,
+            focusArea = FocusArea.UPPER_BODY,
+            requiredEquipment = Equipment.FULL_GYM,
+            difficultyTier = 3,
+            isTimeBased = false,
+            baseSets = 3,
+            baseRepsOrSec = 10,
+            baseRestSec = 75,
+            metValue = 4.8f,
+            cues = BiText(
+                "Koltuk yüksekliğini tutamaklar orta göğüs hizasında olacak şekilde ayarla, kontrollü it.",
+                "Adjust seat so handles align with mid-chest; press smoothly without locking elbows harshly."
+            ),
+            bodyweightFallbackId = "pushup",
+            lowImpact = true,
+            movementPattern = MovementPattern.PUSH,
+            injuryTags = setOf(InjuryZone.SHOULDER)
         ),
 
-        // ==================== UPPER BODY - PULL (14) ====================
+        // ==================== UPPER BODY - PULL (16) ====================
+        Exercise(
+            id = "standing_wall_angel",
+            name = BiText("Duvar Meleği (Duruş & Sırt)", "Standing Wall Angels"),
+            muscleGroup = MuscleGroup.BACK,
+            focusArea = FocusArea.UPPER_BODY,
+            requiredEquipment = Equipment.BODYWEIGHT,
+            difficultyTier = 1,
+            isTimeBased = false,
+            baseSets = 3,
+            baseRepsOrSec = 10,
+            baseRestSec = 40,
+            metValue = 2.8f,
+            cues = BiText(
+                "Sırt ve baş duvara yaslı, kolları W şeklinden Y'ye doğru kaydırırken kürek kemiklerini aşağı çek.",
+                "Stand with back against wall; slide arms smoothly from W to Y while keeping ribs down."
+            ),
+            harderExerciseId = "prone_ytw",
+            lowImpact = true,
+            movementPattern = MovementPattern.PULL
+        ),
         Exercise(
             id = "prone_ytw",
             name = BiText("Yüzüstü Y-T-W Sırt Aktivasyonu", "Prone Y-T-W Raises"),
@@ -323,8 +394,10 @@ object ExerciseCatalog {
                 "Yüzüstü yat, alnı yere hafifçe yaklaştır, kolları sırayla Y, T ve W harflerine kaldırıp kürekleri sık.",
                 "Lie face down, lift arms cleanly into Y, T, and W shapes while squeezing shoulder blades."
             ),
+            easierExerciseId = "standing_wall_angel",
             harderExerciseId = "towel_row",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PULL
         ),
         Exercise(
             id = "towel_row",
@@ -343,7 +416,8 @@ object ExerciseCatalog {
                 "Extend arms overhead then pull elbows tightly toward ribs, pausing 1s at peak squeeze."
             ),
             easierExerciseId = "prone_ytw",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PULL
         ),
         Exercise(
             id = "band_pull_apart",
@@ -363,7 +437,8 @@ object ExerciseCatalog {
             ),
             harderExerciseId = "band_row",
             bodyweightFallbackId = "prone_ytw",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PULL
         ),
         Exercise(
             id = "band_row",
@@ -384,7 +459,8 @@ object ExerciseCatalog {
             easierExerciseId = "band_pull_apart",
             harderExerciseId = "band_lat_pulldown",
             bodyweightFallbackId = "towel_row",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PULL
         ),
         Exercise(
             id = "band_lat_pulldown",
@@ -404,11 +480,32 @@ object ExerciseCatalog {
             ),
             easierExerciseId = "band_row",
             bodyweightFallbackId = "towel_row",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PULL
+        ),
+        Exercise(
+            id = "band_bicep_curl",
+            name = BiText("Direnç Bandı Biceps Curl", "Resistance Band Bicep Curl"),
+            muscleGroup = MuscleGroup.ARMS,
+            focusArea = FocusArea.UPPER_BODY,
+            requiredEquipment = Equipment.RESISTANCE_BANDS,
+            difficultyTier = 1,
+            isTimeBased = false,
+            baseSets = 3,
+            baseRepsOrSec = 12,
+            baseRestSec = 45,
+            metValue = 3.5f,
+            cues = BiText(
+                "Bandın ortasına bas, dirsekleri yanlarda sabitleyip kolları yukarı bük ve kontrollü indir.",
+                "Stand on band center, pin elbows by sides, curl smoothly and lower under control."
+            ),
+            bodyweightFallbackId = "towel_row",
+            lowImpact = true,
+            movementPattern = MovementPattern.PULL
         ),
         Exercise(
             id = "db_row",
-            name = BiText("Tek Kol Dambıl Row", "One-Arm Dumbbell Row"),
+            name = BiText("Tek Kol Dambıl Row (Sağ & Sol)", "One-Arm Dumbbell Row (L/R)"),
             muscleGroup = MuscleGroup.BACK,
             focusArea = FocusArea.UPPER_BODY,
             requiredEquipment = Equipment.DUMBBELLS,
@@ -419,12 +516,15 @@ object ExerciseCatalog {
             baseRestSec = 60,
             metValue = 5.0f,
             cues = BiText(
-                "Sırt düz, bir el destek alırken diğer kolla dambılı kalça cebine doğru çek.",
-                "Flat back with one hand supported. Drive elbow back toward hip pocket."
+                "Sırt düz, bir el destek alırken diğer kolla dambılı kalça cebine çek. Her iki tarafı tamamla.",
+                "Flat back with one hand supported. Row dumbbell toward hip on both right and left sides."
             ),
             harderExerciseId = "bb_bent_row",
             bodyweightFallbackId = "towel_row",
-            lowImpact = true
+            lowImpact = true,
+            isUnilateral = true,
+            movementPattern = MovementPattern.PULL,
+            injuryTags = setOf(InjuryZone.LOWER_BACK)
         ),
         Exercise(
             id = "db_bicep_curl",
@@ -444,7 +544,8 @@ object ExerciseCatalog {
             ),
             harderExerciseId = "db_hammer_curl",
             bodyweightFallbackId = "towel_row",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PULL
         ),
         Exercise(
             id = "db_hammer_curl",
@@ -464,7 +565,8 @@ object ExerciseCatalog {
             ),
             easierExerciseId = "db_bicep_curl",
             bodyweightFallbackId = "towel_row",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PULL
         ),
         Exercise(
             id = "dead_hang",
@@ -484,7 +586,9 @@ object ExerciseCatalog {
             ),
             harderExerciseId = "scap_pullup",
             bodyweightFallbackId = "prone_ytw",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PULL,
+            injuryTags = setOf(InjuryZone.SHOULDER, InjuryZone.WRIST)
         ),
         Exercise(
             id = "scap_pullup",
@@ -505,7 +609,9 @@ object ExerciseCatalog {
             easierExerciseId = "dead_hang",
             harderExerciseId = "negative_pullup",
             bodyweightFallbackId = "towel_row",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PULL,
+            injuryTags = setOf(InjuryZone.SHOULDER)
         ),
         Exercise(
             id = "negative_pullup",
@@ -526,7 +632,9 @@ object ExerciseCatalog {
             easierExerciseId = "scap_pullup",
             harderExerciseId = "pullup",
             bodyweightFallbackId = "towel_row",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PULL,
+            injuryTags = setOf(InjuryZone.SHOULDER)
         ),
         Exercise(
             id = "pullup",
@@ -546,7 +654,9 @@ object ExerciseCatalog {
             ),
             easierExerciseId = "negative_pullup",
             bodyweightFallbackId = "towel_row",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PULL,
+            injuryTags = setOf(InjuryZone.SHOULDER)
         ),
         Exercise(
             id = "kb_gorilla_row",
@@ -565,7 +675,9 @@ object ExerciseCatalog {
                 "Wide hinge with flat back, row kettlebell to hip while keeping torso square."
             ),
             bodyweightFallbackId = "towel_row",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PULL,
+            injuryTags = setOf(InjuryZone.LOWER_BACK)
         ),
         Exercise(
             id = "bb_bent_row",
@@ -585,10 +697,12 @@ object ExerciseCatalog {
             ),
             easierExerciseId = "db_row",
             bodyweightFallbackId = "towel_row",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.PULL,
+            injuryTags = setOf(InjuryZone.LOWER_BACK)
         ),
 
-        // ==================== LOWER BODY (15) ====================
+        // ==================== LOWER BODY (16) ====================
         Exercise(
             id = "chair_squat",
             name = BiText("Sandalyeye Squat", "Box / Chair Squat"),
@@ -606,7 +720,9 @@ object ExerciseCatalog {
                 "Sit hips back to lightly tap a chair, drive through heels to stand tall."
             ),
             harderExerciseId = "bodyweight_squat",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.QUAD,
+            injuryTags = setOf(InjuryZone.KNEE)
         ),
         Exercise(
             id = "bodyweight_squat",
@@ -626,11 +742,13 @@ object ExerciseCatalog {
             ),
             easierExerciseId = "chair_squat",
             harderExerciseId = "split_squat",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.QUAD,
+            injuryTags = setOf(InjuryZone.KNEE)
         ),
         Exercise(
             id = "split_squat",
-            name = BiText("Split Squat (Adım Çömelme)", "Split Squat"),
+            name = BiText("Split Squat (Sağ & Sol)", "Split Squat (L/R)"),
             muscleGroup = MuscleGroup.LEGS,
             focusArea = FocusArea.LOWER_BODY,
             requiredEquipment = Equipment.BODYWEIGHT,
@@ -641,16 +759,19 @@ object ExerciseCatalog {
             baseRestSec = 60,
             metValue = 5.4f,
             cues = BiText(
-                "Bir adım önde, arka topuk havada. Arka dizi yere yaklaştırıp ön topukla yukarı it.",
-                "Staggered stance, back heel lifted. Lower straight down and push through front heel."
+                "Bir adım önde, arka topuk havada. Her iki bacağı eşit sayıda tamamla.",
+                "Staggered stance, back heel lifted. Complete equal reps on right and left legs."
             ),
             easierExerciseId = "bodyweight_squat",
             harderExerciseId = "bulgarian_split_squat",
-            lowImpact = true
+            lowImpact = true,
+            isUnilateral = true,
+            movementPattern = MovementPattern.QUAD,
+            injuryTags = setOf(InjuryZone.KNEE, InjuryZone.ANKLE)
         ),
         Exercise(
             id = "bulgarian_split_squat",
-            name = BiText("Bulgar Split Squat", "Bulgarian Split Squat"),
+            name = BiText("Bulgar Split Squat (Sağ & Sol)", "Bulgarian Split Squat (L/R)"),
             muscleGroup = MuscleGroup.LEGS,
             focusArea = FocusArea.LOWER_BODY,
             requiredEquipment = Equipment.BODYWEIGHT,
@@ -661,15 +782,18 @@ object ExerciseCatalog {
             baseRestSec = 75,
             metValue = 6.2f,
             cues = BiText(
-                "Arka ayağın üstünü koltuk/sehpaya yerleştir, ön bacak yere paralel olana kadar in.",
-                "Rear foot elevated behind you, drop hips vertically until front thigh is parallel."
+                "Arka ayağın üstünü sehpaya yerleştir, ön bacak yere paralel in. Her iki bacağı çalıştır.",
+                "Rear foot elevated behind you; drop hips vertically. Perform both right and left legs."
             ),
             easierExerciseId = "split_squat",
-            lowImpact = true
+            lowImpact = true,
+            isUnilateral = true,
+            movementPattern = MovementPattern.QUAD,
+            injuryTags = setOf(InjuryZone.KNEE, InjuryZone.ANKLE)
         ),
         Exercise(
             id = "reverse_lunge",
-            name = BiText("Geriye Lunge", "Reverse Lunge"),
+            name = BiText("Geriye Lunge (Sağ & Sol)", "Reverse Lunge (L/R)"),
             muscleGroup = MuscleGroup.LEGS,
             focusArea = FocusArea.LOWER_BODY,
             requiredEquipment = Equipment.BODYWEIGHT,
@@ -680,12 +804,15 @@ object ExerciseCatalog {
             baseRestSec = 60,
             metValue = 5.2f,
             cues = BiText(
-                "Diz dostu varyasyon: bir ayağı geriye atıp alçal, ön bacaktan güç alarak başlangıca dön.",
-                "Knee-friendly variation: step smoothly backward, lower hips, drive up via front leg."
+                "Diz dostu varyasyon: sağ ve sol bacakla sırayla geriye adım atıp ön topukla kalk.",
+                "Step backward into a controlled lunge and drive up through front heel on both sides."
             ),
             easierExerciseId = "chair_squat",
             harderExerciseId = "bulgarian_split_squat",
-            lowImpact = true
+            lowImpact = true,
+            isUnilateral = true,
+            movementPattern = MovementPattern.QUAD,
+            injuryTags = setOf(InjuryZone.KNEE, InjuryZone.ANKLE)
         ),
         Exercise(
             id = "glute_bridge",
@@ -704,11 +831,12 @@ object ExerciseCatalog {
                 "Lie back with knees bent, drive through heels, squeeze glutes for 1 second at top."
             ),
             harderExerciseId = "single_leg_bridge",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.HINGE
         ),
         Exercise(
             id = "single_leg_bridge",
-            name = BiText("Tek Bacak Kalça Köprüsü", "Single-Leg Glute Bridge"),
+            name = BiText("Tek Bacak Kalça Köprüsü (Sağ & Sol)", "Single-Leg Glute Bridge (L/R)"),
             muscleGroup = MuscleGroup.GLUTES,
             focusArea = FocusArea.LOWER_BODY,
             requiredEquipment = Equipment.BODYWEIGHT,
@@ -719,11 +847,34 @@ object ExerciseCatalog {
             baseRestSec = 60,
             metValue = 4.6f,
             cues = BiText(
-                "Bir dizini göğsüne yaklaştır veya düz uzat, yerdeki topukla kalçayı düz hizaya kaldır.",
-                "Lift one leg off floor, drive through grounded heel without letting hips tilt."
+                "Bir dizini kaldır, yerdeki topukla kalçayı düz hizaya it. İki tarafı eşit uygula.",
+                "Lift one leg, drive through grounded heel without tilting hips. Work both sides evenly."
             ),
             easierExerciseId = "glute_bridge",
-            lowImpact = true
+            lowImpact = true,
+            isUnilateral = true,
+            movementPattern = MovementPattern.HINGE
+        ),
+        Exercise(
+            id = "glute_kickback",
+            name = BiText("Ayakta Kalça Geri İtiş (Sağ & Sol)", "Standing Glute Kickback (L/R)"),
+            muscleGroup = MuscleGroup.GLUTES,
+            focusArea = FocusArea.LOWER_BODY,
+            requiredEquipment = Equipment.BODYWEIGHT,
+            difficultyTier = 1,
+            isTimeBased = false,
+            baseSets = 3,
+            baseRepsOrSec = 12,
+            baseRestSec = 40,
+            metValue = 3.4f,
+            cues = BiText(
+                "Duvar/sandalyeden destek al, dizi bükmeden bacağını geriye kaldırıp kalçayı sık. Diz dostu!",
+                "Lightly support hands on wall; extend leg backward squeezing glutes on both sides. Knee-safe!"
+            ),
+            harderExerciseId = "single_leg_bridge",
+            lowImpact = true,
+            isUnilateral = true,
+            movementPattern = MovementPattern.HINGE
         ),
         Exercise(
             id = "calf_raise",
@@ -741,7 +892,9 @@ object ExerciseCatalog {
                 "Parmak uçlarında olabildiğince yukarı yüksel, tepede 1 sn bekle, yavaşça in.",
                 "Rise high onto balls of feet, hold 1s at peak, lower slowly without bouncing."
             ),
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.QUAD,
+            injuryTags = setOf(InjuryZone.ANKLE)
         ),
         Exercise(
             id = "wall_sit",
@@ -759,7 +912,9 @@ object ExerciseCatalog {
                 "Sırt duvara tam yaslı, dizler 90° açıda. Elleri dizine dayamadan sabit nefesle bekle.",
                 "Back flat against wall, thighs parallel to floor. Breathe steadily without hands on thighs."
             ),
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.QUAD,
+            injuryTags = setOf(InjuryZone.KNEE)
         ),
         Exercise(
             id = "db_goblet_squat",
@@ -779,7 +934,9 @@ object ExerciseCatalog {
             ),
             harderExerciseId = "bb_back_squat",
             bodyweightFallbackId = "bodyweight_squat",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.QUAD,
+            injuryTags = setOf(InjuryZone.KNEE)
         ),
         Exercise(
             id = "db_rdl",
@@ -799,7 +956,9 @@ object ExerciseCatalog {
             ),
             harderExerciseId = "bb_rdl",
             bodyweightFallbackId = "single_leg_bridge",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.HINGE,
+            injuryTags = setOf(InjuryZone.LOWER_BACK)
         ),
         Exercise(
             id = "kb_goblet_squat",
@@ -818,7 +977,9 @@ object ExerciseCatalog {
                 "Cradle kettlebell horns at chest, squat deep keeping torso tall."
             ),
             bodyweightFallbackId = "bodyweight_squat",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.QUAD,
+            injuryTags = setOf(InjuryZone.KNEE)
         ),
         Exercise(
             id = "kb_swing",
@@ -837,7 +998,9 @@ object ExerciseCatalog {
                 "Power comes from crisp hip snap, not arms. Brace abs at the top plank position."
             ),
             bodyweightFallbackId = "glute_bridge",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.HINGE,
+            injuryTags = setOf(InjuryZone.LOWER_BACK)
         ),
         Exercise(
             id = "bb_back_squat",
@@ -857,7 +1020,9 @@ object ExerciseCatalog {
             ),
             easierExerciseId = "db_goblet_squat",
             bodyweightFallbackId = "split_squat",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.QUAD,
+            injuryTags = setOf(InjuryZone.KNEE, InjuryZone.LOWER_BACK, InjuryZone.SHOULDER)
         ),
         Exercise(
             id = "bb_rdl",
@@ -877,10 +1042,33 @@ object ExerciseCatalog {
             ),
             easierExerciseId = "db_rdl",
             bodyweightFallbackId = "single_leg_bridge",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.HINGE,
+            injuryTags = setOf(InjuryZone.LOWER_BACK)
+        ),
+        Exercise(
+            id = "leg_press",
+            name = BiText("Leg Press Makinesi", "Leg Press"),
+            muscleGroup = MuscleGroup.LEGS,
+            focusArea = FocusArea.LOWER_BODY,
+            requiredEquipment = Equipment.FULL_GYM,
+            difficultyTier = 3,
+            isTimeBased = false,
+            baseSets = 3,
+            baseRepsOrSec = 10,
+            baseRestSec = 75,
+            metValue = 5.5f,
+            cues = BiText(
+                "Ayaklar platformda omuz genişliğinde, alt sırt koltuğa tam temas halinde it.",
+                "Feet shoulder-width on sled, keep lower back glued to pad and never hyperextend knees."
+            ),
+            bodyweightFallbackId = "bodyweight_squat",
+            lowImpact = true,
+            movementPattern = MovementPattern.QUAD,
+            injuryTags = setOf(InjuryZone.KNEE)
         ),
 
-        // ==================== CORE (10) ====================
+        // ==================== CORE (11) ====================
         Exercise(
             id = "dead_bug",
             name = BiText("Dead Bug (Bel Dostu Karın)", "Dead Bug"),
@@ -898,7 +1086,28 @@ object ExerciseCatalog {
                 "Press lower back into floor. Extend opposite arm and leg slowly without arching."
             ),
             harderExerciseId = "hollow_hold",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.CORE
+        ),
+        Exercise(
+            id = "dead_bug_heel_tap",
+            name = BiText("Sırt Üstü Topuk Dokunuşu", "Supine Heel Taps"),
+            muscleGroup = MuscleGroup.CORE,
+            focusArea = FocusArea.CORE,
+            requiredEquipment = Equipment.BODYWEIGHT,
+            difficultyTier = 1,
+            isTimeBased = false,
+            baseSets = 3,
+            baseRepsOrSec = 12,
+            baseRestSec = 40,
+            metValue = 3.2f,
+            cues = BiText(
+                "Dizler 90° havada, sırayla topukları yere dokundur. Bel ve bilek dostu karın çalışması.",
+                "Knees bent 90 degrees over hips; alternate tapping heels gently. Back and wrist safe."
+            ),
+            harderExerciseId = "dead_bug",
+            lowImpact = true,
+            movementPattern = MovementPattern.CORE
         ),
         Exercise(
             id = "bird_dog",
@@ -917,7 +1126,9 @@ object ExerciseCatalog {
                 "On all fours, reach opposite arm and leg long while keeping hips level."
             ),
             harderExerciseId = "plank",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.CORE,
+            injuryTags = setOf(InjuryZone.WRIST, InjuryZone.KNEE)
         ),
         Exercise(
             id = "plank",
@@ -935,13 +1146,15 @@ object ExerciseCatalog {
                 "Dirsekler omuz altında, kulaktan topuğa düz hat. Kalçayı ne sarkıt ne yukarı dik.",
                 "Elbows under shoulders, straight line from head to heels. Squeeze glutes and abs."
             ),
-            easierExerciseId = "bird_dog",
+            easierExerciseId = "dead_bug",
             harderExerciseId = "hollow_hold",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.CORE,
+            injuryTags = setOf(InjuryZone.SHOULDER)
         ),
         Exercise(
             id = "side_plank",
-            name = BiText("Yan Plank", "Side Plank"),
+            name = BiText("Yan Plank (Sağ & Sol)", "Side Plank (L/R)"),
             muscleGroup = MuscleGroup.CORE,
             focusArea = FocusArea.CORE,
             requiredEquipment = Equipment.BODYWEIGHT,
@@ -952,11 +1165,14 @@ object ExerciseCatalog {
             baseRestSec = 45,
             metValue = 4.2f,
             cues = BiText(
-                "Ön kol üzerinde yan dur, kalçayı yukarı kaldır ve yan karın kaslarını sabit tut.",
-                "Stack feet or stagger them, lift hips high into a straight side line."
+                "Ön kol üzerinde yan dur, kalçayı yukarı kaldır. Uygulama Sağ ve Sol tarafı sırayla yönetir.",
+                "Lift hips into a straight side line. App guides Right side then Left side evenly."
             ),
             easierExerciseId = "plank",
-            lowImpact = true
+            lowImpact = true,
+            isUnilateral = true,
+            movementPattern = MovementPattern.CORE,
+            injuryTags = setOf(InjuryZone.SHOULDER)
         ),
         Exercise(
             id = "hollow_hold",
@@ -975,7 +1191,9 @@ object ExerciseCatalog {
                 "Glue lower back to floor, lift shoulders and straight legs to hold a tight hollow arc."
             ),
             easierExerciseId = "dead_bug",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.CORE,
+            injuryTags = setOf(InjuryZone.LOWER_BACK, InjuryZone.NECK)
         ),
         Exercise(
             id = "bicycle_crunch",
@@ -994,7 +1212,9 @@ object ExerciseCatalog {
                 "Rotate shoulder toward opposite knee without pulling your neck."
             ),
             easierExerciseId = "dead_bug",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.CORE,
+            injuryTags = setOf(InjuryZone.NECK)
         ),
         Exercise(
             id = "russian_twist",
@@ -1012,7 +1232,9 @@ object ExerciseCatalog {
                 "Göğüs dik, gövde hafif geride. Sadece elleri değil tüm üst gövdeyi yanlara çevir.",
                 "Chest proud, lean back slightly, rotate ribcage cleanly side to side."
             ),
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.CORE,
+            injuryTags = setOf(InjuryZone.LOWER_BACK)
         ),
         Exercise(
             id = "leg_raise",
@@ -1032,7 +1254,9 @@ object ExerciseCatalog {
             ),
             easierExerciseId = "dead_bug",
             harderExerciseId = "hanging_knee_raise",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.CORE,
+            injuryTags = setOf(InjuryZone.LOWER_BACK)
         ),
         Exercise(
             id = "mountain_climber",
@@ -1051,7 +1275,9 @@ object ExerciseCatalog {
                 "From high plank, drive knees smoothly toward chest without bouncing hips."
             ),
             easierExerciseId = "plank",
-            lowImpact = false
+            lowImpact = false,
+            movementPattern = MovementPattern.CORE,
+            injuryTags = setOf(InjuryZone.WRIST, InjuryZone.SHOULDER, InjuryZone.KNEE)
         ),
         Exercise(
             id = "hanging_knee_raise",
@@ -1071,10 +1297,12 @@ object ExerciseCatalog {
             ),
             easierExerciseId = "leg_raise",
             bodyweightFallbackId = "leg_raise",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.CORE,
+            injuryTags = setOf(InjuryZone.SHOULDER)
         ),
 
-        // ==================== CARDIO & CONDITIONING (10) ====================
+        // ==================== CARDIO & CONDITIONING (12) ====================
         Exercise(
             id = "marching_in_place",
             name = BiText("Tempolu Yerinde Yürüyüş", "Brisk Marching in Place"),
@@ -1092,7 +1320,48 @@ object ExerciseCatalog {
                 "Pump arms briskly and lift knees comfortably to elevate heart rate without joint impact."
             ),
             harderExerciseId = "step_jacks",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.CARDIO
+        ),
+        Exercise(
+            id = "standing_march_punches",
+            name = BiText("Adım & Hızlı Yumruk Kardiyosu", "Standing March & Punches"),
+            muscleGroup = MuscleGroup.CARDIO,
+            focusArea = FocusArea.CARDIO,
+            requiredEquipment = Equipment.BODYWEIGHT,
+            difficultyTier = 1,
+            isTimeBased = true,
+            baseSets = 3,
+            baseRepsOrSec = 40,
+            baseRestSec = 25,
+            metValue = 5.2f,
+            cues = BiText(
+                "Yerinde adımlarken öne doğru seri yumruklar at; zıplamasız, diz ve bilek dostu nabız.",
+                "March steadily while throwing brisk straight punches; zero jump impact."
+            ),
+            harderExerciseId = "shadow_boxing",
+            lowImpact = true,
+            movementPattern = MovementPattern.CARDIO
+        ),
+        Exercise(
+            id = "seated_shadow_boxing",
+            name = BiText("Oturarak Hızlı Gölge Boksu", "Seated Rapid Shadow Boxing"),
+            muscleGroup = MuscleGroup.CARDIO,
+            focusArea = FocusArea.CARDIO,
+            requiredEquipment = Equipment.BODYWEIGHT,
+            difficultyTier = 1,
+            isTimeBased = true,
+            baseSets = 3,
+            baseRepsOrSec = 40,
+            baseRestSec = 25,
+            metValue = 4.8f,
+            cues = BiText(
+                "Sandalyede dik otur, karın sıkı. Seri kroşe ve direktlerle nabzı yükselt — bacak/diz yükü sıfır!",
+                "Sit tall on a chair and throw rapid punching combos — zero knee or ankle load."
+            ),
+            harderExerciseId = "shadow_boxing",
+            lowImpact = true,
+            movementPattern = MovementPattern.CARDIO
         ),
         Exercise(
             id = "step_jacks",
@@ -1112,7 +1381,8 @@ object ExerciseCatalog {
             ),
             easierExerciseId = "marching_in_place",
             harderExerciseId = "jumping_jacks",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.CARDIO
         ),
         Exercise(
             id = "shadow_boxing",
@@ -1131,7 +1401,8 @@ object ExerciseCatalog {
                 "Stay light on your feet, throw crisp jab-cross combos with active core rotation."
             ),
             harderExerciseId = "skaters",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.CARDIO
         ),
         Exercise(
             id = "jumping_jacks",
@@ -1151,7 +1422,9 @@ object ExerciseCatalog {
             ),
             easierExerciseId = "step_jacks",
             harderExerciseId = "high_knees",
-            lowImpact = false
+            lowImpact = false,
+            movementPattern = MovementPattern.CARDIO,
+            injuryTags = setOf(InjuryZone.KNEE, InjuryZone.ANKLE)
         ),
         Exercise(
             id = "high_knees",
@@ -1171,7 +1444,9 @@ object ExerciseCatalog {
             ),
             easierExerciseId = "marching_in_place",
             harderExerciseId = "burpees",
-            lowImpact = false
+            lowImpact = false,
+            movementPattern = MovementPattern.CARDIO,
+            injuryTags = setOf(InjuryZone.KNEE, InjuryZone.ANKLE)
         ),
         Exercise(
             id = "skaters",
@@ -1190,7 +1465,9 @@ object ExerciseCatalog {
                 "Bound smoothly side to side, stick each landing briefly before pushing back."
             ),
             easierExerciseId = "step_jacks",
-            lowImpact = false
+            lowImpact = false,
+            movementPattern = MovementPattern.CARDIO,
+            injuryTags = setOf(InjuryZone.KNEE, InjuryZone.ANKLE)
         ),
         Exercise(
             id = "burpees_no_jump",
@@ -1210,7 +1487,9 @@ object ExerciseCatalog {
             ),
             easierExerciseId = "step_jacks",
             harderExerciseId = "burpees",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.CARDIO,
+            injuryTags = setOf(InjuryZone.WRIST, InjuryZone.LOWER_BACK)
         ),
         Exercise(
             id = "burpees",
@@ -1229,7 +1508,9 @@ object ExerciseCatalog {
                 "Hop back to strong plank, spring feet to hands, finish with a crisp vertical jump."
             ),
             easierExerciseId = "burpees_no_jump",
-            lowImpact = false
+            lowImpact = false,
+            movementPattern = MovementPattern.CARDIO,
+            injuryTags = setOf(InjuryZone.WRIST, InjuryZone.KNEE, InjuryZone.ANKLE, InjuryZone.LOWER_BACK)
         ),
         Exercise(
             id = "squat_jumps",
@@ -1248,7 +1529,9 @@ object ExerciseCatalog {
                 "Explode upward from quarter squat and absorb landing softly into the next rep."
             ),
             easierExerciseId = "bodyweight_squat",
-            lowImpact = false
+            lowImpact = false,
+            movementPattern = MovementPattern.CARDIO,
+            injuryTags = setOf(InjuryZone.KNEE, InjuryZone.ANKLE)
         ),
         Exercise(
             id = "full_gym_rowing",
@@ -1267,10 +1550,11 @@ object ExerciseCatalog {
                 "Drive hard with legs first, hinge torso slightly, then finish pull with arms."
             ),
             bodyweightFallbackId = "shadow_boxing",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.CARDIO
         ),
 
-        // ==================== MOBILITY & RECOVERY (6) ====================
+        // ==================== MOBILITY & RECOVERY (5) ====================
         Exercise(
             id = "cat_cow",
             name = BiText("Kedi-İnek Omurga Akışı", "Cat-Cow Spine Flow"),
@@ -1287,29 +1571,34 @@ object ExerciseCatalog {
                 "Nefes alırken göğsü aç, nefes verirken sırtı kubbe yap. Yavaş ve akıcı ol.",
                 "Inhale to open chest, exhale to round upper back gently in sync with breath."
             ),
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.MOBILITY,
+            injuryTags = setOf(InjuryZone.WRIST, InjuryZone.KNEE)
         ),
         Exercise(
             id = "worlds_greatest_stretch",
-            name = BiText("Dünyanın En İyi Esnemesi", "World's Greatest Stretch"),
+            name = BiText("Dünyanın En İyi Esnemesi (Sağ & Sol)", "World's Greatest Stretch (L/R)"),
             muscleGroup = MuscleGroup.MOBILITY,
             focusArea = FocusArea.MOBILITY,
             requiredEquipment = Equipment.BODYWEIGHT,
             difficultyTier = 2,
             isTimeBased = false,
             baseSets = 2,
-            baseRepsOrSec = 8,
+            baseRepsOrSec = 6,
             baseRestSec = 30,
             metValue = 3.0f,
             cues = BiText(
-                "Derin lunge pozisyonunda iç kolu tavana doğru döndür; kalça ve sırt aynı anda açılsın.",
-                "From a deep lunge, reach inside arm toward the ceiling to open hips and thoracic spine."
+                "Derin lunge pozisyonunda iç kolu tavana çevir; kalça ve sırt her iki tarafta da açılsın.",
+                "From a deep lunge, reach inside arm upward on both right and left sides."
             ),
-            lowImpact = true
+            lowImpact = true,
+            isUnilateral = true,
+            movementPattern = MovementPattern.MOBILITY,
+            injuryTags = setOf(InjuryZone.KNEE, InjuryZone.WRIST)
         ),
         Exercise(
             id = "hip_flexor_stretch",
-            name = BiText("Kalça Fleksörü Açma", "Kneeling Hip Flexor Stretch"),
+            name = BiText("Kalça Fleksörü Açma (Sağ & Sol)", "Kneeling Hip Flexor Stretch (L/R)"),
             muscleGroup = MuscleGroup.MOBILITY,
             focusArea = FocusArea.MOBILITY,
             requiredEquipment = Equipment.BODYWEIGHT,
@@ -1320,14 +1609,17 @@ object ExerciseCatalog {
             baseRestSec = 20,
             metValue = 2.3f,
             cues = BiText(
-                "Tek diz yerde, kalçayı hafifçe öne it ve aynı taraf kolu yukarı uzatarak esnet.",
-                "Half-kneeling stance, squeeze rear glute gently and feel front hip lengthen."
+                "Tek diz yerde, kalçayı hafifçe öne it. Sağ ve sol tarafı sırayla esnet.",
+                "Half-kneeling stance, squeeze rear glute gently on both right and left sides."
             ),
-            lowImpact = true
+            lowImpact = true,
+            isUnilateral = true,
+            movementPattern = MovementPattern.MOBILITY,
+            injuryTags = setOf(InjuryZone.KNEE)
         ),
         Exercise(
             id = "thoracic_rotation",
-            name = BiText("Açık Kitap Sırt Rotasyonu", "Open Book Thoracic Rotation"),
+            name = BiText("Açık Kitap Sırt Rotasyonu (Sağ & Sol)", "Open Book Thoracic Rotation (L/R)"),
             muscleGroup = MuscleGroup.MOBILITY,
             focusArea = FocusArea.MOBILITY,
             requiredEquipment = Equipment.BODYWEIGHT,
@@ -1338,10 +1630,12 @@ object ExerciseCatalog {
             baseRestSec = 20,
             metValue = 2.3f,
             cues = BiText(
-                "Yan yat, dizler 90° bükülü. Üst kolu kitap gibi diğer yana aç ve gözle takip et.",
-                "Lie on side with knees bent; sweep top arm across to open chest while knees stay down."
+                "Yan yat, üst kolu kitap gibi diğer yana aç ve gözle takip et. Sağ ve sol tarafı uygula.",
+                "Lie on side and sweep top arm open on both right and left sides."
             ),
-            lowImpact = true
+            lowImpact = true,
+            isUnilateral = true,
+            movementPattern = MovementPattern.MOBILITY
         ),
         Exercise(
             id = "childs_pose",
@@ -1359,45 +1653,9 @@ object ExerciseCatalog {
                 "Kalçayı topuklara yasla, kolları ileri uzat ve 4 sn al / 6 sn ver nefesiyle gevşe.",
                 "Sink hips toward heels, walk fingertips forward, breathe deeply into upper back."
             ),
-            lowImpact = true
-        ),
-        Exercise(
-            id = "machine_chest_press",
-            name = BiText("Makine Göğüs / Kablo Presi", "Machine / Cable Chest Press"),
-            muscleGroup = MuscleGroup.CHEST,
-            focusArea = FocusArea.UPPER_BODY,
-            requiredEquipment = Equipment.FULL_GYM,
-            difficultyTier = 3,
-            isTimeBased = false,
-            baseSets = 3,
-            baseRepsOrSec = 10,
-            baseRestSec = 75,
-            metValue = 4.8f,
-            cues = BiText(
-                "Koltuk yüksekliğini tutamaklar orta göğüs hizasında olacak şekilde ayarla, kontrollü it.",
-                "Adjust seat so handles align with mid-chest; press smoothly without locking elbows harshly."
-            ),
-            bodyweightFallbackId = "pushup",
-            lowImpact = true
-        ),
-        Exercise(
-            id = "leg_press",
-            name = BiText("Leg Press Makinesi", "Leg Press"),
-            muscleGroup = MuscleGroup.LEGS,
-            focusArea = FocusArea.LOWER_BODY,
-            requiredEquipment = Equipment.FULL_GYM,
-            difficultyTier = 3,
-            isTimeBased = false,
-            baseSets = 3,
-            baseRepsOrSec = 10,
-            baseRestSec = 75,
-            metValue = 5.5f,
-            cues = BiText(
-                "Ayaklar platformda omuz genişliğinde, alt sırt koltuğa tam temas halinde it.",
-                "Feet shoulder-width on sled, keep lower back glued to pad and never hyperextend knees."
-            ),
-            bodyweightFallbackId = "bodyweight_squat",
-            lowImpact = true
+            lowImpact = true,
+            movementPattern = MovementPattern.MOBILITY,
+            injuryTags = setOf(InjuryZone.KNEE)
         )
     )
 
@@ -1414,14 +1672,59 @@ object ExerciseCatalog {
         return result
     }
 
-    fun availableFor(owned: Set<Equipment>): List<Exercise> {
+    fun availableFor(
+        owned: Set<Equipment>,
+        injuries: Set<InjuryZone> = emptySet(),
+        excludedIds: Set<String> = emptySet()
+    ): List<Exercise> {
         val allowed = effectiveEquipment(owned)
-        return allExercises.filter { it.requiredEquipment in allowed }
+        return allExercises.filter { ex ->
+            ex.requiredEquipment in allowed &&
+                ex.id !in excludedIds &&
+                ex.injuryTags.none { it in injuries }
+        }
     }
 
-    fun bodyweightAlternative(id: String): Exercise? {
+    fun isAllowed(
+        ex: Exercise,
+        owned: Set<Equipment>,
+        injuries: Set<InjuryZone>,
+        excludedIds: Set<String>
+    ): Boolean {
+        val allowed = effectiveEquipment(owned)
+        return ex.requiredEquipment in allowed &&
+            ex.id !in excludedIds &&
+            ex.injuryTags.none { it in injuries }
+    }
+
+    fun bodyweightAlternative(
+        id: String,
+        injuries: Set<InjuryZone> = emptySet(),
+        excludedIds: Set<String> = emptySet()
+    ): Exercise? {
         val ex = byIdMap[id] ?: return null
         if (ex.requiredEquipment == Equipment.BODYWEIGHT) return null
-        return ex.bodyweightFallbackId?.let { byIdMap[it] }
+        val candidate = ex.bodyweightFallbackId?.let { byIdMap[it] } ?: return null
+        return candidate.takeIf { it.id !in excludedIds && it.injuryTags.none { tag -> tag in injuries } }
+    }
+
+    fun safeReplacement(
+        exerciseId: String,
+        owned: Set<Equipment>,
+        injuries: Set<InjuryZone>,
+        excludedIds: Set<String>,
+        avoidIds: Set<String> = emptySet()
+    ): Exercise? {
+        val original = byIdMap[exerciseId]
+        val pool = availableFor(owned, injuries, excludedIds + exerciseId).filter { it.id !in avoidIds }
+            .ifEmpty { availableFor(owned, injuries, excludedIds + exerciseId) }
+        if (pool.isEmpty()) return null
+
+        if (original != null) {
+            pool.firstOrNull { it.movementPattern == original.movementPattern && it.difficultyTier <= original.difficultyTier + 1 }
+                ?.let { return it }
+            pool.firstOrNull { it.focusArea == original.focusArea }?.let { return it }
+        }
+        return pool.firstOrNull()
     }
 }
