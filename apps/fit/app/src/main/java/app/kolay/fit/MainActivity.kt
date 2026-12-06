@@ -64,10 +64,28 @@ import app.kolay.fit.ui.screens.WorkoutSessionScreen
 import app.kolay.fit.ui.screens.WorkoutsScreen
 import app.kolay.fit.ui.theme.KolayFitTheme
 import app.kolay.fit.ui.theme.LocalFitColors
+import app.kolay.fit.update.AppUpdater
 
 class MainActivity : ComponentActivity() {
 
     private val viewModel: KolayFitViewModel by viewModels()
+
+    override fun onResume() {
+        super.onResume()
+        foreground = true
+        AppUpdater.clearNotifs(this)
+        AppUpdater.check(this, force = false)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        foreground = false
+    }
+
+    companion object {
+        @Volatile
+        var foreground: Boolean = false
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
