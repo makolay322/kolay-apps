@@ -1,7 +1,7 @@
 package app.kolay.panel;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -13,9 +13,17 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
+import android.view.Gravity;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.ByteArrayOutputStream;
@@ -132,17 +140,79 @@ class Upd {
         }
     }
 
-    /** Önde yeni sürüm hazır: kullanıcı istediyse hemen kur, değilse kısa soru (Sonra = çıkınca kendiliğinden). */
+    /** Önde yeni sürüm hazır: kullanıcı istediyse hemen kur, değilse temalı onay kutusu (Sonra = çıkınca kendiliğinden). */
     static void offer(final Activity a, boolean force) {
         if (a.isFinishing() || a.isDestroyed() || !ready(a)) return;
         if (force) { installFg(a); return; }
         long stagedVc = sp(a).getLong("staged_vc", -1);
         if (stagedVc <= 0 || sp(a).getLong("offered_vc", 0) == stagedVc) return;
         sp(a).edit().putLong("offered_vc", stagedVc).apply();
-        new AlertDialog.Builder(a).setTitle("Güncelleme indirildi")
-            .setMessage("Portal " + stagedName(a) + " doğrulandı ve hazır. Şimdi kurulsun mu? (Sonra derseniz uygulamadan çıkınca kendiliğinden kurulur.)")
-            .setPositiveButton("Şimdi kur", (x, w) -> installFg(a))
-            .setNegativeButton("Sonra", null).show();
+
+        Th.load(a);
+        Dialog d = new Dialog(a);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+        FrameLayout wrap = new FrameLayout(a);
+        wrap.setPadding(Ui.dp(24), 0, Ui.dp(24), 0);
+
+        LinearLayout card = new LinearLayout(a);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(Ui.dp(22), Ui.dp(20), Ui.dp(22), Ui.dp(20));
+        card.setBackground(Th.box(Th.surface, Th.light ? 12 : 20, Th.line));
+
+        String ver = stagedName(a);
+        TextView pill = Ui.tv(a, ver.isEmpty() ? "Yeni sürüm" : "v" + ver, 12, Th.accentInk, true);
+        pill.setPadding(Ui.dp(10), Ui.dp(4), Ui.dp(10), Ui.dp(4));
+        pill.setBackground(Th.box(Th.accentSoft, Th.light ? 6 : 999, 0));
+        card.addView(pill, new LinearLayout.LayoutParams(-2, -2));
+
+        TextView title = Ui.tv(a, "Güncelleme indirildi", 19, Th.ink, true);
+        LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(-1, -2);
+        tLp.topMargin = Ui.dp(12);
+        card.addView(title, tLp);
+
+        TextView msg = Ui.tv(a,
+            "Portal " + ver + " doğrulandı ve hazır. Şimdi kurulsun mu? (Sonra derseniz uygulamadan çıkınca kendiliğinden kurulur.)",
+            14, Th.ink2, false);
+        msg.setLineSpacing(0, 1.25f);
+        LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(-1, -2);
+        mLp.topMargin = Ui.dp(8);
+        card.addView(msg, mLp);
+
+        LinearLayout row = new LinearLayout(a);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(-1, -2);
+        rLp.topMargin = Ui.dp(20);
+
+        TextView later = Ui.button(a, "Sonra", false);
+        later.setOnClickListener(x -> d.dismiss());
+        LinearLayout.LayoutParams lLp = new LinearLayout.LayoutParams(0, -2, 1f);
+        lLp.rightMargin = Ui.dp(10);
+        row.addView(later, lLp);
+
+        TextView installBtn = Ui.button(a, "Şimdi kur", true);
+        installBtn.setOnClickListener(x -> {
+            d.dismiss();
+            installFg(a);
+        });
+        row.addView(installBtn, new LinearLayout.LayoutParams(0, -2, 1f));
+        card.addView(row, rLp);
+
+        wrap.addView(card, new FrameLayout.LayoutParams(-1, -2));
+        d.setContentView(wrap);
+
+        Window w = d.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            w.setGravity(Gravity.CENTER);
+            w.setDimAmount(Th.light ? 0.42f : 0.65f);
+        }
+        try {
+            d.show();
+        } catch (RuntimeException ignored) {
+            // Avoid BadTokenException if window tears down concurrently.
+        }
     }
 
     static void installFg(Activity a) {
