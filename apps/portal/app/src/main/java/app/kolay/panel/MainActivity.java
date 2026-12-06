@@ -35,20 +35,21 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 
-/** Kabuk: altta 5 sekme (Haber, Bildirim, Ev, Sunucu, Portal) + isteğe bağlı Beyin katmanı + ayarlar katmanı. */
+/** Kabuk: altta 5 sekme (Ev, Beyin, Haber, Bildirim, Panel) + ayarlar katmanı. */
 public class MainActivity extends Activity {
-    static final int[] ICONS = {R.drawable.ic_news, R.drawable.ic_bell, R.drawable.ic_home, R.drawable.ic_panel, R.drawable.ic_globe};
-    static final String[] NAMES = {"Haber", "Bildirim", "Ev", "Sunucu", "Portal"};
+    static final int[] ICONS = {R.drawable.ic_home, R.drawable.ic_beyin, R.drawable.ic_news, R.drawable.ic_bell, R.drawable.ic_panel};
+    static final String[] NAMES = {"Ev", "Beyin", "Haber", "Bildirim", "Panel"};
     static final int REQ_FILE = 41;
 
     FrameLayout root, content;
-    NewsView news; NotifView notif; WebPane home, panel, portal, beyin; SettingsView settings;
+    WebPane home, beyin; NewsView news; NotifView notif; PanelHubPane panelHub; SettingsView settings;
     final View[] panes = new View[5];
     final ImageView[] tabIcons = new ImageView[5];
     final TextView[] tabLabels = new TextView[5];
     TextView badge;
     int cur = -1;
     int lastTab = 0;
+    private boolean firstProbe = true;
     static volatile boolean foreground;   // UpdJob/UpdReceiver: uygulama ekrandayken otomatik kurulum yapılmaz
     volatile boolean lanDown;             // Yerel/özel ağ adaylarının hiçbiri erişilemiyor -> Portal kullanılır
     private final java.util.concurrent.atomic.AtomicBoolean picking = new java.util.concurrent.atomic.AtomicBoolean();
@@ -77,38 +78,32 @@ public class MainActivity extends Activity {
         root.addView(col, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
 
-        news = new NewsView(this); notif = new NotifView(this);
         home = new WebPane(this, dl, false, "Ev", "/ev?app=1");
-        panel = new WebPane(this, dl, false, "Sunucu", "/");
-        portal = new WebPane(this, dl, true, "", "/");
-        panes[0] = news; panes[1] = notif; panes[2] = home; panes[3] = panel; panes[4] = portal;
+        beyin = new WebPane(this, dl, false, "Beyin", "/", Store.BEYIN_URLS);
+        news = new NewsView(this);
+        notif = new NotifView(this);
+        panelHub = new PanelHubPane(this, dl);
+        panes[0] = home; panes[1] = beyin; panes[2] = news; panes[3] = notif; panes[4] = panelHub;
         for (View v : panes) { v.setVisibility(View.GONE); content.addView(v, new FrameLayout.LayoutParams(-1, -1)); }
 
-        // Beyin açılış katmanı: yalnızca adres ayarlandıysa gösterilir; kapatınca veya sekmeye basınca kapanır.
-        beyin = new WebPane(this, dl, false, "Beyin", "/", Store.BEYIN_URLS);
-        beyin.setVisibility(View.GONE);
-        content.addView(beyin, new FrameLayout.LayoutParams(-1, -1));
         settings = new SettingsView(this); settings.setVisibility(View.GONE);
         root.addView(settings, new FrameLayout.LayoutParams(-1, -1));
-        refreshBeyinButtons();
 
         NtfyService.channels(this);
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 11);
         NtfyService.start(this);
 
+        if (b != null) panelHub.restoreMode(b.getInt("panelMode", 0));
         int tab = getIntent().getIntExtra("tab", b != null ? b.getInt("tab", 0) : 0);
         lastTab = (tab >= 0 && tab <= 4) ? tab : 0;
-        boolean hasBeyin = !Store.urls(this, Store.BEYIN_URLS).isEmpty();
         boolean unconfigured = Store.urls(this, Store.PANEL_URLS).isEmpty()
+            && Store.urls(this, Store.BEYIN_URLS).isEmpty()
             && Store.get(this, Store.PORTAL_URL).isEmpty()
             && Store.urls(this, Store.NEWS_URLS).isEmpty()
             && Store.urls(this, Store.NTFY_URLS).isEmpty();
-        boolean showBeyin = hasBeyin && !unconfigured && !getIntent().hasExtra("tab")
-            && (b == null || b.getBoolean("beyin", false));
 
-        if (showBeyin) openBeyin();
-        else select(lastTab);
+        select(lastTab);
 
         if (SettingsView.hasPendingDraft()) {
             settings.restoreDraft(SettingsView.takePendingDraft());
@@ -128,7 +123,7 @@ public class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle o) {
         super.onSaveInstanceState(o);
         o.putInt("tab", cur >= 0 ? cur : lastTab);
-        o.putBoolean("beyin", isBeyinOpen());
+        o.putInt("panelMode", panelHub != null ? panelHub.getMode() : 0);
         if (settings != null && settings.getVisibility() == View.VISIBLE) settings.stashDraft();
     }
 
@@ -165,7 +160,7 @@ public class MainActivity extends Activity {
             it.addView(l);
             tabIcons[i] = ic; tabLabels[i] = l;
             cell.addView(it, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
-            if (i == 1) {
+            if (i == 3) {
                 badge = Ui.tv(this, "", 10, Th.onAccent, true); badge.setGravity(Gravity.CENTER);
                 badge.setBackground(Th.box(Th.accent, 9, 0)); badge.setMinWidth(Ui.dp(18)); badge.setPadding(Ui.dp(4), 0, Ui.dp(4), 0); badge.setVisibility(View.GONE);
                 FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(-2, Ui.dp(18), Gravity.CENTER_HORIZONTAL | Gravity.TOP); bp.leftMargin = Ui.dp(22); bp.topMargin = Ui.dp(0);
@@ -178,48 +173,21 @@ public class MainActivity extends Activity {
         return bar;
     }
 
-    boolean isBeyinOpen() { return beyin != null && beyin.getVisibility() == View.VISIBLE; }
-
-    void openBeyin() {
-        if (cur == 1) notif.onHidden();
-        if (cur >= 0) lastTab = cur;
-        cur = -1;
-        for (int k = 0; k < 5; k++) {
-            if (panes[k] != null) panes[k].setVisibility(View.GONE);
-            tabIcons[k].setColorFilter(Th.ink3);
-            tabLabels[k].setTextColor(Th.ink3);
-        }
-        beyin.setVisibility(View.VISIBLE);
-        beyin.onShown();
-        updateBadge();
-    }
-
-    void closeBeyin() {
-        beyin.setVisibility(View.GONE);
-        select(lastTab);
-    }
-
-    void refreshBeyinButtons() {
-        boolean show = !Store.urls(this, Store.BEYIN_URLS).isEmpty();
-        news.refreshBeyin(show);
-        notif.refreshBeyin(show);
-        home.refreshBeyin(show);
-        panel.refreshBeyin(show);
-        portal.refreshBeyin(show);
-    }
-
     void select(int i) {
         if (i < 0 || i > 4) i = 0;
-        if (cur == 1 && i != 1) notif.onHidden();
+        if (cur == 3 && i != 3) notif.onHidden();
         cur = i;
         lastTab = i;
-        beyin.setVisibility(View.GONE);
         for (int k = 0; k < 5; k++) {
             boolean s = k == i;
             if (panes[k] != null) panes[k].setVisibility(s ? View.VISIBLE : View.GONE);
             tabIcons[k].setColorFilter(s ? Th.accent : Th.ink3); tabLabels[k].setTextColor(s ? Th.accentInk : Th.ink3);
         }
-        if (i == 0) news.onShown(); else if (i == 1) notif.onShown(); else if (i == 2) home.onShown(); else if (i == 3) panel.onShown(); else portal.onShown();
+        if (i == 0) home.onShown();
+        else if (i == 1) beyin.onShown();
+        else if (i == 2) news.onShown();
+        else if (i == 3) notif.onShown();
+        else panelHub.onShown();
         updateBadge();
     }
 
@@ -268,17 +236,10 @@ public class MainActivity extends Activity {
         NtfyService.poke(this);
         reselect();
         closeSettings();
-        refreshBeyinButtons();
-        if (news.isStarted() || cur == 0) news.reload();
-        panel.start();
         home.start();
-        portal.refreshChips();
-        if (portal.getVisibility() == View.VISIBLE) portal.start();
-        if (!Store.urls(this, Store.BEYIN_URLS).isEmpty()) {
-            if (isBeyinOpen()) beyin.start();
-        } else if (isBeyinOpen()) {
-            closeBeyin();
-        }
+        beyin.start();
+        if (news.isStarted() || cur == 2) news.reload();
+        panelHub.afterSave();
     }
 
     void checkUpdate(Runnable onDone) {
@@ -311,16 +272,22 @@ public class MainActivity extends Activity {
                 Store.setActive(this, "news", n);
                 Store.setActive(this, "ntfy", nt);
 
-                final boolean anyLocalConfigured = !panelUrls.isEmpty() || !newsUrls.isEmpty();
-                final boolean hasRemote = !Store.get(this, Store.PORTAL_URL).isEmpty();
-                final boolean down = anyLocalConfigured && p == null && n == null;
+                final boolean anyLocalConfigured = !panelUrls.isEmpty() || !newsUrls.isEmpty() || !beyinUrls.isEmpty();
+                final boolean hasRemote = !Store.get(this, Store.PORTAL_URL).isEmpty() || !Store.get(this, Store.DESK_URL).isEmpty();
+                final boolean down = anyLocalConfigured && p == null && n == null && by == null;
                 final boolean was = lanDown;
                 lanDown = down;
-                panel.rebase(p); home.rebase(p); beyin.rebase(by);
+                panelHub.rebase(p); home.rebase(p); beyin.rebase(by);
                 runOnUiThread(() -> {
+                    boolean isFirst = firstProbe;
+                    firstProbe = false;
                     settings.refreshActive();
-                    if (down && hasRemote && (cur == 0 || cur == 2 || cur == 3)) select(4);
-                    else if (!down && was && (cur == 0 || news.isStarted())) news.reload();
+                    if (down && hasRemote && (isFirst || !was) && (cur == 0 || cur == 1 || cur == 2 || (cur == 4 && panelHub.isSunucu()))) {
+                        panelHub.showPortal(false);
+                        select(4);
+                    } else if (!down && was && (cur == 2 || news.isStarted())) {
+                        news.reload();
+                    }
                     if (down) root.postDelayed(this::reselect, 15000);
                 });
             } finally {
@@ -417,14 +384,16 @@ public class MainActivity extends Activity {
             : Th.barFlags());
     }
 
-    private WebPane[] webPanes() { return new WebPane[]{home, panel, portal, beyin}; }
+    private WebPane[] webPanes() {
+        return panelHub == null ? new WebPane[]{home, beyin} : new WebPane[]{home, beyin, panelHub.panel, panelHub.portal};
+    }
 
     @Override protected void onResume() {
         super.onResume();
         foreground = true;
         for (WebPane wp : webPanes()) if (wp != null) wp.onResumePane();
         Upd.clearNotifs(this);
-        if (cur == 1) notif.refresh(); else updateBadge();
+        if (cur == 3) notif.refresh(); else updateBadge();
     }
     @Override protected void onPause() {
         foreground = false;
@@ -450,10 +419,9 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed() {
         if (customView != null) { hideCustom(); return; }
         if (settings.getVisibility() == View.VISIBLE) { closeSettings(); return; }
-        if (isBeyinOpen()) { if (!beyin.back()) closeBeyin(); return; }
-        if (cur == 2 && home.back()) return;
-        if (cur == 3 && panel.back()) return;
-        if (cur == 4 && portal.back()) return;
+        if (cur == 0 && home.back()) return;
+        if (cur == 1 && beyin.back()) return;
+        if (cur == 4 && panelHub.back()) return;
         if (cur != 0) { select(0); return; }
         super.onBackPressed();
     }

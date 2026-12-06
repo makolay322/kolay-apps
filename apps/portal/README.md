@@ -15,21 +15,20 @@
   <a href="#-derleme-ve-test">Derleme</a>
 </p>
 
-> **Portal**, kişisel ev sunucusu araçlarını (yerel haber servisi, ntfy bildirim akışı, ev cihazları, yönetim paneli, uzak web portalı ve isteğe bağlı notlar/beyin katmanı) tek bir Android kabuğunda toplar.
+> **Portal**, kişisel ev sunucusu araçlarını (ev cihazları, ikinci beyin/notlar haritası, yerel haber servisi, ntfy bildirim akışı, yönetim paneli ve uzak web portalı) tek bir Android kabuğunda toplar.
 > Adresler ve anahtarlar **uygulamaya gömülmez**; telefondaki **Android Keystore (AES-256-GCM)** içinde saklanır. Açılışta ve arka planda GitHub Releases üzerinden **ECDSA P-256 imzalı** sürümlerle kendini günceller.
 
 <p align="center"><a href="https://github.com/makolay322/Kolay-Portal/releases/latest"><b>⬇ Portal.apk'yı indir</b></a></p>
 
 ## ✨ Sekmeler
 
-| Sekme / Katman | İşlev |
+| Sekme | İşlev |
 |---|---|
+| **Ev** *(varsayılan)* | Yapılandırılan panel adresinin `/ev?app=1` ev kontrol görünümü ve paralel bağlantı seçimi. |
+| **Beyin** | Doğrudan alt çubuktan erişilen kişisel bilgi tabanı / yıldız haritası (`/`). |
 | **Haber** | Kendi haber API'nizden (`/api/items`, Bearer token) sayfalama ve aşağı çekerek yenileme desteğiyle haber akışı. |
 | **Bildirim** | Sürekli ntfy JSON akış aboneliği (`ForegroundService`), SQLite geçmişi (1500 kayıt), öncelik vurgusu ve okunmamış rozeti. |
-| **Ev** | Yapılandırılan panel adresinin `/ev?app=1` ev kontrol görünümü ve paralel bağlantı seçimi. |
-| **Sunucu** | Yapılandırılan yerel/Tailscale sunucu adaylarını paralel deneyerek en hızlısını açan tam web paneli. |
-| **Portal** | Uzak HTTPS portal (ve isteğe bağlı ikinci Desk kısayolu) görünümü; dosya ve `blob:` indirmelerini destekler. |
-| **Açılış katmanı** | İsteğe bağlı olarak Ayarlar'dan tanımlanan kişisel bilgi tabanı / notlar adresi ilk açılışta üst katmanda açılır. |
+| **Panel** | Üst çubukta **Sunucu**, **Portal** ve isteğe bağlı **Desk** kısayollarıyla yerel yönetim paneli ve uzak HTTPS portalı tek sekmede; dosya ve `blob:` indirmelerini destekler. |
 
 ### Üç Tema
 Ayarlar'dan **Takımyıldız**, **Sıcak gece** ve **Kağıt atlas** temaları seçilebilir; seçilen tema `tema` çerezi olarak yapılandırılan WebView adreslerine de aktarılır.

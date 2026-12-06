@@ -93,9 +93,9 @@ final class SettingsView extends LinearLayout {
 
         sec(b, "Adresler");
         field(b, Store.PANEL_URLS, "Sunucu paneli adres(ler)i — virgülle", false, false);
-        field(b, Store.BEYIN_URLS, "Notlar / Beyin adres(ler)i (isteğe bağlı açılış katmanı)", false, false);
+        field(b, Store.BEYIN_URLS, "Notlar / Beyin adres(ler)i — virgülle (Beyin sekmesi)", false, false);
         field(b, Store.PORTAL_URL, "Portal — uzak erişim adresi (HTTPS)", false, false);
-        field(b, Store.DESK_URL, "Desk — ikinci Portal kısayolu (isteğe bağlı)", false, false);
+        field(b, Store.DESK_URL, "Desk — Panel sekmesinde Desk kısayolu (isteğe bağlı)", false, false);
 
         sec(b, "Tema");
         LinearLayout th = new LinearLayout(a);
@@ -313,7 +313,7 @@ final class SettingsView extends LinearLayout {
             + "\nHaber: " + show("news")
             + "\nSunucu paneli: " + show("panel")
             + "\nBeyin: " + beyinInfo
-            + (a.lanDown ? "\n⚠ Yerel sunuculara ulaşılamıyor: Portal sekmesi kullanılıyor" : ""));
+            + (a.lanDown ? "\n⚠ Yerel sunuculara ulaşılamıyor: Panel → Portal kullanılıyor" : ""));
         refreshVersion();
     }
 

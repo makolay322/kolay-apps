@@ -29,12 +29,14 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Sunucu veya uzak Portal WebView sekmesi (üstte ince çubuk: başlık veya kısayollar + yenile + beyin + ayarlar). */
+/** WebView sekmesi (Ev, Beyin veya Panel alt sekmeleri için; isteğe bağlı kendi başlığıyla). */
 @SuppressLint("SetJavaScriptEnabled")
 final class WebPane extends LinearLayout {
+    interface OnDeskSync { void onChanged(boolean isDesk); }
     final MainActivity a;
     final Dl dl;
     final boolean portal;
+    private final boolean hideHeader;
     private final String title;
     private final String path;
     private final String urlKey;
@@ -43,7 +45,7 @@ final class WebPane extends LinearLayout {
     WebView web;
     private final LinearLayout err;
     private final TextView errMsg;
-    private final ImageView beyinBtn;
+    private OnDeskSync onDeskSync;
     private String loadedBase = "";
     private String lastUrl = "";
     private boolean started;
@@ -52,60 +54,55 @@ final class WebPane extends LinearLayout {
     private boolean desk;
 
     WebPane(MainActivity a, Dl dl, boolean portal, String title, String path) {
-        this(a, dl, portal, title, path, Store.PANEL_URLS);
+        this(a, dl, portal, title, path, Store.PANEL_URLS, false);
     }
 
     WebPane(MainActivity a, Dl dl, boolean portal, String title, String path, String urlKey) {
+        this(a, dl, portal, title, path, urlKey, false);
+    }
+
+    WebPane(MainActivity a, Dl dl, boolean portal, String title, String path, String urlKey, boolean hideHeader) {
         super(a);
         this.a = a;
         this.dl = dl;
         this.portal = portal;
+        this.hideHeader = hideHeader;
         this.title = title;
         this.path = path;
         this.urlKey = urlKey;
         setOrientation(VERTICAL);
         setBackgroundColor(Th.bg);
 
-        ImageView rl = Ui.icon(a, R.drawable.ic_refresh, Th.ink2, 44);
-        rl.setContentDescription("Yenile");
-        ImageView gear = Ui.icon(a, R.drawable.ic_gear, Th.ink2, 44);
-        gear.setContentDescription("Ayarlar");
-        gear.setOnClickListener(v -> a.openSettings());
+        ImageView rl = null;
+        if (!hideHeader) {
+            rl = Ui.icon(a, R.drawable.ic_refresh, Th.ink2, 44);
+            rl.setContentDescription("Yenile");
+            ImageView gear = Ui.icon(a, R.drawable.ic_gear, Th.ink2, 44);
+            gear.setContentDescription("Ayarlar");
+            gear.setOnClickListener(v -> a.openSettings());
 
-        LinearLayout bar;
-        if (Store.BEYIN_URLS.equals(urlKey)) {
-            ImageView close = Ui.icon(a, R.drawable.ic_close, Th.ink2, 44);
-            close.setContentDescription("Kapat");
-            close.setOnClickListener(v -> a.closeBeyin());
-            beyinBtn = null;
-            bar = Ui.header(a, title, rl, gear, close);
-        } else {
-            beyinBtn = Ui.icon(a, R.drawable.ic_beyin, Th.accentInk, 44);
-            beyinBtn.setContentDescription("Beyin");
-            beyinBtn.setOnClickListener(v -> a.openBeyin());
-            bar = Ui.header(a, portal ? "Portal" : title, rl, beyinBtn, gear);
+            LinearLayout bar = Ui.header(a, portal ? "Portal" : title, rl, gear);
+            if (portal) {
+                portalTitle = (TextView) bar.getChildAt(0);
+                chips = new LinearLayout(a);
+                chips.setOrientation(HORIZONTAL);
+                chips.setGravity(Gravity.CENTER_VERTICAL);
+                chipPortal = Ui.chip(a, "Portal", true);
+                chipDesk = Ui.chip(a, "Desk", false);
+                chips.addView(chipPortal);
+                chips.addView(new View(a), new LayoutParams(Ui.dp(8), 1));
+                chips.addView(chipDesk);
+                bar.addView(chips, 1, new LayoutParams(0, -2, 1));
+                chipPortal.setOnClickListener(v -> go(false));
+                chipDesk.setOnClickListener(v -> go(true));
+                refreshChips();
+            }
+            addView(bar);
         }
-
-        if (portal) {
-            portalTitle = (TextView) bar.getChildAt(0);
-            chips = new LinearLayout(a);
-            chips.setOrientation(HORIZONTAL);
-            chips.setGravity(Gravity.CENTER_VERTICAL);
-            chipPortal = Ui.chip(a, "Portal", true);
-            chipDesk = Ui.chip(a, "Desk", false);
-            chips.addView(chipPortal);
-            chips.addView(new View(a), new LayoutParams(Ui.dp(8), 1));
-            chips.addView(chipDesk);
-            bar.addView(chips, 1, new LayoutParams(0, -2, 1));
-            chipPortal.setOnClickListener(v -> go(false));
-            chipDesk.setOnClickListener(v -> go(true));
-            refreshChips();
-        }
-        addView(bar);
 
         body = new FrameLayout(a);
         web = createWeb();
-        rl.setOnClickListener(v -> { if (!started) start(); else web.reload(); });
+        if (rl != null) rl.setOnClickListener(v -> reloadCurrent());
         body.addView(web, new FrameLayout.LayoutParams(-1, -1));
 
         prog = new ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal);
@@ -166,12 +163,15 @@ final class WebPane extends LinearLayout {
         return w;
     }
 
-    void refreshBeyin(boolean show) {
-        if (beyinBtn != null) beyinBtn.setVisibility(show ? VISIBLE : GONE);
-    }
+    void setOnDeskSync(OnDeskSync cb) { onDeskSync = cb; }
+    boolean isStarted() { return started; }
+    boolean isDesk() { return desk; }
+    void resetStarted() { started = false; }
+    void reloadCurrent() { err.setVisibility(GONE); if (!started) start(); else web.reload(); }
+    void openPortal(boolean toDesk) { go(toDesk); }
 
     void refreshChips() {
-        if (!portal) return;
+        if (!portal || hideHeader || portalTitle == null || chips == null) return;
         boolean hasDesk = !Net.norm(Store.get(a, Store.DESK_URL)).isEmpty();
         portalTitle.setVisibility(hasDesk ? GONE : VISIBLE);
         chips.setVisibility(hasDesk ? VISIBLE : GONE);
@@ -180,6 +180,7 @@ final class WebPane extends LinearLayout {
 
     private void updateChipStyle(boolean toDesk) {
         desk = toDesk;
+        if (onDeskSync != null) onDeskSync.onChanged(desk);
         if (chipPortal == null || chipDesk == null) return;
         Ui.styleChip(chipPortal, !desk);
         Ui.styleChip(chipDesk, desk);
@@ -253,7 +254,7 @@ final class WebPane extends LinearLayout {
         if (Store.BEYIN_URLS.equals(urlKey)) {
             return "Notlar / Beyin sunucusuna şu an ulaşılamıyor\n\nAğ gelince veya yenileyince otomatik yeniden denenir.\n\n" + String.join("\n", urls);
         }
-        return "Sunucuya şu an ulaşılamıyor\n\nUzak erişim için Portal sekmesini kullanabilirsiniz; ağ gelince otomatik yeniden denenir.\n\n" + String.join("\n", urls);
+        return "Sunucuya şu an ulaşılamıyor\n\nUzak erişim için Panel → Portal sekmesini kullanabilirsiniz; ağ gelince otomatik yeniden denenir.\n\n" + String.join("\n", urls);
     }
 
     void start() {

@@ -28,7 +28,6 @@ final class NotifView extends LinearLayout {
     private final ListView list;
     private final TextView empty, unreadTv, readAll;
     private final LinearLayout subBar;
-    private final ImageView beyinBtn;
     private final Adapter ad = new Adapter();
     private final ExecutorService dbExec = Executors.newSingleThreadExecutor();
     private List<NtfyDb.Row> rows = new ArrayList<>();
@@ -37,13 +36,10 @@ final class NotifView extends LinearLayout {
 
     NotifView(MainActivity a) {
         super(a); this.a = a; setOrientation(VERTICAL); setBackgroundColor(Th.bg);
-        beyinBtn = Ui.icon(a, R.drawable.ic_beyin, Th.accentInk, 44);
-        beyinBtn.setContentDescription("Beyin");
-        beyinBtn.setOnClickListener(v -> a.openBeyin());
         ImageView gear = Ui.icon(a, R.drawable.ic_gear, Th.ink2, 44);
         gear.setContentDescription("Ayarlar");
         gear.setOnClickListener(v -> a.openSettings());
-        addView(Ui.header(a, "Bildirim", beyinBtn, gear));
+        addView(Ui.header(a, "Bildirim", gear));
 
         subBar = new LinearLayout(a);
         subBar.setOrientation(HORIZONTAL);
@@ -70,7 +66,6 @@ final class NotifView extends LinearLayout {
         addView(fl, new LayoutParams(-1, 0, 1));
     }
 
-    void refreshBeyin(boolean show) { beyinBtn.setVisibility(show ? VISIBLE : GONE); }
     Runnable getOnNew() { return onNew; }
     void onShown() { Bus.add(onNew); refresh(); }
     void onHidden() { Bus.remove(onNew); }

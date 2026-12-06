@@ -22,7 +22,6 @@ final class NewsView extends LinearLayout {
     private final ScrollView sv;
     private final LinearLayout list, emptyBox;
     private final TextView status, emptyMsg;
-    private final ImageView beyinBtn;
     private long nextBefore = -1;
     private boolean loading, end, started;
     private float pullY0 = -1; private boolean pullArmed;
@@ -34,13 +33,10 @@ final class NewsView extends LinearLayout {
         ImageView rl = Ui.icon(a, R.drawable.ic_refresh, Th.ink2, 44);
         rl.setContentDescription("Yenile");
         rl.setOnClickListener(v -> { note("Yenileniyor…"); reload(); });
-        beyinBtn = Ui.icon(a, R.drawable.ic_beyin, Th.accentInk, 44);
-        beyinBtn.setContentDescription("Beyin");
-        beyinBtn.setOnClickListener(v -> a.openBeyin());
         ImageView gear = Ui.icon(a, R.drawable.ic_gear, Th.ink2, 44);
         gear.setContentDescription("Ayarlar");
         gear.setOnClickListener(v -> a.openSettings());
-        addView(Ui.header(a, "Haber", rl, beyinBtn, gear));
+        addView(Ui.header(a, "Haber", rl, gear));
 
         status = Ui.tv(a, "", 13, Th.ink3, false);
         status.setPadding(Ui.dp(16), Ui.dp(6), Ui.dp(16), Ui.dp(6)); status.setVisibility(GONE);
@@ -95,7 +91,6 @@ final class NewsView extends LinearLayout {
         });
     }
 
-    void refreshBeyin(boolean show) { beyinBtn.setVisibility(show ? VISIBLE : GONE); }
     boolean isStarted() { return started; }
 
     /** Sekme ilk gösterildiğinde. */
