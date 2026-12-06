@@ -1,4 +1,6 @@
+import java.io.File
 import java.util.Properties
+import org.gradle.api.GradleException
 
 plugins {
     id("com.android.application")
@@ -16,6 +18,10 @@ val versionProps = Properties().apply {
 
 val releaseKeystorePath = System.getenv("KEYSTORE_PATH")
 val releaseKeystorePass = System.getenv("KEYSTORE_PASSWORD")
+    ?: System.getenv("KEYSTORE_PASS_FILE")?.let { p ->
+        val f = file(p)
+        if (f.exists()) f.readText().trim() else null
+    }
 val releaseKeyAlias = System.getenv("KEY_ALIAS")
 
 android {
@@ -33,13 +39,13 @@ android {
     }
 
     signingConfigs {
-        if (!releaseKeystorePath.isNullOrBlank() &&
-            !releaseKeystorePass.isNullOrBlank() &&
-            !releaseKeyAlias.isNullOrBlank() &&
-            file(releaseKeystorePath).exists()
-        ) {
+        if (!releaseKeystorePath.isNullOrBlank()) {
+            val ksFile = file(releaseKeystorePath)
+            if (!ksFile.exists() || releaseKeystorePass.isNullOrBlank() || releaseKeyAlias.isNullOrBlank()) {
+                throw GradleException("KEYSTORE_PATH is set but keystore file, password, or KEY_ALIAS is missing/unreadable")
+            }
             create("releaseCustom") {
-                storeFile = file(releaseKeystorePath)
+                storeFile = ksFile
                 storePassword = releaseKeystorePass
                 keyAlias = releaseKeyAlias
                 keyPassword = System.getenv("KEY_PASSWORD") ?: releaseKeystorePass

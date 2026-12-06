@@ -1,6 +1,8 @@
 package app.kolay.fit.ui.screens
 
 import android.Manifest
+import android.app.Activity
+import android.content.ContextWrapper
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -26,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -73,6 +76,7 @@ import app.kolay.fit.ui.i18n.LocalStrings
 import app.kolay.fit.ui.i18n.label
 import app.kolay.fit.ui.theme.LocalFitColors
 import app.kolay.fit.ui.theme.tabular
+import app.kolay.fit.update.AppUpdater
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -94,6 +98,8 @@ fun ProgressProfileScreen(
     var badgeFilter by remember { mutableIntStateOf(0) } // 0 = all, 1 = unlocked, 2 = locked
     var showProfileEditor by remember { mutableStateOf(false) }
     var notifFeedback by remember { mutableStateOf<String?>(null) }
+    var updateFeedback by remember { mutableStateOf<String?>(null) }
+    var checkingUpdates by remember { mutableStateOf(false) }
 
     val permLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -312,6 +318,44 @@ fun ProgressProfileScreen(
             }
         }
 
+        // App Updates (GitHub Releases)
+        item {
+            val installedVer = remember { AppUpdater.installedVersionName(context) }
+            val installedVc = remember { AppUpdater.installedVersionCode(context) }
+            FitCard {
+                Text(s.updatesSection, style = MaterialTheme.typography.titleMedium, color = colors.ink)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "${s.installedVersionLabel}: v$installedVer ($installedVc)",
+                    style = MaterialTheme.typography.bodyMedium.tabular(),
+                    color = colors.ink2
+                )
+                Spacer(Modifier.height(10.dp))
+                OutlinedButton(
+                    onClick = {
+                        val act = tailActivity(context) ?: return@OutlinedButton
+                        checkingUpdates = true
+                        updateFeedback = s.checkingUpdates
+                        AppUpdater.check(act, force = true) { msg ->
+                            checkingUpdates = false
+                            if (msg.isNotBlank()) updateFeedback = msg
+                        }
+                    },
+                    enabled = !checkingUpdates,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(colors.buttonRadius)
+                ) {
+                    Icon(Icons.Rounded.SystemUpdateAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (checkingUpdates) s.checkingUpdates else s.checkUpdatesBtn)
+                }
+                updateFeedback?.let { msg ->
+                    Spacer(Modifier.height(6.dp))
+                    Text(msg, style = MaterialTheme.typography.bodySmall, color = colors.info)
+                }
+            }
+        }
+
         // Achievements Header & Filter
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -522,4 +566,10 @@ private fun StatCell(value: String, label: String) {
         Text(value, style = MaterialTheme.typography.titleMedium.tabular(), color = colors.ink, fontWeight = FontWeight.Bold)
         Text(label, style = MaterialTheme.typography.bodySmall, color = colors.ink2)
     }
+}
+
+private tailrec fun tailActivity(context: android.content.Context): Activity? = when (context) {
+    is Activity -> context
+    is ContextWrapper -> tailActivity(context.baseContext)
+    else -> null
 }
