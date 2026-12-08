@@ -35,7 +35,7 @@ Ayarlar'dan **Takımyıldız**, **Sıcak gece** ve **Kağıt atlas** temaları s
 
 ## 📲 Kurulum
 
-1. [Releases](https://github.com/makolay322/Kolay-Portal/releases/latest) sayfasından **`Portal.apk`** dosyasını indirip kurun.
+1. [Releases](https://github.com/makolay322/Kolay-Portal/releases/latest) sayfasından **`Portal.apk`** dosyasını indirip kurun. Uygulama kendi barındırdığınız panel (`/ev`, `/bildirimler`) ve/veya `ntfy` sunucunuzla çalışır.
 2. İlk açılışta **Ayarlar** ekranı açılır; kendi sunucu adreslerinizi, ntfy konularınızı ve varsa token/parolalarınızı girip **Kaydet**'e dokunun:
    - Birden çok aday adres (ör. yerel IP, Tailscale IP, HTTPS) virgülle yazılabilir; uygulama açılışta ve ağ değişince en hızlı erişileni otomatik seçer.
 3. Yeni sürümler açılışta (5 dk aralıkla) ve arka planda (6 saatte bir) GitHub Releases üzerinden denetlenir, imzası doğrulanır ve `PackageInstaller` ile kurulur.
@@ -46,7 +46,7 @@ Ayarlar'dan **Takımyıldız**, **Sıcak gece** ve **Kağıt atlas** temaları s
 ## ⚙️ Nasıl çalışır
 
 ```
- main'e push ──► GitHub Actions (release.yml) ──► Release vX: Portal.apk + manifest.json
+ main'e push (kod) ──► GitHub Actions (release.yml) ──► Release vX: Portal.apk + manifest.json
                  testler · derle · imzala ·                  │  (SHA-256 + ECDSA P-256)
                  ECDSA güncelleme imzası                     ▼
  Telefon: açılış / 6 sa iş ──► manifest.json denetle ──► indir & doğrula ──► PackageInstaller ile kur
@@ -57,6 +57,7 @@ Ayarlar'dan **Takımyıldız**, **Sıcak gece** ve **Kağıt atlas** temaları s
 - **Sıfır gömülü yapılandırma:** Sunucu URL'leri, ntfy konuları, cookie alanları ve dahili WebView host izinleri tamamen Ayarlar'dan girilen adreslerden dinamik türetilir.
 - **Donanım destekli saklama:** Hassas alanlar `AndroidKeyStore` (`AES/GCM/NoPadding`, 256-bit) ile şifrelenir; `allowBackup="false"` etkindir.
 - **Doğrulanmış güncelleme:** Güncellemeler yalnızca `github.com` / `githubusercontent.com` HTTPS üzerinden indirilir; SHA-256, ECDSA P-256 imza, paket adı, sürüm ve APK sertifikası doğrulanmadan kurulmaz.
+- **İzinler ve yerel ağ HTTP:** Uygulama `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE` / `FOREGROUND_SERVICE_SPECIAL_USE`, `RECEIVE_BOOT_COMPLETED`, `REQUEST_INSTALL_PACKAGES` (ve Android 9 ve altında `WRITE_EXTERNAL_STORAGE`) izinlerini kullanır; `usesCleartextTraffic="true"` yalnızca yerel LAN/Tailscale HTTP adreslerine erişim için açıktır.
 
 ## 🛠 Derleme ve test
 
@@ -73,6 +74,10 @@ APK derlemek için `ANDROID_HOME` (Android SDK `platforms/android-34` ve `build-
 ```
 
 İmzalı çıkış için `KEYSTORE_PATH`, `KEYSTORE_PASS_FILE` ve `KEY_ALIAS` tanımlanabilir.
+
+## 📄 Lisans
+
+[MIT](LICENSE)
 
 ---
 
