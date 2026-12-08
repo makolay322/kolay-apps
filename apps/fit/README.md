@@ -4,50 +4,50 @@
 
 # Kolay Fit
 
-Kişiselleştirilmiş antrenman programları, zahmetsiz kalori/protein takibi ve Duolingo tarzı seri motivasyonu sunan, tamamen çevrimdışı çalışan modern Android fitness uygulaması (**TR / EN**).
+A modern, fully offline Android fitness app offering personalized workout programs, effortless calorie/protein tracking, and Duolingo-style streak motivation (**TR / EN**).
 
 ---
 
-## İndirme & Otomatik Güncelleme / Download & Self-Update
+## Download & Self-Update
 
-- En güncel imzalı APK'yı **[GitHub Releases](https://github.com/makolay322/Kolay-Fit/releases/latest)** sayfasından (`Kolay-Fit.apk`, telefon başlatıcı adı: **Fit**) indirebilirsiniz.
-- Uygulama, açılışta ve **Gelişim → Uygulama Güncellemesi → Güncellemeleri Denetle** düğmesinden `manifest.json` kontrolü yapar; indirdiği APK'nın **SHA-256** özetini, **ECDSA P-256** imzasını ve imza sertifikasını doğruladıktan sonra yerinde kurulum sunar.
-
----
-
-## Özellikler / Features
-
-- **Kişiye Özel Başlangıç Kurulumu (Onboarding):** Yaş, cinsiyet, kilo, boy, aktivite düzeyi, hedef, sahip olunan ekipmanlar, odak bölgeleri (üst vücut, alt vücut, kardiyo, core, tüm vücut, mobilite), haftalık gün ve seans/program süresi seçimi.
-- **77 Hareket & 6 Hazır Program Şablonu:** Ekipmana göre filtrelenen (ekipmansız, dambıl, direnç bandı, barfiks barı, kettlebell, halter/salon), her hareket için form ipuçları ve ekipmansız alternatif sunan kütüphane. 4 / 8 / 12 haftalık veya sürekli adaptif planlar.
-- **Sakatlık Hariç Tutma & Tek-Taraflı Simetri:** 6 hassas bölge (`Diz`, `Bel`, `Omuz`, `El Bileği`, `Boyun`, `Ayak Bileği`) filtresi, antrenman içinde tek dokunuşla **"Yapamıyorum · Değiştir"** güvenli alternatif atama, tek-taraflı (Sağ/Sol) hareket akışı ve **10 / 20 / 30 dk** hızlı kardiyo/HIIT başlatıcı.
-- **Kademeli Zorluk Artışı (Progressive Overload):** Antrenman sonrası RPE zorluk geri bildirimine göre otomatik set, tekrar, süre, ağırlık veya daha zor hareket varyasyonu önerileri (tek dokunuşla onayla +25 XP veya yorucu seanslarda deload).
-- **Esnek Kalori, Protein & Kilo Takibi:** Karmaşık yemek veritabanları olmadan hızlı protein çipleri (`+5g`..`+30g`) ve özel kalori/protein girişi, Mifflin-St Jeor bazal/günlük enerji hedefi, `7 Gün / 30 Gün / Tümü` istatistikleri, 35 günlük aktivite ısı haritası ve kilo grafiği.
-- **Oyunlaştırma & Teşvik:** Günlük seri (streak) ateşi, XP ile satın alınabilen ve 7 günde bir kazanılan **Seri Dondurma (Streak Freeze)**, 3 günlük görev + bonus sandığı, 18 stroke'suz modern rozet/başarım, kutlama animasyonları ve yerel WorkManager hatırlatma bildirimleri.
-- **3 Değiştirilebilir Tema:** **Takımyıldız** (varsayılan koyu), **Sıcak gece** ve **Kağıt atlas** (açık).
+- Download the latest signed APK (`Kolay-Fit.apk`, phone launcher name: **Fit**) from **[GitHub Releases](https://github.com/makolay322/Kolay-Fit/releases/latest)**.
+- The app checks `manifest.json` on launch and via **Progress → App Update → Check for Updates**; it verifies the downloaded APK's **SHA-256** digest, **ECDSA P-256** signature, and signing certificate before offering an in-place install.
 
 ---
 
-## Teknik Yapı / Tech Stack
+## Features
 
-- **Dil & UI:** Kotlin 2.0, Jetpack Compose (Material 3), Custom Canvas visuals
-- **Veri & Kalıcılık:** %100 cihaz içi atomik JSON (`kotlinx.serialization`), `minSdk 26`, `targetSdk 34`
-- **Bildirimler:** Android `WorkManager` günlük antrenman ve akşam seri kurtarma bildirimleri
-- **Güncelleme:** GitHub Releases `manifest.json` + ECDSA P-256 doğrulamalı `PackageInstaller`
+- **Personalized Onboarding:** Choose age, sex, weight, height, activity level, goal, available equipment, focus areas (upper body, lower body, cardio, core, full body, mobility), weekly days, and session/program duration.
+- **77 Exercises & 6 Ready Program Templates:** Exercise library filtered by equipment (bodyweight, dumbbells, resistance bands, pull-up bar, kettlebell, barbell/gym), with form cues and bodyweight alternatives for every exercise. 4 / 8 / 12-week or continuous adaptive plans.
+- **Injury Exclusions & Unilateral Symmetry:** Filter for 6 sensitive areas (`Knee`, `Lower Back`, `Shoulder`, `Wrist`, `Neck`, `Ankle`), one-tap **"Can't do · Swap"** safe alternative assignment mid-workout, unilateral (Left/Right) exercise flow, and **10 / 20 / 30 min** quick cardio/HIIT launcher.
+- **Progressive Overload:** Automatic set, rep, duration, weight, or harder exercise variation recommendations based on post-workout RPE difficulty feedback (one-tap approve for +25 XP, or deload on tiring sessions).
+- **Flexible Calorie, Protein & Weight Tracking:** Quick protein chips (`+5g`..`+30g`) and custom calorie/protein entry without complex food databases, Mifflin-St Jeor BMR/TDEE targets, `7 Days / 30 Days / All` stats, a 35-day activity heatmap, and a weight chart.
+- **Gamification & Motivation:** Daily streak flame, **Streak Freeze** purchasable with XP and earned every 7 days, 3 daily quests + bonus chest, 18 stroke-free modern badges/achievements, celebration animations, and local WorkManager reminder notifications.
+- **3 Switchable Themes:** **Takımyıldız** (Constellation, default dark), **Sıcak gece** (Warm Night), and **Kağıt atlas** (Paper Atlas, light).
 
 ---
 
-## Yerel Derleme / Build
+## Tech Stack
 
-JDK 17 ve Android SDK (`compileSdk 34`) gerekir:
+- **Language & UI:** Kotlin 2.0, Jetpack Compose (Material 3), Custom Canvas visuals
+- **Data & Persistence:** 100% on-device atomic JSON (`kotlinx.serialization`), `minSdk 26`, `targetSdk 34`
+- **Notifications:** Android `WorkManager` daily workout and evening streak-saver notifications
+- **Updater:** GitHub Releases `manifest.json` + ECDSA P-256 verified `PackageInstaller`
+
+---
+
+## Local Build
+
+Requires JDK 17 and Android SDK (`compileSdk 34`):
 
 ```bash
 ./gradlew :app:testDebugUnitTest :app:assembleRelease
 ```
 
-İmzalı release APK üretmek için `KEYSTORE_PATH`, `KEYSTORE_PASS_FILE` ve `KEY_ALIAS` ortam değişkenleri tanımlanabilir (veya `./build.sh` kullanılabilir; tanımlanmazsa debug imzalı çıkış üretilir).
+To produce a signed release APK, set `KEYSTORE_PATH`, `KEYSTORE_PASS_FILE`, and `KEY_ALIAS` (or use `./build.sh`; otherwise a debug-signed output is produced).
 
 ---
 
-## Lisans / License
+## License
 
-Kaynak kod [MIT](LICENSE) ile lisanslanmıştır. Uygulama içine gömülü yazı tipleri (`Sora`, `Lora`, `Plus Jakarta Sans`) **SIL Open Font License 1.1** koşullarına tabidir.
+The source code is licensed under [MIT](LICENSE). Embedded fonts (`Sora`, `Lora`, `Plus Jakarta Sans`) are subject to the **SIL Open Font License 1.1**.
