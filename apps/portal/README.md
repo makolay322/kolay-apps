@@ -1,84 +1,84 @@
 <p align="center"><img src="docs/assets/banner.svg" alt="Kolay Portal" width="100%"></p>
 
 <p align="center">
-  <a href="https://github.com/makolay322/Kolay-Portal/releases/latest"><img alt="Son sürüm" src="https://img.shields.io/github/v/release/makolay322/Kolay-Portal?label=son%20s%C3%BCr%C3%BCm&color=D97757"></a>
+  <a href="https://github.com/makolay322/Kolay-Portal/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/makolay322/Kolay-Portal?label=latest%20release&color=D97757"></a>
   <img alt="Android 7+" src="https://img.shields.io/badge/Android-7%2B-3DDC84?logo=android&logoColor=white">
-  <img alt="Bağımlılıksız" src="https://img.shields.io/badge/ba%C4%9F%C4%B1ml%C4%B1l%C4%B1k-yok-B6A4FF">
-  <img alt="Güncelleme imzalı" src="https://img.shields.io/badge/g%C3%BCncelleme-ECDSA%20imzal%C4%B1-4C6FD9">
+  <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-none-B6A4FF">
+  <img alt="ECDSA signed updates" src="https://img.shields.io/badge/updates-ECDSA%20signed-4C6FD9">
 </p>
 
 <p align="center">
-  <a href="#-mimari-ve-%C3%B6zellikler">Özellikler</a> ·
-  <a href="#-kurulum">Kurulum</a> ·
-  <a href="#%EF%B8%8F-nasıl-çalışır">Nasıl çalışır</a> ·
-  <a href="#-güvenlik">Güvenlik</a> ·
-  <a href="#-derleme-ve-test">Derleme</a>
+  <a href="#-architecture-and-features">Features</a> ·
+  <a href="#-installation">Install</a> ·
+  <a href="#%EF%B8%8F-how-it-works">How it works</a> ·
+  <a href="#-security">Security</a> ·
+  <a href="#-build-and-test">Build</a>
 </p>
 
-> **Portal**, tam ekran ince bir Android WebWrapper ile ev sunucunuzdaki tüm web arayüzünü (**Ev**, **Beyin**, **Haber**, **Medya**, **Sistem**) tek bir kabukta açar; arka planda çalışan `NtfyService` ile anlık push bildirimleri alır ve ev dışındayken yedek uzak portala geçer.
-> Adresler ve kimlik bilgileri **uygulamaya gömülmez**; telefondaki **Android Keystore (AES-256-GCM)** içinde saklanır. Açılışta ve arka planda GitHub Releases üzerinden **ECDSA P-256 imzalı** sürümlerle kendini günceller.
+> **Portal** is a slim, fullscreen Android WebWrapper that opens your entire home server web interface (**"Ev"** (Home), **"Beyin"** (Brain), **"Haber"** (News), **"Medya"** (Media), **"Sistem"** (System)) in a single shell, receives instant push notifications via a background `NtfyService`, and switches to a fallback remote portal when away from home.
+> Addresses and credentials are **not embedded in the app**; they are stored on-device in **Android Keystore (AES-256-GCM)**. It self-updates at launch and in the background via **ECDSA P-256 signed** releases on GitHub Releases.
 
-<p align="center"><a href="https://github.com/makolay322/Kolay-Portal/releases/latest"><b>⬇ Portal.apk'yı indir</b></a></p>
+<p align="center"><a href="https://github.com/makolay322/Kolay-Portal/releases/latest"><b>⬇ Download Portal.apk</b></a></p>
 
-## ✨ Mimari ve Özellikler
+## ✨ Architecture and Features
 
-| Bileşen | İşlev |
+| Component | Function |
 |---|---|
-| **0-Bar WebWrapper** | Mükerrer yerel sekme çubukları yok; açılışta doğrudan `/ev` yüklenir ve Panel'in tek 5'li gezinti çubuğu (**Ev**, **Beyin**, **Haber**, **Medya**, **Sistem**) tam ekran görünür. |
-| **Ayarlar Köprüsü** | Panel üst çubuğundaki Ayarlar simgesinden (`PortalDl.openSettings()`) yerel ayar katmanı ve **Ev / Beyin / Haber / Portal / Desk** hızlı geçiş çipleri açılır; uzak modda sağ altta küçük bir ayar düğmesi görünür. |
-| **Arka Plan Bildirimleri (`NtfyService`)** | Sürekli ntfy JSON akış aboneliği (`ForegroundService`) ve tekilleştirme geçmişi (`SQLite`); bildirime dokunulunca doğrudan Panel `/bildirimler` sayfası açılır. |
-| **Otomatik Seçim ve Uzak Yedek** | Açılışta LAN/Tailscale adaylarını paralel deneyerek en hızlı Panel'i seçer; erişilemezse yapılandırılan **Portal / Desk** adresine düşer. |
-| **WebView Yardımcıları** | Dosya seçici, `blob:`/`DownloadManager` indirmeleri, tam ekran video desteği ve 3 tema (`tema` çerezi). |
+| **0-Bar WebWrapper** | No duplicate native tab bars; `/ev` loads directly on launch and the Panel's single 5-item navigation bar (**"Ev"** (Home), **"Beyin"** (Brain), **"Haber"** (News), **"Medya"** (Media), **"Sistem"** (System)) is shown fullscreen. |
+| **Settings Bridge** | The Settings icon in the Panel top bar (`PortalDl.openSettings()`) opens the native settings overlay and quick-switch chips for **Ev / Beyin / Haber / Portal / Desk**; in remote mode, a small settings button appears at the bottom right. |
+| **Background Notifications (`NtfyService`)** | Persistent ntfy JSON stream subscription (`ForegroundService`) with deduplication history (`SQLite`); tapping a notification opens the Panel `/bildirimler` page directly. |
+| **Auto Selection and Remote Fallback** | Tests LAN/Tailscale candidates in parallel on launch to pick the fastest Panel; if unreachable, falls back to the configured **Portal / Desk** address. |
+| **WebView Helpers** | File picker, `blob:`/`DownloadManager` downloads, fullscreen video support, and 3 themes (`tema` cookie). |
 
-### Üç Tema
-Ayarlar'dan **Takımyıldız**, **Sıcak gece** ve **Kağıt atlas** temaları seçilebilir; seçilen tema `tema` çerezi olarak yapılandırılan WebView adreslerine de aktarılır.
+### Three Themes
+In Settings, you can choose between **Takımyıldız** (Constellation), **Sıcak gece** (Warm Night), and **Kağıt atlas** (Paper Atlas); the selected theme is also forwarded to configured WebView addresses via the `tema` cookie.
 
-## 📲 Kurulum
+## 📲 Installation
 
-1. [Releases](https://github.com/makolay322/Kolay-Portal/releases/latest) sayfasından **`Portal.apk`** dosyasını indirip kurun. Uygulama kendi barındırdığınız panel (`/ev`, `/bildirimler`) ve/veya `ntfy` sunucunuzla çalışır.
-2. İlk açılışta **Ayarlar** ekranı açılır; kendi sunucu adreslerinizi, ntfy konularınızı ve varsa token/parolalarınızı girip **Kaydet**'e dokunun:
-   - Birden çok aday adres (ör. yerel IP, Tailscale IP, HTTPS) virgülle yazılabilir; uygulama açılışta ve ağ değişince en hızlı erişileni otomatik seçer.
-3. Yeni sürümler açılışta (5 dk aralıkla) ve arka planda (6 saatte bir) GitHub Releases üzerinden denetlenir, imzası doğrulanır ve `PackageInstaller` ile kurulur.
+1. Download and install **`Portal.apk`** from [Releases](https://github.com/makolay322/Kolay-Portal/releases/latest). The app works with your self-hosted panel (`/ev`, `/bildirimler`) and/or `ntfy` server.
+2. On first launch, the **Settings** screen opens; enter your own server addresses, ntfy topics, and any tokens/passwords, then tap **"Kaydet"** (Save):
+   - Multiple candidate addresses (e.g., local IP, Tailscale IP, HTTPS) can be comma-separated; the app automatically selects the fastest reachable one at launch and on network changes.
+3. New releases are checked on GitHub Releases at launch (every 5 min) and in the background (every 6 hours), verified cryptographically, and installed via `PackageInstaller`.
 
 > [!TIP]
-> Tüm adresler, kullanıcı adları, parolalar ve token'lar yalnızca telefonunuzda Android Keystore AES-256-GCM ile şifreli tutulur. Bu depoda **hiçbir sunucu adresi, IP veya gizli bilgi yoktur**.
+> All addresses, usernames, passwords, and tokens are stored encrypted solely on your phone using Android Keystore AES-256-GCM. This repository contains **no server addresses, IPs, or secrets**.
 
-## ⚙️ Nasıl çalışır
+## ⚙️ How it works
 
 ```
- main'e push (kod) ──► GitHub Actions (release.yml) ──► Release vX: Portal.apk + manifest.json
-                 testler · derle · imzala ·                  │  (SHA-256 + ECDSA P-256)
-                 ECDSA güncelleme imzası                     ▼
- Telefon: açılış / 6 sa iş ──► manifest.json denetle ──► indir & doğrula ──► PackageInstaller ile kur
+ push to main (code) ──► GitHub Actions (release.yml) ──► Release vX: Portal.apk + manifest.json
+                 tests · build · sign ·                       │  (SHA-256 + ECDSA P-256)
+                 ECDSA update signature                       ▼
+ Phone: launch / 6h job ──► check manifest.json ──► download & verify ──► install via PackageInstaller
 ```
 
-## 🔒 Güvenlik
+## 🔒 Security
 
-- **Sıfır gömülü yapılandırma:** Sunucu URL'leri, ntfy konuları, cookie alanları ve dahili WebView host izinleri tamamen Ayarlar'dan girilen adreslerden dinamik türetilir.
-- **Donanım destekli saklama:** Hassas alanlar `AndroidKeyStore` (`AES/GCM/NoPadding`, 256-bit) ile şifrelenir; `allowBackup="false"` etkindir.
-- **Doğrulanmış güncelleme:** Güncellemeler yalnızca `github.com` / `githubusercontent.com` HTTPS üzerinden indirilir; SHA-256, ECDSA P-256 imza, paket adı, sürüm ve APK sertifikası doğrulanmadan kurulmaz.
-- **İzinler ve yerel ağ HTTP:** Uygulama `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE` / `FOREGROUND_SERVICE_SPECIAL_USE`, `RECEIVE_BOOT_COMPLETED`, `REQUEST_INSTALL_PACKAGES` (ve Android 9 ve altında `WRITE_EXTERNAL_STORAGE`) izinlerini kullanır; `usesCleartextTraffic="true"` yalnızca yerel LAN/Tailscale HTTP adreslerine erişim için açıktır.
+- **Zero embedded configuration:** Server URLs, ntfy topics, cookie domains, and internal WebView host allowlists are derived dynamically from the addresses entered in Settings.
+- **Hardware-backed storage:** Sensitive fields are encrypted with `AndroidKeyStore` (`AES/GCM/NoPadding`, 256-bit); `allowBackup="false"` is enabled.
+- **Verified updates:** Updates are downloaded only over HTTPS from `github.com` / `githubusercontent.com`; nothing is installed without verifying SHA-256, ECDSA P-256 signature, package name, version, and APK certificate.
+- **Permissions and local network HTTP:** The app uses `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE` / `FOREGROUND_SERVICE_SPECIAL_USE`, `RECEIVE_BOOT_COMPLETED`, `REQUEST_INSTALL_PACKAGES` (and `WRITE_EXTERNAL_STORAGE` on Android 9 and below); `usesCleartextTraffic="true"` is enabled solely to reach local LAN/Tailscale HTTP addresses.
 
-## 🛠 Derleme ve test
+## 🛠 Build and test
 
-Saf-Java birim testlerini çalıştırmak için (Android SDK gerekmez):
+To run pure-Java unit tests (no Android SDK required):
 
 ```bash
 ./tests/run.sh
 ```
 
-APK derlemek için `ANDROID_HOME` (Android SDK `platforms/android-34` ve `build-tools/34.0.0`) ve JDK 17 gerekir:
+To build the APK, `ANDROID_HOME` (Android SDK `platforms/android-34` and `build-tools/34.0.0`) and JDK 17 are required:
 
 ```bash
 ./build.sh
 ```
 
-İmzalı çıkış için `KEYSTORE_PATH`, `KEYSTORE_PASS_FILE` ve `KEY_ALIAS` tanımlanabilir.
+For signed output, `KEYSTORE_PATH`, `KEYSTORE_PASS_FILE`, and `KEY_ALIAS` can be set.
 
-## 📄 Lisans
+## 📄 License
 
 [MIT](LICENSE)
 
 ---
 
-<p align="center"><img src="docs/assets/logo.svg" alt="Kolay Portal" width="84"><br><sub>Portal · MIT Lisansı · <a href="LICENSE">LICENSE</a></sub></p>
+<p align="center"><img src="docs/assets/logo.svg" alt="Kolay Portal" width="84"><br><sub>Portal · MIT License · <a href="LICENSE">LICENSE</a></sub></p>
