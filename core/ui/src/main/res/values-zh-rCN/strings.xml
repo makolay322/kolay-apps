@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_settings_title">设置</string>
+    <string name="core_settings_appearance">外观</string>
+    <string name="core_settings_theme">主题</string>
+    <string name="core_settings_mode">颜色模式</string>
+    <string name="core_theme_kolay">Kolay</string>
+    <string name="core_theme_wallpaper">壁纸取色</string>
+    <string name="core_theme_takimyildiz">Takımyıldız</string>
+    <string name="core_theme_kagit_atlas">Kağıt atlas</string>
+    <string name="core_mode_system">跟随系统</string>
+    <string name="core_mode_light">浅色</string>
+    <string name="core_mode_dark">深色</string>
+    <string name="core_settings_language">语言</string>
+    <string name="core_lang_system">跟随系统</string>
+    <string name="core_settings_about">关于</string>
+    <string name="core_settings_privacy">隐私</string>
+    <string name="core_settings_privacy_sub">数据仅保留在此设备上</string>
+    <string name="core_settings_licenses">开源许可</string>
+    <string name="core_settings_licenses_sub">GPL-3.0 与第三方库</string>
+    <string name="core_settings_version">版本</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_settings_title">सेटिंग्स</string>
+    <string name="core_settings_appearance">रूप-रंग</string>
+    <string name="core_settings_theme">थीम</string>
+    <string name="core_settings_mode">रंग मोड</string>
+    <string name="core_theme_kolay">Kolay</string>
+    <string name="core_theme_wallpaper">वॉलपेपर</string>
+    <string name="core_theme_takimyildiz">Takımyıldız</string>
+    <string name="core_theme_kagit_atlas">Kağıt atlas</string>
+    <string name="core_mode_system">सिस्टम</string>
+    <string name="core_mode_light">हल्का</string>
+    <string name="core_mode_dark">गहरा</string>
+    <string name="core_settings_language">भाषा</string>
+    <string name="core_lang_system">सिस्टम डिफ़ॉल्ट</string>
+    <string name="core_settings_about">परिचय</string>
+    <string name="core_settings_privacy">गोपनीयता</string>
+    <string name="core_settings_privacy_sub">आपका डेटा इसी डिवाइस पर रहता है</string>
+    <string name="core_settings_licenses">ओपन-सोर्स लाइसेंस</string>
+    <string name="core_settings_licenses_sub">GPL-3.0 और तृतीय-पक्ष लाइब्रेरी</string>
+    <string name="core_settings_version">संस्करण</string>
+</resources>

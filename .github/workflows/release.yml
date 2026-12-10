@@ -1,0 +1,58 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/qr/**'
+      - 'core/**'
+      - 'gradle/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'tools/release.sh'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-qr
+  cancel-in-progress: false
+
+jobs:
+  release-qr:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Privacy and secret scan
+        run: |
+          if git ls-files | grep -E '\.(jks|keystore|p12|apk|aab)$'; then
+            echo "::error::binary keystore or apk committed"
+            exit 1
+          fi
+          if git grep -nIE 'BEGIN (EC |RSA |OPENSSH )?PRIVATE KEY|AIza[0-9A-Za-z_-]{35}|/home/[a-z]|/Users/[a-z]|10\.0\.0\.[0-9]' -- . ':!.github'; then
+            echo "::error::possible secret or local path committed"
+            exit 1
+          fi
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build, sign, and publish Kolay QR github release
+        env:
+          QR_KEYSTORE_B64: ${{ secrets.QR_KEYSTORE_B64 }}
+          QR_KEYSTORE_PASSWORD: ${{ secrets.QR_KEYSTORE_PASSWORD }}
+          QR_KEY_ALIAS: ${{ secrets.QR_KEY_ALIAS }}
+          QR_UPDATE_KEY_PEM: ${{ secrets.QR_UPDATE_KEY_PEM }}
+          GH_TOKEN: ${{ github.token }}
+        run: tools/release.sh qr

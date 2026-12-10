@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_settings_title">Paramètres</string>
+    <string name="core_settings_appearance">Apparence</string>
+    <string name="core_settings_theme">Thème</string>
+    <string name="core_settings_mode">Mode de couleur</string>
+    <string name="core_theme_kolay">Kolay</string>
+    <string name="core_theme_wallpaper">Fond d\'écran</string>
+    <string name="core_theme_takimyildiz">Takımyıldız</string>
+    <string name="core_theme_kagit_atlas">Kağıt atlas</string>
+    <string name="core_mode_system">Système</string>
+    <string name="core_mode_light">Clair</string>
+    <string name="core_mode_dark">Sombre</string>
+    <string name="core_settings_language">Langue</string>
+    <string name="core_lang_system">Langue du système</string>
+    <string name="core_settings_about">À propos</string>
+    <string name="core_settings_privacy">Confidentialité</string>
+    <string name="core_settings_privacy_sub">Vos données restent sur cet appareil</string>
+    <string name="core_settings_licenses">Licences open source</string>
+    <string name="core_settings_licenses_sub">GPL-3.0 et bibliothèques tierces</string>
+    <string name="core_settings_version">Version</string>
+</resources>

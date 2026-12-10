@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_settings_title">Ayarlar</string>
+    <string name="core_settings_appearance">Görünüm</string>
+    <string name="core_settings_theme">Tema</string>
+    <string name="core_settings_mode">Renk modu</string>
+    <string name="core_theme_kolay">Kolay</string>
+    <string name="core_theme_wallpaper">Duvar kâğıdı</string>
+    <string name="core_theme_takimyildiz">Takımyıldız</string>
+    <string name="core_theme_kagit_atlas">Kağıt atlas</string>
+    <string name="core_mode_system">Sistem</string>
+    <string name="core_mode_light">Açık</string>
+    <string name="core_mode_dark">Koyu</string>
+    <string name="core_settings_language">Dil</string>
+    <string name="core_lang_system">Sistem varsayılanı</string>
+    <string name="core_settings_about">Hakkında</string>
+    <string name="core_settings_privacy">Gizlilik</string>
+    <string name="core_settings_privacy_sub">Verileriniz yalnızca bu cihazda kalır</string>
+    <string name="core_settings_licenses">Açık kaynak lisansları</string>
+    <string name="core_settings_licenses_sub">GPL-3.0 ve üçüncü taraf kütüphaneler</string>
+    <string name="core_settings_version">Sürüm</string>
+</resources>

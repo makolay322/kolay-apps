@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="upd_check_title">Проверить обновления</string>
+    <string name="upd_check_sub">Проверенный релиз GitHub</string>
+    <string name="upd_checking">Проверка обновлений…</string>
+    <string name="upd_status_verified">Обновление проверено (v%1$s)</string>
+    <string name="upd_status_up_to_date">Актуальная версия (v%1$s)</string>
+    <string name="upd_sheet_title">Доступно обновление (v%1$s)</string>
+    <string name="upd_sheet_body">Обновление загружено и проверено по SHA-256 и подписи ECDSA. Установить сейчас?</string>
+    <string name="upd_sheet_install">Установить</string>
+    <string name="upd_sheet_later">Позже</string>
+    <string name="upd_allow_unknown_sources">Сначала разрешите установку из неизвестных источников для %1$s.</string>
+    <string name="upd_installing">Обновление %1$s…</string>
+    <string name="upd_cancelled">Обновление отменено</string>
+    <string name="upd_err_no_key">Публичный ключ обновлений не настроен</string>
+    <string name="upd_err_sha">Несовпадение SHA-256</string>
+    <string name="upd_err_sig">Ошибка проверки подписи</string>
+    <string name="upd_err_parse_apk">Не удалось прочитать APK</string>
+    <string name="upd_err_pkg">Несовпадение имени пакета</string>
+    <string name="upd_err_vc">Несовпадение кода версии</string>
+    <string name="upd_err_cert">Несовпадение сертификата подписи</string>
+    <string name="upd_err_no_staged">Нет подготовленного обновления</string>
+    <string name="upd_err_corrupted">Загруженный файл повреждён</string>
+    <string name="upd_err_failed">Ошибка проверки: %1$s</string>
+    <string name="upd_err_install">Ошибка установки: %1$s</string>
+</resources>

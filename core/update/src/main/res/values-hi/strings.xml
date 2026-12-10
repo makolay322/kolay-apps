@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="upd_check_title">अपडेट जांचें</string>
+    <string name="upd_check_sub">सत्यापित GitHub रिलीज़</string>
+    <string name="upd_checking">अपडेट जांचे जा रहे हैं…</string>
+    <string name="upd_status_verified">अपडेट सत्यापित (v%1$s)</string>
+    <string name="upd_status_up_to_date">अप टू डेट (v%1$s)</string>
+    <string name="upd_sheet_title">अपडेट तैयार है (v%1$s)</string>
+    <string name="upd_sheet_body">अपडेट डाउनलोड किया गया और SHA-256 व ECDSA हस्ताक्षर से सत्यापित है। अभी इंस्टॉल करें?</string>
+    <string name="upd_sheet_install">इंस्टॉल करें</string>
+    <string name="upd_sheet_later">बाद में</string>
+    <string name="upd_allow_unknown_sources">कृपया पहले %1$s के लिए अज्ञात ऐप्स इंस्टॉल करने की अनुमति दें।</string>
+    <string name="upd_installing">%1$s अपडेट हो रहा है…</string>
+    <string name="upd_cancelled">अपडेट रद्द किया गया</string>
+    <string name="upd_err_no_key">अपडेट सार्वजनिक कुंजी सेट नहीं है</string>
+    <string name="upd_err_sha">SHA-256 मेल नहीं खाता</string>
+    <string name="upd_err_sig">हस्ताक्षर सत्यापन विफल</string>
+    <string name="upd_err_parse_apk">APK पढ़ा नहीं जा सका</string>
+    <string name="upd_err_pkg">पैकेज नाम मेल नहीं खाता</string>
+    <string name="upd_err_vc">संस्करण कोड मेल नहीं खाता</string>
+    <string name="upd_err_cert">हस्ताक्षर प्रमाणपत्र मेल नहीं खाता</string>
+    <string name="upd_err_no_staged">कोई अपडेट तैयार नहीं है</string>
+    <string name="upd_err_corrupted">डाउनलोड फ़ाइल खराब है</string>
+    <string name="upd_err_failed">अपडेट जांच विफल: %1$s</string>
+    <string name="upd_err_install">इंस्टॉल विफल: %1$s</string>
+</resources>

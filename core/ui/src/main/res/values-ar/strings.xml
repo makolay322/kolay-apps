@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_settings_title">الإعدادات</string>
+    <string name="core_settings_appearance">المظهر</string>
+    <string name="core_settings_theme">السمة</string>
+    <string name="core_settings_mode">وضع الألوان</string>
+    <string name="core_theme_kolay">Kolay</string>
+    <string name="core_theme_wallpaper">الخلفية</string>
+    <string name="core_theme_takimyildiz">Takımyıldız</string>
+    <string name="core_theme_kagit_atlas">Kağıt atlas</string>
+    <string name="core_mode_system">النظام</string>
+    <string name="core_mode_light">فاتح</string>
+    <string name="core_mode_dark">داكن</string>
+    <string name="core_settings_language">اللغة</string>
+    <string name="core_lang_system">لغة النظام</string>
+    <string name="core_settings_about">حول</string>
+    <string name="core_settings_privacy">الخصوصية</string>
+    <string name="core_settings_privacy_sub">تبقى بياناتك على هذا الجهاز فقط</string>
+    <string name="core_settings_licenses">تراخيص المصدر المفتوح</string>
+    <string name="core_settings_licenses_sub">GPL-3.0 ومكتبات الطرف الثالث</string>
+    <string name="core_settings_version">الإصدار</string>
+</resources>

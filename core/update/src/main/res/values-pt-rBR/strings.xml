@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="upd_check_title">Verificar atualizações</string>
+    <string name="upd_check_sub">Versão verificada no GitHub</string>
+    <string name="upd_checking">Verificando atualizações…</string>
+    <string name="upd_status_verified">Atualização verificada (v%1$s)</string>
+    <string name="upd_status_up_to_date">Atualizado (v%1$s)</string>
+    <string name="upd_sheet_title">Atualização pronta (v%1$s)</string>
+    <string name="upd_sheet_body">A atualização foi baixada e verificada com SHA-256 e assinatura ECDSA. Instalar agora?</string>
+    <string name="upd_sheet_install">Instalar</string>
+    <string name="upd_sheet_later">Depois</string>
+    <string name="upd_allow_unknown_sources">Permita instalar apps desconhecidos para %1$s primeiro.</string>
+    <string name="upd_installing">Atualizando %1$s…</string>
+    <string name="upd_cancelled">Atualização cancelada</string>
+    <string name="upd_err_no_key">Chave pública de atualização não configurada</string>
+    <string name="upd_err_sha">SHA-256 não confere</string>
+    <string name="upd_err_sig">Falha na verificação da assinatura</string>
+    <string name="upd_err_parse_apk">Falha ao ler o APK</string>
+    <string name="upd_err_pkg">Nome do pacote não confere</string>
+    <string name="upd_err_vc">Código de versão não confere</string>
+    <string name="upd_err_cert">Certificado de assinatura não confere</string>
+    <string name="upd_err_no_staged">Nenhuma atualização preparada</string>
+    <string name="upd_err_corrupted">Arquivo baixado corrompido</string>
+    <string name="upd_err_failed">Falha ao verificar: %1$s</string>
+    <string name="upd_err_install">Falha na instalação: %1$s</string>
+</resources>

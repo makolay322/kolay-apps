@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_settings_title">Настройки</string>
+    <string name="core_settings_appearance">Оформление</string>
+    <string name="core_settings_theme">Тема</string>
+    <string name="core_settings_mode">Цветовой режим</string>
+    <string name="core_theme_kolay">Kolay</string>
+    <string name="core_theme_wallpaper">Обои</string>
+    <string name="core_theme_takimyildiz">Takımyıldız</string>
+    <string name="core_theme_kagit_atlas">Kağıt atlas</string>
+    <string name="core_mode_system">Система</string>
+    <string name="core_mode_light">Светлая</string>
+    <string name="core_mode_dark">Тёмная</string>
+    <string name="core_settings_language">Язык</string>
+    <string name="core_lang_system">По умолчанию</string>
+    <string name="core_settings_about">О приложении</string>
+    <string name="core_settings_privacy">Конфиденциальность</string>
+    <string name="core_settings_privacy_sub">Данные хранятся только на этом устройстве</string>
+    <string name="core_settings_licenses">Лицензии открытого ПО</string>
+    <string name="core_settings_licenses_sub">GPL-3.0 и сторонние библиотеки</string>
+    <string name="core_settings_version">Версия</string>
+</resources>

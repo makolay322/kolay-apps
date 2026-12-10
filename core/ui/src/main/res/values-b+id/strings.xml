@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_settings_title">Setelan</string>
+    <string name="core_settings_appearance">Tampilan</string>
+    <string name="core_settings_theme">Tema</string>
+    <string name="core_settings_mode">Mode warna</string>
+    <string name="core_theme_kolay">Kolay</string>
+    <string name="core_theme_wallpaper">Wallpaper</string>
+    <string name="core_theme_takimyildiz">Takımyıldız</string>
+    <string name="core_theme_kagit_atlas">Kağıt atlas</string>
+    <string name="core_mode_system">Sistem</string>
+    <string name="core_mode_light">Terang</string>
+    <string name="core_mode_dark">Gelap</string>
+    <string name="core_settings_language">Bahasa</string>
+    <string name="core_lang_system">Default sistem</string>
+    <string name="core_settings_about">Tentang</string>
+    <string name="core_settings_privacy">Privasi</string>
+    <string name="core_settings_privacy_sub">Data Anda tetap di perangkat ini</string>
+    <string name="core_settings_licenses">Lisensi sumber terbuka</string>
+    <string name="core_settings_licenses_sub">GPL-3.0 dan pustaka pihak ketiga</string>
+    <string name="core_settings_version">Versi</string>
+</resources>

@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+# Builds, signs, and publishes a Kolay app github-flavor APK + manifest.json as GitHub Releases.
+# Usage: tools/release.sh [qr]
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+APP="${1:-qr}"
+case "$APP" in
+  qr)
+    MODULE=":apps:qr"
+    APP_DIR="apps/qr"
+    APK_NAME="Kolay-QR.apk"
+    TITLE_PREFIX="Kolay QR"
+    TAG_PREFIX="qr"
+    DEFAULT_ALIAS="kolayqr"
+    ;;
+  *)
+    echo "Unknown app: $APP" >&2
+    exit 2
+    ;;
+esac
+
+command -v gh >/dev/null || { echo "gh not installed" >&2; exit 1; }
+command -v openssl >/dev/null || { echo "openssl not installed" >&2; exit 1; }
+
+CI_MODE=${GITHUB_ACTIONS:-false}
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+
+. "./$APP_DIR/version.properties"
+VN="${VERSION_NAME:?VERSION_NAME missing in $APP_DIR/version.properties}"
+VC="${VERSION_CODE:?VERSION_CODE missing in $APP_DIR/version.properties}"
+TAG="${TAG_PREFIX}-v${VN}"
+LATEST_TAG="${TAG_PREFIX}-latest"
+
+if gh release view "$TAG" >/dev/null 2>&1; then
+  echo "Release $TAG already exists; skipping cleanly."
+  exit 0
+fi
+
+if [ "$CI_MODE" = true ]; then
+  [ -n "${QR_UPDATE_KEY_PEM:-}" ] || { echo "secret QR_UPDATE_KEY_PEM missing" >&2; exit 1; }
+  [ -n "${QR_KEYSTORE_B64:-}" ] || { echo "secret QR_KEYSTORE_B64 missing" >&2; exit 1; }
+  [ -n "${QR_KEYSTORE_PASSWORD:-}" ] || { echo "secret QR_KEYSTORE_PASSWORD missing" >&2; exit 1; }
+  (
+    umask 077
+    printf '%s\n' "$QR_UPDATE_KEY_PEM" > "$TMP/update_key.pem"
+    printf '%s' "$QR_KEYSTORE_B64" | base64 -d > "$TMP/release.jks"
+    printf '%s' "$QR_KEYSTORE_PASSWORD" > "$TMP/ks.pass"
+  )
+  export KEYSTORE_PATH="$TMP/release.jks"
+  export KEYSTORE_PASSWORD="$QR_KEYSTORE_PASSWORD"
+  export KEY_ALIAS="${QR_KEY_ALIAS:-$DEFAULT_ALIAS}"
+  KEY="$TMP/update_key.pem"
+  SHA_HEAD="${GITHUB_SHA:-$(git rev-parse HEAD)}"
+  REPO="${GITHUB_REPOSITORY:?GITHUB_REPOSITORY missing}"
+else
+  KEYDIR="${KEYDIR:-$HOME/.bot-arsivi/kolay-${APP}}"
+  for f in release.jks pass update_key.pem; do
+    [ -f "$KEYDIR/$f" ] || { echo "missing $KEYDIR/$f" >&2; exit 1; }
+  done
+  [ "$(git rev-parse --abbrev-ref HEAD)" = main ] || { echo "release only from main" >&2; exit 1; }
+  [ -z "$(git status --porcelain)" ] || { echo "working tree not clean; commit first" >&2; exit 1; }
+  git fetch -q origin main
+  [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || { echo "push main first" >&2; exit 1; }
+  export KEYSTORE_PATH="$KEYDIR/release.jks"
+  export KEYSTORE_PASSWORD="$(tr -d '\r\n' < "$KEYDIR/pass")"
+  export KEY_ALIAS="${KEY_ALIAS:-$DEFAULT_ALIAS}"
+  KEY="$KEYDIR/update_key.pem"
+  SHA_HEAD=$(git rev-parse HEAD)
+  REPO=$(git config remote.origin.url | sed -E 's#.*github.com[:/]##; s#\.git$##')
+fi
+
+PUB_DER_B64=$(openssl ec -in "$KEY" -pubout -outform DER 2>/dev/null | base64 -w0)
+EMBEDDED_PUB_B64=$(grep -v '^-----' "$APP_DIR/update_pubkey.pem" | tr -d '\r\n ')
+if [ "$PUB_DER_B64" != "$EMBEDDED_PUB_B64" ]; then
+  echo "Signing key does not match $APP_DIR/update_pubkey.pem" >&2
+  exit 1
+fi
+
+./gradlew --no-daemon "${MODULE}:assembleGithubRelease"
+
+BUILT_APK=$(ls -t "$APP_DIR"/build/outputs/apk/github/release/*.apk 2>/dev/null | head -1)
+[ -n "$BUILT_APK" ] || { echo "Built APK not found" >&2; exit 1; }
+
+mkdir -p out
+APK="out/$APK_NAME"
+cp "$BUILT_APK" "$APK"
+
+SHA=$(sha256sum "$APK" | cut -d' ' -f1)
+SIZE=$(wc -c < "$APK" | tr -d ' ')
+SIG=$(openssl dgst -sha256 -sign "$KEY" "$APK" | base64 -w0)
+
+openssl ec -in "$KEY" -pubout -out "$TMP/pub.pem" 2>/dev/null
+printf '%s' "$SIG" | base64 -d > "$TMP/sig.der"
+openssl dgst -sha256 -verify "$TMP/pub.pem" -signature "$TMP/sig.der" "$APK" >/dev/null || {
+  echo "Signature self-check failed" >&2
+  exit 1
+}
+
+URL="https://github.com/$REPO/releases/download/$TAG/$APK_NAME"
+cat > out/manifest.json <<JSON
+{"versionCode":$VC,"versionName":"$VN","size":$SIZE,"sha256":"$SHA","signature":"$SIG","url":"$URL"}
+JSON
+
+gh release create "$TAG" "$APK" out/manifest.json \
+  --target "$SHA_HEAD" \
+  --title "$TITLE_PREFIX $VN" \
+  --notes "$TITLE_PREFIX $VN (versionCode $VC) — commit ${SHA_HEAD:0:7}"
+
+if gh release view "$LATEST_TAG" >/dev/null 2>&1; then
+  gh release upload "$LATEST_TAG" out/manifest.json "$APK" --clobber
+  gh release edit "$LATEST_TAG" --target "$SHA_HEAD" --notes "Latest $TITLE_PREFIX release: $VN (versionCode $VC)"
+else
+  gh release create "$LATEST_TAG" out/manifest.json "$APK" \
+    --target "$SHA_HEAD" \
+    --title "$TITLE_PREFIX Latest" \
+    --notes "Latest $TITLE_PREFIX release: $VN (versionCode $VC)"
+fi
+
+echo "Released $TAG (versionCode $VC) and refreshed $LATEST_TAG"

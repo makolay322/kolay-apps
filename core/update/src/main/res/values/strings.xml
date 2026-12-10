@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="upd_check_title">Check for updates</string>
+    <string name="upd_check_sub">Verified GitHub release</string>
+    <string name="upd_checking">Checking for updates…</string>
+    <string name="upd_status_verified">Update verified (v%1$s)</string>
+    <string name="upd_status_up_to_date">Up to date (v%1$s)</string>
+    <string name="upd_sheet_title">Update ready (v%1$s)</string>
+    <string name="upd_sheet_body">The update was downloaded and verified with SHA-256 and ECDSA signature. Install it now?</string>
+    <string name="upd_sheet_install">Install</string>
+    <string name="upd_sheet_later">Later</string>
+    <string name="upd_allow_unknown_sources">Allow installing unknown apps for %1$s first.</string>
+    <string name="upd_installing">Updating %1$s…</string>
+    <string name="upd_cancelled">Update cancelled</string>
+    <string name="upd_err_no_key">Update public key is not configured</string>
+    <string name="upd_err_sha">SHA-256 mismatch</string>
+    <string name="upd_err_sig">Signature verification failed</string>
+    <string name="upd_err_parse_apk">Failed to read APK</string>
+    <string name="upd_err_pkg">Package name mismatch</string>
+    <string name="upd_err_vc">Version code mismatch</string>
+    <string name="upd_err_cert">Signing certificate mismatch</string>
+    <string name="upd_err_no_staged">No staged update available</string>
+    <string name="upd_err_corrupted">Staged file corrupted</string>
+    <string name="upd_err_failed">Update check failed: %1$s</string>
+    <string name="upd_err_install">Install failed: %1$s</string>
+</resources>
