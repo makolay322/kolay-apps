@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Prayer</string>
+    <string name="widget_description">Ближайший намаз с первого взгляда</string>
+
+    <!-- Actions -->
+    <string name="action_allow">Разрешить</string>
+    <string name="action_back">Назад</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_done">Готово</string>
+    <string name="action_next">Далее</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_share">Поделиться</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">Сегодня</string>
+    <string name="nav_hadith">Хадисы</string>
+    <string name="nav_cards">Открытки</string>
+    <string name="nav_halal">Халяль</string>
+    <string name="nav_settings">Настройки</string>
+
+    <!-- Prayers -->
+    <string name="prayer_fajr">Фаджр</string>
+    <string name="prayer_sunrise">Восход</string>
+    <string name="prayer_dhuhr">Зухр</string>
+    <string name="prayer_asr">Аср</string>
+    <string name="prayer_maghrib">Магриб</string>
+    <string name="prayer_isha">Иша</string>
+    <string name="countdown_hm">через %1$d ч %2$d мин</string>
+    <string name="countdown_m">через %1$d мин</string>
+    <string name="method_line">Метод: %s</string>
+    <string name="notify_on_for">Напоминать о времени: %s</string>
+    <string name="notify_off_for">Отключить напоминания: %s</string>
+    <string name="notify_channel">Время намаза</string>
+    <string name="notify_title">Время: %s</string>
+    <string name="notify_blocked">Уведомления для Prayer отключены. Разрешите их, чтобы получать напоминания о намазе.</string>
+    <string name="exact_blocked">Точные будильники не разрешены, поэтому напоминания могут приходить с задержкой в несколько минут.</string>
+
+    <!-- Calculation methods -->
+    <string name="method_auto">Автоматически</string>
+    <string name="method_diyanet">Диянет (Турция)</string>
+    <string name="method_mwl">Всемирная исламская лига</string>
+    <string name="method_isna">ISNA (Северная Америка)</string>
+    <string name="method_ummalqura">Умм аль-Кура (Мекка)</string>
+    <string name="method_egypt">Генеральное управление Египта</string>
+    <string name="method_karachi">Университет исламских наук, Карачи</string>
+    <string name="asr_standard">Стандартный (шафиитский, маликитский, ханбалитский)</string>
+    <string name="asr_hanafi">Ханафитский</string>
+    <string name="madhhab_title">Мазхаб</string>
+    <string name="madhhab_hanafi">Ханафитский</string>
+    <string name="madhhab_shafii">Шафиитский</string>
+    <string name="madhhab_maliki">Маликитский</string>
+    <string name="madhhab_hanbali">Ханбалитский</string>
+    <string name="madhhab_jafari">Джафаритский</string>
+
+    <!-- Location -->
+    <string name="location_title">Местоположение</string>
+    <string name="location_needed_title">Где вы находитесь?</string>
+    <string name="location_needed_body">Время намаза и кибла зависят от вашего местоположения. Оно остаётся на этом устройстве.</string>
+    <string name="location_use_mine">Использовать моё местоположение</string>
+    <string name="location_searching">Определяем местоположение…</string>
+    <string name="location_choose_city">Выбрать город</string>
+    <string name="location_manual">Ввести координаты</string>
+    <string name="location_latitude">Широта</string>
+    <string name="location_longitude">Долгота</string>
+    <string name="location_search_city">Поиск города</string>
+    <string name="location_no_match">Город не найден</string>
+    <string name="location_saved">Сохранённое местоположение</string>
+    <string name="location_not_set">Не задано</string>
+    <string name="location_failed">Не удалось определить местоположение. Выберите город.</string>
+
+    <!-- Qibla -->
+    <string name="qibla_title">Кибла</string>
+    <string name="qibla_subtitle">Направление на Каабу</string>
+    <string name="qibla_no_sensor">На этом устройстве нет датчика компаса. Кибла находится в %d° от севера.</string>
+    <string name="qibla_starting">Запуск компаса…</string>
+    <string name="qibla_aligned">Вы смотрите в сторону киблы</string>
+    <string name="qibla_turn_right">Повернитесь вправо на %d°</string>
+    <string name="qibla_turn_left">Повернитесь влево на %d°</string>
+    <string name="qibla_calibrate">Компас нужно откалибровать. Покачайте телефоном «восьмёркой».</string>
+    <string name="qibla_bearing">Азимут киблы</string>
+    <string name="qibla_distance">Расстояние до Мекки</string>
+    <string name="qibla_declination">Магнитное склонение</string>
+    <string name="qibla_tip">Для более точных показаний держите телефон горизонтально, вдали от металла и магнитов.</string>
+
+    <!-- Hadith -->
+    <string name="hadith_of_day">Хадис дня</string>
+    <string name="hadith_ai_note">Переводы созданы ИИ и могут содержать ошибки. Сверяйтесь с надёжным источником.</string>
+    <string name="hadith_show_arabic">Показать арабский</string>
+    <string name="hadith_hide_arabic">Скрыть арабский</string>
+    <string name="hadith_make_card">Сделать открытку</string>
+    <string name="topic_all">Все</string>
+    <string name="col_bukhari">Сахих аль-Бухари</string>
+    <string name="col_muslim">Сахих Муслим</string>
+    <string name="col_tirmidhi">Джами ат-Тирмизи</string>
+
+    <!-- Cards -->
+    <string name="cards_title">Поздравительные открытки</string>
+    <string name="cards_shuffle">Перемешать</string>
+    <string name="cards_include_arabic">Добавить арабский текст</string>
+    <string name="cards_saved">Открытка сохранена</string>
+    <string name="cards_save_failed">Не удалось сохранить открытку</string>
+    <string name="occasion_friday">Пятница</string>
+    <string name="occasion_ramadan">Рамадан</string>
+    <string name="occasion_kandil">Кандиль</string>
+    <string name="occasion_eid">Ид</string>
+    <string name="occasion_general">Общие</string>
+    <string name="card_title_friday">Благословенной пятницы</string>
+    <string name="card_title_ramadan">Рамадан мубарак</string>
+    <string name="card_title_kandil">Благословенная ночь</string>
+    <string name="card_title_eid">Ид мубарак</string>
+    <string name="card_title_general">Мир вам</string>
+
+    <!-- Islamic days -->
+    <string name="days_title">Исламские даты</string>
+    <string name="days_note">Даты рассчитаны по календарю Умм аль-Кура. Они могут отличаться на день в зависимости от наблюдения луны. Скорректируйте их в настройках.</string>
+    <string name="days_kandil_note">Ночи Кандиль начинаются на закате накануне указанной даты.</string>
+    <string name="days_evening_of">Вечер: %s</string>
+    <string name="settings_hijri_offset">Коррекция даты хиджры (дни)</string>
+    <string name="settings_kandil">Показывать ночи Кандиль</string>
+    <string name="settings_kandil_sub">Добавить пять благословенных ночей в список</string>
+    <string name="when_tonight">Сегодня ночью</string>
+    <string name="when_today">Сегодня</string>
+    <string name="when_tomorrow">Завтра</string>
+    <string name="when_in_days">Через %d дн.</string>
+    <string name="hijri_format">%1$d %2$s %3$d</string>
+    <string name="day_new_year">Исламский Новый год</string>
+    <string name="day_ashura">День Ашура</string>
+    <string name="day_mawlid">Маулид</string>
+    <string name="day_three_months">Начало трёх священных месяцев</string>
+    <string name="day_raghaib">Рагаиб</string>
+    <string name="day_miraj">Исра и Мирадж</string>
+    <string name="day_baraah">Бараа</string>
+    <string name="day_ramadan">Первый день Рамадана</string>
+    <string name="day_qadr">Ночь предопределения (Лайлят аль-Кадр)</string>
+    <string name="day_eid_fitr">Ид аль-Фитр (Ураза-байрам)</string>
+    <string name="day_arafah">День Арафа</string>
+    <string name="day_eid_adha">Ид аль-Адха (Курбан-байрам)</string>
+
+    <!-- Halal check -->
+    <string name="halal_title">Проверка на халяль</string>
+    <string name="halal_not_fatwa">Это не фетва. ИИ может ошибаться, поэтому в случае сомнений обратитесь к учёному.</string>
+    <string name="halal_setup_title">Настройка ИИ-помощника</string>
+    <string name="halal_setup_body">Проверка на халяль читает состав с помощью выбранного вами ИИ-сервиса. Добавьте свой бесплатный API-ключ, чтобы начать. Это займёт около минуты.</string>
+    <string name="halal_setup_action">Добавить API-ключ</string>
+    <string name="halal_take_photo">Сфотографировать состав</string>
+    <string name="halal_pick_image">Выбрать изображение</string>
+    <string name="halal_scan_barcode">Сканировать штрихкод</string>
+    <string name="halal_scan_hint">Наведите камеру на штрихкод товара</string>
+    <string name="halal_type_barcode">Или введите штрихкод</string>
+    <string name="halal_check">Проверить</string>
+    <string name="halal_again">Проверить другой</string>
+    <string name="halal_thinking">Проверяем состав…</string>
+    <string name="halal_looking_up">Ищем товар…</string>
+    <string name="halal_reading_photo">Подготовка фото…</string>
+    <string name="halal_ingredients">Состав</string>
+    <string name="halal_ai_may_err">ИИ может неверно прочитать или оценить состав. Считайте это подсказкой, а не решением.</string>
+    <string name="halal_off_credit">Данные о товарах: Open Food Facts</string>
+    <string name="halal_not_found">Этого товара нет в Open Food Facts. Попробуйте сфотографировать состав.</string>
+    <string name="halal_no_ingredients">У этого товара нет списка ингредиентов в Open Food Facts. Попробуйте сфотографировать состав.</string>
+    <string name="halal_photo_failed">Не удалось прочитать это фото. Попробуйте другое.</string>
+    <string name="halal_no_camera">Не удалось открыть камеру на этом устройстве.</string>
+    <string name="halal_camera_denied">Для съёмки фото и сканирования штрихкода нужен доступ к камере.</string>
+    <string name="verdict_halal">Похоже на халяль</string>
+    <string name="verdict_haram">Содержит харам</string>
+    <string name="verdict_doubtful">Сомнительно</string>
+    <string name="verdict_unknown">Невозможно определить</string>
+    <string name="verdict_unreadable">Не удалось прочитать ответ. Попробуйте ещё раз.</string>
+    <string name="consent_title">Отправить в ИИ-сервис?</string>
+    <string name="consent_body">Фото или текст состава будет отправлен в %s с вашим API-ключом для проверки. Больше ничего не передаётся. Для этого сервиса вопрос задаётся только один раз.</string>
+    <string name="consent_accept">Отправить</string>
+
+    <!-- AI key wizard -->
+    <string name="wizard_title">Добавление API-ключа</string>
+    <string name="wizard_step">Шаг %1$d из %2$d</string>
+    <string name="wizard_what_title">Что такое API-ключ?</string>
+    <string name="wizard_what_body">API-ключ — это личный пароль, который позволяет приложению пользоваться ИИ-сервисом от вашего имени. Многие сервисы предлагают бесплатный тариф. Вы всё контролируете и можете удалить ключ в любой момент.</string>
+    <string name="wizard_choose">Выберите сервис</string>
+    <string name="provider_custom">Другой сервис</string>
+    <string name="provider_custom_note">Любой сервис с OpenAI-совместимым API</string>
+    <string name="provider_gemini_note">Есть бесплатный тариф. Рекомендуется.</string>
+    <string name="provider_groq_note">Есть бесплатный тариф</string>
+    <string name="provider_openrouter_note">Доступны бесплатные модели</string>
+    <string name="provider_openai_note">Платно</string>
+    <string name="wizard_open_page">Открыть страницу ключей</string>
+    <string name="wizard_gemini_1">Войдите в свой аккаунт Google</string>
+    <string name="wizard_other_1">Войдите или создайте аккаунт</string>
+    <string name="wizard_2_create">Нажмите кнопку, чтобы создать новый API-ключ</string>
+    <string name="wizard_3_copy">Скопируйте ключ</string>
+    <string name="wizard_4_return">Вернитесь в Prayer и вставьте его</string>
+    <string name="wizard_secret_note">Ключ хранится на этом устройстве в зашифрованном виде и отправляется только выбранному вами сервису.</string>
+    <string name="wizard_have_key">Ключ у меня есть</string>
+    <string name="wizard_url">Адрес сервиса</string>
+    <string name="wizard_model">Название модели</string>
+    <string name="wizard_key_label">API-ключ</string>
+    <string name="wizard_paste">Вставить</string>
+    <string name="wizard_test">Проверить и сохранить</string>
+    <string name="wizard_testing">Проверяем ключ…</string>
+    <string name="wizard_success">Ключ сохранён. Используется модель %s.</string>
+    <string name="wizard_store_failed">Ключ работает, но его не удалось надёжно сохранить на этом устройстве.</string>
+    <string name="key_has_spaces">В ключе есть пробелы. Убедитесь, что вы скопировали только ключ.</string>
+    <string name="key_too_short">Ключ слишком короткий.</string>
+    <string name="key_prefix">Ключи этого сервиса обычно начинаются с %s</string>
+    <string name="llm_no_key">Сначала добавьте API-ключ.</string>
+    <string name="llm_bad_key">Сервис отклонил ключ. Проверьте его и попробуйте снова.</string>
+    <string name="llm_rate_limit">Слишком много запросов или исчерпан бесплатный лимит. Попробуйте позже.</string>
+    <string name="llm_no_network">Нет подключения к интернету.</string>
+    <string name="llm_bad_model">Эта модель недоступна для вашего ключа.</string>
+    <string name="llm_no_images">Эта модель не умеет читать изображения. Выберите другую модель или введите штрихкод.</string>
+    <string name="llm_server">Сбой на стороне ИИ-сервиса. Попробуйте через минуту.</string>
+    <string name="llm_bad_url">Адрес должен быть действительным адресом https://.</string>
+    <string name="llm_other">Что-то пошло не так. Попробуйте ещё раз.</string>
+    <string name="settings_ai_key">ИИ-ключ</string>
+    <string name="settings_ai_key_set">Ключ %s сохранён</string>
+    <string name="settings_ai_key_missing">Ключ не добавлен</string>
+    <string name="settings_ai_key_remove">Удалить ключ</string>
+
+    <!-- Settings -->
+    <string name="settings_times">Время намаза</string>
+    <string name="settings_method">Метод расчёта</string>
+    <string name="settings_asr">Расчёт Асра</string>
+    <string name="settings_widget">Виджет</string>
+    <string name="settings_widget_sub">Цвета и прозрачность</string>
+    <string name="tone_auto">Авто</string>
+    <string name="tone_light">Светлый</string>
+    <string name="tone_dark">Тёмный</string>
+    <string name="widget_background">Фон</string>
+    <string name="widget_opacity">Непрозрачность: %d%%</string>
+    <string name="widget_ink">Цвет текста</string>
+    <string name="widget_add">Добавить на главный экран</string>
+    <string name="widget_add_manually">Нажмите и удерживайте главный экран, выберите «Виджеты» и добавьте Prayer.</string>
+    <string name="widget_no_location">Укажите местоположение</string>
+
+    <string name="prayer_privacy_text">В Prayer нет слежки, рекламы и аккаунтов. Ваше местоположение остаётся на устройстве. Сеть используется только для необязательных функций: проверки на халяль (поиск штрихкода в Open Food Facts и выбранный вами ИИ-сервис) и проверки обновлений на GitHub.</string>
+    <string name="prayer_licenses_text">Prayer — свободное ПО под лицензией GNU GPL-3.0. Использует ZXing, AndroidX и Jetpack Compose, Kotlin и CameraX. Арабский текст хадисов взят из fawazahmed0/hadith-api (Unlicense); переводы созданы ИИ. Данные о товарах — Open Food Facts (ODbL).</string>
+
+    <string-array name="hijri_months">
+        <item>Мухаррам</item>
+        <item>Сафар</item>
+        <item>Рабиʻ аль-авваль</item>
+        <item>Рабиʻ ас-сани</item>
+        <item>Джумада аль-уля</item>
+        <item>Джумада ас-сани</item>
+        <item>Раджаб</item>
+        <item>Шаʻбан</item>
+        <item>Рамадан</item>
+        <item>Шавваль</item>
+        <item>Зу-ль-каʻда</item>
+        <item>Зу-ль-хиджа</item>
+    </string-array>
+
+    <string-array name="topic_names">
+        <item>Общее</item>
+        <item>Покаяние</item>
+        <item>Пост</item>
+        <item>Рамадан</item>
+        <item>Ночной намаз</item>
+        <item>Ночь предопределения</item>
+        <item>Дуа</item>
+        <item>Салаваты</item>
+        <item>Милостыня</item>
+        <item>Хадж и Арафа</item>
+        <item>Ид</item>
+        <item>Ашура</item>
+        <item>Пятница</item>
+        <item>Коран</item>
+        <item>Родители</item>
+        <item>Доброта</item>
+    </string-array>
+</resources>

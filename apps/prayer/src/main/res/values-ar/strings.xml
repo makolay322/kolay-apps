@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Prayer</string>
+    <string name="widget_description">موعد الصلاة القادمة بنظرة واحدة</string>
+
+    <!-- Actions -->
+    <string name="action_allow">سماح</string>
+    <string name="action_back">رجوع</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_done">تم</string>
+    <string name="action_next">التالي</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_share">مشاركة</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">اليوم</string>
+    <string name="nav_hadith">الحديث</string>
+    <string name="nav_cards">البطاقات</string>
+    <string name="nav_halal">الحلال</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- Prayers -->
+    <string name="prayer_fajr">الفجر</string>
+    <string name="prayer_sunrise">الشروق</string>
+    <string name="prayer_dhuhr">الظهر</string>
+    <string name="prayer_asr">العصر</string>
+    <string name="prayer_maghrib">المغرب</string>
+    <string name="prayer_isha">العشاء</string>
+    <string name="countdown_hm">بعد %1$d س %2$d د</string>
+    <string name="countdown_m">بعد %1$d دقيقة</string>
+    <string name="method_line">الطريقة: %s</string>
+    <string name="notify_on_for">ذكّرني عند %s</string>
+    <string name="notify_off_for">إيقاف التذكير بـ %s</string>
+    <string name="notify_channel">مواقيت الصلاة</string>
+    <string name="notify_title">حان وقت %s</string>
+    <string name="notify_blocked">الإشعارات متوقفة لتطبيق Prayer. اسمح بها لتصلك تنبيهات الصلاة.</string>
+    <string name="exact_blocked">المنبهات الدقيقة غير مسموحة، لذا قد تتأخر التنبيهات بضع دقائق.</string>
+
+    <!-- Calculation methods -->
+    <string name="method_auto">تلقائي</string>
+    <string name="method_diyanet">ديانت (تركيا)</string>
+    <string name="method_mwl">رابطة العالم الإسلامي</string>
+    <string name="method_isna">ISNA (أمريكا الشمالية)</string>
+    <string name="method_ummalqura">أم القرى (مكة المكرمة)</string>
+    <string name="method_egypt">الهيئة المصرية العامة للمساحة</string>
+    <string name="method_karachi">جامعة العلوم الإسلامية، كراتشي</string>
+    <string name="asr_standard">القياسي (الشافعي، المالكي، الحنبلي)</string>
+    <string name="asr_hanafi">الحنفي</string>
+    <string name="madhhab_title">المذهب</string>
+    <string name="madhhab_hanafi">الحنفي</string>
+    <string name="madhhab_shafii">الشافعي</string>
+    <string name="madhhab_maliki">المالكي</string>
+    <string name="madhhab_hanbali">الحنبلي</string>
+    <string name="madhhab_jafari">الجعفري</string>
+
+    <!-- Location -->
+    <string name="location_title">الموقع</string>
+    <string name="location_needed_title">أين أنت؟</string>
+    <string name="location_needed_body">تعتمد مواقيت الصلاة والقبلة على موقعك. يبقى موقعك على هذا الجهاز.</string>
+    <string name="location_use_mine">استخدم موقعي</string>
+    <string name="location_searching">جارٍ تحديد موقعك…</string>
+    <string name="location_choose_city">اختر مدينة</string>
+    <string name="location_manual">أدخل الإحداثيات</string>
+    <string name="location_latitude">خط العرض</string>
+    <string name="location_longitude">خط الطول</string>
+    <string name="location_search_city">ابحث عن مدينة</string>
+    <string name="location_no_match">لا توجد مدينة مطابقة</string>
+    <string name="location_saved">الموقع المحفوظ</string>
+    <string name="location_not_set">غير محدد</string>
+    <string name="location_failed">تعذّر تحديد موقعك. اختر مدينة بدلًا من ذلك.</string>
+
+    <!-- Qibla -->
+    <string name="qibla_title">القبلة</string>
+    <string name="qibla_subtitle">اتجاه الكعبة المشرفة</string>
+    <string name="qibla_no_sensor">لا يوجد مستشعر بوصلة في هذا الجهاز. القبلة على بُعد %d° من الشمال.</string>
+    <string name="qibla_starting">جارٍ تشغيل البوصلة…</string>
+    <string name="qibla_aligned">أنت متجه نحو القبلة</string>
+    <string name="qibla_turn_right">استدر يمينًا %d°</string>
+    <string name="qibla_turn_left">استدر يسارًا %d°</string>
+    <string name="qibla_calibrate">البوصلة تحتاج إلى معايرة. حرّك هاتفك على شكل رقم 8.</string>
+    <string name="qibla_bearing">زاوية القبلة</string>
+    <string name="qibla_distance">المسافة إلى مكة المكرمة</string>
+    <string name="qibla_declination">الانحراف المغناطيسي</string>
+    <string name="qibla_tip">أبقِ الهاتف مسطحًا وبعيدًا عن المعادن والمغناطيس للحصول على قراءة أدق.</string>
+
+    <!-- Hadith -->
+    <string name="hadith_of_day">حديث اليوم</string>
+    <string name="hadith_ai_note">الترجمات مولّدة بالذكاء الاصطناعي وقد تحتوي على أخطاء. تحقق من مصدر موثوق.</string>
+    <string name="hadith_show_arabic">إظهار النص العربي</string>
+    <string name="hadith_hide_arabic">إخفاء النص العربي</string>
+    <string name="hadith_make_card">إنشاء بطاقة</string>
+    <string name="topic_all">الكل</string>
+    <string name="col_bukhari">صحيح البخاري</string>
+    <string name="col_muslim">صحيح مسلم</string>
+    <string name="col_tirmidhi">جامع الترمذي</string>
+
+    <!-- Cards -->
+    <string name="cards_title">بطاقات التهنئة</string>
+    <string name="cards_shuffle">عشوائي</string>
+    <string name="cards_include_arabic">تضمين النص العربي</string>
+    <string name="cards_saved">تم حفظ البطاقة</string>
+    <string name="cards_save_failed">تعذّر حفظ البطاقة</string>
+    <string name="occasion_friday">الجمعة</string>
+    <string name="occasion_ramadan">رمضان</string>
+    <string name="occasion_kandil">الليالي المباركة</string>
+    <string name="occasion_eid">العيد</string>
+    <string name="occasion_general">عام</string>
+    <string name="card_title_friday">جمعة مباركة</string>
+    <string name="card_title_ramadan">رمضان مبارك</string>
+    <string name="card_title_kandil">ليلة مباركة</string>
+    <string name="card_title_eid">عيد مبارك</string>
+    <string name="card_title_general">السلام عليكم</string>
+
+    <!-- Islamic days -->
+    <string name="days_title">الأيام الإسلامية</string>
+    <string name="days_note">التواريخ حسب تقويم أم القرى، وقد تختلف بيوم تبعًا لرؤية الهلال. يمكنك تعديلها من الإعدادات.</string>
+    <string name="days_kandil_note">تبدأ الليالي المباركة عند غروب الشمس في مساء اليوم السابق للتاريخ المعروض.</string>
+    <string name="days_evening_of">مساء %s</string>
+    <string name="settings_hijri_offset">تعديل التاريخ الهجري (بالأيام)</string>
+    <string name="settings_kandil">إظهار الليالي المباركة</string>
+    <string name="settings_kandil_sub">تضمين الليالي الخمس المباركة في القائمة</string>
+    <string name="when_tonight">الليلة</string>
+    <string name="when_today">اليوم</string>
+    <string name="when_tomorrow">غدًا</string>
+    <string name="when_in_days">بعد %d أيام</string>
+    <string name="hijri_format">%1$d %2$s %3$d</string>
+    <string name="day_new_year">رأس السنة الهجرية</string>
+    <string name="day_ashura">يوم عاشوراء</string>
+    <string name="day_mawlid">المولد النبوي</string>
+    <string name="day_three_months">بداية الأشهر الثلاثة المباركة</string>
+    <string name="day_raghaib">ليلة الرغائب</string>
+    <string name="day_miraj">الإسراء والمعراج</string>
+    <string name="day_baraah">ليلة البراءة</string>
+    <string name="day_ramadan">أول أيام رمضان</string>
+    <string name="day_qadr">ليلة القدر</string>
+    <string name="day_eid_fitr">عيد الفطر</string>
+    <string name="day_arafah">يوم عرفة</string>
+    <string name="day_eid_adha">عيد الأضحى</string>
+
+    <!-- Halal check -->
+    <string name="halal_title">فحص الحلال</string>
+    <string name="halal_not_fatwa">هذه ليست فتوى. قد يخطئ الذكاء الاصطناعي، فاسأل عالمًا عند الشك.</string>
+    <string name="halal_setup_title">إعداد مساعد الذكاء الاصطناعي</string>
+    <string name="halal_setup_body">يقرأ فحص الحلال المكونات عبر خدمة ذكاء اصطناعي من اختيارك. أضف مفتاح API مجانيًا خاصًا بك للبدء. يستغرق ذلك دقيقة تقريبًا.</string>
+    <string name="halal_setup_action">إضافة مفتاح API</string>
+    <string name="halal_take_photo">صوّر المكونات</string>
+    <string name="halal_pick_image">اختر صورة</string>
+    <string name="halal_scan_barcode">مسح الباركود</string>
+    <string name="halal_scan_hint">وجّه الكاميرا نحو باركود المنتج</string>
+    <string name="halal_type_barcode">أو اكتب الباركود</string>
+    <string name="halal_check">فحص</string>
+    <string name="halal_again">فحص منتج آخر</string>
+    <string name="halal_thinking">جارٍ فحص المكونات…</string>
+    <string name="halal_looking_up">جارٍ البحث عن المنتج…</string>
+    <string name="halal_reading_photo">جارٍ تجهيز الصورة…</string>
+    <string name="halal_ingredients">المكونات</string>
+    <string name="halal_ai_may_err">قد يخطئ الذكاء الاصطناعي في قراءة المكونات أو تقييمها. اعتبر هذا مجرد إرشاد وليس حكمًا.</string>
+    <string name="halal_off_credit">بيانات المنتجات من Open Food Facts</string>
+    <string name="halal_not_found">هذا المنتج غير موجود في Open Food Facts. جرّب تصوير المكونات بدلًا من ذلك.</string>
+    <string name="halal_no_ingredients">لا توجد قائمة مكونات لهذا المنتج في Open Food Facts. جرّب تصوير المكونات بدلًا من ذلك.</string>
+    <string name="halal_photo_failed">تعذّرت قراءة هذه الصورة. جرّب صورة أخرى.</string>
+    <string name="halal_no_camera">تعذّر فتح الكاميرا على هذا الجهاز.</string>
+    <string name="halal_camera_denied">يلزم الوصول إلى الكاميرا لالتقاط صورة أو مسح الباركود.</string>
+    <string name="verdict_halal">يبدو حلالًا</string>
+    <string name="verdict_haram">يحتوي على حرام</string>
+    <string name="verdict_doubtful">مشتبه فيه</string>
+    <string name="verdict_unknown">لا يمكن التحديد</string>
+    <string name="verdict_unreadable">تعذّرت قراءة الإجابة. حاول مرة أخرى.</string>
+    <string name="consent_title">الإرسال إلى خدمة ذكاء اصطناعي؟</string>
+    <string name="consent_body">سيتم إرسال الصورة أو نص المكونات إلى %s باستخدام مفتاح API الخاص بك ليتم فحصها. لن تتم مشاركة أي شيء آخر. سنسألك عن هذه الخدمة مرة واحدة فقط.</string>
+    <string name="consent_accept">إرسال</string>
+
+    <!-- AI key wizard -->
+    <string name="wizard_title">إضافة مفتاح API</string>
+    <string name="wizard_step">الخطوة %1$d من %2$d</string>
+    <string name="wizard_what_title">ما هو مفتاح API؟</string>
+    <string name="wizard_what_body">مفتاح API هو كلمة مرور خاصة تتيح لهذا التطبيق استخدام خدمة ذكاء اصطناعي عبر حسابك. تقدم كثير من الخدمات باقة مجانية. أنت المتحكم ويمكنك حذف المفتاح في أي وقت.</string>
+    <string name="wizard_choose">اختر خدمة</string>
+    <string name="provider_custom">خدمة أخرى</string>
+    <string name="provider_custom_note">أي خدمة بواجهة متوافقة مع OpenAI</string>
+    <string name="provider_gemini_note">تتوفر باقة مجانية. موصى بها.</string>
+    <string name="provider_groq_note">تتوفر باقة مجانية</string>
+    <string name="provider_openrouter_note">تتوفر بعض النماذج المجانية</string>
+    <string name="provider_openai_note">مدفوعة</string>
+    <string name="wizard_open_page">افتح صفحة المفتاح</string>
+    <string name="wizard_gemini_1">سجّل الدخول بحساب Google</string>
+    <string name="wizard_other_1">سجّل الدخول أو أنشئ حسابًا</string>
+    <string name="wizard_2_create">اضغط الزر لإنشاء مفتاح API جديد</string>
+    <string name="wizard_3_copy">انسخ المفتاح</string>
+    <string name="wizard_4_return">ارجع إلى Prayer والصقه</string>
+    <string name="wizard_secret_note">يُخزَّن مفتاحك مشفرًا على هذا الجهاز ولا يُرسل إلا إلى الخدمة التي اخترتها.</string>
+    <string name="wizard_have_key">لدي المفتاح</string>
+    <string name="wizard_url">عنوان الخدمة</string>
+    <string name="wizard_model">اسم النموذج</string>
+    <string name="wizard_key_label">مفتاح API</string>
+    <string name="wizard_paste">لصق</string>
+    <string name="wizard_test">اختبار وحفظ</string>
+    <string name="wizard_testing">جارٍ اختبار المفتاح…</string>
+    <string name="wizard_success">تم حفظ المفتاح. النموذج المستخدم: %s.</string>
+    <string name="wizard_store_failed">المفتاح يعمل، لكن تعذّر تخزينه بأمان على هذا الجهاز.</string>
+    <string name="key_has_spaces">يحتوي المفتاح على مسافات. تأكد من نسخ المفتاح فقط.</string>
+    <string name="key_too_short">يبدو المفتاح قصيرًا جدًا.</string>
+    <string name="key_prefix">مفاتيح هذه الخدمة تبدأ عادةً بـ %s</string>
+    <string name="llm_no_key">أضف مفتاح API أولًا.</string>
+    <string name="llm_bad_key">رفضت الخدمة المفتاح. تحقق منه وحاول مرة أخرى.</string>
+    <string name="llm_rate_limit">طلبات كثيرة جدًا أو انتهى الحد المجاني. حاول لاحقًا.</string>
+    <string name="llm_no_network">لا يوجد اتصال بالإنترنت.</string>
+    <string name="llm_bad_model">النموذج غير متاح لهذا المفتاح.</string>
+    <string name="llm_no_images">هذا النموذج لا يستطيع قراءة الصور. اختر نموذجًا آخر أو اكتب الباركود.</string>
+    <string name="llm_server">واجهت خدمة الذكاء الاصطناعي مشكلة. حاول بعد قليل.</string>
+    <string name="llm_bad_url">يجب أن يكون العنوان عنوان https:// صالحًا.</string>
+    <string name="llm_other">حدث خطأ ما. حاول مرة أخرى.</string>
+    <string name="settings_ai_key">مفتاح الذكاء الاصطناعي</string>
+    <string name="settings_ai_key_set">تم حفظ مفتاح %s</string>
+    <string name="settings_ai_key_missing">لم تتم إضافة مفتاح</string>
+    <string name="settings_ai_key_remove">حذف المفتاح</string>
+
+    <!-- Settings -->
+    <string name="settings_times">مواقيت الصلاة</string>
+    <string name="settings_method">طريقة الحساب</string>
+    <string name="settings_asr">حساب العصر</string>
+    <string name="settings_widget">الأداة</string>
+    <string name="settings_widget_sub">الألوان والشفافية</string>
+    <string name="tone_auto">تلقائي</string>
+    <string name="tone_light">فاتح</string>
+    <string name="tone_dark">داكن</string>
+    <string name="widget_background">الخلفية</string>
+    <string name="widget_opacity">العتامة: %d%%</string>
+    <string name="widget_ink">لون النص</string>
+    <string name="widget_add">إضافة إلى الشاشة الرئيسية</string>
+    <string name="widget_add_manually">اضغط مطولًا على الشاشة الرئيسية واختر الأدوات لإضافة Prayer.</string>
+    <string name="widget_no_location">حدّد موقعًا</string>
+
+    <string name="prayer_privacy_text">لا يحتوي Prayer على تتبّع ولا إعلانات ولا حساب. يبقى موقعك على جهازك. تُستخدم الشبكة فقط للميزات الاختيارية: فحص الحلال (البحث عن الباركود في Open Food Facts وخدمة الذكاء الاصطناعي التي تختارها) والتحقق من التحديثات على GitHub.</string>
+    <string name="prayer_licenses_text">Prayer برنامج حر بموجب رخصة GNU GPL-3.0. يستخدم ZXing وAndroidX وJetpack Compose وKotlin وCameraX. نص الأحاديث العربي من fawazahmed0/hadith-api (Unlicense)، والترجمات مولّدة بالذكاء الاصطناعي. بيانات المنتجات من Open Food Facts (ODbL).</string>
+
+    <string-array name="hijri_months">
+        <item>محرم</item>
+        <item>صفر</item>
+        <item>ربيع الأول</item>
+        <item>ربيع الآخر</item>
+        <item>جمادى الأولى</item>
+        <item>جمادى الآخرة</item>
+        <item>رجب</item>
+        <item>شعبان</item>
+        <item>رمضان</item>
+        <item>شوال</item>
+        <item>ذو القعدة</item>
+        <item>ذو الحجة</item>
+    </string-array>
+
+    <string-array name="topic_names">
+        <item>عام</item>
+        <item>التوبة</item>
+        <item>الصيام</item>
+        <item>رمضان</item>
+        <item>قيام الليل</item>
+        <item>ليلة القدر</item>
+        <item>الدعاء</item>
+        <item>الصلاة على النبي</item>
+        <item>الصدقة</item>
+        <item>الحج وعرفة</item>
+        <item>العيد</item>
+        <item>عاشوراء</item>
+        <item>الجمعة</item>
+        <item>القرآن</item>
+        <item>الوالدان</item>
+        <item>الإحسان</item>
+    </string-array>
+</resources>

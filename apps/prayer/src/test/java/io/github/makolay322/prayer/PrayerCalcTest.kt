@@ -1,0 +1,111 @@
+package io.github.makolay322.prayer
+
+import io.github.makolay322.prayer.domain.AsrSchool
+import io.github.makolay322.prayer.domain.CalcMethod
+import io.github.makolay322.prayer.domain.Prayer
+import io.github.makolay322.prayer.domain.PrayerCalc
+import io.github.makolay322.prayer.domain.Schedule
+import io.github.makolay322.prayer.domain.NotificationMask
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import kotlin.math.abs
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class PrayerCalcTest {
+    private val istanbul = ZoneId.of("Europe/Istanbul")
+
+    private fun local(ms: Long, zone: ZoneId): LocalTime = Instant.ofEpochMilli(ms).atZone(zone).toLocalTime()
+
+    private fun assertNear(expected: String, actualMs: Long, zone: ZoneId, toleranceMin: Int) {
+        val e = LocalTime.parse(expected)
+        val a = local(actualMs, zone)
+        val diff = abs(e.toSecondOfDay() - a.toSecondOfDay()) / 60
+        assertTrue("expected ~$expected but was $a", diff <= toleranceMin)
+    }
+
+    @Test
+    fun istanbulDecemberTimesAreInPlausibleOrderAndPlace() {
+        val t = PrayerCalc.times(41.0082, 28.9784, LocalDate.of(2026, 12, 11), istanbul, CalcMethod.DIYANET, AsrSchool.STANDARD)
+        for (i in 1 until t.size) assertTrue("times must be increasing", t[i] > t[i - 1])
+        // Istanbul is at 29E but on UTC+3, so solar noon is about 12:58 and winter sunrise is late.
+        assertNear("08:12", t[Prayer.SUNRISE.ordinal], istanbul, 6)
+        assertNear("12:58", t[Prayer.DHUHR.ordinal], istanbul, 6)
+    }
+
+    @Test
+    fun meccaSummerNoonIsNearTwelveTwenty() {
+        val zone = ZoneId.of("Asia/Riyadh")
+        val t = PrayerCalc.times(21.4225, 39.8262, LocalDate.of(2026, 6, 21), zone, CalcMethod.UMM_AL_QURA, AsrSchool.STANDARD)
+        assertNear("12:21", t[Prayer.DHUHR.ordinal], zone, 6)
+        assertNear("05:39", t[Prayer.SUNRISE.ordinal], zone, 6)
+    }
+
+    @Test
+    fun hanafiAsrIsLaterThanStandard() {
+        val d = LocalDate.of(2026, 7, 1)
+        val std = PrayerCalc.times(41.0, 29.0, d, istanbul, CalcMethod.MWL, AsrSchool.STANDARD)
+        val han = PrayerCalc.times(41.0, 29.0, d, istanbul, CalcMethod.MWL, AsrSchool.HANAFI)
+        assertTrue(han[Prayer.ASR.ordinal] > std[Prayer.ASR.ordinal])
+        assertEquals(std[Prayer.DHUHR.ordinal], han[Prayer.DHUHR.ordinal])
+    }
+
+    @Test
+    fun ummAlQuraIshaIsFixedIntervalAfterMaghrib() {
+        val zone = ZoneId.of("Asia/Riyadh")
+        val t = PrayerCalc.times(21.4225, 39.8262, LocalDate.of(2026, 6, 21), zone, CalcMethod.UMM_AL_QURA, AsrSchool.STANDARD)
+        assertEquals(90 * 60_000L, t[Prayer.ISHA.ordinal] - t[Prayer.MAGHRIB.ordinal])
+    }
+
+    @Test
+    fun polarSummerDoesNotProduceGarbage() {
+        val zone = ZoneId.of("Europe/Oslo")
+        val t = PrayerCalc.times(69.65, 18.96, LocalDate.of(2026, 6, 21), zone, CalcMethod.MWL, AsrSchool.STANDARD)
+        assertTrue(t.all { it > 0 })
+    }
+
+    @Test
+    fun methodDefaultsByCountry() {
+        assertEquals(CalcMethod.DIYANET, CalcMethod.defaultFor("tr"))
+        assertEquals(CalcMethod.UMM_AL_QURA, CalcMethod.defaultFor("SA"))
+        assertEquals(CalcMethod.MWL, CalcMethod.defaultFor("DE"))
+        assertEquals(AsrSchool.STANDARD, AsrSchool.fromKey("nonsense"))
+    }
+
+    @Test
+    fun scheduleFindsNextPrayerAcrossMidnight() {
+        val schedule = Schedule(istanbul) { d ->
+            PrayerCalc.times(41.0082, 28.9784, d, istanbul, CalcMethod.DIYANET, AsrSchool.STANDARD)
+        }
+        val d = LocalDate.of(2026, 12, 11)
+        val day = schedule.day(d)
+        val afterIsha = day[Prayer.ISHA.ordinal] + 60_000
+        val next = schedule.next(afterIsha)
+        assertEquals(Prayer.FAJR, next.prayer)
+        assertTrue(next.at > afterIsha)
+        val beforeDhuhr = day[Prayer.DHUHR.ordinal] - 60_000
+        assertEquals(Prayer.DHUHR, schedule.next(beforeDhuhr).prayer)
+    }
+
+    @Test
+    fun notificationMaskLogic() {
+        val onlyMaghrib = NotificationMask.toggle(0, Prayer.MAGHRIB, true)
+        assertTrue(NotificationMask.isOn(onlyMaghrib, Prayer.MAGHRIB))
+        assertTrue(!NotificationMask.isOn(onlyMaghrib, Prayer.FAJR))
+        val schedule = Schedule(istanbul) { d ->
+            PrayerCalc.times(41.0082, 28.9784, d, istanbul, CalcMethod.DIYANET, AsrSchool.STANDARD)
+        }
+        val now = schedule.day(LocalDate.of(2026, 12, 11))[Prayer.FAJR.ordinal]
+        assertEquals(Prayer.MAGHRIB, schedule.nextNotification(now, onlyMaghrib)?.prayer)
+        assertNull(schedule.nextNotification(now, 0))
+        assertNotNull(schedule.nextNotification(now, NotificationMask.ALL))
+        assertTrue(NotificationMask.shouldShow(onlyMaghrib, Prayer.MAGHRIB, 1_000_000, 1_000_000 + 60_000))
+        assertTrue(!NotificationMask.shouldShow(onlyMaghrib, Prayer.MAGHRIB, 1_000_000, 1_000_000 + 25 * 60_000))
+        assertTrue(!NotificationMask.shouldShow(onlyMaghrib, Prayer.FAJR, 1_000_000, 1_000_000))
+    }
+}

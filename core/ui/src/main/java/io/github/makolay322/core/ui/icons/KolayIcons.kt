@@ -62,6 +62,15 @@ object KolayIcons {
     val Ocr = KolayIconSpec(R.drawable.ic_kolay_ocr, R.drawable.ic_kolay_ocr_base, R.drawable.ic_kolay_ocr_accent)
     val PdfMerge = KolayIconSpec(R.drawable.ic_kolay_pdf_merge, R.drawable.ic_kolay_pdf_merge_base, R.drawable.ic_kolay_pdf_merge_accent)
     val Scanner = KolayIconSpec(R.drawable.ic_kolay_scanner, R.drawable.ic_kolay_scanner_base, R.drawable.ic_kolay_scanner_accent)
+    val Clock = KolayIconSpec(R.drawable.ic_kolay_clock)
+    val Calendar = KolayIconSpec(R.drawable.ic_kolay_calendar, R.drawable.ic_kolay_calendar_base, R.drawable.ic_kolay_calendar_accent)
+    val Bell = KolayIconSpec(R.drawable.ic_kolay_bell, R.drawable.ic_kolay_bell_base, R.drawable.ic_kolay_bell_accent)
+    val Compass = KolayIconSpec(R.drawable.ic_kolay_compass, R.drawable.ic_kolay_compass_base, R.drawable.ic_kolay_compass_accent)
+    val Book = KolayIconSpec(R.drawable.ic_kolay_book, R.drawable.ic_kolay_book_base, R.drawable.ic_kolay_book_accent)
+    val Card = KolayIconSpec(R.drawable.ic_kolay_card, R.drawable.ic_kolay_card_base, R.drawable.ic_kolay_card_accent)
+    val Pin = KolayIconSpec(R.drawable.ic_kolay_pin, R.drawable.ic_kolay_pin_base, R.drawable.ic_kolay_pin_accent)
+    val Key = KolayIconSpec(R.drawable.ic_kolay_key, R.drawable.ic_kolay_key_base, R.drawable.ic_kolay_key_accent)
+    val Barcode = KolayIconSpec(R.drawable.ic_kolay_barcode, R.drawable.ic_kolay_barcode_base, R.drawable.ic_kolay_barcode_accent)
 }
 
 @Composable

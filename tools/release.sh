@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds, signs, and publishes a Kolay app github-flavor APK + manifest.json as GitHub Releases.
-# Usage: tools/release.sh [qr|scan]
+# Usage: tools/release.sh [qr|scan|prayer]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -24,8 +24,19 @@ case "$APP" in
     DEFAULT_ALIAS="kolayscan"
     SECRET_PREFIX="SCAN"
     ;;
+  prayer)
+    MODULE=":apps:prayer"
+    APP_DIR="apps/prayer"
+    APK_NAME="Kolay-Prayer.apk"
+    TITLE_PREFIX="Kolay Prayer"
+    TAG_PREFIX="prayer"
+    DEFAULT_ALIAS="kolayprayer"
+    SECRET_PREFIX="PRAYER"
+    HADITH_COUNT=$(grep -o '"id"' apps/prayer/src/main/assets/hadiths.json | wc -l)
+    [ "$HADITH_COUNT" -ge 100 ] || { echo "hadiths.json has only $HADITH_COUNT entries" >&2; exit 1; }
+    ;;
   *)
-    echo "Unknown app: $APP (expected: qr, scan)" >&2
+    echo "Unknown app: $APP (expected: qr, scan, prayer)" >&2
     exit 2
     ;;
 esac

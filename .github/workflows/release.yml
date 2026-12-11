@@ -6,6 +6,7 @@ on:
     paths:
       - 'apps/qr/**'
       - 'apps/scan/**'
+      - 'apps/prayer/**'
       - 'core/**'
       - 'gradle/**'
       - 'build.gradle.kts'
@@ -14,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       app:
-        description: 'App to release (all, qr, or scan)'
+        description: 'App to release (all, qr, scan, or prayer)'
         required: false
         default: 'all'
         type: choice
@@ -22,6 +23,7 @@ on:
           - all
           - qr
           - scan
+          - prayer
 
 permissions:
   contents: read
@@ -106,3 +108,41 @@ jobs:
           SCAN_UPDATE_KEY_PEM: ${{ secrets.SCAN_UPDATE_KEY_PEM }}
           GH_TOKEN: ${{ github.token }}
         run: tools/release.sh scan
+
+  release-prayer:
+    if: github.event_name != 'workflow_dispatch' || inputs.app == 'all' || inputs.app == 'prayer'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Privacy and secret scan
+        run: |
+          if git ls-files | grep -E '\.(jks|keystore|p12|apk|aab)$'; then
+            echo "::error::binary keystore or apk committed"
+            exit 1
+          fi
+          if git grep -nIE 'BEGIN (EC |RSA |OPENSSH )?PRIVATE KEY|AIza[0-9A-Za-z_-]{35}|/home/[a-z]|/Users/[a-z]|10\.0\.0\.[0-9]' -- . ':!.github'; then
+            echo "::error::possible secret or local path committed"
+            exit 1
+          fi
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build, sign, and publish Kolay Prayer github release
+        env:
+          PRAYER_KEYSTORE_B64: ${{ secrets.PRAYER_KEYSTORE_B64 }}
+          PRAYER_KEYSTORE_PASSWORD: ${{ secrets.PRAYER_KEYSTORE_PASSWORD }}
+          PRAYER_KEY_ALIAS: ${{ secrets.PRAYER_KEY_ALIAS }}
+          PRAYER_UPDATE_KEY_PEM: ${{ secrets.PRAYER_UPDATE_KEY_PEM }}
+          GH_TOKEN: ${{ github.token }}
+        run: tools/release.sh prayer

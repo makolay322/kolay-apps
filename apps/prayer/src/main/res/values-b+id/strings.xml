@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Prayer</string>
+    <string name="widget_description">Waktu salat berikutnya sekilas pandang</string>
+
+    <!-- Actions -->
+    <string name="action_allow">Izinkan</string>
+    <string name="action_back">Kembali</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_done">Selesai</string>
+    <string name="action_next">Lanjut</string>
+    <string name="action_save">Simpan</string>
+    <string name="action_share">Bagikan</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">Hari Ini</string>
+    <string name="nav_hadith">Hadis</string>
+    <string name="nav_cards">Kartu</string>
+    <string name="nav_halal">Halal</string>
+    <string name="nav_settings">Pengaturan</string>
+
+    <!-- Prayers -->
+    <string name="prayer_fajr">Subuh</string>
+    <string name="prayer_sunrise">Terbit</string>
+    <string name="prayer_dhuhr">Dzuhur</string>
+    <string name="prayer_asr">Ashar</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isya</string>
+    <string name="countdown_hm">dalam %1$djam %2$dmnt</string>
+    <string name="countdown_m">dalam %1$d menit</string>
+    <string name="method_line">Metode: %s</string>
+    <string name="notify_on_for">Ingatkan saya pada %s</string>
+    <string name="notify_off_for">Hentikan pengingat %s</string>
+    <string name="notify_channel">Waktu salat</string>
+    <string name="notify_title">Waktu %s</string>
+    <string name="notify_blocked">Notifikasi untuk Prayer dimatikan. Izinkan notifikasi untuk mendapatkan pengingat salat.</string>
+    <string name="exact_blocked">Alarm tepat waktu tidak diizinkan, jadi pengingat mungkin terlambat beberapa menit.</string>
+
+    <!-- Calculation methods -->
+    <string name="method_auto">Otomatis</string>
+    <string name="method_diyanet">Diyanet (Turki)</string>
+    <string name="method_mwl">Liga Dunia Muslim</string>
+    <string name="method_isna">ISNA (Amerika Utara)</string>
+    <string name="method_ummalqura">Umm al-Qura (Makkah)</string>
+    <string name="method_egypt">Otoritas Umum Mesir</string>
+    <string name="method_karachi">Universitas Ilmu Islam, Karachi</string>
+    <string name="asr_standard">Standar (Syafi\'i, Maliki, Hanbali)</string>
+    <string name="asr_hanafi">Hanafi</string>
+    <string name="madhhab_title">Mazhab</string>
+    <string name="madhhab_hanafi">Hanafi</string>
+    <string name="madhhab_shafii">Syafi\'i</string>
+    <string name="madhhab_maliki">Maliki</string>
+    <string name="madhhab_hanbali">Hanbali</string>
+    <string name="madhhab_jafari">Ja\'fari</string>
+
+    <!-- Location -->
+    <string name="location_title">Lokasi</string>
+    <string name="location_needed_title">Anda di mana?</string>
+    <string name="location_needed_body">Waktu salat dan kiblat bergantung pada lokasi Anda. Data ini tetap di perangkat ini.</string>
+    <string name="location_use_mine">Gunakan lokasi saya</string>
+    <string name="location_searching">Mencari lokasi Anda…</string>
+    <string name="location_choose_city">Pilih kota</string>
+    <string name="location_manual">Masukkan koordinat</string>
+    <string name="location_latitude">Lintang</string>
+    <string name="location_longitude">Bujur</string>
+    <string name="location_search_city">Cari kota</string>
+    <string name="location_no_match">Kota tidak ditemukan</string>
+    <string name="location_saved">Lokasi tersimpan</string>
+    <string name="location_not_set">Belum diatur</string>
+    <string name="location_failed">Lokasi Anda tidak ditemukan. Pilih kota saja.</string>
+
+    <!-- Qibla -->
+    <string name="qibla_title">Kiblat</string>
+    <string name="qibla_subtitle">Arah Ka\'bah</string>
+    <string name="qibla_no_sensor">Perangkat ini tidak punya sensor kompas. Kiblat berada %d° dari utara.</string>
+    <string name="qibla_starting">Memulai kompas…</string>
+    <string name="qibla_aligned">Anda menghadap kiblat</string>
+    <string name="qibla_turn_right">Putar ke kanan %d°</string>
+    <string name="qibla_turn_left">Putar ke kiri %d°</string>
+    <string name="qibla_calibrate">Kompas perlu dikalibrasi. Gerakkan ponsel Anda membentuk angka delapan.</string>
+    <string name="qibla_bearing">Sudut kiblat</string>
+    <string name="qibla_distance">Jarak ke Makkah</string>
+    <string name="qibla_declination">Deklinasi magnetik</string>
+    <string name="qibla_tip">Letakkan ponsel mendatar dan jauhkan dari logam serta magnet agar hasilnya lebih akurat.</string>
+
+    <!-- Hadith -->
+    <string name="hadith_of_day">Hadis hari ini</string>
+    <string name="hadith_ai_note">Terjemahan dibuat oleh AI dan mungkin mengandung kesalahan. Periksa di sumber terpercaya.</string>
+    <string name="hadith_show_arabic">Tampilkan teks Arab</string>
+    <string name="hadith_hide_arabic">Sembunyikan teks Arab</string>
+    <string name="hadith_make_card">Buat kartu</string>
+    <string name="topic_all">Semua</string>
+    <string name="col_bukhari">Shahih al-Bukhari</string>
+    <string name="col_muslim">Shahih Muslim</string>
+    <string name="col_tirmidhi">Jami\' at-Tirmidzi</string>
+
+    <!-- Cards -->
+    <string name="cards_title">Kartu ucapan</string>
+    <string name="cards_shuffle">Acak</string>
+    <string name="cards_include_arabic">Sertakan teks Arab</string>
+    <string name="cards_saved">Kartu tersimpan</string>
+    <string name="cards_save_failed">Kartu tidak dapat disimpan</string>
+    <string name="occasion_friday">Jumat</string>
+    <string name="occasion_ramadan">Ramadan</string>
+    <string name="occasion_kandil">Kandil</string>
+    <string name="occasion_eid">Idulfitri</string>
+    <string name="occasion_general">Umum</string>
+    <string name="card_title_friday">Jumat Berkah</string>
+    <string name="card_title_ramadan">Ramadan Mubarak</string>
+    <string name="card_title_kandil">Malam yang diberkahi</string>
+    <string name="card_title_eid">Selamat Hari Raya</string>
+    <string name="card_title_general">Assalamu\'alaikum</string>
+
+    <!-- Islamic days -->
+    <string name="days_title">Hari besar Islam</string>
+    <string name="days_note">Tanggal mengikuti kalender Umm al-Qura. Bisa berbeda sehari tergantung rukyat hilal. Sesuaikan di Pengaturan.</string>
+    <string name="days_kandil_note">Malam Kandil dimulai saat matahari terbenam pada sore sebelum tanggal yang ditampilkan.</string>
+    <string name="days_evening_of">Malam %s</string>
+    <string name="settings_hijri_offset">Penyesuaian tanggal Hijriah (hari)</string>
+    <string name="settings_kandil">Tampilkan malam Kandil</string>
+    <string name="settings_kandil_sub">Sertakan lima malam yang diberkahi dalam daftar</string>
+    <string name="when_tonight">Malam ini</string>
+    <string name="when_today">Hari ini</string>
+    <string name="when_tomorrow">Besok</string>
+    <string name="when_in_days">%d hari lagi</string>
+    <string name="hijri_format">%1$d %2$s %3$d</string>
+    <string name="day_new_year">Tahun Baru Islam</string>
+    <string name="day_ashura">Hari Asyura</string>
+    <string name="day_mawlid">Maulid Nabi</string>
+    <string name="day_three_months">Awal Tiga Bulan Suci</string>
+    <string name="day_raghaib">Raghaib</string>
+    <string name="day_miraj">Isra Mi\'raj</string>
+    <string name="day_baraah">Baraah (Nisfu Syaban)</string>
+    <string name="day_ramadan">Awal Ramadan</string>
+    <string name="day_qadr">Lailatul Qadar</string>
+    <string name="day_eid_fitr">Idulfitri</string>
+    <string name="day_arafah">Hari Arafah</string>
+    <string name="day_eid_adha">Iduladha</string>
+
+    <!-- Halal check -->
+    <string name="halal_title">Cek halal</string>
+    <string name="halal_not_fatwa">Ini bukan fatwa. AI bisa keliru, jadi tanyakan kepada ulama jika ragu.</string>
+    <string name="halal_setup_title">Siapkan asisten AI</string>
+    <string name="halal_setup_body">Cek halal membaca bahan dengan layanan AI pilihan Anda. Tambahkan kunci API gratis milik Anda untuk memulai. Hanya butuh sekitar satu menit.</string>
+    <string name="halal_setup_action">Tambah kunci API</string>
+    <string name="halal_take_photo">Foto daftar bahan</string>
+    <string name="halal_pick_image">Pilih gambar</string>
+    <string name="halal_scan_barcode">Pindai barcode</string>
+    <string name="halal_scan_hint">Arahkan kamera ke barcode produk</string>
+    <string name="halal_type_barcode">Atau ketik barcode</string>
+    <string name="halal_check">Periksa</string>
+    <string name="halal_again">Periksa yang lain</string>
+    <string name="halal_thinking">Memeriksa bahan…</string>
+    <string name="halal_looking_up">Mencari produk…</string>
+    <string name="halal_reading_photo">Menyiapkan foto…</string>
+    <string name="halal_ingredients">Bahan</string>
+    <string name="halal_ai_may_err">AI bisa salah membaca atau menilai bahan. Anggap ini sebagai petunjuk, bukan keputusan.</string>
+    <string name="halal_off_credit">Data produk dari Open Food Facts</string>
+    <string name="halal_not_found">Produk ini tidak ada di Open Food Facts. Coba foto daftar bahannya.</string>
+    <string name="halal_no_ingredients">Produk ini tidak punya daftar bahan di Open Food Facts. Coba foto daftar bahannya.</string>
+    <string name="halal_photo_failed">Foto itu tidak dapat dibaca. Coba foto lain.</string>
+    <string name="halal_no_camera">Kamera di perangkat ini tidak dapat dibuka.</string>
+    <string name="halal_camera_denied">Akses kamera diperlukan untuk mengambil foto atau memindai barcode.</string>
+    <string name="verdict_halal">Tampaknya halal</string>
+    <string name="verdict_haram">Mengandung haram</string>
+    <string name="verdict_doubtful">Meragukan</string>
+    <string name="verdict_unknown">Tidak dapat dipastikan</string>
+    <string name="verdict_unreadable">Jawaban tidak dapat dibaca. Silakan coba lagi.</string>
+    <string name="consent_title">Kirim ke layanan AI?</string>
+    <string name="consent_body">Foto atau teks bahan akan dikirim ke %s menggunakan kunci API Anda agar dapat diperiksa. Tidak ada data lain yang dibagikan. Anda hanya ditanya sekali untuk layanan ini.</string>
+    <string name="consent_accept">Kirim</string>
+
+    <!-- AI key wizard -->
+    <string name="wizard_title">Tambah kunci API</string>
+    <string name="wizard_step">Langkah %1$d dari %2$d</string>
+    <string name="wizard_what_title">Apa itu kunci API?</string>
+    <string name="wizard_what_body">Kunci API adalah kata sandi pribadi yang memungkinkan aplikasi ini memakai layanan AI atas akun Anda. Banyak layanan menyediakan paket gratis. Anda tetap memegang kendali dan bisa menghapus kunci kapan saja.</string>
+    <string name="wizard_choose">Pilih layanan</string>
+    <string name="provider_custom">Layanan lain</string>
+    <string name="provider_custom_note">Layanan apa pun dengan API yang kompatibel dengan OpenAI</string>
+    <string name="provider_gemini_note">Tersedia paket gratis. Direkomendasikan.</string>
+    <string name="provider_groq_note">Tersedia paket gratis</string>
+    <string name="provider_openrouter_note">Tersedia beberapa model gratis</string>
+    <string name="provider_openai_note">Berbayar</string>
+    <string name="wizard_open_page">Buka halaman kunci</string>
+    <string name="wizard_gemini_1">Masuk dengan akun Google Anda</string>
+    <string name="wizard_other_1">Masuk atau buat akun</string>
+    <string name="wizard_2_create">Ketuk tombol untuk membuat kunci API baru</string>
+    <string name="wizard_3_copy">Salin kuncinya</string>
+    <string name="wizard_4_return">Kembali ke Prayer dan tempelkan</string>
+    <string name="wizard_secret_note">Kunci Anda disimpan terenkripsi di perangkat ini dan hanya dikirim ke layanan yang Anda pilih.</string>
+    <string name="wizard_have_key">Saya sudah punya kuncinya</string>
+    <string name="wizard_url">Alamat layanan</string>
+    <string name="wizard_model">Nama model</string>
+    <string name="wizard_key_label">Kunci API</string>
+    <string name="wizard_paste">Tempel</string>
+    <string name="wizard_test">Uji dan simpan</string>
+    <string name="wizard_testing">Menguji kunci…</string>
+    <string name="wizard_success">Kunci tersimpan. Memakai model %s.</string>
+    <string name="wizard_store_failed">Kunci berfungsi, tetapi tidak dapat disimpan dengan aman di perangkat ini.</string>
+    <string name="key_has_spaces">Kunci mengandung spasi. Pastikan Anda hanya menyalin kuncinya.</string>
+    <string name="key_too_short">Kunci tampak terlalu pendek.</string>
+    <string name="key_prefix">Kunci untuk layanan ini biasanya diawali dengan %s</string>
+    <string name="llm_no_key">Tambahkan kunci API terlebih dahulu.</string>
+    <string name="llm_bad_key">Layanan menolak kunci tersebut. Periksa lalu coba lagi.</string>
+    <string name="llm_rate_limit">Terlalu banyak permintaan atau batas gratis habis. Coba lagi nanti.</string>
+    <string name="llm_no_network">Tidak ada koneksi internet.</string>
+    <string name="llm_bad_model">Model tidak tersedia untuk kunci ini.</string>
+    <string name="llm_no_images">Model ini tidak dapat membaca gambar. Pilih model lain atau ketik barcode.</string>
+    <string name="llm_server">Layanan AI mengalami masalah. Coba lagi sebentar lagi.</string>
+    <string name="llm_bad_url">Alamat harus berupa alamat https:// yang valid.</string>
+    <string name="llm_other">Terjadi kesalahan. Silakan coba lagi.</string>
+    <string name="settings_ai_key">Kunci AI</string>
+    <string name="settings_ai_key_set">Kunci %s tersimpan</string>
+    <string name="settings_ai_key_missing">Belum ada kunci</string>
+    <string name="settings_ai_key_remove">Hapus kunci</string>
+
+    <!-- Settings -->
+    <string name="settings_times">Waktu salat</string>
+    <string name="settings_method">Metode perhitungan</string>
+    <string name="settings_asr">Perhitungan Ashar</string>
+    <string name="settings_widget">Widget</string>
+    <string name="settings_widget_sub">Warna dan transparansi</string>
+    <string name="tone_auto">Otomatis</string>
+    <string name="tone_light">Terang</string>
+    <string name="tone_dark">Gelap</string>
+    <string name="widget_background">Latar belakang</string>
+    <string name="widget_opacity">Opasitas: %d%%</string>
+    <string name="widget_ink">Warna teks</string>
+    <string name="widget_add">Tambahkan ke layar utama</string>
+    <string name="widget_add_manually">Tekan lama layar utama dan pilih Widget untuk menambahkan Prayer.</string>
+    <string name="widget_no_location">Atur lokasi</string>
+
+    <string name="prayer_privacy_text">Prayer tanpa pelacakan, tanpa iklan, dan tanpa akun. Lokasi Anda tetap di perangkat Anda. Jaringan hanya dipakai untuk fitur opsional: cek halal (pencarian barcode Open Food Facts dan layanan AI pilihan Anda) serta pengecekan pembaruan di GitHub.</string>
+    <string name="prayer_licenses_text">Prayer adalah perangkat lunak bebas di bawah GNU GPL-3.0. Aplikasi ini memakai ZXing, AndroidX dan Jetpack Compose, Kotlin, dan CameraX. Teks hadis berbahasa Arab berasal dari fawazahmed0/hadith-api (Unlicense); terjemahannya dibuat oleh AI. Data produk berasal dari Open Food Facts (ODbL).</string>
+
+    <string-array name="hijri_months">
+        <item>Muharam</item>
+        <item>Safar</item>
+        <item>Rabiulawal</item>
+        <item>Rabiulakhir</item>
+        <item>Jumadilawal</item>
+        <item>Jumadilakhir</item>
+        <item>Rajab</item>
+        <item>Syaban</item>
+        <item>Ramadan</item>
+        <item>Syawal</item>
+        <item>Zulkaidah</item>
+        <item>Zulhijah</item>
+    </string-array>
+
+    <string-array name="topic_names">
+        <item>Umum</item>
+        <item>Tobat</item>
+        <item>Puasa</item>
+        <item>Ramadan</item>
+        <item>Salat malam</item>
+        <item>Lailatul Qadar</item>
+        <item>Doa</item>
+        <item>Selawat</item>
+        <item>Sedekah</item>
+        <item>Haji dan Arafah</item>
+        <item>Hari Raya</item>
+        <item>Asyura</item>
+        <item>Jumat</item>
+        <item>Al-Qur\'an</item>
+        <item>Orang tua</item>
+        <item>Kebaikan</item>
+    </string-array>
+</resources>

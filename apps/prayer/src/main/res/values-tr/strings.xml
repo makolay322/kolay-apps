@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Prayer</string>
+    <string name="widget_description">Sıradaki namaz vakti tek bakışta</string>
+
+    <!-- Actions -->
+    <string name="action_allow">İzin ver</string>
+    <string name="action_back">Geri</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_done">Tamam</string>
+    <string name="action_next">İleri</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_share">Paylaş</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">Bugün</string>
+    <string name="nav_hadith">Hadis</string>
+    <string name="nav_cards">Kartlar</string>
+    <string name="nav_halal">Helal</string>
+    <string name="nav_settings">Ayarlar</string>
+
+    <!-- Prayers -->
+    <string name="prayer_fajr">İmsak</string>
+    <string name="prayer_sunrise">Güneş</string>
+    <string name="prayer_dhuhr">Öğle</string>
+    <string name="prayer_asr">İkindi</string>
+    <string name="prayer_maghrib">Akşam</string>
+    <string name="prayer_isha">Yatsı</string>
+    <string name="countdown_hm">%1$d sa %2$d dk sonra</string>
+    <string name="countdown_m">%1$d dk sonra</string>
+    <string name="method_line">Yöntem: %s</string>
+    <string name="notify_on_for">%s vaktinde hatırlat</string>
+    <string name="notify_off_for">%s hatırlatmasını kapat</string>
+    <string name="notify_channel">Namaz vakitleri</string>
+    <string name="notify_title">%s vakti</string>
+    <string name="notify_blocked">Prayer için bildirimler kapalı. Namaz hatırlatmaları için bildirimlere izin verin.</string>
+    <string name="exact_blocked">Tam zamanlı alarmlara izin verilmedi, bu yüzden hatırlatmalar birkaç dakika geç gelebilir.</string>
+
+    <!-- Calculation methods -->
+    <string name="method_auto">Otomatik</string>
+    <string name="method_diyanet">Diyanet (Türkiye)</string>
+    <string name="method_mwl">Müslüman Dünya Birliği</string>
+    <string name="method_isna">ISNA (Kuzey Amerika)</string>
+    <string name="method_ummalqura">Ümmü\'l-Kurâ (Mekke)</string>
+    <string name="method_egypt">Mısır Genel Otoritesi</string>
+    <string name="method_karachi">Karaçi İslam Bilimleri Üniversitesi</string>
+    <string name="asr_standard">Standart (Şâfiî, Mâlikî, Hanbelî)</string>
+    <string name="asr_hanafi">Hanefî</string>
+    <string name="madhhab_title">Mezhep</string>
+    <string name="madhhab_hanafi">Hanefî</string>
+    <string name="madhhab_shafii">Şâfiî</string>
+    <string name="madhhab_maliki">Mâlikî</string>
+    <string name="madhhab_hanbali">Hanbelî</string>
+    <string name="madhhab_jafari">Caferî</string>
+
+    <!-- Location -->
+    <string name="location_title">Konum</string>
+    <string name="location_needed_title">Neredesiniz?</string>
+    <string name="location_needed_body">Namaz vakitleri ve kıble konumunuza bağlıdır. Konumunuz bu cihazda kalır.</string>
+    <string name="location_use_mine">Konumumu kullan</string>
+    <string name="location_searching">Konumunuz bulunuyor…</string>
+    <string name="location_choose_city">Şehir seç</string>
+    <string name="location_manual">Koordinat gir</string>
+    <string name="location_latitude">Enlem</string>
+    <string name="location_longitude">Boylam</string>
+    <string name="location_search_city">Şehir ara</string>
+    <string name="location_no_match">Eşleşen şehir yok</string>
+    <string name="location_saved">Kayıtlı konum</string>
+    <string name="location_not_set">Ayarlanmadı</string>
+    <string name="location_failed">Konumunuz bulunamadı. Bunun yerine bir şehir seçin.</string>
+
+    <!-- Qibla -->
+    <string name="qibla_title">Kıble</string>
+    <string name="qibla_subtitle">Kâbe yönü</string>
+    <string name="qibla_no_sensor">Bu cihazda pusula sensörü yok. Kıble kuzeyden %d° yönündedir.</string>
+    <string name="qibla_starting">Pusula başlatılıyor…</string>
+    <string name="qibla_aligned">Kıbleye dönüksünüz</string>
+    <string name="qibla_turn_right">%d° sağa dönün</string>
+    <string name="qibla_turn_left">%d° sola dönün</string>
+    <string name="qibla_calibrate">Pusulanın kalibre edilmesi gerekiyor. Telefonunuzu 8 şeklinde hareket ettirin.</string>
+    <string name="qibla_bearing">Kıble açısı</string>
+    <string name="qibla_distance">Mekke\'ye uzaklık</string>
+    <string name="qibla_declination">Manyetik sapma</string>
+    <string name="qibla_tip">Daha doğru sonuç için telefonu düz tutun; metal ve mıknatıslardan uzak durun.</string>
+
+    <!-- Hadith -->
+    <string name="hadith_of_day">Günün hadisi</string>
+    <string name="hadith_ai_note">Çeviriler yapay zekâ tarafından üretilmiştir ve hata içerebilir. Güvenilir bir kaynaktan kontrol edin.</string>
+    <string name="hadith_show_arabic">Arapçasını göster</string>
+    <string name="hadith_hide_arabic">Arapçasını gizle</string>
+    <string name="hadith_make_card">Kart yap</string>
+    <string name="topic_all">Tümü</string>
+    <string name="col_bukhari">Sahîh-i Buhârî</string>
+    <string name="col_muslim">Sahîh-i Müslim</string>
+    <string name="col_tirmidhi">Câmiu\'t-Tirmizî</string>
+
+    <!-- Cards -->
+    <string name="cards_title">Tebrik kartları</string>
+    <string name="cards_shuffle">Karıştır</string>
+    <string name="cards_include_arabic">Arapça metni ekle</string>
+    <string name="cards_saved">Kart kaydedildi</string>
+    <string name="cards_save_failed">Kart kaydedilemedi</string>
+    <string name="occasion_friday">Cuma</string>
+    <string name="occasion_ramadan">Ramazan</string>
+    <string name="occasion_kandil">Kandil</string>
+    <string name="occasion_eid">Bayram</string>
+    <string name="occasion_general">Genel</string>
+    <string name="card_title_friday">Hayırlı Cumalar</string>
+    <string name="card_title_ramadan">Ramazanınız Mübarek Olsun</string>
+    <string name="card_title_kandil">Kandiliniz Mübarek Olsun</string>
+    <string name="card_title_eid">Bayramınız Mübarek Olsun</string>
+    <string name="card_title_general">Selâmün aleyküm</string>
+
+    <!-- Islamic days -->
+    <string name="days_title">Dinî günler</string>
+    <string name="days_note">Tarihler Ümmü\'l-Kurâ takvimine göre verilir. Hilal gözlemine bağlı olarak bir gün farklı olabilir. Ayarlar\'dan düzeltebilirsiniz.</string>
+    <string name="days_kandil_note">Kandil geceleri, gösterilen tarihten önceki akşam gün batımında başlar.</string>
+    <string name="days_evening_of">%s akşamı</string>
+    <string name="settings_hijri_offset">Hicrî tarih düzeltmesi (gün)</string>
+    <string name="settings_kandil">Kandil gecelerini göster</string>
+    <string name="settings_kandil_sub">Beş mübarek geceyi listeye ekle</string>
+    <string name="when_tonight">Bu gece</string>
+    <string name="when_today">Bugün</string>
+    <string name="when_tomorrow">Yarın</string>
+    <string name="when_in_days">%d gün sonra</string>
+    <string name="hijri_format">%1$d %2$s %3$d</string>
+    <string name="day_new_year">Hicrî Yılbaşı</string>
+    <string name="day_ashura">Aşure Günü</string>
+    <string name="day_mawlid">Mevlid Kandili</string>
+    <string name="day_three_months">Üç Aylar\'ın Başlangıcı</string>
+    <string name="day_raghaib">Regaib Kandili</string>
+    <string name="day_miraj">Miraç Kandili</string>
+    <string name="day_baraah">Berat Kandili</string>
+    <string name="day_ramadan">Ramazan\'ın ilk günü</string>
+    <string name="day_qadr">Kadir Gecesi</string>
+    <string name="day_eid_fitr">Ramazan Bayramı</string>
+    <string name="day_arafah">Arefe Günü</string>
+    <string name="day_eid_adha">Kurban Bayramı</string>
+
+    <!-- Halal check -->
+    <string name="halal_title">Helal kontrolü</string>
+    <string name="halal_not_fatwa">Bu bir fetva değildir. Yapay zekâ hata yapabilir; şüphede kaldığınızda bir âlime danışın.</string>
+    <string name="halal_setup_title">Yapay zekâ yardımcısını kurun</string>
+    <string name="halal_setup_body">Helal kontrolü, içindekileri seçtiğiniz bir yapay zekâ hizmetiyle okur. Başlamak için kendi ücretsiz API anahtarınızı ekleyin. Yaklaşık bir dakika sürer.</string>
+    <string name="halal_setup_action">API anahtarı ekle</string>
+    <string name="halal_take_photo">İçindekilerin fotoğrafını çek</string>
+    <string name="halal_pick_image">Görsel seç</string>
+    <string name="halal_scan_barcode">Barkod tara</string>
+    <string name="halal_scan_hint">Kamerayı ürünün barkoduna doğrultun</string>
+    <string name="halal_type_barcode">Ya da barkodu yazın</string>
+    <string name="halal_check">Kontrol et</string>
+    <string name="halal_again">Başka birini kontrol et</string>
+    <string name="halal_thinking">İçindekiler kontrol ediliyor…</string>
+    <string name="halal_looking_up">Ürün aranıyor…</string>
+    <string name="halal_reading_photo">Fotoğraf hazırlanıyor…</string>
+    <string name="halal_ingredients">İçindekiler</string>
+    <string name="halal_ai_may_err">Yapay zekâ içindekileri yanlış okuyabilir veya yanlış değerlendirebilir. Bunu bir ipucu olarak görün, hüküm olarak değil.</string>
+    <string name="halal_off_credit">Ürün verileri Open Food Facts\'ten</string>
+    <string name="halal_not_found">Bu ürün Open Food Facts\'te yok. Bunun yerine içindekilerin fotoğrafını deneyin.</string>
+    <string name="halal_no_ingredients">Bu ürünün Open Food Facts\'te içindekiler listesi yok. Bunun yerine içindekilerin fotoğrafını deneyin.</string>
+    <string name="halal_photo_failed">Fotoğraf okunamadı. Başka bir tane deneyin.</string>
+    <string name="halal_no_camera">Bu cihazda kamera açılamadı.</string>
+    <string name="halal_camera_denied">Fotoğraf çekmek veya barkod taramak için kamera erişimi gerekir.</string>
+    <string name="verdict_halal">Helal görünüyor</string>
+    <string name="verdict_haram">Haram içeriyor</string>
+    <string name="verdict_doubtful">Şüpheli</string>
+    <string name="verdict_unknown">Belirlenemedi</string>
+    <string name="verdict_unreadable">Yanıt okunamadı. Lütfen tekrar deneyin.</string>
+    <string name="consent_title">Yapay zekâ hizmetine gönderilsin mi?</string>
+    <string name="consent_body">Fotoğraf veya içindekiler metni, kontrol edilebilmesi için API anahtarınızla %s hizmetine gönderilecek. Başka hiçbir şey paylaşılmaz. Bu hizmet için yalnızca bir kez sorulur.</string>
+    <string name="consent_accept">Gönder</string>
+
+    <!-- AI key wizard -->
+    <string name="wizard_title">API anahtarı ekle</string>
+    <string name="wizard_step">Adım %1$d / %2$d</string>
+    <string name="wizard_what_title">API anahtarı nedir?</string>
+    <string name="wizard_what_body">API anahtarı, bu uygulamanın hesabınız üzerinden bir yapay zekâ hizmetini kullanmasını sağlayan özel bir paroladır. Birçok hizmetin ücretsiz katmanı vardır. Kontrol sizde kalır; anahtarı istediğiniz zaman kaldırabilirsiniz.</string>
+    <string name="wizard_choose">Bir hizmet seçin</string>
+    <string name="provider_custom">Diğer hizmet</string>
+    <string name="provider_custom_note">OpenAI uyumlu API sunan herhangi bir hizmet</string>
+    <string name="provider_gemini_note">Ücretsiz katman var. Önerilir.</string>
+    <string name="provider_groq_note">Ücretsiz katman var</string>
+    <string name="provider_openrouter_note">Bazı modeller ücretsiz</string>
+    <string name="provider_openai_note">Ücretli</string>
+    <string name="wizard_open_page">Anahtar sayfasını aç</string>
+    <string name="wizard_gemini_1">Google hesabınızla giriş yapın</string>
+    <string name="wizard_other_1">Giriş yapın veya hesap oluşturun</string>
+    <string name="wizard_2_create">Yeni bir API anahtarı oluşturmak için düğmeye dokunun</string>
+    <string name="wizard_3_copy">Anahtarı kopyalayın</string>
+    <string name="wizard_4_return">Prayer\'a dönüp yapıştırın</string>
+    <string name="wizard_secret_note">Anahtarınız bu cihazda şifreli saklanır ve yalnızca seçtiğiniz hizmete gönderilir.</string>
+    <string name="wizard_have_key">Anahtarım var</string>
+    <string name="wizard_url">Hizmet adresi</string>
+    <string name="wizard_model">Model adı</string>
+    <string name="wizard_key_label">API anahtarı</string>
+    <string name="wizard_paste">Yapıştır</string>
+    <string name="wizard_test">Dene ve kaydet</string>
+    <string name="wizard_testing">Anahtar deneniyor…</string>
+    <string name="wizard_success">Anahtar kaydedildi. %s modeli kullanılıyor.</string>
+    <string name="wizard_store_failed">Anahtar çalışıyor ancak bu cihazda güvenli şekilde saklanamadı.</string>
+    <string name="key_has_spaces">Anahtarda boşluk var. Yalnızca anahtarı kopyaladığınızdan emin olun.</string>
+    <string name="key_too_short">Anahtar çok kısa görünüyor.</string>
+    <string name="key_prefix">Bu hizmetin anahtarları genellikle %s ile başlar</string>
+    <string name="llm_no_key">Önce bir API anahtarı ekleyin.</string>
+    <string name="llm_bad_key">Hizmet anahtarı reddetti. Kontrol edip tekrar deneyin.</string>
+    <string name="llm_rate_limit">Çok fazla istek yapıldı veya ücretsiz sınır doldu. Daha sonra tekrar deneyin.</string>
+    <string name="llm_no_network">İnternet bağlantısı yok.</string>
+    <string name="llm_bad_model">Bu model, bu anahtar için kullanılamıyor.</string>
+    <string name="llm_no_images">Bu model görselleri okuyamıyor. Başka bir model seçin veya barkodu yazın.</string>
+    <string name="llm_server">Yapay zekâ hizmetinde bir sorun oluştu. Birazdan tekrar deneyin.</string>
+    <string name="llm_bad_url">Adres geçerli bir https:// adresi olmalıdır.</string>
+    <string name="llm_other">Bir şeyler ters gitti. Lütfen tekrar deneyin.</string>
+    <string name="settings_ai_key">Yapay zekâ anahtarı</string>
+    <string name="settings_ai_key_set">%s anahtarı kaydedildi</string>
+    <string name="settings_ai_key_missing">Anahtar eklenmedi</string>
+    <string name="settings_ai_key_remove">Anahtarı kaldır</string>
+
+    <!-- Settings -->
+    <string name="settings_times">Namaz vakitleri</string>
+    <string name="settings_method">Hesaplama yöntemi</string>
+    <string name="settings_asr">İkindi hesabı</string>
+    <string name="settings_widget">Widget</string>
+    <string name="settings_widget_sub">Renkler ve saydamlık</string>
+    <string name="tone_auto">Otomatik</string>
+    <string name="tone_light">Açık</string>
+    <string name="tone_dark">Koyu</string>
+    <string name="widget_background">Arka plan</string>
+    <string name="widget_opacity">Opaklık: %%%d</string>
+    <string name="widget_ink">Yazı rengi</string>
+    <string name="widget_add">Ana ekrana ekle</string>
+    <string name="widget_add_manually">Prayer\'ı eklemek için ana ekrana uzun basıp Widget\'lar\'ı seçin.</string>
+    <string name="widget_no_location">Konum belirleyin</string>
+
+    <string name="prayer_privacy_text">Prayer\'da izleme, reklam ve hesap yoktur. Konumunuz cihazınızda kalır. Ağ yalnızca isteğe bağlı özellikler için kullanılır: helal kontrolü (Open Food Facts barkod sorgusu ve seçtiğiniz yapay zekâ hizmeti) ve GitHub üzerindeki güncelleme denetimi.</string>
+    <string name="prayer_licenses_text">Prayer, GNU GPL-3.0 altında özgür yazılımdır. ZXing, AndroidX ve Jetpack Compose, Kotlin ile CameraX kullanır. Arapça hadis metinleri fawazahmed0/hadith-api (Unlicense) kaynağından gelir; çeviriler yapay zekâ ile üretilmiştir. Ürün verileri Open Food Facts (ODbL) kaynağından gelir.</string>
+
+    <string-array name="hijri_months">
+        <item>Muharrem</item>
+        <item>Safer</item>
+        <item>Rebîülevvel</item>
+        <item>Rebîülâhir</item>
+        <item>Cemâziyelevvel</item>
+        <item>Cemâziyelâhir</item>
+        <item>Recep</item>
+        <item>Şâban</item>
+        <item>Ramazan</item>
+        <item>Şevval</item>
+        <item>Zilkâde</item>
+        <item>Zilhicce</item>
+    </string-array>
+
+    <string-array name="topic_names">
+        <item>Genel</item>
+        <item>Tövbe</item>
+        <item>Oruç</item>
+        <item>Ramazan</item>
+        <item>Gece namazı</item>
+        <item>Kadir Gecesi</item>
+        <item>Dua</item>
+        <item>Salavat</item>
+        <item>Sadaka</item>
+        <item>Hac ve Arefe</item>
+        <item>Bayram</item>
+        <item>Aşure</item>
+        <item>Cuma</item>
+        <item>Kur\'an</item>
+        <item>Anne baba</item>
+        <item>İyilik</item>
+    </string-array>
+</resources>

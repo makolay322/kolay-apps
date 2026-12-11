@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Prayer</string>
+    <string name="widget_description">次の礼拝時刻をひと目で確認</string>
+
+    <!-- Actions -->
+    <string name="action_allow">許可</string>
+    <string name="action_back">戻る</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_done">完了</string>
+    <string name="action_next">次へ</string>
+    <string name="action_save">保存</string>
+    <string name="action_share">共有</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">今日</string>
+    <string name="nav_hadith">ハディース</string>
+    <string name="nav_cards">カード</string>
+    <string name="nav_halal">ハラール</string>
+    <string name="nav_settings">設定</string>
+
+    <!-- Prayers -->
+    <string name="prayer_fajr">ファジュル</string>
+    <string name="prayer_sunrise">日の出</string>
+    <string name="prayer_dhuhr">ズフル</string>
+    <string name="prayer_asr">アスル</string>
+    <string name="prayer_maghrib">マグリブ</string>
+    <string name="prayer_isha">イシャー</string>
+    <string name="countdown_hm">あと%1$d時間%2$d分</string>
+    <string name="countdown_m">あと%1$d分</string>
+    <string name="method_line">計算方法：%s</string>
+    <string name="notify_on_for">%sの時刻にお知らせ</string>
+    <string name="notify_off_for">%sのお知らせを停止</string>
+    <string name="notify_channel">礼拝時刻</string>
+    <string name="notify_title">%sの時刻です</string>
+    <string name="notify_blocked">Prayerの通知がオフになっています。礼拝のお知らせを受け取るには通知を許可してください。</string>
+    <string name="exact_blocked">正確なアラームが許可されていないため、お知らせが数分遅れることがあります。</string>
+
+    <!-- Calculation methods -->
+    <string name="method_auto">自動</string>
+    <string name="method_diyanet">ディヤーネト（トルコ）</string>
+    <string name="method_mwl">ムスリム世界連盟</string>
+    <string name="method_isna">ISNA（北米）</string>
+    <string name="method_ummalqura">ウンム・アル＝クラー（マッカ）</string>
+    <string name="method_egypt">エジプト総合測量局</string>
+    <string name="method_karachi">カラチ・イスラム科学大学</string>
+    <string name="asr_standard">標準（シャーフィイー派、マーリク派、ハンバル派）</string>
+    <string name="asr_hanafi">ハナフィー派</string>
+    <string name="madhhab_title">法学派</string>
+    <string name="madhhab_hanafi">ハナフィー派</string>
+    <string name="madhhab_shafii">シャーフィイー派</string>
+    <string name="madhhab_maliki">マーリク派</string>
+    <string name="madhhab_hanbali">ハンバル派</string>
+    <string name="madhhab_jafari">ジャアファリー派</string>
+
+    <!-- Location -->
+    <string name="location_title">現在地</string>
+    <string name="location_needed_title">今どこにいますか？</string>
+    <string name="location_needed_body">礼拝時刻とキブラは現在地によって決まります。位置情報はこの端末の中だけに保存されます。</string>
+    <string name="location_use_mine">現在地を使う</string>
+    <string name="location_searching">現在地を探しています…</string>
+    <string name="location_choose_city">都市を選ぶ</string>
+    <string name="location_manual">座標を入力</string>
+    <string name="location_latitude">緯度</string>
+    <string name="location_longitude">経度</string>
+    <string name="location_search_city">都市を検索</string>
+    <string name="location_no_match">該当する都市がありません</string>
+    <string name="location_saved">保存した場所</string>
+    <string name="location_not_set">未設定</string>
+    <string name="location_failed">現在地を取得できませんでした。代わりに都市を選んでください。</string>
+
+    <!-- Qibla -->
+    <string name="qibla_title">キブラ</string>
+    <string name="qibla_subtitle">カアバの方角</string>
+    <string name="qibla_no_sensor">この端末にはコンパスセンサーがありません。キブラは北から%d°の方向です。</string>
+    <string name="qibla_starting">コンパスを起動しています…</string>
+    <string name="qibla_aligned">キブラの方向を向いています</string>
+    <string name="qibla_turn_right">右へ%d°回してください</string>
+    <string name="qibla_turn_left">左へ%d°回してください</string>
+    <string name="qibla_calibrate">コンパスの補正が必要です。スマートフォンを8の字に動かしてください。</string>
+    <string name="qibla_bearing">キブラの方位</string>
+    <string name="qibla_distance">マッカまでの距離</string>
+    <string name="qibla_declination">磁気偏角</string>
+    <string name="qibla_tip">より正確に測るには、スマートフォンを水平に持ち、金属や磁石から離してください。</string>
+
+    <!-- Hadith -->
+    <string name="hadith_of_day">今日のハディース</string>
+    <string name="hadith_ai_note">翻訳はAIが生成したもので、誤りを含む場合があります。信頼できる出典でご確認ください。</string>
+    <string name="hadith_show_arabic">アラビア語を表示</string>
+    <string name="hadith_hide_arabic">アラビア語を非表示</string>
+    <string name="hadith_make_card">カードを作る</string>
+    <string name="topic_all">すべて</string>
+    <string name="col_bukhari">サヒーフ・アル＝ブハーリー</string>
+    <string name="col_muslim">サヒーフ・ムスリム</string>
+    <string name="col_tirmidhi">ジャーミウ・アッ＝ティルミズィー</string>
+
+    <!-- Cards -->
+    <string name="cards_title">グリーティングカード</string>
+    <string name="cards_shuffle">シャッフル</string>
+    <string name="cards_include_arabic">アラビア語の文を含める</string>
+    <string name="cards_saved">カードを保存しました</string>
+    <string name="cards_save_failed">カードを保存できませんでした</string>
+    <string name="occasion_friday">金曜日</string>
+    <string name="occasion_ramadan">ラマダーン</string>
+    <string name="occasion_kandil">カンディル</string>
+    <string name="occasion_eid">イード</string>
+    <string name="occasion_general">一般</string>
+    <string name="card_title_friday">祝福された金曜日を</string>
+    <string name="card_title_ramadan">ラマダーン・ムバーラク</string>
+    <string name="card_title_kandil">祝福された夜を</string>
+    <string name="card_title_eid">イード・ムバーラク</string>
+    <string name="card_title_general">あなたに平安がありますように</string>
+
+    <!-- Islamic days -->
+    <string name="days_title">イスラームの記念日</string>
+    <string name="days_note">日付はウンム・アル＝クラー暦に基づいています。月の観測によって1日ずれることがあります。設定で調整できます。</string>
+    <string name="days_kandil_note">カンディルの夜は、表示された日付の前日の日没から始まります。</string>
+    <string name="days_evening_of">%sの前夜</string>
+    <string name="settings_hijri_offset">ヒジュラ暦の日付調整（日）</string>
+    <string name="settings_kandil">カンディルの夜を表示</string>
+    <string name="settings_kandil_sub">5つの祝福された夜を一覧に含めます</string>
+    <string name="when_tonight">今夜</string>
+    <string name="when_today">今日</string>
+    <string name="when_tomorrow">明日</string>
+    <string name="when_in_days">%d日後</string>
+    <string name="hijri_format">%3$d年%2$s%1$d日</string>
+    <string name="day_new_year">イスラーム暦の新年</string>
+    <string name="day_ashura">アーシューラーの日</string>
+    <string name="day_mawlid">マウリド（預言者の生誕祭）</string>
+    <string name="day_three_months">三つの聖なる月の始まり</string>
+    <string name="day_raghaib">ラガーイブ</string>
+    <string name="day_miraj">イスラーとミウラージュ</string>
+    <string name="day_baraah">バラーア</string>
+    <string name="day_ramadan">ラマダーン初日</string>
+    <string name="day_qadr">ライラトゥル・カドル（決定の夜）</string>
+    <string name="day_eid_fitr">イード・アル＝フィトル</string>
+    <string name="day_arafah">アラファの日</string>
+    <string name="day_eid_adha">イード・アル＝アドハー</string>
+
+    <!-- Halal check -->
+    <string name="halal_title">ハラールチェック</string>
+    <string name="halal_not_fatwa">これはファトワー（宗教的裁定）ではありません。AIは間違えることがあるため、迷うときは学者にご相談ください。</string>
+    <string name="halal_setup_title">AIアシスタントの設定</string>
+    <string name="halal_setup_body">ハラールチェックは、お好みのAIサービスで原材料を読み取ります。始めるには、ご自身の無料APIキーを追加してください。1分ほどで完了します。</string>
+    <string name="halal_setup_action">APIキーを追加</string>
+    <string name="halal_take_photo">原材料を撮影</string>
+    <string name="halal_pick_image">画像を選ぶ</string>
+    <string name="halal_scan_barcode">バーコードをスキャン</string>
+    <string name="halal_scan_hint">商品のバーコードにカメラを向けてください</string>
+    <string name="halal_type_barcode">またはバーコードを入力</string>
+    <string name="halal_check">チェック</string>
+    <string name="halal_again">別の商品をチェック</string>
+    <string name="halal_thinking">原材料を確認しています…</string>
+    <string name="halal_looking_up">商品を検索しています…</string>
+    <string name="halal_reading_photo">写真を準備しています…</string>
+    <string name="halal_ingredients">原材料</string>
+    <string name="halal_ai_may_err">AIは原材料を読み違えたり、誤って判断したりすることがあります。判定ではなく、目安としてご利用ください。</string>
+    <string name="halal_off_credit">商品データ提供：Open Food Facts</string>
+    <string name="halal_not_found">この商品はOpen Food Factsに登録されていません。代わりに原材料の写真をお試しください。</string>
+    <string name="halal_no_ingredients">この商品にはOpen Food Factsに原材料リストがありません。代わりに原材料の写真をお試しください。</string>
+    <string name="halal_photo_failed">その写真を読み取れませんでした。別の写真をお試しください。</string>
+    <string name="halal_no_camera">この端末でカメラを開けませんでした。</string>
+    <string name="halal_camera_denied">写真の撮影やバーコードのスキャンにはカメラへのアクセスが必要です。</string>
+    <string name="verdict_halal">ハラールと思われます</string>
+    <string name="verdict_haram">ハラームを含みます</string>
+    <string name="verdict_doubtful">疑わしい</string>
+    <string name="verdict_unknown">判断できません</string>
+    <string name="verdict_unreadable">回答を読み取れませんでした。もう一度お試しください。</string>
+    <string name="consent_title">AIサービスに送信しますか？</string>
+    <string name="consent_body">確認のため、写真または原材料のテキストを、お客様のAPIキーを使って%sに送信します。それ以外は共有されません。このサービスについて確認するのは一度だけです。</string>
+    <string name="consent_accept">送信</string>
+
+    <!-- AI key wizard -->
+    <string name="wizard_title">APIキーを追加</string>
+    <string name="wizard_step">ステップ%1$d／%2$d</string>
+    <string name="wizard_what_title">APIキーとは？</string>
+    <string name="wizard_what_body">APIキーは、このアプリがあなたのアカウントでAIサービスを利用するための秘密のパスワードです。多くのサービスには無料枠があります。キーはいつでも削除できます。</string>
+    <string name="wizard_choose">サービスを選ぶ</string>
+    <string name="provider_custom">その他のサービス</string>
+    <string name="provider_custom_note">OpenAI互換APIのサービスならどれでも</string>
+    <string name="provider_gemini_note">無料枠あり。おすすめ。</string>
+    <string name="provider_groq_note">無料枠あり</string>
+    <string name="provider_openrouter_note">無料で使えるモデルあり</string>
+    <string name="provider_openai_note">有料</string>
+    <string name="wizard_open_page">キーのページを開く</string>
+    <string name="wizard_gemini_1">Googleアカウントでログイン</string>
+    <string name="wizard_other_1">ログインまたはアカウントを作成</string>
+    <string name="wizard_2_create">ボタンをタップして新しいAPIキーを作成</string>
+    <string name="wizard_3_copy">キーをコピー</string>
+    <string name="wizard_4_return">Prayerに戻って貼り付け</string>
+    <string name="wizard_secret_note">キーは暗号化してこの端末に保存され、選択したサービスにのみ送信されます。</string>
+    <string name="wizard_have_key">キーを用意しました</string>
+    <string name="wizard_url">サービスのアドレス</string>
+    <string name="wizard_model">モデル名</string>
+    <string name="wizard_key_label">APIキー</string>
+    <string name="wizard_paste">貼り付け</string>
+    <string name="wizard_test">テストして保存</string>
+    <string name="wizard_testing">キーをテストしています…</string>
+    <string name="wizard_success">キーを保存しました。モデル%sを使用します。</string>
+    <string name="wizard_store_failed">キーは有効ですが、この端末に安全に保存できませんでした。</string>
+    <string name="key_has_spaces">キーにスペースが含まれています。キーだけをコピーしたか確認してください。</string>
+    <string name="key_too_short">キーが短すぎるようです。</string>
+    <string name="key_prefix">このサービスのキーは通常%sで始まります</string>
+    <string name="llm_no_key">先にAPIキーを追加してください。</string>
+    <string name="llm_bad_key">サービスにキーが拒否されました。確認してもう一度お試しください。</string>
+    <string name="llm_rate_limit">リクエストが多すぎるか、無料枠の上限に達しました。後でもう一度お試しください。</string>
+    <string name="llm_no_network">インターネットに接続されていません。</string>
+    <string name="llm_bad_model">このキーではそのモデルを利用できません。</string>
+    <string name="llm_no_images">このモデルは画像を読み取れません。別のモデルを選ぶか、バーコードを入力してください。</string>
+    <string name="llm_server">AIサービスで問題が発生しました。しばらくしてからもう一度お試しください。</string>
+    <string name="llm_bad_url">アドレスは有効なhttps://のアドレスである必要があります。</string>
+    <string name="llm_other">問題が発生しました。もう一度お試しください。</string>
+    <string name="settings_ai_key">AIキー</string>
+    <string name="settings_ai_key_set">%sのキーを保存済み</string>
+    <string name="settings_ai_key_missing">キー未追加</string>
+    <string name="settings_ai_key_remove">キーを削除</string>
+
+    <!-- Settings -->
+    <string name="settings_times">礼拝時刻</string>
+    <string name="settings_method">計算方法</string>
+    <string name="settings_asr">アスルの計算</string>
+    <string name="settings_widget">ウィジェット</string>
+    <string name="settings_widget_sub">色と透明度</string>
+    <string name="tone_auto">自動</string>
+    <string name="tone_light">ライト</string>
+    <string name="tone_dark">ダーク</string>
+    <string name="widget_background">背景</string>
+    <string name="widget_opacity">不透明度：%d%%</string>
+    <string name="widget_ink">文字色</string>
+    <string name="widget_add">ホーム画面に追加</string>
+    <string name="widget_add_manually">ホーム画面を長押しして「ウィジェット」を選び、Prayerを追加してください。</string>
+    <string name="widget_no_location">場所を設定してください</string>
+
+    <string name="prayer_privacy_text">Prayerには、トラッキングも広告もアカウントもありません。位置情報は端末の外に出ません。通信は任意の機能にのみ使われます。ハラールチェック（Open Food Factsのバーコード検索と、選択したAIサービス）と、GitHubでのアップデート確認です。</string>
+    <string name="prayer_licenses_text">PrayerはGNU GPL-3.0のフリーソフトウェアです。ZXing、AndroidX、Jetpack Compose、Kotlin、CameraXを使用しています。アラビア語のハディース本文はfawazahmed0/hadith-api（Unlicense）、翻訳はAIが生成したものです。商品データはOpen Food Facts（ODbL）によるものです。</string>
+
+    <string-array name="hijri_months">
+        <item>ムハッラム</item>
+        <item>サファル</item>
+        <item>ラビーウ・アル＝アウワル</item>
+        <item>ラビーウ・アッ＝サーニー</item>
+        <item>ジュマーダー・アル＝ウーラー</item>
+        <item>ジュマーダー・アル＝アーヒラ</item>
+        <item>ラジャブ</item>
+        <item>シャアバーン</item>
+        <item>ラマダーン</item>
+        <item>シャウワール</item>
+        <item>ズル・カアダ</item>
+        <item>ズル・ヒッジャ</item>
+    </string-array>
+
+    <string-array name="topic_names">
+        <item>一般</item>
+        <item>悔悟</item>
+        <item>断食</item>
+        <item>ラマダーン</item>
+        <item>夜の礼拝</item>
+        <item>ライラトゥル・カドル</item>
+        <item>ドゥアー</item>
+        <item>サラワート</item>
+        <item>喜捨</item>
+        <item>ハッジとアラファ</item>
+        <item>イード</item>
+        <item>アーシューラー</item>
+        <item>金曜日</item>
+        <item>クルアーン</item>
+        <item>両親</item>
+        <item>親切</item>
+    </string-array>
+</resources>

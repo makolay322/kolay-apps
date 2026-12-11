@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Prayer</string>
+    <string name="widget_description">O próximo horário de oração num relance</string>
+
+    <!-- Actions -->
+    <string name="action_allow">Permitir</string>
+    <string name="action_back">Voltar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_done">Concluir</string>
+    <string name="action_next">Avançar</string>
+    <string name="action_save">Salvar</string>
+    <string name="action_share">Compartilhar</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">Hoje</string>
+    <string name="nav_hadith">Hadith</string>
+    <string name="nav_cards">Cartões</string>
+    <string name="nav_halal">Halal</string>
+    <string name="nav_settings">Ajustes</string>
+
+    <!-- Prayers -->
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_sunrise">Nascer do sol</string>
+    <string name="prayer_dhuhr">Dhuhr</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isha</string>
+    <string name="countdown_hm">em %1$dh %2$dmin</string>
+    <string name="countdown_m">em %1$d min</string>
+    <string name="method_line">Método: %s</string>
+    <string name="notify_on_for">Lembrar-me de %s</string>
+    <string name="notify_off_for">Parar lembretes de %s</string>
+    <string name="notify_channel">Horários de oração</string>
+    <string name="notify_title">Hora do %s</string>
+    <string name="notify_blocked">As notificações do Prayer estão desativadas. Permita-as para receber os lembretes de oração.</string>
+    <string name="exact_blocked">Alarmes exatos não são permitidos, então os lembretes podem chegar com alguns minutos de atraso.</string>
+
+    <!-- Calculation methods -->
+    <string name="method_auto">Automático</string>
+    <string name="method_diyanet">Diyanet (Turquia)</string>
+    <string name="method_mwl">Liga Mundial Muçulmana</string>
+    <string name="method_isna">ISNA (América do Norte)</string>
+    <string name="method_ummalqura">Umm al-Qura (Meca)</string>
+    <string name="method_egypt">Autoridade Geral Egípcia</string>
+    <string name="method_karachi">Universidade de Ciências Islâmicas de Karachi</string>
+    <string name="asr_standard">Padrão (xafi\'i, maliki, hanbali)</string>
+    <string name="asr_hanafi">Hanafi</string>
+    <string name="madhhab_title">Escola jurídica</string>
+    <string name="madhhab_hanafi">Hanafi</string>
+    <string name="madhhab_shafii">Xafi\'i</string>
+    <string name="madhhab_maliki">Maliki</string>
+    <string name="madhhab_hanbali">Hanbali</string>
+    <string name="madhhab_jafari">Ja\'fari</string>
+
+    <!-- Location -->
+    <string name="location_title">Localização</string>
+    <string name="location_needed_title">Onde você está?</string>
+    <string name="location_needed_body">Os horários de oração e a qibla dependem da sua localização. Ela fica apenas neste aparelho.</string>
+    <string name="location_use_mine">Usar minha localização</string>
+    <string name="location_searching">Buscando sua localização…</string>
+    <string name="location_choose_city">Escolher uma cidade</string>
+    <string name="location_manual">Inserir coordenadas</string>
+    <string name="location_latitude">Latitude</string>
+    <string name="location_longitude">Longitude</string>
+    <string name="location_search_city">Buscar uma cidade</string>
+    <string name="location_no_match">Nenhuma cidade encontrada</string>
+    <string name="location_saved">Localização salva</string>
+    <string name="location_not_set">Não definida</string>
+    <string name="location_failed">Não foi possível encontrar sua localização. Escolha uma cidade.</string>
+
+    <!-- Qibla -->
+    <string name="qibla_title">Qibla</string>
+    <string name="qibla_subtitle">Direção da Caaba</string>
+    <string name="qibla_no_sensor">Este aparelho não tem sensor de bússola. A qibla fica a %d° do norte.</string>
+    <string name="qibla_starting">Iniciando a bússola…</string>
+    <string name="qibla_aligned">Você está voltado para a qibla</string>
+    <string name="qibla_turn_right">Vire %d° à direita</string>
+    <string name="qibla_turn_left">Vire %d° à esquerda</string>
+    <string name="qibla_calibrate">A bússola precisa ser calibrada. Mova o celular em forma de oito.</string>
+    <string name="qibla_bearing">Direção da qibla</string>
+    <string name="qibla_distance">Distância até Meca</string>
+    <string name="qibla_declination">Declinação magnética</string>
+    <string name="qibla_tip">Mantenha o celular na horizontal e longe de metais e ímãs para uma leitura melhor.</string>
+
+    <!-- Hadith -->
+    <string name="hadith_of_day">Hadith do dia</string>
+    <string name="hadith_ai_note">As traduções são geradas por IA e podem conter erros. Confira em uma fonte confiável.</string>
+    <string name="hadith_show_arabic">Mostrar árabe</string>
+    <string name="hadith_hide_arabic">Ocultar árabe</string>
+    <string name="hadith_make_card">Criar cartão</string>
+    <string name="topic_all">Todos</string>
+    <string name="col_bukhari">Sahih al-Bukhari</string>
+    <string name="col_muslim">Sahih Muslim</string>
+    <string name="col_tirmidhi">Jami\' at-Tirmidhi</string>
+
+    <!-- Cards -->
+    <string name="cards_title">Cartões de felicitações</string>
+    <string name="cards_shuffle">Embaralhar</string>
+    <string name="cards_include_arabic">Incluir texto em árabe</string>
+    <string name="cards_saved">Cartão salvo</string>
+    <string name="cards_save_failed">Não foi possível salvar o cartão</string>
+    <string name="occasion_friday">Sexta-feira</string>
+    <string name="occasion_ramadan">Ramadã</string>
+    <string name="occasion_kandil">Kandil</string>
+    <string name="occasion_eid">Eid</string>
+    <string name="occasion_general">Geral</string>
+    <string name="card_title_friday">Sexta-feira abençoada</string>
+    <string name="card_title_ramadan">Ramadã Mubarak</string>
+    <string name="card_title_kandil">Noite abençoada</string>
+    <string name="card_title_eid">Eid Mubarak</string>
+    <string name="card_title_general">A paz esteja com você</string>
+
+    <!-- Islamic days -->
+    <string name="days_title">Datas islâmicas</string>
+    <string name="days_note">As datas seguem o calendário Umm al-Qura. Podem variar um dia conforme a observação da lua. Ajuste nos Ajustes.</string>
+    <string name="days_kandil_note">As noites de Kandil começam ao pôr do sol da véspera da data exibida.</string>
+    <string name="days_evening_of">Noite de %s</string>
+    <string name="settings_hijri_offset">Ajuste da data hégira (dias)</string>
+    <string name="settings_kandil">Mostrar noites de Kandil</string>
+    <string name="settings_kandil_sub">Incluir as cinco noites abençoadas na lista</string>
+    <string name="when_tonight">Hoje à noite</string>
+    <string name="when_today">Hoje</string>
+    <string name="when_tomorrow">Amanhã</string>
+    <string name="when_in_days">Em %d dias</string>
+    <string name="hijri_format">%1$d %2$s %3$d</string>
+    <string name="day_new_year">Ano-Novo Islâmico</string>
+    <string name="day_ashura">Dia de Ashura</string>
+    <string name="day_mawlid">Mawlid</string>
+    <string name="day_three_months">Início dos Três Meses Sagrados</string>
+    <string name="day_raghaib">Raghaib</string>
+    <string name="day_miraj">Isra e Mi\'raj</string>
+    <string name="day_baraah">Baraah</string>
+    <string name="day_ramadan">Primeiro dia do Ramadã</string>
+    <string name="day_qadr">Laylat al-Qadr</string>
+    <string name="day_eid_fitr">Eid al-Fitr</string>
+    <string name="day_arafah">Dia de Arafat</string>
+    <string name="day_eid_adha">Eid al-Adha</string>
+
+    <!-- Halal check -->
+    <string name="halal_title">Verificação halal</string>
+    <string name="halal_not_fatwa">Isto não é uma fatwa. A IA pode errar, então consulte um estudioso em caso de dúvida.</string>
+    <string name="halal_setup_title">Configurar o assistente de IA</string>
+    <string name="halal_setup_body">A verificação halal lê os ingredientes com um serviço de IA à sua escolha. Adicione sua própria chave de API gratuita para começar. Leva cerca de um minuto.</string>
+    <string name="halal_setup_action">Adicionar chave de API</string>
+    <string name="halal_take_photo">Fotografar os ingredientes</string>
+    <string name="halal_pick_image">Escolher uma imagem</string>
+    <string name="halal_scan_barcode">Escanear código de barras</string>
+    <string name="halal_scan_hint">Aponte a câmera para o código de barras do produto</string>
+    <string name="halal_type_barcode">Ou digite o código de barras</string>
+    <string name="halal_check">Verificar</string>
+    <string name="halal_again">Verificar outro</string>
+    <string name="halal_thinking">Verificando os ingredientes…</string>
+    <string name="halal_looking_up">Buscando o produto…</string>
+    <string name="halal_reading_photo">Preparando a foto…</string>
+    <string name="halal_ingredients">Ingredientes</string>
+    <string name="halal_ai_may_err">A IA pode ler ou avaliar mal os ingredientes. Use isto como indicação, não como veredito.</string>
+    <string name="halal_off_credit">Dados do produto do Open Food Facts</string>
+    <string name="halal_not_found">Este produto não está no Open Food Facts. Tente uma foto dos ingredientes.</string>
+    <string name="halal_no_ingredients">Este produto não tem lista de ingredientes no Open Food Facts. Tente uma foto dos ingredientes.</string>
+    <string name="halal_photo_failed">Não foi possível ler a foto. Tente outra.</string>
+    <string name="halal_no_camera">Não foi possível abrir a câmera deste aparelho.</string>
+    <string name="halal_camera_denied">É necessário acesso à câmera para tirar uma foto ou escanear um código de barras.</string>
+    <string name="verdict_halal">Parece halal</string>
+    <string name="verdict_haram">Contém haram</string>
+    <string name="verdict_doubtful">Duvidoso</string>
+    <string name="verdict_unknown">Não foi possível determinar</string>
+    <string name="verdict_unreadable">Não foi possível ler a resposta. Tente novamente.</string>
+    <string name="consent_title">Enviar para um serviço de IA?</string>
+    <string name="consent_body">A foto ou o texto dos ingredientes será enviado para %s usando sua chave de API, para ser verificado. Nada mais é compartilhado. Você só será perguntado uma vez para este serviço.</string>
+    <string name="consent_accept">Enviar</string>
+
+    <!-- AI key wizard -->
+    <string name="wizard_title">Adicionar chave de API</string>
+    <string name="wizard_step">Etapa %1$d de %2$d</string>
+    <string name="wizard_what_title">O que é uma chave de API?</string>
+    <string name="wizard_what_body">Uma chave de API é uma senha privada que permite ao app usar um serviço de IA na sua conta. Muitos serviços têm um plano gratuito. Você mantém o controle e pode remover a chave quando quiser.</string>
+    <string name="wizard_choose">Escolha um serviço</string>
+    <string name="provider_custom">Outro serviço</string>
+    <string name="provider_custom_note">Qualquer serviço com API compatível com OpenAI</string>
+    <string name="provider_gemini_note">Plano gratuito disponível. Recomendado.</string>
+    <string name="provider_groq_note">Plano gratuito disponível</string>
+    <string name="provider_openrouter_note">Alguns modelos gratuitos disponíveis</string>
+    <string name="provider_openai_note">Pago</string>
+    <string name="wizard_open_page">Abrir a página da chave</string>
+    <string name="wizard_gemini_1">Entre com sua conta Google</string>
+    <string name="wizard_other_1">Entre ou crie uma conta</string>
+    <string name="wizard_2_create">Toque no botão para criar uma nova chave de API</string>
+    <string name="wizard_3_copy">Copie a chave</string>
+    <string name="wizard_4_return">Volte ao Prayer e cole a chave</string>
+    <string name="wizard_secret_note">Sua chave é armazenada criptografada neste aparelho e enviada apenas ao serviço escolhido.</string>
+    <string name="wizard_have_key">Já tenho a chave</string>
+    <string name="wizard_url">Endereço do serviço</string>
+    <string name="wizard_model">Nome do modelo</string>
+    <string name="wizard_key_label">Chave de API</string>
+    <string name="wizard_paste">Colar</string>
+    <string name="wizard_test">Testar e salvar</string>
+    <string name="wizard_testing">Testando a chave…</string>
+    <string name="wizard_success">Chave salva. Usando o modelo %s.</string>
+    <string name="wizard_store_failed">A chave funciona, mas não foi possível armazená-la com segurança neste aparelho.</string>
+    <string name="key_has_spaces">A chave contém espaços. Confira se copiou apenas a chave.</string>
+    <string name="key_too_short">A chave parece curta demais.</string>
+    <string name="key_prefix">As chaves deste serviço geralmente começam com %s</string>
+    <string name="llm_no_key">Adicione uma chave de API primeiro.</string>
+    <string name="llm_bad_key">O serviço recusou a chave. Confira e tente novamente.</string>
+    <string name="llm_rate_limit">Muitas solicitações ou o limite gratuito acabou. Tente novamente mais tarde.</string>
+    <string name="llm_no_network">Sem conexão com a internet.</string>
+    <string name="llm_bad_model">O modelo não está disponível para esta chave.</string>
+    <string name="llm_no_images">Este modelo não lê imagens. Escolha outro modelo ou digite o código de barras.</string>
+    <string name="llm_server">O serviço de IA teve um problema. Tente novamente em instantes.</string>
+    <string name="llm_bad_url">O endereço deve ser um endereço https:// válido.</string>
+    <string name="llm_other">Algo deu errado. Tente novamente.</string>
+    <string name="settings_ai_key">Chave de IA</string>
+    <string name="settings_ai_key_set">Chave de %s salva</string>
+    <string name="settings_ai_key_missing">Nenhuma chave adicionada</string>
+    <string name="settings_ai_key_remove">Remover chave</string>
+
+    <!-- Settings -->
+    <string name="settings_times">Horários de oração</string>
+    <string name="settings_method">Método de cálculo</string>
+    <string name="settings_asr">Cálculo do Asr</string>
+    <string name="settings_widget">Widget</string>
+    <string name="settings_widget_sub">Cores e transparência</string>
+    <string name="tone_auto">Auto</string>
+    <string name="tone_light">Claro</string>
+    <string name="tone_dark">Escuro</string>
+    <string name="widget_background">Fundo</string>
+    <string name="widget_opacity">Opacidade: %d%%</string>
+    <string name="widget_ink">Cor do texto</string>
+    <string name="widget_add">Adicionar à tela inicial</string>
+    <string name="widget_add_manually">Toque e segure a tela inicial e escolha Widgets para adicionar o Prayer.</string>
+    <string name="widget_no_location">Defina uma localização</string>
+
+    <string name="prayer_privacy_text">O Prayer não tem rastreamento, anúncios nem conta. Sua localização fica no seu aparelho. A rede é usada apenas em recursos opcionais: a verificação halal (consulta de código de barras no Open Food Facts e o serviço de IA que você escolher) e a busca de atualizações no GitHub.</string>
+    <string name="prayer_licenses_text">O Prayer é software livre sob a GNU GPL-3.0. Usa ZXing, AndroidX e Jetpack Compose, Kotlin e CameraX. O texto árabe dos hadiths vem de fawazahmed0/hadith-api (Unlicense); as traduções são geradas por IA. Os dados dos produtos vêm do Open Food Facts (ODbL).</string>
+
+    <string-array name="hijri_months">
+        <item>Muharram</item>
+        <item>Safar</item>
+        <item>Rabi\' al-awwal</item>
+        <item>Rabi\' al-thani</item>
+        <item>Jumada al-awwal</item>
+        <item>Jumada al-thani</item>
+        <item>Rajab</item>
+        <item>Sha\'ban</item>
+        <item>Ramadã</item>
+        <item>Shawwal</item>
+        <item>Dhu al-Qa\'dah</item>
+        <item>Dhu al-Hijjah</item>
+    </string-array>
+
+    <string-array name="topic_names">
+        <item>Geral</item>
+        <item>Arrependimento</item>
+        <item>Jejum</item>
+        <item>Ramadã</item>
+        <item>Oração noturna</item>
+        <item>Laylat al-Qadr</item>
+        <item>Dua</item>
+        <item>Salawat</item>
+        <item>Caridade</item>
+        <item>Hajj e Arafat</item>
+        <item>Eid</item>
+        <item>Ashura</item>
+        <item>Sexta-feira</item>
+        <item>Alcorão</item>
+        <item>Pais</item>
+        <item>Bondade</item>
+    </string-array>
+</resources>

@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Prayer</string>
+    <string name="widget_description">अगली नमाज़ का समय एक नज़र में</string>
+
+    <!-- Actions -->
+    <string name="action_allow">अनुमति दें</string>
+    <string name="action_back">वापस</string>
+    <string name="action_cancel">रद्द करें</string>
+    <string name="action_done">हो गया</string>
+    <string name="action_next">आगे</string>
+    <string name="action_save">सहेजें</string>
+    <string name="action_share">शेयर करें</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">आज</string>
+    <string name="nav_hadith">हदीस</string>
+    <string name="nav_cards">कार्ड</string>
+    <string name="nav_halal">हलाल</string>
+    <string name="nav_settings">सेटिंग</string>
+
+    <!-- Prayers -->
+    <string name="prayer_fajr">फ़ज्र</string>
+    <string name="prayer_sunrise">सूर्योदय</string>
+    <string name="prayer_dhuhr">ज़ुहर</string>
+    <string name="prayer_asr">अस्र</string>
+    <string name="prayer_maghrib">मग़रिब</string>
+    <string name="prayer_isha">इशा</string>
+    <string name="countdown_hm">%1$d घं %2$d मि में</string>
+    <string name="countdown_m">%1$d मिनट में</string>
+    <string name="method_line">विधि: %s</string>
+    <string name="notify_on_for">%s पर याद दिलाएँ</string>
+    <string name="notify_off_for">%s की याद दिलाना बंद करें</string>
+    <string name="notify_channel">नमाज़ के समय</string>
+    <string name="notify_title">%s का समय</string>
+    <string name="notify_blocked">Prayer के लिए सूचनाएँ बंद हैं। नमाज़ की याद पाने के लिए उन्हें चालू करें।</string>
+    <string name="exact_blocked">सटीक अलार्म की अनुमति नहीं है, इसलिए याद दिलाने में कुछ मिनट की देरी हो सकती है।</string>
+
+    <!-- Calculation methods -->
+    <string name="method_auto">स्वचालित</string>
+    <string name="method_diyanet">दियानेत (तुर्की)</string>
+    <string name="method_mwl">मुस्लिम वर्ल्ड लीग</string>
+    <string name="method_isna">ISNA (उत्तरी अमेरिका)</string>
+    <string name="method_ummalqura">उम्म अल-कुरा (मक्का)</string>
+    <string name="method_egypt">मिस्र की जनरल अथॉरिटी</string>
+    <string name="method_karachi">यूनिवर्सिटी ऑफ़ इस्लामिक साइंसेज़, कराची</string>
+    <string name="asr_standard">मानक (शाफ़िई, मालिकी, हंबली)</string>
+    <string name="asr_hanafi">हनफ़ी</string>
+    <string name="madhhab_title">फ़िक़्ह का मसलक</string>
+    <string name="madhhab_hanafi">हनफ़ी</string>
+    <string name="madhhab_shafii">शाफ़िई</string>
+    <string name="madhhab_maliki">मालिकी</string>
+    <string name="madhhab_hanbali">हंबली</string>
+    <string name="madhhab_jafari">जाफ़री</string>
+
+    <!-- Location -->
+    <string name="location_title">स्थान</string>
+    <string name="location_needed_title">आप कहाँ हैं?</string>
+    <string name="location_needed_body">नमाज़ के समय और क़िबला आपके स्थान पर निर्भर करते हैं। यह जानकारी इसी डिवाइस पर रहती है।</string>
+    <string name="location_use_mine">मेरा स्थान इस्तेमाल करें</string>
+    <string name="location_searching">आपका स्थान खोजा जा रहा है…</string>
+    <string name="location_choose_city">शहर चुनें</string>
+    <string name="location_manual">निर्देशांक दर्ज करें</string>
+    <string name="location_latitude">अक्षांश</string>
+    <string name="location_longitude">देशांतर</string>
+    <string name="location_search_city">शहर खोजें</string>
+    <string name="location_no_match">कोई मेल खाता शहर नहीं मिला</string>
+    <string name="location_saved">सहेजा गया स्थान</string>
+    <string name="location_not_set">तय नहीं है</string>
+    <string name="location_failed">आपका स्थान नहीं मिल सका। इसके बजाय कोई शहर चुनें।</string>
+
+    <!-- Qibla -->
+    <string name="qibla_title">क़िबला</string>
+    <string name="qibla_subtitle">काबा की दिशा</string>
+    <string name="qibla_no_sensor">इस डिवाइस में कंपास सेंसर नहीं है। क़िबला उत्तर से %d° पर है।</string>
+    <string name="qibla_starting">कंपास शुरू हो रहा है…</string>
+    <string name="qibla_aligned">आप क़िबले की ओर हैं</string>
+    <string name="qibla_turn_right">%d° दाएँ मुड़ें</string>
+    <string name="qibla_turn_left">%d° बाएँ मुड़ें</string>
+    <string name="qibla_calibrate">कंपास को कैलिब्रेट करना होगा। अपने फ़ोन को 8 के आकार में घुमाएँ।</string>
+    <string name="qibla_bearing">क़िबले का कोण</string>
+    <string name="qibla_distance">मक्का की दूरी</string>
+    <string name="qibla_declination">चुंबकीय झुकाव</string>
+    <string name="qibla_tip">बेहतर नतीजे के लिए फ़ोन को सीधा रखें और धातु व चुंबक से दूर रखें।</string>
+
+    <!-- Hadith -->
+    <string name="hadith_of_day">आज की हदीस</string>
+    <string name="hadith_ai_note">अनुवाद AI से बने हैं और उनमें ग़लतियाँ हो सकती हैं। किसी भरोसेमंद स्रोत से जाँच लें।</string>
+    <string name="hadith_show_arabic">अरबी दिखाएँ</string>
+    <string name="hadith_hide_arabic">अरबी छिपाएँ</string>
+    <string name="hadith_make_card">कार्ड बनाएँ</string>
+    <string name="topic_all">सभी</string>
+    <string name="col_bukhari">सहीह अल-बुख़ारी</string>
+    <string name="col_muslim">सहीह मुस्लिम</string>
+    <string name="col_tirmidhi">जामे\' अत-तिर्मिज़ी</string>
+
+    <!-- Cards -->
+    <string name="cards_title">शुभकामना कार्ड</string>
+    <string name="cards_shuffle">बदलें</string>
+    <string name="cards_include_arabic">अरबी पाठ जोड़ें</string>
+    <string name="cards_saved">कार्ड सहेज लिया गया</string>
+    <string name="cards_save_failed">कार्ड सहेजा नहीं जा सका</string>
+    <string name="occasion_friday">जुमा</string>
+    <string name="occasion_ramadan">रमज़ान</string>
+    <string name="occasion_kandil">कंदील</string>
+    <string name="occasion_eid">ईद</string>
+    <string name="occasion_general">आम</string>
+    <string name="card_title_friday">जुमा मुबारक</string>
+    <string name="card_title_ramadan">रमज़ान मुबारक</string>
+    <string name="card_title_kandil">मुबारक रात</string>
+    <string name="card_title_eid">ईद मुबारक</string>
+    <string name="card_title_general">अस्सलामु अलैकुम</string>
+
+    <!-- Islamic days -->
+    <string name="days_title">इस्लामी दिन</string>
+    <string name="days_note">तारीख़ें उम्म अल-कुरा कैलेंडर के अनुसार हैं। चाँद दिखने के आधार पर इनमें एक दिन का फ़र्क़ हो सकता है। इन्हें सेटिंग में बदल सकते हैं।</string>
+    <string name="days_kandil_note">कंदील की रातें दिखाई गई तारीख़ से पहले की शाम को सूर्यास्त के साथ शुरू होती हैं।</string>
+    <string name="days_evening_of">%s की शाम</string>
+    <string name="settings_hijri_offset">हिजरी तारीख़ में बदलाव (दिन)</string>
+    <string name="settings_kandil">कंदील की रातें दिखाएँ</string>
+    <string name="settings_kandil_sub">सूची में पाँच मुबारक रातें जोड़ें</string>
+    <string name="when_tonight">आज रात</string>
+    <string name="when_today">आज</string>
+    <string name="when_tomorrow">कल</string>
+    <string name="when_in_days">%d दिन में</string>
+    <string name="hijri_format">%1$d %2$s %3$d</string>
+    <string name="day_new_year">इस्लामी नववर्ष</string>
+    <string name="day_ashura">आशूरा का दिन</string>
+    <string name="day_mawlid">मीलादुन्नबी</string>
+    <string name="day_three_months">तीन पवित्र महीनों की शुरुआत</string>
+    <string name="day_raghaib">रग़ाइब</string>
+    <string name="day_miraj">इसरा और मेराज</string>
+    <string name="day_baraah">शब-ए-बरात</string>
+    <string name="day_ramadan">रमज़ान का पहला दिन</string>
+    <string name="day_qadr">शब-ए-क़द्र</string>
+    <string name="day_eid_fitr">ईद-उल-फ़ित्र</string>
+    <string name="day_arafah">अरफ़ा का दिन</string>
+    <string name="day_eid_adha">ईद-उल-अज़हा</string>
+
+    <!-- Halal check -->
+    <string name="halal_title">हलाल जाँच</string>
+    <string name="halal_not_fatwa">यह फ़तवा नहीं है। AI से ग़लती हो सकती है, इसलिए शक होने पर किसी आलिम से पूछ लें।</string>
+    <string name="halal_setup_title">AI सहायक सेट करें</string>
+    <string name="halal_setup_body">हलाल जाँच आपकी चुनी हुई AI सेवा से सामग्री पढ़ती है। शुरू करने के लिए अपनी मुफ़्त API कुंजी जोड़ें। इसमें लगभग एक मिनट लगता है।</string>
+    <string name="halal_setup_action">API कुंजी जोड़ें</string>
+    <string name="halal_take_photo">सामग्री की फ़ोटो लें</string>
+    <string name="halal_pick_image">तस्वीर चुनें</string>
+    <string name="halal_scan_barcode">बारकोड स्कैन करें</string>
+    <string name="halal_scan_hint">कैमरा उत्पाद के बारकोड की ओर करें</string>
+    <string name="halal_type_barcode">या बारकोड टाइप करें</string>
+    <string name="halal_check">जाँचें</string>
+    <string name="halal_again">दूसरा जाँचें</string>
+    <string name="halal_thinking">सामग्री जाँची जा रही है…</string>
+    <string name="halal_looking_up">उत्पाद खोजा जा रहा है…</string>
+    <string name="halal_reading_photo">फ़ोटो तैयार की जा रही है…</string>
+    <string name="halal_ingredients">सामग्री</string>
+    <string name="halal_ai_may_err">AI सामग्री को ग़लत पढ़ या परख सकता है। इसे संकेत समझें, फ़ैसला नहीं।</string>
+    <string name="halal_off_credit">उत्पाद का डेटा Open Food Facts से</string>
+    <string name="halal_not_found">यह उत्पाद Open Food Facts में नहीं है। इसके बजाय सामग्री की फ़ोटो आज़माएँ।</string>
+    <string name="halal_no_ingredients">Open Food Facts में इस उत्पाद की सामग्री सूची नहीं है। इसके बजाय सामग्री की फ़ोटो आज़माएँ।</string>
+    <string name="halal_photo_failed">वह फ़ोटो पढ़ी नहीं जा सकी। कोई दूसरी आज़माएँ।</string>
+    <string name="halal_no_camera">इस डिवाइस पर कैमरा नहीं खुल सका।</string>
+    <string name="halal_camera_denied">फ़ोटो लेने या बारकोड स्कैन करने के लिए कैमरे की अनुमति चाहिए।</string>
+    <string name="verdict_halal">हलाल लगता है</string>
+    <string name="verdict_haram">हराम चीज़ है</string>
+    <string name="verdict_doubtful">संदिग्ध</string>
+    <string name="verdict_unknown">कह नहीं सकते</string>
+    <string name="verdict_unreadable">जवाब पढ़ा नहीं जा सका। कृपया फिर कोशिश करें।</string>
+    <string name="consent_title">AI सेवा को भेजें?</string>
+    <string name="consent_body">जाँच के लिए फ़ोटो या सामग्री का पाठ आपकी API कुंजी से %s को भेजा जाएगा। इसके अलावा कुछ और साझा नहीं होगा। इस सेवा के लिए यह सिर्फ़ एक बार पूछा जाएगा।</string>
+    <string name="consent_accept">भेजें</string>
+
+    <!-- AI key wizard -->
+    <string name="wizard_title">API कुंजी जोड़ें</string>
+    <string name="wizard_step">चरण %1$d / %2$d</string>
+    <string name="wizard_what_title">API कुंजी क्या है?</string>
+    <string name="wizard_what_body">API कुंजी एक निजी पासवर्ड है, जिससे यह ऐप आपके खाते पर किसी AI सेवा का इस्तेमाल कर पाता है। कई सेवाएँ मुफ़्त सीमा देती हैं। नियंत्रण आपके हाथ में रहता है और कुंजी कभी भी हटा सकते हैं।</string>
+    <string name="wizard_choose">सेवा चुनें</string>
+    <string name="provider_custom">दूसरी सेवा</string>
+    <string name="provider_custom_note">OpenAI-संगत API वाली कोई भी सेवा</string>
+    <string name="provider_gemini_note">मुफ़्त सीमा उपलब्ध। सुझाई गई।</string>
+    <string name="provider_groq_note">मुफ़्त सीमा उपलब्ध</string>
+    <string name="provider_openrouter_note">कुछ मॉडल मुफ़्त उपलब्ध</string>
+    <string name="provider_openai_note">सशुल्क</string>
+    <string name="wizard_open_page">कुंजी का पेज खोलें</string>
+    <string name="wizard_gemini_1">अपने Google खाते से साइन इन करें</string>
+    <string name="wizard_other_1">साइन इन करें या खाता बनाएँ</string>
+    <string name="wizard_2_create">नई API कुंजी बनाने के लिए बटन दबाएँ</string>
+    <string name="wizard_3_copy">कुंजी कॉपी करें</string>
+    <string name="wizard_4_return">Prayer में लौटें और उसे पेस्ट करें</string>
+    <string name="wizard_secret_note">आपकी कुंजी इस डिवाइस पर एन्क्रिप्ट करके रखी जाती है और सिर्फ़ आपकी चुनी सेवा को भेजी जाती है।</string>
+    <string name="wizard_have_key">मेरे पास कुंजी है</string>
+    <string name="wizard_url">सेवा का पता</string>
+    <string name="wizard_model">मॉडल का नाम</string>
+    <string name="wizard_key_label">API कुंजी</string>
+    <string name="wizard_paste">पेस्ट करें</string>
+    <string name="wizard_test">जाँचें और सहेजें</string>
+    <string name="wizard_testing">कुंजी जाँची जा रही है…</string>
+    <string name="wizard_success">कुंजी सहेज ली गई। मॉडल %s इस्तेमाल हो रहा है।</string>
+    <string name="wizard_store_failed">कुंजी ठीक है, पर उसे इस डिवाइस पर सुरक्षित रूप से रखा नहीं जा सका।</string>
+    <string name="key_has_spaces">कुंजी में खाली जगह है। जाँच लें कि आपने सिर्फ़ कुंजी कॉपी की है।</string>
+    <string name="key_too_short">कुंजी बहुत छोटी लगती है।</string>
+    <string name="key_prefix">इस सेवा की कुंजियाँ आमतौर पर %s से शुरू होती हैं</string>
+    <string name="llm_no_key">पहले API कुंजी जोड़ें।</string>
+    <string name="llm_bad_key">सेवा ने कुंजी स्वीकार नहीं की। उसे जाँचकर फिर कोशिश करें।</string>
+    <string name="llm_rate_limit">बहुत ज़्यादा अनुरोध हुए या मुफ़्त सीमा पूरी हो गई। बाद में फिर कोशिश करें।</string>
+    <string name="llm_no_network">इंटरनेट कनेक्शन नहीं है।</string>
+    <string name="llm_bad_model">यह मॉडल इस कुंजी के लिए उपलब्ध नहीं है।</string>
+    <string name="llm_no_images">यह मॉडल तस्वीरें नहीं पढ़ सकता। दूसरा मॉडल चुनें या बारकोड टाइप करें।</string>
+    <string name="llm_server">AI सेवा में समस्या आई। थोड़ी देर में फिर कोशिश करें।</string>
+    <string name="llm_bad_url">पता एक मान्य https:// पता होना चाहिए।</string>
+    <string name="llm_other">कुछ गड़बड़ हो गई। कृपया फिर कोशिश करें।</string>
+    <string name="settings_ai_key">AI कुंजी</string>
+    <string name="settings_ai_key_set">%s की कुंजी सहेजी गई</string>
+    <string name="settings_ai_key_missing">कोई कुंजी नहीं जोड़ी गई</string>
+    <string name="settings_ai_key_remove">कुंजी हटाएँ</string>
+
+    <!-- Settings -->
+    <string name="settings_times">नमाज़ के समय</string>
+    <string name="settings_method">गणना की विधि</string>
+    <string name="settings_asr">अस्र की गणना</string>
+    <string name="settings_widget">विजेट</string>
+    <string name="settings_widget_sub">रंग और पारदर्शिता</string>
+    <string name="tone_auto">स्वचालित</string>
+    <string name="tone_light">हल्का</string>
+    <string name="tone_dark">गहरा</string>
+    <string name="widget_background">पृष्ठभूमि</string>
+    <string name="widget_opacity">अपारदर्शिता: %d%%</string>
+    <string name="widget_ink">टेक्स्ट का रंग</string>
+    <string name="widget_add">होम स्क्रीन पर जोड़ें</string>
+    <string name="widget_add_manually">Prayer जोड़ने के लिए होम स्क्रीन को देर तक दबाएँ और विजेट चुनें।</string>
+    <string name="widget_no_location">स्थान तय करें</string>
+
+    <string name="prayer_privacy_text">Prayer में कोई ट्रैकिंग, विज्ञापन या खाता नहीं है। आपका स्थान आपके डिवाइस पर ही रहता है। नेटवर्क सिर्फ़ वैकल्पिक सुविधाओं के लिए इस्तेमाल होता है: हलाल जाँच (Open Food Facts पर बारकोड खोज और आपकी चुनी AI सेवा) और GitHub पर अपडेट की जाँच।</string>
+    <string name="prayer_licenses_text">Prayer GNU GPL-3.0 के तहत मुफ़्त सॉफ़्टवेयर है। यह ZXing, AndroidX और Jetpack Compose, Kotlin और CameraX का इस्तेमाल करता है। अरबी हदीस का पाठ fawazahmed0/hadith-api (Unlicense) से लिया गया है; अनुवाद AI से बने हैं। उत्पाद का डेटा Open Food Facts (ODbL) से आता है।</string>
+
+    <string-array name="hijri_months">
+        <item>मुहर्रम</item>
+        <item>सफ़र</item>
+        <item>रबीउल अव्वल</item>
+        <item>रबीउस सानी</item>
+        <item>जमादिल अव्वल</item>
+        <item>जमादिस सानी</item>
+        <item>रजब</item>
+        <item>शाबान</item>
+        <item>रमज़ान</item>
+        <item>शव्वाल</item>
+        <item>ज़ुल क़ादा</item>
+        <item>ज़ुल हिज्जा</item>
+    </string-array>
+
+    <string-array name="topic_names">
+        <item>आम</item>
+        <item>तौबा</item>
+        <item>रोज़ा</item>
+        <item>रमज़ान</item>
+        <item>रात की नमाज़</item>
+        <item>शब-ए-क़द्र</item>
+        <item>दुआ</item>
+        <item>दरूद</item>
+        <item>सदक़ा</item>
+        <item>हज और अरफ़ा</item>
+        <item>ईद</item>
+        <item>आशूरा</item>
+        <item>जुमा</item>
+        <item>क़ुरआन</item>
+        <item>माता-पिता</item>
+        <item>दयालुता</item>
+    </string-array>
+</resources>
