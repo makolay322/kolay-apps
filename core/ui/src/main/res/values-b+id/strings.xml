@@ -19,4 +19,7 @@
     <string name="core_settings_licenses">Lisensi sumber terbuka</string>
     <string name="core_settings_licenses_sub">GPL-3.0 dan pustaka pihak ketiga</string>
     <string name="core_settings_version">Versi</string>
+    <string name="core_settings_report_bug">Laporkan bug</string>
+    <string name="core_settings_report_bug_sub">Membuka formulir singkat di browser</string>
+    <string name="core_bug_no_browser">Browser tidak ditemukan</string>
 </resources>

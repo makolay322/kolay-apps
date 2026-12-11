@@ -19,4 +19,7 @@
     <string name="core_settings_licenses">ओपन-सोर्स लाइसेंस</string>
     <string name="core_settings_licenses_sub">GPL-3.0 और तृतीय-पक्ष लाइब्रेरी</string>
     <string name="core_settings_version">संस्करण</string>
+    <string name="core_settings_report_bug">बग रिपोर्ट करें</string>
+    <string name="core_settings_report_bug_sub">ब्राउज़र में एक छोटा फ़ॉर्म खोलता है</string>
+    <string name="core_bug_no_browser">कोई ब्राउज़र नहीं मिला</string>
 </resources>

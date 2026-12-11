@@ -19,4 +19,7 @@
     <string name="core_settings_licenses">Açık kaynak lisansları</string>
     <string name="core_settings_licenses_sub">GPL-3.0 ve üçüncü taraf kütüphaneler</string>
     <string name="core_settings_version">Sürüm</string>
+    <string name="core_settings_report_bug">Hata bildir</string>
+    <string name="core_settings_report_bug_sub">Tarayıcıda kısa bir form açar</string>
+    <string name="core_bug_no_browser">Tarayıcı bulunamadı</string>
 </resources>

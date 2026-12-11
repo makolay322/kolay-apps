@@ -36,6 +36,7 @@ jobs:
       - name: Run unit tests, lint, and release builds
         run: |
           ./gradlew --no-daemon \
+            :core:ui:testDebugUnitTest \
             :core:update:testDebugUnitTest \
             :apps:qr:testGithubDebugUnitTest \
             :apps:qr:testPlayDebugUnitTest \

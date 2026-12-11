@@ -19,4 +19,7 @@
     <string name="core_settings_licenses">Open-Source-Lizenzen</string>
     <string name="core_settings_licenses_sub">GPL-3.0 und Drittanbieter-Bibliotheken</string>
     <string name="core_settings_version">Version</string>
+    <string name="core_settings_report_bug">Fehler melden</string>
+    <string name="core_settings_report_bug_sub">Öffnet ein kurzes Formular im Browser</string>
+    <string name="core_bug_no_browser">Kein Browser gefunden</string>
 </resources>

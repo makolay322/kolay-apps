@@ -19,4 +19,7 @@
     <string name="core_settings_licenses">开源许可</string>
     <string name="core_settings_licenses_sub">GPL-3.0 与第三方库</string>
     <string name="core_settings_version">版本</string>
+    <string name="core_settings_report_bug">报告错误</string>
+    <string name="core_settings_report_bug_sub">在浏览器中打开简短表单</string>
+    <string name="core_bug_no_browser">未找到浏览器</string>
 </resources>

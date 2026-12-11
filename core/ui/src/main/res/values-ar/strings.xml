@@ -19,4 +19,7 @@
     <string name="core_settings_licenses">تراخيص المصدر المفتوح</string>
     <string name="core_settings_licenses_sub">GPL-3.0 ومكتبات الطرف الثالث</string>
     <string name="core_settings_version">الإصدار</string>
+    <string name="core_settings_report_bug">الإبلاغ عن خطأ</string>
+    <string name="core_settings_report_bug_sub">يفتح نموذجًا قصيرًا في المتصفح</string>
+    <string name="core_bug_no_browser">لم يتم العثور على متصفح</string>
 </resources>

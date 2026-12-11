@@ -19,4 +19,7 @@
     <string name="core_settings_licenses">Лицензии открытого ПО</string>
     <string name="core_settings_licenses_sub">GPL-3.0 и сторонние библиотеки</string>
     <string name="core_settings_version">Версия</string>
+    <string name="core_settings_report_bug">Сообщить об ошибке</string>
+    <string name="core_settings_report_bug_sub">Открывает короткую форму в браузере</string>
+    <string name="core_bug_no_browser">Браузер не найден</string>
 </resources>

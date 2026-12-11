@@ -29,10 +29,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import android.widget.Toast
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -68,6 +70,8 @@ fun SettingsScaffold(
     var showLanguageSheet by remember { mutableStateOf(false) }
     var showPrivacySheet by remember { mutableStateOf(false) }
     var showLicensesSheet by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val noBrowser = stringResource(R.string.core_bug_no_browser)
 
     val availableThemes = remember { ThemePreset.available() }
     val systemLangLabel = stringResource(R.string.core_lang_system)
@@ -175,6 +179,20 @@ fun SettingsScaffold(
                 KolayIcon(spec = KolayIcons.Forward, contentDescription = null, size = 18.dp, tint = k.ink3)
             },
             onClick = { showLicensesSheet = true },
+        )
+
+        KolayListRow(
+            title = stringResource(R.string.core_settings_report_bug),
+            subtitle = stringResource(R.string.core_settings_report_bug_sub),
+            leadingIcon = KolayIcons.Mail,
+            trailing = {
+                KolayIcon(spec = KolayIcons.Forward, contentDescription = null, size = 18.dp, tint = k.ink3)
+            },
+            onClick = {
+                if (!BugReport.open(context)) {
+                    Toast.makeText(context, noBrowser, Toast.LENGTH_LONG).show()
+                }
+            },
         )
 
         KolayListRow(

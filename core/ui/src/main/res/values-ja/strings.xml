@@ -19,4 +19,7 @@
     <string name="core_settings_licenses">オープンソースライセンス</string>
     <string name="core_settings_licenses_sub">GPL-3.0 とサードパーティライブラリ</string>
     <string name="core_settings_version">バージョン</string>
+    <string name="core_settings_report_bug">不具合を報告</string>
+    <string name="core_settings_report_bug_sub">ブラウザで短いフォームを開きます</string>
+    <string name="core_bug_no_browser">ブラウザが見つかりません</string>
 </resources>

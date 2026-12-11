@@ -37,4 +37,5 @@ dependencies {
     api(libs.androidx.core.ktx)
     api(libs.androidx.appcompat)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    testImplementation(libs.junit)
 }
