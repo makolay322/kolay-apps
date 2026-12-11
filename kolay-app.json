@@ -1,0 +1,12 @@
+{
+  "apps": [
+    {"id": "qr", "name": "Kolay QR", "package": "io.github.makolay322.qr", "tagPrefix": "qr", "pubkeyPath": "apps/qr/update_pubkey.pem", "minSdk": 26,
+     "description": "QR scanner and creator with safe link inspection and local-only history."},
+    {"id": "scan", "name": "Kolay Scan", "package": "io.github.makolay322.scan", "tagPrefix": "scan", "pubkeyPath": "apps/scan/update_pubkey.pem", "minSdk": 26,
+     "description": "Document scanner with on-device OCR, PDF tools and Wi-Fi scanner support."},
+    {"id": "prayer", "name": "Kolay Prayer", "package": "io.github.makolay322.prayer", "tagPrefix": "prayer", "pubkeyPath": "apps/prayer/update_pubkey.pem", "minSdk": 26,
+     "description": "Prayer times, Qibla and a daily hadith, fully offline."},
+    {"id": "hub", "name": "Kolay Hub", "package": "io.github.makolay322.hub", "tagPrefix": "hub", "pubkeyPath": "apps/hub/update_pubkey.pem", "minSdk": 26,
+     "description": "Installs and updates the Kolay apps from their verified GitHub releases."}
+  ]
+}

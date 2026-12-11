@@ -29,12 +29,25 @@ Minimal, privacy-first Android apps built with Kotlin and Jetpack Compose. No ad
   - `github`: `arm64-v8a` APK with signed GitHub Releases self-updater (`CAMERA`, `INTERNET`, `REQUEST_INSTALL_PACKAGES`).
   - `play`: Google Play distribution without self-updater (`CAMERA`, `INTERNET` for on-demand OCR language download and LAN eSCL scanner; no `REQUEST_INSTALL_PACKAGES` and no storage permissions).
 
+### Kolay Hub (`apps:hub`)
+- **Application ID:** `io.github.makolay322.hub`
+- **Launcher label:** `Hub`
+- **Features:** Reads the public app catalog (`catalog.json` in the profile repository), shows each Kolay app's installed version next to the latest release, and installs or updates it. Hub downloads the app's own `manifest.json` release, checks the allowed download URL, SHA-256, the pinned ECDSA P-256 signature, package name, versionCode and (for installed apps) the signing certificate, asks for confirmation in a themed sheet, then installs with `PackageInstaller`. Hub updates itself the same way.
+- **Trust note:** the pinned update key of every app comes from the catalog, so the catalog repository (`makolay322/makolay322`) must stay protected: whoever can change `catalog.json` can change which key Hub trusts. Keep 2FA on and branch protection enabled there.
+
+## Shared signing
+
+QR, Scan, Prayer and Hub are signed with one shared release keystore and one shared ECDSA update key, so they can be installed side by side from Hub and share a signing certificate. CI secrets: `KOLAY_KEYSTORE_B64`, `KOLAY_KEYSTORE_PASSWORD`, `KOLAY_KEY_ALIAS`, `KOLAY_UPDATE_KEY_PEM`. Locally the keys live outside the repository (`tools/release.sh` reads them from `KEYDIR`). Each app's `update_pubkey.pem` holds the same public key.
+
+A new app: see [YENI-UYGULAMA.md](YENI-UYGULAMA.md).
+
 ## Modules
 
 - `:core:ui` — Shared flat design system, themes, Sora heading typography, vector icons, components, language helper, and settings scaffold.
 - `:core:update` — ECDSA P-256 + SHA-256 verified GitHub Releases self-updater with themed bottom-sheet confirmation (included only in `github` flavor).
 - `:apps:qr` — Kolay QR Android application.
 - `:apps:scan` — Kolay Scan Android application.
+- `:apps:hub` — Kolay Hub app installer/updater (uses `RemoteInstaller` from `:core:update`).
 
 ## Building
 

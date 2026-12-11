@@ -7,6 +7,7 @@ on:
       - 'apps/qr/**'
       - 'apps/scan/**'
       - 'apps/prayer/**'
+      - 'apps/hub/**'
       - 'core/**'
       - 'gradle/**'
       - 'build.gradle.kts'
@@ -15,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       app:
-        description: 'App to release (all, qr, scan, or prayer)'
+        description: 'App to release (all, qr, scan, prayer, or hub)'
         required: false
         default: 'all'
         type: choice
@@ -24,6 +25,7 @@ on:
           - qr
           - scan
           - prayer
+          - hub
 
 permissions:
   contents: read
@@ -64,10 +66,10 @@ jobs:
 
       - name: Build, sign, and publish Kolay QR github release
         env:
-          QR_KEYSTORE_B64: ${{ secrets.QR_KEYSTORE_B64 }}
-          QR_KEYSTORE_PASSWORD: ${{ secrets.QR_KEYSTORE_PASSWORD }}
-          QR_KEY_ALIAS: ${{ secrets.QR_KEY_ALIAS }}
-          QR_UPDATE_KEY_PEM: ${{ secrets.QR_UPDATE_KEY_PEM }}
+          KOLAY_KEYSTORE_B64: ${{ secrets.KOLAY_KEYSTORE_B64 }}
+          KOLAY_KEYSTORE_PASSWORD: ${{ secrets.KOLAY_KEYSTORE_PASSWORD }}
+          KOLAY_KEY_ALIAS: ${{ secrets.KOLAY_KEY_ALIAS }}
+          KOLAY_UPDATE_KEY_PEM: ${{ secrets.KOLAY_UPDATE_KEY_PEM }}
           GH_TOKEN: ${{ github.token }}
         run: tools/release.sh qr
 
@@ -102,10 +104,10 @@ jobs:
 
       - name: Build, sign, and publish Kolay Scan github release
         env:
-          SCAN_KEYSTORE_B64: ${{ secrets.SCAN_KEYSTORE_B64 }}
-          SCAN_KEYSTORE_PASSWORD: ${{ secrets.SCAN_KEYSTORE_PASSWORD }}
-          SCAN_KEY_ALIAS: ${{ secrets.SCAN_KEY_ALIAS }}
-          SCAN_UPDATE_KEY_PEM: ${{ secrets.SCAN_UPDATE_KEY_PEM }}
+          KOLAY_KEYSTORE_B64: ${{ secrets.KOLAY_KEYSTORE_B64 }}
+          KOLAY_KEYSTORE_PASSWORD: ${{ secrets.KOLAY_KEYSTORE_PASSWORD }}
+          KOLAY_KEY_ALIAS: ${{ secrets.KOLAY_KEY_ALIAS }}
+          KOLAY_UPDATE_KEY_PEM: ${{ secrets.KOLAY_UPDATE_KEY_PEM }}
           GH_TOKEN: ${{ github.token }}
         run: tools/release.sh scan
 
@@ -140,9 +142,47 @@ jobs:
 
       - name: Build, sign, and publish Kolay Prayer github release
         env:
-          PRAYER_KEYSTORE_B64: ${{ secrets.PRAYER_KEYSTORE_B64 }}
-          PRAYER_KEYSTORE_PASSWORD: ${{ secrets.PRAYER_KEYSTORE_PASSWORD }}
-          PRAYER_KEY_ALIAS: ${{ secrets.PRAYER_KEY_ALIAS }}
-          PRAYER_UPDATE_KEY_PEM: ${{ secrets.PRAYER_UPDATE_KEY_PEM }}
+          KOLAY_KEYSTORE_B64: ${{ secrets.KOLAY_KEYSTORE_B64 }}
+          KOLAY_KEYSTORE_PASSWORD: ${{ secrets.KOLAY_KEYSTORE_PASSWORD }}
+          KOLAY_KEY_ALIAS: ${{ secrets.KOLAY_KEY_ALIAS }}
+          KOLAY_UPDATE_KEY_PEM: ${{ secrets.KOLAY_UPDATE_KEY_PEM }}
           GH_TOKEN: ${{ github.token }}
         run: tools/release.sh prayer
+
+  release-hub:
+    if: github.event_name != 'workflow_dispatch' || inputs.app == 'all' || inputs.app == 'hub'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Privacy and secret scan
+        run: |
+          if git ls-files | grep -E '\.(jks|keystore|p12|apk|aab)$'; then
+            echo "::error::binary keystore or apk committed"
+            exit 1
+          fi
+          if git grep -nIE 'BEGIN (EC |RSA |OPENSSH )?PRIVATE KEY|AIza[0-9A-Za-z_-]{35}|/home/[a-z]|/Users/[a-z]|10\.0\.0\.[0-9]' -- . ':!.github'; then
+            echo "::error::possible secret or local path committed"
+            exit 1
+          fi
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build, sign, and publish Kolay Hub github release
+        env:
+          KOLAY_KEYSTORE_B64: ${{ secrets.KOLAY_KEYSTORE_B64 }}
+          KOLAY_KEYSTORE_PASSWORD: ${{ secrets.KOLAY_KEYSTORE_PASSWORD }}
+          KOLAY_KEY_ALIAS: ${{ secrets.KOLAY_KEY_ALIAS }}
+          KOLAY_UPDATE_KEY_PEM: ${{ secrets.KOLAY_UPDATE_KEY_PEM }}
+          GH_TOKEN: ${{ github.token }}
+        run: tools/release.sh hub

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_apps">Приложения</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="hub_title">Приложения Kolay</string>
+    <string name="hub_refresh">Обновить</string>
+    <string name="hub_loading">Загрузка…</string>
+    <string name="hub_retry">Повторить</string>
+    <string name="hub_error_title">Не удалось загрузить список приложений</string>
+    <string name="hub_empty_title">Нет приложений</string>
+    <string name="hub_empty_body">Каталог сейчас пуст.</string>
+    <string name="hub_this_app">Это приложение</string>
+    <string name="hub_status_not_installed">Не установлено</string>
+    <string name="hub_status_update">Доступно обновление</string>
+    <string name="hub_status_current">Актуально</string>
+    <string name="hub_installed_ver">Установлено %1$s</string>
+    <string name="hub_latest_ver">Последняя %1$s</string>
+    <string name="hub_install">Установить</string>
+    <string name="hub_update">Обновить</string>
+    <string name="hub_open">Открыть</string>
+    <string name="hub_working">Выполняется…</string>
+    <string name="hub_cancel">Отмена</string>
+    <string name="hub_needs_android">Требуется Android %1$s или новее</string>
+    <string name="hub_sheet_install_title">Установить %1$s %2$s?</string>
+    <string name="hub_sheet_update_title">Обновить %1$s до %2$s?</string>
+    <string name="hub_sheet_body">Приложение загружается из официального релиза на GitHub и проверяется (SHA-256, подпись, пакет и версия), прежде чем Android попросит подтверждения.</string>
+    <string name="hub_allow_unknown">Разрешите Hub устанавливать неизвестные приложения и повторите попытку.</string>
+    <string name="hub_msg_handed_off">Передано установщику Android</string>
+    <string name="hub_msg_up_to_date">Уже актуально</string>
+    <string name="hub_msg_error">Ошибка: %1$s</string>
+    <string name="hub_privacy_text">Kolay Hub только читает публичный список приложений и файлы релизов на GitHub. Он не отправляет личные данные, без рекламы, аналитики и аккаунтов, хранит только кэш списка.</string>
+    <string name="hub_licenses_text">Kolay Hub — GNU General Public License v3.0 (GPL-3.0). Названия и значки приложений не входят в лицензию.\n\nСторонние библиотеки с открытым кодом:\n• AndroidX (Core, AppCompat, Activity, Lifecycle, Compose) — Apache License 2.0\n• Kotlin Standard Library, Coroutines, Serialization — Apache License 2.0\n• Шрифт Sora — SIL Open Font License 1.1</string>
+</resources>

@@ -43,16 +43,19 @@ jobs:
             :apps:scan:testGithubDebugUnitTest \
             :apps:scan:testPlayDebugUnitTest \
             :apps:prayer:testGithubDebugUnitTest \
+            :apps:hub:testDebugUnitTest \
             :apps:qr:lintGithubDebug \
             :apps:qr:lintPlayDebug \
             :apps:scan:lintGithubDebug \
             :apps:scan:lintPlayDebug \
             :apps:prayer:lintGithubDebug \
+            :apps:hub:lintDebug \
             :apps:qr:assembleGithubRelease \
             :apps:qr:assemblePlayRelease \
             :apps:scan:assembleGithubRelease \
             :apps:scan:assemblePlayRelease \
-            :apps:prayer:assembleGithubRelease
+            :apps:prayer:assembleGithubRelease \
+            :apps:hub:assembleRelease
 
       - name: Verify play manifests exclude restricted permissions
         run: |
@@ -78,4 +81,5 @@ jobs:
             apps/qr/build/outputs/apk/*/release/*.apk
             apps/scan/build/outputs/apk/*/release/*.apk
             apps/prayer/build/outputs/apk/*/release/*.apk
+            apps/hub/build/outputs/apk/release/*.apk
           if-no-files-found: error

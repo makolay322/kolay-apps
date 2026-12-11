@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds, signs, and publishes a Kolay app github-flavor APK + manifest.json as GitHub Releases.
-# Usage: tools/release.sh [qr|scan|prayer]
+# Usage: tools/release.sh [qr|scan|prayer|hub]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -12,8 +12,6 @@ case "$APP" in
     APK_NAME="Kolay-QR.apk"
     TITLE_PREFIX="Kolay QR"
     TAG_PREFIX="qr"
-    DEFAULT_ALIAS="kolayqr"
-    SECRET_PREFIX="QR"
     ;;
   scan)
     MODULE=":apps:scan"
@@ -21,8 +19,6 @@ case "$APP" in
     APK_NAME="Kolay-Scan.apk"
     TITLE_PREFIX="Kolay Scan"
     TAG_PREFIX="scan"
-    DEFAULT_ALIAS="kolayscan"
-    SECRET_PREFIX="SCAN"
     ;;
   prayer)
     MODULE=":apps:prayer"
@@ -30,13 +26,18 @@ case "$APP" in
     APK_NAME="Kolay-Prayer.apk"
     TITLE_PREFIX="Kolay Prayer"
     TAG_PREFIX="prayer"
-    DEFAULT_ALIAS="kolayprayer"
-    SECRET_PREFIX="PRAYER"
     HADITH_COUNT=$(grep -o '"id"' apps/prayer/src/main/assets/hadiths.json | wc -l)
     [ "$HADITH_COUNT" -ge 100 ] || { echo "hadiths.json has only $HADITH_COUNT entries" >&2; exit 1; }
     ;;
+  hub)
+    MODULE=":apps:hub"
+    APP_DIR="apps/hub"
+    APK_NAME="Kolay-Hub.apk"
+    TITLE_PREFIX="Kolay Hub"
+    TAG_PREFIX="hub"
+    ;;
   *)
-    echo "Unknown app: $APP (expected: qr, scan, prayer)" >&2
+    echo "Unknown app: $APP (expected: qr, scan, prayer, hub)" >&2
     exit 2
     ;;
 esac
@@ -60,15 +61,16 @@ if gh release view "$TAG" >/dev/null 2>&1; then
 fi
 
 if [ "$CI_MODE" = true ]; then
-  UPDATE_KEY_VAR="${SECRET_PREFIX}_UPDATE_KEY_PEM"
-  KS_B64_VAR="${SECRET_PREFIX}_KEYSTORE_B64"
-  KS_PASS_VAR="${SECRET_PREFIX}_KEYSTORE_PASSWORD"
-  KS_ALIAS_VAR="${SECRET_PREFIX}_KEY_ALIAS"
+  # One shared release identity for every Kolay app in this monorepo.
+  UPDATE_KEY_VAR="KOLAY_UPDATE_KEY_PEM"
+  KS_B64_VAR="KOLAY_KEYSTORE_B64"
+  KS_PASS_VAR="KOLAY_KEYSTORE_PASSWORD"
+  KS_ALIAS_VAR="KOLAY_KEY_ALIAS"
 
   UPDATE_KEY_VAL="${!UPDATE_KEY_VAR:-}"
   KS_B64_VAL="${!KS_B64_VAR:-}"
   KS_PASS_VAL="${!KS_PASS_VAR:-}"
-  KS_ALIAS_VAL="${!KS_ALIAS_VAR:-$DEFAULT_ALIAS}"
+  KS_ALIAS_VAL="${!KS_ALIAS_VAR:-kolayortak}"
 
   [ -n "$UPDATE_KEY_VAL" ] || { echo "secret $UPDATE_KEY_VAR missing" >&2; exit 1; }
   [ -n "$KS_B64_VAL" ] || { echo "secret $KS_B64_VAR missing" >&2; exit 1; }
@@ -86,7 +88,7 @@ if [ "$CI_MODE" = true ]; then
   SHA_HEAD="${GITHUB_SHA:-$(git rev-parse HEAD)}"
   REPO="${GITHUB_REPOSITORY:?GITHUB_REPOSITORY missing}"
 else
-  KEYDIR="${KEYDIR:-$HOME/.bot-arsivi/kolay-${APP}}"
+  KEYDIR="${KEYDIR:-$HOME/.bot-arsivi/kolay-ortak}"
   for f in release.jks pass update_key.pem; do
     [ -f "$KEYDIR/$f" ] || { echo "missing $KEYDIR/$f" >&2; exit 1; }
   done
@@ -96,7 +98,7 @@ else
   [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || { echo "push main first" >&2; exit 1; }
   export KEYSTORE_PATH="$KEYDIR/release.jks"
   export KEYSTORE_PASSWORD="$(tr -d '\r\n' < "$KEYDIR/pass")"
-  export KEY_ALIAS="${KEY_ALIAS:-$DEFAULT_ALIAS}"
+  export KEY_ALIAS="${KEY_ALIAS:-kolayortak}"
   KEY="$KEYDIR/update_key.pem"
   SHA_HEAD=$(git rev-parse HEAD)
   REPO=$(git config remote.origin.url | sed -E 's#.*github.com[:/]##; s#\.git$##')

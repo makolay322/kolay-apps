@@ -224,6 +224,12 @@ object AppUpdater {
             throw IOException(c.getString(R.string.upd_err_corrupted))
         }
 
+        sp(c).edit().putLong("installing_vc", sp(c).getLong("staged_vc", 0L)).apply()
+        commitInstall(c, c.packageName, apk, config.apkFileName)
+    }
+
+    /** Streams [apk] into a PackageInstaller session for [packageName]; the result goes to [UpdateReceiver]. */
+    fun commitInstall(c: Context, packageName: String, apk: File, sessionFileName: String) {
         val pi = c.packageManager.packageInstaller
         for (si in pi.mySessions) {
             if (!si.isActive) {
@@ -231,7 +237,7 @@ object AppUpdater {
             }
         }
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
-            setAppPackageName(c.packageName)
+            setAppPackageName(packageName)
             setSize(apk.length())
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
@@ -241,7 +247,7 @@ object AppUpdater {
         try {
             pi.openSession(sessionId).use { session ->
                 FileInputStream(apk).use { input ->
-                    session.openWrite(config.apkFileName, 0, apk.length()).use { out ->
+                    session.openWrite(sessionFileName, 0, apk.length()).use { out ->
                         val buf = ByteArray(65536)
                         while (true) {
                             val n = input.read(buf)
@@ -256,7 +262,6 @@ object AppUpdater {
                     .setPackage(c.packageName)
                 val flags = PendingIntent.FLAG_UPDATE_CURRENT or
                     (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0)
-                sp(c).edit().putLong("installing_vc", sp(c).getLong("staged_vc", 0L)).apply()
                 session.commit(PendingIntent.getBroadcast(c, sessionId, cb, flags).intentSender)
             }
         } catch (e: Exception) {
@@ -310,45 +315,55 @@ object AppUpdater {
             .apply()
     }
 
+    private fun checkArchive(c: Context, apk: File, expectedVc: Long) =
+        checkArchiveFor(c, apk, c.packageName, expectedVc, requireInstalledCertMatch = true)
+
+    /**
+     * Verifies that [apk] is [packageName] at [expectedVc]. When the package is already installed
+     * its signing certificate must match; when it is not (first install), only package + version
+     * are checked (the ECDSA release signature is verified by the caller).
+     */
     @Suppress("DEPRECATION")
-    private fun checkArchive(c: Context, apk: File, expectedVc: Long) {
+    fun checkArchiveFor(
+        c: Context,
+        apk: File,
+        packageName: String,
+        expectedVc: Long,
+        requireInstalledCertMatch: Boolean,
+    ) {
         val pm = c.packageManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            val archived = pm.getPackageArchiveInfo(apk.absolutePath, PackageManager.GET_SIGNING_CERTIFICATES)
-                ?: throw SecurityException(c.getString(R.string.upd_err_parse_apk))
-            if (archived.packageName != c.packageName) {
-                throw SecurityException(c.getString(R.string.upd_err_pkg))
+        val modern = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+        val flag = if (modern) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+        val archived = pm.getPackageArchiveInfo(apk.absolutePath, flag)
+            ?: throw SecurityException(c.getString(R.string.upd_err_parse_apk))
+        if (archived.packageName != packageName) {
+            throw SecurityException(c.getString(R.string.upd_err_pkg))
+        }
+        val archivedVc = if (modern) archived.longVersionCode else archived.versionCode.toLong()
+        if (archivedVc != expectedVc) {
+            throw SecurityException(c.getString(R.string.upd_err_vc))
+        }
+        val mine = try {
+            pm.getPackageInfo(packageName, flag)
+        } catch (_: PackageManager.NameNotFoundException) {
+            if (requireInstalledCertMatch) throw SecurityException(c.getString(R.string.upd_err_cert))
+            return
+        }
+        // A rotated APK (v3 proof-of-rotation) lists the installed cert in its signing history.
+        val archSigners = (
+            if (modern) {
+                archived.signingInfo?.let { si ->
+                    (si.apkContentsSigners?.toList().orEmpty() + si.signingCertificateHistory?.toList().orEmpty())
+                        .toTypedArray()
+                }
+            } else {
+                archived.signatures
             }
-            if (archived.longVersionCode != expectedVc) {
-                throw SecurityException(c.getString(R.string.upd_err_vc))
-            }
-            val mine = pm.getPackageInfo(c.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
-            val archSigners = archived.signingInfo?.apkContentsSigners
-                ?: throw SecurityException(c.getString(R.string.upd_err_cert))
-            val mineSigners = mine.signingInfo?.apkContentsSigners
-                ?: throw SecurityException(c.getString(R.string.upd_err_cert))
-            val matched = archSigners.any { aSig -> mineSigners.any { mSig -> aSig == mSig } }
-            if (!matched) {
-                throw SecurityException(c.getString(R.string.upd_err_cert))
-            }
-        } else {
-            val archived = pm.getPackageArchiveInfo(apk.absolutePath, PackageManager.GET_SIGNATURES)
-                ?: throw SecurityException(c.getString(R.string.upd_err_parse_apk))
-            if (archived.packageName != c.packageName) {
-                throw SecurityException(c.getString(R.string.upd_err_pkg))
-            }
-            if (archived.versionCode.toLong() != expectedVc) {
-                throw SecurityException(c.getString(R.string.upd_err_vc))
-            }
-            val mine = pm.getPackageInfo(c.packageName, PackageManager.GET_SIGNATURES)
-            val archSigners = archived.signatures
-                ?: throw SecurityException(c.getString(R.string.upd_err_cert))
-            val mineSigners = mine.signatures
-                ?: throw SecurityException(c.getString(R.string.upd_err_cert))
-            val matched = archSigners.any { aSig -> mineSigners.any { mSig -> aSig == mSig } }
-            if (!matched) {
-                throw SecurityException(c.getString(R.string.upd_err_cert))
-            }
+            ) ?: throw SecurityException(c.getString(R.string.upd_err_cert))
+        val mineSigners = (if (modern) mine.signingInfo?.apkContentsSigners else mine.signatures)
+            ?: throw SecurityException(c.getString(R.string.upd_err_cert))
+        if (!archSigners.any { a -> mineSigners.any { m -> a == m } }) {
+            throw SecurityException(c.getString(R.string.upd_err_cert))
         }
     }
 
@@ -382,7 +397,7 @@ object AppUpdater {
         }
     }
 
-    private fun fetch(urlStr: String, userAgent: String, maxBytes: Int): ByteArray {
+    fun fetch(urlStr: String, userAgent: String, maxBytes: Int): ByteArray {
         val conn = openConn(urlStr, userAgent)
         try {
             if (conn.responseCode != 200) throw IOException("HTTP ${conn.responseCode}")
@@ -403,7 +418,7 @@ object AppUpdater {
         }
     }
 
-    private fun download(urlStr: String, userAgent: String, dest: File, expectedBytes: Long) {
+    fun download(urlStr: String, userAgent: String, dest: File, expectedBytes: Long) {
         val conn = openConn(urlStr, userAgent)
         try {
             if (conn.responseCode != 200) throw IOException("HTTP ${conn.responseCode}")

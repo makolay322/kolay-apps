@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_apps">التطبيقات</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="hub_title">تطبيقات Kolay</string>
+    <string name="hub_refresh">تحديث</string>
+    <string name="hub_loading">جارٍ التحميل…</string>
+    <string name="hub_retry">أعد المحاولة</string>
+    <string name="hub_error_title">تعذّر تحميل قائمة التطبيقات</string>
+    <string name="hub_empty_title">لا توجد تطبيقات</string>
+    <string name="hub_empty_body">الكتالوج فارغ حاليًا.</string>
+    <string name="hub_this_app">هذا التطبيق</string>
+    <string name="hub_status_not_installed">غير مثبّت</string>
+    <string name="hub_status_update">تحديث متاح</string>
+    <string name="hub_status_current">محدّث</string>
+    <string name="hub_installed_ver">المثبّت %1$s</string>
+    <string name="hub_latest_ver">الأحدث %1$s</string>
+    <string name="hub_install">تثبيت</string>
+    <string name="hub_update">تحديث</string>
+    <string name="hub_open">فتح</string>
+    <string name="hub_working">جارٍ العمل…</string>
+    <string name="hub_cancel">إلغاء</string>
+    <string name="hub_needs_android">يتطلب Android %1$s أو أحدث</string>
+    <string name="hub_sheet_install_title">تثبيت %1$s %2$s؟</string>
+    <string name="hub_sheet_update_title">تحديث %1$s إلى %2$s؟</string>
+    <string name="hub_sheet_body">يُنزَّل التطبيق من إصداره الرسمي على GitHub ويُفحص (SHA-256 والتوقيع والحزمة والإصدار) قبل أن يطلب Android تأكيدك.</string>
+    <string name="hub_allow_unknown">اسمح لـ Hub بتثبيت التطبيقات غير المعروفة ثم أعد المحاولة.</string>
+    <string name="hub_msg_handed_off">سُلِّم إلى مثبّت Android</string>
+    <string name="hub_msg_up_to_date">محدّث بالفعل</string>
+    <string name="hub_msg_error">فشل: %1$s</string>
+    <string name="hub_privacy_text">يقرأ Kolay Hub قائمة التطبيقات العامة وملفات الإصدارات من GitHub فقط. لا يرسل بيانات شخصية، ولا إعلانات ولا تحليلات ولا حسابات، ولا يخزّن سوى القائمة المخزّنة مؤقتًا.</string>
+    <string name="hub_licenses_text">Kolay Hub — رخصة جنو العمومية v3.0 (GPL-3.0). أسماء التطبيقات وأيقوناتها مستثناة من الرخصة.\n\nمكتبات مفتوحة المصدر من جهات خارجية:\n• AndroidX (Core, AppCompat, Activity, Lifecycle, Compose) — Apache License 2.0\n• Kotlin Standard Library, Coroutines, Serialization — Apache License 2.0\n• خط Sora — SIL Open Font License 1.1</string>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_apps">Uygulamalar</string>
+    <string name="nav_settings">Ayarlar</string>
+    <string name="hub_title">Kolay uygulamalar</string>
+    <string name="hub_refresh">Yenile</string>
+    <string name="hub_loading">Yükleniyor…</string>
+    <string name="hub_retry">Tekrar dene</string>
+    <string name="hub_error_title">Uygulama listesi yüklenemedi</string>
+    <string name="hub_empty_title">Listelenen uygulama yok</string>
+    <string name="hub_empty_body">Katalog şu an boş.</string>
+    <string name="hub_this_app">Bu uygulama</string>
+    <string name="hub_status_not_installed">Yüklü değil</string>
+    <string name="hub_status_update">Güncelleme var</string>
+    <string name="hub_status_current">Güncel</string>
+    <string name="hub_installed_ver">Yüklü %1$s</string>
+    <string name="hub_latest_ver">Son sürüm %1$s</string>
+    <string name="hub_install">Yükle</string>
+    <string name="hub_update">Güncelle</string>
+    <string name="hub_open">Aç</string>
+    <string name="hub_working">Çalışıyor…</string>
+    <string name="hub_cancel">Vazgeç</string>
+    <string name="hub_needs_android">Android %1$s veya üstü gerekir</string>
+    <string name="hub_sheet_install_title">%1$s %2$s yüklensin mi?</string>
+    <string name="hub_sheet_update_title">%1$s, %2$s sürümüne güncellensin mi?</string>
+    <string name="hub_sheet_body">Uygulama resmî GitHub sürümünden indirilir ve Android onayınızı istemeden önce denetlenir (SHA-256, imza, paket ve sürüm).</string>
+    <string name="hub_allow_unknown">Hub\'a bilinmeyen uygulama yükleme izni verin, sonra tekrar deneyin.</string>
+    <string name="hub_msg_handed_off">Android yükleyicisine devredildi</string>
+    <string name="hub_msg_up_to_date">Zaten güncel</string>
+    <string name="hub_msg_error">Başarısız: %1$s</string>
+    <string name="hub_privacy_text">Kolay Hub yalnızca GitHub\'daki herkese açık uygulama listesini ve sürüm dosyalarını okur. Kişisel veri göndermez; reklam, analiz ve hesap yoktur; önbelleğe alınan liste dışında bir şey saklamaz.</string>
+    <string name="hub_licenses_text">Kolay Hub — GNU Genel Kamu Lisansı v3.0 (GPL-3.0). Uygulama adları ve simgeleri lisans dışındadır.\n\nÜçüncü taraf açık kaynak kitaplıklar:\n• AndroidX (Core, AppCompat, Activity, Lifecycle, Compose) — Apache License 2.0\n• Kotlin Standard Library, Coroutines, Serialization — Apache License 2.0\n• Sora yazı tipi — SIL Open Font License 1.1</string>
+</resources>
