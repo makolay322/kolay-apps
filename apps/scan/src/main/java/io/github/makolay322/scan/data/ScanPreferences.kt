@@ -1,0 +1,46 @@
+package io.github.makolay322.scan.data
+
+import android.content.Context
+import io.github.makolay322.scan.edge.DeviceEdgeCapability
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+data class ScanSettingsState(
+    val aiEdgeEnabled: Boolean,
+    val isWeakDevice: Boolean,
+    val autoCaptureEnabled: Boolean,
+)
+
+class ScanPreferences(context: Context) {
+    private val appCtx = context.applicationContext
+    private val prefs = appCtx.getSharedPreferences("kolay_scan_prefs", Context.MODE_PRIVATE)
+    private val weakDevice = DeviceEdgeCapability.isWeakDevice(appCtx)
+
+    private val _state = MutableStateFlow(load())
+    val state: StateFlow<ScanSettingsState> = _state.asStateFlow()
+
+    private fun load(): ScanSettingsState {
+        val aiDefault = !weakDevice
+        return ScanSettingsState(
+            aiEdgeEnabled = prefs.getBoolean(KEY_AI_EDGE, aiDefault),
+            isWeakDevice = weakDevice,
+            autoCaptureEnabled = prefs.getBoolean(KEY_AUTO_CAPTURE, true),
+        )
+    }
+
+    fun setAiEdgeEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_AI_EDGE, enabled).apply()
+        _state.value = _state.value.copy(aiEdgeEnabled = enabled)
+    }
+
+    fun setAutoCaptureEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_AUTO_CAPTURE, enabled).apply()
+        _state.value = _state.value.copy(autoCaptureEnabled = enabled)
+    }
+
+    companion object {
+        private const val KEY_AI_EDGE = "ai_edge_enabled"
+        private const val KEY_AUTO_CAPTURE = "auto_capture_enabled"
+    }
+}

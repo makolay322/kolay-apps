@@ -17,6 +17,12 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven {
+            url = uri("https://jitpack.io")
+            content {
+                includeGroup("com.github.adaptech-cz.Tesseract4Android")
+            }
+        }
     }
 }
 
@@ -25,3 +31,4 @@ rootProject.name = "kolay-apps"
 include(":core:ui")
 include(":core:update")
 include(":apps:qr")
+include(":apps:scan")

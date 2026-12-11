@@ -5,22 +5,34 @@ on:
     branches: [main]
     paths:
       - 'apps/qr/**'
+      - 'apps/scan/**'
       - 'core/**'
       - 'gradle/**'
       - 'build.gradle.kts'
       - 'settings.gradle.kts'
       - 'tools/release.sh'
   workflow_dispatch:
+    inputs:
+      app:
+        description: 'App to release (all, qr, or scan)'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - qr
+          - scan
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-qr
+  group: release-kolay-apps
   cancel-in-progress: false
 
 jobs:
   release-qr:
+    if: github.event_name != 'workflow_dispatch' || inputs.app == 'all' || inputs.app == 'qr'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -56,3 +68,41 @@ jobs:
           QR_UPDATE_KEY_PEM: ${{ secrets.QR_UPDATE_KEY_PEM }}
           GH_TOKEN: ${{ github.token }}
         run: tools/release.sh qr
+
+  release-scan:
+    if: github.event_name != 'workflow_dispatch' || inputs.app == 'all' || inputs.app == 'scan'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Privacy and secret scan
+        run: |
+          if git ls-files | grep -E '\.(jks|keystore|p12|apk|aab)$'; then
+            echo "::error::binary keystore or apk committed"
+            exit 1
+          fi
+          if git grep -nIE 'BEGIN (EC |RSA |OPENSSH )?PRIVATE KEY|AIza[0-9A-Za-z_-]{35}|/home/[a-z]|/Users/[a-z]|10\.0\.0\.[0-9]' -- . ':!.github'; then
+            echo "::error::possible secret or local path committed"
+            exit 1
+          fi
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build, sign, and publish Kolay Scan github release
+        env:
+          SCAN_KEYSTORE_B64: ${{ secrets.SCAN_KEYSTORE_B64 }}
+          SCAN_KEYSTORE_PASSWORD: ${{ secrets.SCAN_KEYSTORE_PASSWORD }}
+          SCAN_KEY_ALIAS: ${{ secrets.SCAN_KEY_ALIAS }}
+          SCAN_UPDATE_KEY_PEM: ${{ secrets.SCAN_UPDATE_KEY_PEM }}
+          GH_TOKEN: ${{ github.token }}
+        run: tools/release.sh scan

@@ -49,6 +49,19 @@ object KolayIcons {
     val Language = KolayIconSpec(R.drawable.ic_kolay_language, R.drawable.ic_kolay_language_base, R.drawable.ic_kolay_language_accent)
     val Palette = KolayIconSpec(R.drawable.ic_kolay_palette, R.drawable.ic_kolay_palette_base, R.drawable.ic_kolay_palette_accent)
     val OpenApp = KolayIconSpec(R.drawable.ic_kolay_open_app, R.drawable.ic_kolay_open_app_base, R.drawable.ic_kolay_open_app_accent)
+    val Document = KolayIconSpec(R.drawable.ic_kolay_document, R.drawable.ic_kolay_document_base, R.drawable.ic_kolay_document_accent)
+    val Edit = KolayIconSpec(R.drawable.ic_kolay_edit, R.drawable.ic_kolay_edit_base, R.drawable.ic_kolay_edit_accent)
+    val Search = KolayIconSpec(R.drawable.ic_kolay_search, R.drawable.ic_kolay_search_base, R.drawable.ic_kolay_search_accent)
+    val Folder = KolayIconSpec(R.drawable.ic_kolay_folder, R.drawable.ic_kolay_folder_base, R.drawable.ic_kolay_folder_accent)
+    val Export = KolayIconSpec(R.drawable.ic_kolay_export, R.drawable.ic_kolay_export_base, R.drawable.ic_kolay_export_accent)
+    val Menu = KolayIconSpec(R.drawable.ic_kolay_menu, R.drawable.ic_kolay_menu_base, R.drawable.ic_kolay_menu_accent)
+    val Crop = KolayIconSpec(R.drawable.ic_kolay_crop, R.drawable.ic_kolay_crop_base, R.drawable.ic_kolay_crop_accent)
+    val Rotate = KolayIconSpec(R.drawable.ic_kolay_rotate)
+    val Filter = KolayIconSpec(R.drawable.ic_kolay_filter, R.drawable.ic_kolay_filter_base, R.drawable.ic_kolay_filter_accent)
+    val IdCard = KolayIconSpec(R.drawable.ic_kolay_id_card, R.drawable.ic_kolay_id_card_base, R.drawable.ic_kolay_id_card_accent)
+    val Ocr = KolayIconSpec(R.drawable.ic_kolay_ocr, R.drawable.ic_kolay_ocr_base, R.drawable.ic_kolay_ocr_accent)
+    val PdfMerge = KolayIconSpec(R.drawable.ic_kolay_pdf_merge, R.drawable.ic_kolay_pdf_merge_base, R.drawable.ic_kolay_pdf_merge_accent)
+    val Scanner = KolayIconSpec(R.drawable.ic_kolay_scanner, R.drawable.ic_kolay_scanner_base, R.drawable.ic_kolay_scanner_accent)
 }
 
 @Composable

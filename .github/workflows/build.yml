@@ -39,23 +39,38 @@ jobs:
             :core:update:testDebugUnitTest \
             :apps:qr:testGithubDebugUnitTest \
             :apps:qr:testPlayDebugUnitTest \
+            :apps:scan:testGithubDebugUnitTest \
+            :apps:scan:testPlayDebugUnitTest \
             :apps:qr:lintGithubDebug \
             :apps:qr:lintPlayDebug \
+            :apps:scan:lintGithubDebug \
+            :apps:scan:lintPlayDebug \
             :apps:qr:assembleGithubRelease \
-            :apps:qr:assemblePlayRelease
+            :apps:qr:assemblePlayRelease \
+            :apps:scan:assembleGithubRelease \
+            :apps:scan:assemblePlayRelease
 
-      - name: Verify play manifest excludes network and install permissions
+      - name: Verify play manifests exclude restricted permissions
         run: |
-          MANIFEST="apps/qr/build/intermediates/merged_manifests/playRelease/processPlayReleaseManifest/AndroidManifest.xml"
-          test -f "$MANIFEST"
-          if grep -qE 'android\.permission\.(INTERNET|REQUEST_INSTALL_PACKAGES)' "$MANIFEST"; then
-            echo "::error::play flavor manifest must not declare INTERNET or REQUEST_INSTALL_PACKAGES"
+          QR_MANIFEST="apps/qr/build/intermediates/merged_manifests/playRelease/processPlayReleaseManifest/AndroidManifest.xml"
+          test -f "$QR_MANIFEST"
+          if grep -qE 'android\.permission\.(INTERNET|REQUEST_INSTALL_PACKAGES)' "$QR_MANIFEST"; then
+            echo "::error::qr play flavor manifest must not declare INTERNET or REQUEST_INSTALL_PACKAGES"
+            exit 1
+          fi
+
+          SCAN_PLAY_MANIFEST="apps/scan/build/intermediates/merged_manifests/playRelease/processPlayReleaseManifest/AndroidManifest.xml"
+          test -f "$SCAN_PLAY_MANIFEST"
+          if grep -qE 'android\.permission\.(REQUEST_INSTALL_PACKAGES|WRITE_EXTERNAL_STORAGE|READ_EXTERNAL_STORAGE|READ_MEDIA_IMAGES)' "$SCAN_PLAY_MANIFEST"; then
+            echo "::error::scan play flavor manifest declares forbidden permission"
             exit 1
           fi
 
       - name: Upload Release APKs
         uses: actions/upload-artifact@v4
         with:
-          name: kolay-qr-release-apks
-          path: apps/qr/build/outputs/apk/*/release/*.apk
+          name: kolay-release-apks
+          path: |
+            apps/qr/build/outputs/apk/*/release/*.apk
+            apps/scan/build/outputs/apk/*/release/*.apk
           if-no-files-found: error

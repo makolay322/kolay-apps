@@ -1,0 +1,20 @@
+Third-Party Notices
+===================
+
+1. FairScan Document Segmentation Model (`apps/scan/src/main/assets/fairscan-segmentation-model.tflite`)
+   - Source: https://github.com/pynicolas/fairscan-segmentation-model/releases/download/v1.2.0/fairscan-segmentation-model.tflite
+   - Repository: https://github.com/pynicolas/fairscan-segmentation-model (version v1.2.0)
+   - License: GNU General Public License v3.0 (GPL-3.0)
+   - SHA-256: 96e14d7e610dd0c27b768b228fbc553b4ec119ebe68f3a3594029a25400691d2
+
+2. Tesseract OCR Fast Language Models (downloaded on demand, not bundled in APK)
+   - Source: https://github.com/tesseract-ocr/tessdata_fast (tag 4.1.0, commit 65727574dfcd264acbb0c3e07860e4e9e9b22185)
+   - License: Apache License 2.0
+
+3. Open-Source Libraries
+   - LiteRT (com.google.ai.edge.litert:litert) — Apache License 2.0
+   - Tesseract4Android (com.github.adaptech-cz.Tesseract4Android:tesseract4android-openmp) — Apache License 2.0
+   - PdfBox-Android (com.tom-roush:pdfbox-android) — Apache License 2.0
+   - AndroidX / Jetpack Compose / CameraX — Apache License 2.0
+   - ZXing Core — Apache License 2.0
+   - Sora Font — SIL Open Font License 1.1

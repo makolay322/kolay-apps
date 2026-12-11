@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="file" path="scan_docs/" />
+    <exclude domain="file" path="tesseract/" />
+    <exclude domain="sharedpref" path="netscan_pins.xml" />
+</full-backup-content>

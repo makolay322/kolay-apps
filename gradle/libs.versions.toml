@@ -8,6 +8,10 @@ activityCompose = "1.10.1"
 lifecycle = "2.9.2"
 camerax = "1.4.2"
 zxing = "3.5.3"
+litert = "1.4.1"
+tesseract4android = "4.8.0"
+pdfboxAndroid = "2.0.27.0"
+exifinterface = "1.4.0"
 coroutines = "1.10.2"
 serializationJson = "1.8.1"
 junit = "4.13.2"
@@ -40,6 +44,10 @@ androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycl
 androidx-camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "camerax" }
 
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
+litert = { group = "com.google.ai.edge.litert", name = "litert", version.ref = "litert" }
+tesseract4android = { group = "com.github.adaptech-cz.Tesseract4Android", name = "tesseract4android-openmp", version.ref = "tesseract4android" }
+pdfbox-android = { group = "com.tom-roush", name = "pdfbox-android", version.ref = "pdfboxAndroid" }
+androidx-exifinterface = { group = "androidx.exifinterface", name = "exifinterface", version.ref = "exifinterface" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serializationJson" }
 

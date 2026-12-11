@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds, signs, and publishes a Kolay app github-flavor APK + manifest.json as GitHub Releases.
-# Usage: tools/release.sh [qr]
+# Usage: tools/release.sh [qr|scan]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -13,9 +13,19 @@ case "$APP" in
     TITLE_PREFIX="Kolay QR"
     TAG_PREFIX="qr"
     DEFAULT_ALIAS="kolayqr"
+    SECRET_PREFIX="QR"
+    ;;
+  scan)
+    MODULE=":apps:scan"
+    APP_DIR="apps/scan"
+    APK_NAME="Kolay-Scan.apk"
+    TITLE_PREFIX="Kolay Scan"
+    TAG_PREFIX="scan"
+    DEFAULT_ALIAS="kolayscan"
+    SECRET_PREFIX="SCAN"
     ;;
   *)
-    echo "Unknown app: $APP" >&2
+    echo "Unknown app: $APP (expected: qr, scan)" >&2
     exit 2
     ;;
 esac
@@ -39,18 +49,28 @@ if gh release view "$TAG" >/dev/null 2>&1; then
 fi
 
 if [ "$CI_MODE" = true ]; then
-  [ -n "${QR_UPDATE_KEY_PEM:-}" ] || { echo "secret QR_UPDATE_KEY_PEM missing" >&2; exit 1; }
-  [ -n "${QR_KEYSTORE_B64:-}" ] || { echo "secret QR_KEYSTORE_B64 missing" >&2; exit 1; }
-  [ -n "${QR_KEYSTORE_PASSWORD:-}" ] || { echo "secret QR_KEYSTORE_PASSWORD missing" >&2; exit 1; }
+  UPDATE_KEY_VAR="${SECRET_PREFIX}_UPDATE_KEY_PEM"
+  KS_B64_VAR="${SECRET_PREFIX}_KEYSTORE_B64"
+  KS_PASS_VAR="${SECRET_PREFIX}_KEYSTORE_PASSWORD"
+  KS_ALIAS_VAR="${SECRET_PREFIX}_KEY_ALIAS"
+
+  UPDATE_KEY_VAL="${!UPDATE_KEY_VAR:-}"
+  KS_B64_VAL="${!KS_B64_VAR:-}"
+  KS_PASS_VAL="${!KS_PASS_VAR:-}"
+  KS_ALIAS_VAL="${!KS_ALIAS_VAR:-$DEFAULT_ALIAS}"
+
+  [ -n "$UPDATE_KEY_VAL" ] || { echo "secret $UPDATE_KEY_VAR missing" >&2; exit 1; }
+  [ -n "$KS_B64_VAL" ] || { echo "secret $KS_B64_VAR missing" >&2; exit 1; }
+  [ -n "$KS_PASS_VAL" ] || { echo "secret $KS_PASS_VAR missing" >&2; exit 1; }
   (
     umask 077
-    printf '%s\n' "$QR_UPDATE_KEY_PEM" > "$TMP/update_key.pem"
-    printf '%s' "$QR_KEYSTORE_B64" | base64 -d > "$TMP/release.jks"
-    printf '%s' "$QR_KEYSTORE_PASSWORD" > "$TMP/ks.pass"
+    printf '%s\n' "$UPDATE_KEY_VAL" > "$TMP/update_key.pem"
+    printf '%s' "$KS_B64_VAL" | base64 -d > "$TMP/release.jks"
+    printf '%s' "$KS_PASS_VAL" > "$TMP/ks.pass"
   )
   export KEYSTORE_PATH="$TMP/release.jks"
-  export KEYSTORE_PASSWORD="$QR_KEYSTORE_PASSWORD"
-  export KEY_ALIAS="${QR_KEY_ALIAS:-$DEFAULT_ALIAS}"
+  export KEYSTORE_PASSWORD="$KS_PASS_VAL"
+  export KEY_ALIAS="$KS_ALIAS_VAL"
   KEY="$TMP/update_key.pem"
   SHA_HEAD="${GITHUB_SHA:-$(git rev-parse HEAD)}"
   REPO="${GITHUB_REPOSITORY:?GITHUB_REPOSITORY missing}"

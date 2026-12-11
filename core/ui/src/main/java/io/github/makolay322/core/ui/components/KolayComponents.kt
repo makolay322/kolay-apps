@@ -29,6 +29,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -257,6 +259,41 @@ fun KolayListRow(
             trailing()
         }
     }
+}
+
+@Composable
+fun KolaySwitchRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    subtitle: String? = null,
+    leadingIcon: KolayIconSpec? = null,
+    leadingAccent: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
+    val k = KolayThemeTokens.colors
+    KolayListRow(
+        title = title,
+        subtitle = subtitle,
+        leadingIcon = leadingIcon,
+        leadingAccent = leadingAccent,
+        onClick = { onCheckedChange(!checked) },
+        modifier = modifier,
+        trailing = {
+            Switch(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = k.onPrimary,
+                    checkedTrackColor = k.primary,
+                    checkedBorderColor = k.primary,
+                    uncheckedThumbColor = k.ink3,
+                    uncheckedTrackColor = k.surface2,
+                    uncheckedBorderColor = k.line,
+                ),
+            )
+        },
+    )
 }
 
 @Composable

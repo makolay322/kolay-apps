@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="scan_docs/" />
+        <exclude domain="file" path="tesseract/" />
+        <exclude domain="sharedpref" path="netscan_pins.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="scan_docs/" />
+        <exclude domain="file" path="tesseract/" />
+        <exclude domain="sharedpref" path="netscan_pins.xml" />
+    </device-transfer>
+</data-extraction-rules>
