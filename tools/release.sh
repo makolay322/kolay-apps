@@ -35,6 +35,8 @@ case "$APP" in
     APK_NAME="Kolay-Hub.apk"
     TITLE_PREFIX="Kolay Hub"
     TAG_PREFIX="hub"
+    ASSEMBLE_TASK="assembleRelease"
+    APK_GLOB="build/outputs/apk/release"
     ;;
   *)
     echo "Unknown app: $APP (expected: qr, scan, prayer, hub)" >&2
@@ -111,9 +113,9 @@ if [ "$PUB_DER_B64" != "$EMBEDDED_PUB_B64" ]; then
   exit 1
 fi
 
-./gradlew --no-daemon "${MODULE}:assembleGithubRelease"
+./gradlew --no-daemon "${MODULE}:${ASSEMBLE_TASK:-assembleGithubRelease}"
 
-BUILT_APK=$(ls -t "$APP_DIR"/build/outputs/apk/github/release/*.apk 2>/dev/null | head -1)
+BUILT_APK=$(ls -t "$APP_DIR"/${APK_GLOB:-build/outputs/apk/github/release}/*.apk 2>/dev/null | head -1)
 [ -n "$BUILT_APK" ] || { echo "Built APK not found" >&2; exit 1; }
 
 mkdir -p out
