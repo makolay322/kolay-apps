@@ -1,20 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <group
-        android:scaleX="0.16393"
-        android:scaleY="0.16393"
-        android:translateX="2"
-        android:translateY="2">
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:fillType="evenOdd"
-            android:pathData="M18 0H35A18 18 0 0 1 53 18V35A18 18 0 0 1 35 53H18A18 18 0 0 1 0 35V18A18 18 0 0 1 18 0ZM21 16H32A5 5 0 0 1 37 21V32A5 5 0 0 1 32 37H21A5 5 0 0 1 16 32V21A5 5 0 0 1 21 16ZM87 0H104A18 18 0 0 1 122 18V35A18 18 0 0 1 104 53H87A18 18 0 0 1 69 35V18A18 18 0 0 1 87 0ZM90 16H101A5 5 0 0 1 106 21V32A5 5 0 0 1 101 37H90A5 5 0 0 1 85 32V21A5 5 0 0 1 90 16ZM18 69H35A18 18 0 0 1 53 87V104A18 18 0 0 1 35 122H18A18 18 0 0 1 0 104V87A18 18 0 0 1 18 69ZM21 85H32A5 5 0 0 1 37 90V101A5 5 0 0 1 32 106H21A5 5 0 0 1 16 101V90A5 5 0 0 1 21 85Z" />
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M69 69H122A53 53 0 0 1 69 122Z" />
+    android:width="24dp" android:height="24dp" android:viewportWidth="148" android:viewportHeight="148">
+    <group android:translateX="13" android:translateY="13">
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M18 0H35A18 18 0 0 1 53 18V35A18 18 0 0 1 35 53H18A18 18 0 0 1 0 35V18A18 18 0 0 1 18 0ZM21 16H32A5 5 0 0 1 37 21V32A5 5 0 0 1 32 37H21A5 5 0 0 1 16 32V21A5 5 0 0 1 21 16ZM87 0H104A18 18 0 0 1 122 18V35A18 18 0 0 1 104 53H87A18 18 0 0 1 69 35V18A18 18 0 0 1 87 0ZM90 16H101A5 5 0 0 1 106 21V32A5 5 0 0 1 101 37H90A5 5 0 0 1 85 32V21A5 5 0 0 1 90 16ZM18 69H35A18 18 0 0 1 53 87V104A18 18 0 0 1 35 122H18A18 18 0 0 1 0 104V87A18 18 0 0 1 18 69ZM21 85H32A5 5 0 0 1 37 90V101A5 5 0 0 1 32 106H21A5 5 0 0 1 16 101V90A5 5 0 0 1 21 85Z"/>
+        <path android:fillColor="#FFFFFFFF" android:pathData="M69 69H122A53 53 0 0 1 69 122Z"/>
     </group>
 </vector>

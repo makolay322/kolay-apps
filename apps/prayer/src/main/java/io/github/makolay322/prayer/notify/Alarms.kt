@@ -103,7 +103,7 @@ object Alarms {
         val name = c.getString(prayerName(prayer))
         val clock = clock(c, at, settings.zoneId.id)
         val notification = Notification.Builder(c, CHANNEL)
-            .setSmallIcon(R.drawable.ic_notify)
+            .setSmallIcon(R.drawable.ic_stat_notification)
             .setContentTitle(c.getString(R.string.notify_title, name))
             .setContentText(listOf(clock, settings.place?.name.orEmpty()).filter { it.isNotBlank() }.joinToString(" · "))
             .setContentIntent(open)

@@ -25,6 +25,6 @@ final class NtfyMsg {
         } catch (RuntimeException e) { return null; }
     }
 
-    /** Tek kanal: tüm konular "sunucu" grubu (haberler yalnız Haber modülünde; eski "haber" kayıtları gösterilmez). */
+    /** Tek gruplu gelen kutusu: tüm konular (acil, bilgi) "sunucu" grubunda; ayrım konu adı ve önceliktedir. */
     static String group(String topic) { return "sunucu"; }
 }
