@@ -20,6 +20,9 @@ for a in "$@"; do case "$a" in --update) MODE=update;; --external) EXTERNAL=1;; 
 # app|surface|repo path|Elifba file under <app>/ ("raster:N" = play-512.png resized to N px, "-" = hash-locked only)
 map() {
   local a r
+  for a in hub qr scan prayer fit portal; do
+    echo "$a|README icon|docs/assets/$a.png|play-512.png"
+  done
   for a in hub qr scan prayer fit; do
     r=apps/$a/src/main/res
     local mm=mipmap-anydpi; [ "$a" = fit ] && mm=mipmap-anydpi-v26
@@ -44,24 +47,40 @@ map() {
   echo "fit|notification small icon|apps/fit/src/main/res/drawable/ic_stat_notification.xml|android/res/drawable/ic_stat_notification.xml"
   echo "prayer|notification small icon|apps/prayer/src/main/res/drawable/ic_stat_notification.xml|android/res/drawable/ic_stat_notification.xml"
   echo "qr|quick settings tile|apps/qr/src/main/res/drawable/ic_qr_tile.xml|android/res/drawable/ic_stat_notification.xml"
-  echo "fit|README logo|apps/fit/docs/assets/logo.svg|-"
+  echo "fit|README logo|apps/fit/docs/assets/logo.svg|play-512.svg"
   echo "fit|README banner|apps/fit/docs/assets/banner.svg|-"
-  echo "portal|README logo|apps/portal/docs/assets/logo.svg|-"
+  echo "portal|README logo|apps/portal/docs/assets/logo.svg|play-512.svg"
   echo "portal|README banner|apps/portal/docs/assets/banner.svg|-"
 }
 
 sha() { sha256sum "$1" | cut -d' ' -f1; }
-# pixok <elifba play-512.png> <size> <file>: the file equals the Elifba PNG resized to <size> px (normalized RMSE < 1%)
+# Resized PNGs must match every pixel. CI also checks their encoded SHA-256.
 pixok() {
-  local out norm
-  out=$(magick "$1" -resize "${2}x${2}" -strip png:- | magick compare -metric RMSE png:- "$3" null: 2>&1)
-  norm=$(sed -n 's/.*(\(.*\)).*/\1/p' <<<"$out")
-  awk -v v="${norm:-1}" 'BEGIN{exit !(v+0<0.01)}'
+  magick "$1" -resize "${2}x${2}" -strip png:- | magick compare -metric AE png:- "$3" null: 2>/dev/null
 }
 fail=0
 declare -A SEEN
 row() { printf '%-8s | %-32s | %s\n' "$1" "$2" "$3"; }
 bad() { fail=1; row "$1" "$2" "$3"; }
+
+# Require the actual manifest entries, not just unused resources.
+for a in hub qr scan prayer fit portal; do
+  base=apps/$a
+  [ "$a" = portal ] && base=$base/app
+  manifest=$base/src/main/AndroidManifest.xml
+  grep -q 'android:icon="@mipmap/ic_launcher"' "$manifest" &&
+    grep -q 'android:roundIcon="@mipmap/ic_launcher_round"' "$manifest" &&
+    grep -q "src=\"docs/assets/$a.png\"" README.md ||
+    bad "$a" "manifest or README reference" FAIL
+done
+
+if [ -d "$ELIFBA" ]; then
+  for a in fit portal; do
+    glyph=$(sed -E 's/^.*<g transform="[^"]*">//; s@</g>.*@@' "$ELIFBA/$a/play-512.svg")
+    [ -n "$glyph" ] && grep -Fq "$glyph" "apps/$a/docs/assets/banner.svg" ||
+      bad "$a" "banner glyph" FAIL
+  done
+fi
 
 if [ "$MODE" = update ]; then
   [ -d "$ELIFBA" ] || { echo "Elifba source not found: $ELIFBA" >&2; exit 2; }
@@ -121,9 +140,29 @@ if [ "$EXTERNAL" = 1 ]; then
     elif cmp -s "$t" "$ELIFBA/$a/play-512.png"; then row "$a" "catalog tile (assets/icons)" ok
     else bad "$a" "catalog tile (assets/icons)" "FAIL differs from Elifba play-512.png"; fi
   done
+  if ! python3 - "$CATALOG_ICONS" <<'PYTHON'
+import hashlib, json, sys
+from pathlib import Path
+icons = Path(sys.argv[1])
+root = icons.parents[1]
+apps = {a["id"]: a for a in json.loads((root / "catalog.json").read_text())["apps"]}
+readme = (root / "README.md").read_text()
+for name in "hub qr scan prayer fit portal".split():
+    entry = apps[name]
+    source = icons / (name + ".png")
+    revision = hashlib.sha256(source.read_bytes()).hexdigest()[:12]
+    path = f"assets/icons/{name}.png"
+    url = f"https://raw.githubusercontent.com/makolay322/makolay322/main/{path}?v={revision}"
+    if entry.get("icon") != url or path not in readme:
+        sys.exit(f"{name}: wrong tile URL or missing README icon")
+    if entry["manifestUrl"] != f"https://github.com/makolay322/kolay-apps/releases/download/{name}-latest/manifest.json":
+        sys.exit(f"{name}: stale manifest URL")
+PYTHON
+  then bad catalog "README and catalog URLs" FAIL
+  else row catalog "README and catalog URLs" ok; fi
   # Antigravity lives in its own repo (archived): launcher, monochrome, background, notification icon.
   AG="${ANTIGRAVITY_REPO:-$HOME/rc-work/kolay-antigravity}/app/src/main/res"
-  if [ -d "$AG" ]; then
+  if [ ! -d "$AG" ]; then bad antigrav "repo" "FAIL missing"; else
     for m in "drawable-anydpi-v26/ic_launcher.xml|android/res/mipmap-anydpi-v26/ic_launcher.xml|launcher adaptive" \
              "drawable/ic_launcher_foreground.xml|android/res/drawable/ic_launcher_foreground.xml|launcher foreground" \
              "drawable/ic_launcher_monochrome.xml|android/res/drawable/ic_launcher_monochrome.xml|launcher monochrome" \
@@ -136,7 +175,7 @@ if [ "$EXTERNAL" = 1 ]; then
   fi
   # Web favicons: machine-local list outside the repo (name|file on disk|Elifba file relative to the design-language root).
   WEB_ICONS="${WEB_ICONS:-$ELIFBA/../web-ikonlari.txt}"
-  if [ -f "$WEB_ICONS" ]; then
+  if [ ! -f "$WEB_ICONS" ]; then bad web "icon inventory" "FAIL missing"; else
     while IFS='|' read -r name path src; do
       [ -z "$name" ] && continue
       if [ ! -f "$path" ]; then bad web "$name" "FAIL missing $path"

@@ -80,6 +80,8 @@ final class Kur {
         }
         if (empty(out, "panel_urls") && empty(out, "portal_url") && empty(out, "desk_url") && empty(out, "ntfy_urls"))
             throw new IllegalArgumentException("Kodda hiç sunucu adresi yok");
+        if (!empty(out, "ntfy_urls") || out.containsKey("ntfy_topics"))
+            out.put("ntfy_topics", Kolay.TOPICS);
         return out;
     }
 

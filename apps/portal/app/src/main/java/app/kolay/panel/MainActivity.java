@@ -314,6 +314,11 @@ public class MainActivity extends Activity {
         }
     }
 
+    void openRequests() {
+        String portal = Net.norm(Store.get(this, Store.PORTAL_URL));
+        if (!portal.isEmpty() && !Store.guest(this)) loadWebUrl(portal + "/talep/", true);
+    }
+
     void openRemoteUrl(boolean toDesk) {
         String p = Net.norm(Store.get(this, Store.PORTAL_URL));
         String d = Net.norm(Store.get(this, Store.DESK_URL));

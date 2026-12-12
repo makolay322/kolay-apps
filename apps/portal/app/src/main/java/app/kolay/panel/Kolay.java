@@ -123,18 +123,12 @@ final class Kolay {
     }
 
 
-    static final String[] TOPICS_NEW = {"acil", "bilgi"};
-    /** Eski dört konu (sunucu, haber, medya, ev) artık yok; yerine acil + bilgi gelir. Başka (özel) konular korunur. */
-    static String migrateTopics(String old) {
-        java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>();
-        java.util.Collections.addAll(out, TOPICS_NEW);
-        if (old != null) for (String p : old.split("[,;\\s]+")) {
-            String t = p.trim();
-            if (t.isEmpty() || t.equals("sunucu") || t.equals("haber") || t.equals("medya") || t.equals("ev")) continue;
-            out.add(t);
-        }
-        return String.join(",", out);
+    static final String TOPICS = "acil,bilgi";
+
+    static boolean needsTopicMigration(String saved) {
+        return !TOPICS.equals(saved);
     }
+
     /** HTTP kodu + gövde → sade Türkçe sonuç. */
     static Result parse(int code, String body) {
         Result r = new Result();
@@ -154,7 +148,7 @@ final class Kolay {
                     r.values.put("portal_url", nz(Json.str(m, "portal_url")));
                     r.values.put("desk_url", nz(Json.str(m, "desk_url")));
                     r.values.put("ntfy_urls", join(m.get("ntfy_urls")));
-                    r.values.put("ntfy_topics", join(m.get("ntfy_topics")));
+                    if (!r.values.get("ntfy_urls").isEmpty()) r.values.put("ntfy_topics", TOPICS);
                     String t = Json.str(m, "ntfy_token");
                     if (t != null && t.matches("tk_[A-Za-z0-9]{10,64}")) { r.ntfyToken = t; r.ntfyExp = Json.lng(m, "ntfy_expires", 0); }
                     r.warning = Json.str(m, "uyari");
@@ -168,7 +162,7 @@ final class Kolay {
         if (code == 401) r.error = srv != null && srv.startsWith("Parola") ? srv : "Parola yanlış.";
         else if (code == 429) r.error = srv != null ? srv : "Çok fazla deneme. Biraz bekleyip yeniden deneyin.";
         else if (code == 403 && "ag".equals(kod)) r.error = "Bağlantı yalnız ev ağından veya Tailscale açıkken kurulabilir.";
-        else if (code == 404 || (code == 200 && m == null)) r.error = "Bu adreste Portal sunucusu bulunamadı.";
+        else if (code == 404 || (code == 200 && m == null)) r.error = "Bu adreste Panel sunucusu bulunamadı.";
         else r.error = "Sunucu hatası (" + code + "). Biraz sonra yeniden deneyin.";
         return r;
     }

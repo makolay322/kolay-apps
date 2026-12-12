@@ -29,19 +29,6 @@ public class NtfyService extends Service {
     private ConnectivityManager.NetworkCallback cb;
     private boolean cbFirst = true;
 
-    static String topics(Context c) {
-        String raw = Store.get(c, Store.NTFY_TOPICS);
-        StringBuilder sb = new StringBuilder();
-        for (String p : raw.split("[,;\\s]+")) {
-            String t = p.trim();
-            if (!t.isEmpty()) {
-                if (sb.length() > 0) sb.append(',');
-                sb.append(t);
-            }
-        }
-        return sb.toString();
-    }
-
     static void start(Context c) {
         if (!Store.ntfyReady(c)) return;
         Intent i = new Intent(c, NtfyService.class);
@@ -97,7 +84,7 @@ public class NtfyService extends Service {
     @Override public int onStartCommand(Intent i, int flags, int id) {
         Notification n = ongoing(state.isEmpty() ? "Bağlanılıyor…" : state);
         if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, 1 << 30 /* SPECIAL_USE */); else startForeground(1, n);
-        if (!Store.ntfyReady(this)) { setOngoing("Ayarlardan ntfy adresi ve konularını girin"); }
+        if (!Store.ntfyReady(this)) { setOngoing("Ayarlardan ntfy adresini girin"); }
         if (th == null || !th.isAlive()) { run = true; th = new Thread(this::loop, "ntfy"); th.setDaemon(true); th.start(); }
         else wake();
         return START_STICKY;
@@ -113,7 +100,7 @@ public class NtfyService extends Service {
     private void loop() {
         long backoff = 2000;
         while (run) {
-            if (!Store.ntfyReady(this)) { setOngoing("Ayarlardan ntfy adresi ve konularını girin"); sleep(30000); continue; }
+            if (!Store.ntfyReady(this)) { setOngoing("Ayarlardan ntfy adresini girin"); sleep(30000); continue; }
             List<String> bases = Store.urls(this, Store.NTFY_URLS);
             String base = Net.pick(bases, "/v1/health", 1500);
             Store.setActive(this, "ntfy", base);
@@ -130,8 +117,7 @@ public class NtfyService extends Service {
     }
 
     private void stream(String base) throws Exception {
-        String topicList = topics(this);
-        if (topicList.isEmpty()) throw new Exception("Konu yok");
+        String topicList = Kolay.TOPICS;
         SharedPreferences p = Store.prefs(this);
         boolean first = !p.contains("ntfy_since");
         long since = p.getLong("ntfy_since", 0);
@@ -187,7 +173,7 @@ public class NtfyService extends Service {
     }
 
     private void notify(NtfyMsg m) {
-        boolean crit = m.priority >= 4 || "acil".equals(m.topic);
+        boolean crit = m.urgent();
         String title = m.title != null && !m.title.isEmpty() ? m.title : "Bildirim · " + m.topic;
         String text = Md.plain(m.message);
         Notification.Builder b = builder(crit ? CH_CRIT : CH_NORMAL).setSmallIcon(R.drawable.ic_stat_notification).setContentTitle(title)

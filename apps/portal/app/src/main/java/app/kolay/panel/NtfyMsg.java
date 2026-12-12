@@ -7,6 +7,8 @@ final class NtfyMsg {
     String id, topic, title, message, click, tags;
     long time; int priority = 3;
 
+    boolean urgent() { return "acil".equals(topic); }
+
     /** Yalnız event=message satırları; keepalive/open/hatalı satır -> null. */
     static NtfyMsg parse(String line) {
         try {
@@ -14,7 +16,7 @@ final class NtfyMsg {
             if (o == null || !"message".equals(Json.str(o, "event"))) return null;
             NtfyMsg m = new NtfyMsg();
             m.id = Json.str(o, "id"); m.topic = Json.str(o, "topic");
-            if (m.id == null || m.topic == null) return null;
+            if (m.id == null || (!m.urgent() && !"bilgi".equals(m.topic))) return null;
             m.title = Json.str(o, "title"); m.message = Json.str(o, "message") == null ? "" : Json.str(o, "message");
             m.click = Json.str(o, "click"); m.time = Json.lng(o, "time", System.currentTimeMillis() / 1000);
             m.priority = (int) Json.lng(o, "priority", 3);

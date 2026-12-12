@@ -2,7 +2,7 @@
 # Offline checks for tools/bump-version.sh (fake tags via KOLAY_TAGS, temp copy of the repo layout).
 set -euo pipefail
 SRC="$(cd "$(dirname "$0")" && pwd)/bump-version.sh"
-T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+T=$(mktemp -d); trap 'find "$T" -depth -delete' EXIT
 mkdir -p "$T/tools" "$T/apps/x"; cp "$SRC" "$T/tools/"
 fail=0
 check() { # name, props-before, tags, month, expected props line

@@ -66,7 +66,7 @@ command -v openssl >/dev/null || { echo "openssl not installed" >&2; exit 1; }
 
 CI_MODE=${GITHUB_ACTIONS:-false}
 TMP=$(mktemp -d)
-trap 'rm -rf "$TMP"' EXIT
+trap 'find "$TMP" -depth -delete' EXIT
 
 . "./$APP_DIR/version.properties"
 VN="${VERSION_NAME:?VERSION_NAME missing in $APP_DIR/version.properties}"
@@ -80,11 +80,13 @@ if gh release view "$TAG" >/dev/null 2>&1; then
   exit 0
 fi
 
+tools/check-icons.sh
+
 # versionCode must keep growing: Android (and Hub) never install a lower or equal one over the old app.
 if gh release download "$LATEST_TAG" --pattern manifest.json --output "$TMP/published.json" 2>/dev/null; then
   PUB_VC=$(sed -n 's/.*"versionCode":\([0-9]*\).*/\1/p' "$TMP/published.json")
-  if [ -n "$PUB_VC" ] && [ "$VC" -le "$PUB_VC" ]; then
-    echo "VERSION_CODE $VC is not above the published $PUB_VC" >&2
+  if [ -n "$PUB_VC" ] && [ "$VC" -ne "$((PUB_VC + 1))" ]; then
+    echo "VERSION_CODE $VC must be exactly one above the published $PUB_VC" >&2
     exit 1
   fi
 fi

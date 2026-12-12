@@ -50,7 +50,7 @@ final class KolayView extends FrameLayout {
         logo.setImageResource(R.drawable.ic_launcher);
         col.addView(logo, new LinearLayout.LayoutParams(Ui.dp(72), Ui.dp(72)));
 
-        TextView title = Ui.tv(a, "Portal'a bağlan", 24, Th.ink, true);
+        TextView title = Ui.tv(a, "Panele bağlan", 24, Th.ink, true);
         title.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2); tl.topMargin = Ui.dp(16);
         col.addView(title, tl);
