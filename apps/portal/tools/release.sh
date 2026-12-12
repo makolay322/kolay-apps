@@ -24,11 +24,11 @@ if [ "$CI_MODE" = true ]; then
   )
   export KEYSTORE_PATH="$TMP/release.jks"
   export KEYSTORE_PASS_FILE="$TMP/ks.pass"
-  export KEY_ALIAS="${KEY_ALIAS:-k}"
+  export KEY_ALIAS="${KEY_ALIAS:-kolayortak}"
   KEY="$TMP/update_key.pem"
   SHA_HEAD="$GITHUB_SHA"
 else
-  KEYDIR="${KEYDIR:-$HOME/.bot-arsivi/kolay-portal}"
+  KEYDIR="${KEYDIR:-$HOME/.bot-arsivi/kolay-ortak}"
   for f in release.jks pass update_key.pem; do
     [ -f "$KEYDIR/$f" ] || { echo "missing $KEYDIR/$f"; exit 1; }
   done
@@ -38,7 +38,7 @@ else
   [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || { echo "push main first"; exit 1; }
   export KEYSTORE_PATH="$KEYDIR/release.jks"
   export KEYSTORE_PASS_FILE="$KEYDIR/pass"
-  export KEY_ALIAS="${KEY_ALIAS:-k}"
+  export KEY_ALIAS="${KEY_ALIAS:-kolayortak}"
   KEY="$KEYDIR/update_key.pem"
   SHA_HEAD=$(git rev-parse HEAD)
 fi

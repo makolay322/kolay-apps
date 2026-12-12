@@ -48,7 +48,7 @@ class Upd {
     static final String REPO_BASE = "https://github.com/makolay322/Kolay-Portal/";
     static final String MANIFEST_URL = REPO_BASE + "releases/latest/download/manifest.json";
     static final String[] UPDATE_PUBLIC_KEYS = {
-        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEE7ufcB37fGb/4xUzaF5V5ncpvZJKEmmJBOxqtYNlYTtBC4SKhRWl/2hdhfnRqRChZKzfTmBpDeJSkIpO/QWDUA==",
+        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEU4d22S2kN5xt+adxdFnylAD7gZk/RdusZ2xthEIndt/31Ui4OKtFlt+kqxpNWZiSd4X6DRmdnEnhBE9iKbNguQ==",
     };
 
     static final String ACTION_RESULT = "app.kolay.panel.INSTALL_RESULT", EXTRA_BG = "bg";
