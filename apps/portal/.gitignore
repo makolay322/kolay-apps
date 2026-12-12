@@ -1,0 +1,7 @@
+out/
+*.jks
+*.keystore
+*.apk
+*.pem
+local.properties
+.DS_Store
