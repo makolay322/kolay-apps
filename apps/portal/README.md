@@ -15,7 +15,7 @@
   <a href="#-build-and-test">Build</a>
 </p>
 
-> **Portal** is a slim, fullscreen Android WebWrapper that opens your entire home server web interface (**"Ev"** (Home), **"Beyin"** (Brain), **"Haber"** (News), **"Medya"** (Media), **"Sistem"** (System)) in a single shell, receives instant push notifications via a background `NtfyService`, and switches to a fallback remote portal when away from home.
+> **Portal** is a slim, fullscreen Android WebWrapper that opens your entire home server web interface (**"Ev"** (Home), **"Beyin"** (Brain), **"Medya"** (Media), **"Sistem"** (System)) in a single shell, receives instant push notifications via a background `NtfyService`, and switches to a fallback remote portal when away from home.
 > Addresses and credentials are **not embedded in the app**; they are stored on-device in **Android Keystore (AES-256-GCM)**. Updates are delivered only by the separate **Kolay Hub** app from **ECDSA P-256 signed** GitHub Releases; the app has no built-in updater.
 
 <p align="center"><a href="https://github.com/makolay322/Kolay-Portal/releases/latest"><b>⬇ Download Portal.apk</b></a></p>
@@ -24,10 +24,10 @@
 
 | Component | Function |
 |---|---|
-| **0-Bar WebWrapper** | No duplicate native tab bars; `/ev` loads directly on launch and the Panel's single 5-item navigation bar (**"Ev"** (Home), **"Beyin"** (Brain), **"Haber"** (News), **"Medya"** (Media), **"Sistem"** (System)) is shown fullscreen. |
-| **Settings Bridge** | The Settings icon in the Panel top bar (`PortalDl.openSettings()`) opens the native settings overlay and quick-switch chips for **Ev / Beyin / Haber / Portal / Desk**; in remote mode, a small settings button appears at the bottom right. |
-| **Background Notifications (`NtfyService`)** | Persistent ntfy JSON stream subscription (`ForegroundService`) with deduplication history (`SQLite`); tapping a notification opens the Panel `/bildirimler` page directly. |
-| **Auto Selection and Remote Fallback** | Tests LAN/Tailscale candidates in parallel on launch to pick the fastest Panel; if unreachable, falls back to the configured **Portal / Desk** address. |
+| **0-Bar WebWrapper** | No duplicate native tab bars; `/ev` loads directly on launch and the Panel's single 5-item navigation bar (**"Ev"** (Home), **"Beyin"** (Brain), **"Medya"** (Media), **"Sistem"** (System)) is shown fullscreen. |
+| **Settings Bridge** | The Settings icon in the Panel top bar (`PortalDl.openSettings()`) opens the native settings overlay and quick-switch chips for **Ev / Beyin / Aile Portalı / Desk**; in remote mode, a small settings button appears at the bottom right. |
+| **Background Notifications (`NtfyService`)** | Persistent ntfy JSON stream subscription (`ForegroundService`) with deduplication history (`SQLite`); two topics: `acil` (urgent, high-priority channel) and `bilgi` (informational, normal channel); installs that still hold the retired `sunucu`/`haber`/`medya`/`ev` topics are migrated automatically on launch. Tapping a notification opens the Panel `/bildirimler` page directly. |
+| **Auto Selection and Remote Fallback** | Tests LAN/Tailscale candidates in parallel on launch to pick the fastest Panel; if unreachable, falls back to the configured **Aile Portalı / Desk** address. |
 | **WebView Helpers** | File picker, `blob:`/`DownloadManager` downloads, fullscreen video support, and 3 themes (`tema` cookie). |
 
 ### Three Themes
@@ -58,8 +58,8 @@ In Settings, you can choose between **Takımyıldız** (Constellation), **Sıcak
 Instead of typing every address and the ntfy credentials by hand, the app accepts a one-step **setup code**:
 
 - **Format:** `kolayportal1:` + base64url (no padding) of a JSON object, e.g.
-  `{"v":1,"panel_urls":"http://panel.example.invalid","portal_url":"https://portal.example.invalid","ntfy_urls":"https://ntfy.example.invalid","ntfy_topics":"sunucu,haber","ntfy_user":"reader","ntfy_pass":"…"}`.
-  Supported keys: `panel_urls`, `beyin_urls`, `news_urls`, `news_token`, `portal_url`, `desk_url`, `ntfy_urls`, `ntfy_topics`, `ntfy_user`, `ntfy_pass` (lists may be comma-separated strings or JSON arrays). Unknown keys are ignored; `v` must be `1`. Keys missing from the code leave the saved value unchanged.
+  `{"v":1,"panel_urls":"http://panel.example.invalid","portal_url":"https://portal.example.invalid","ntfy_urls":"https://ntfy.example.invalid","ntfy_topics":"acil,bilgi","ntfy_user":"reader","ntfy_pass":"…"}`.
+  Supported keys: `panel_urls`, `beyin_urls`, `portal_url`, `desk_url`, `ntfy_urls`, `ntfy_topics`, `ntfy_user`, `ntfy_pass` (lists may be comma-separated strings or JSON arrays). Unknown keys (including the retired `news_urls` / `news_token`) are ignored; `v` must be `1`. Keys missing from the code leave the saved value unchanged.
 - **Ways to enter it:** Settings → **"Kurulum kodu gir"** (paste, or "Panodan yapıştır"); share the text to Portal via Android's *Share* menu; or open the deep link `kolayportal://kur#<code>` — e.g. by scanning a QR code with the phone camera.
 - The code is validated (prefix, version, URL syntax) and a summary is shown first (secrets are never displayed); nothing is stored until you tap **"Kaydet"**. Values are saved to the same Keystore-encrypted storage and the app reconnects.
 - The panel login password is **not** part of the code: sign in once inside the WebView (the session cookie is kept).
