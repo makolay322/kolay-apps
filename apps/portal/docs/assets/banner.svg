@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="Kolay Portal">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#100E1A"/>
+      <stop offset=".55" stop-color="#1C1930"/>
+      <stop offset="1" stop-color="#2B1B15"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".22" cy=".5" r=".55">
+      <stop offset="0" stop-color="#D97757" stop-opacity=".28"/>
+      <stop offset=".6" stop-color="#B6A4FF" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#100E1A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E58B6C"/>
+      <stop offset=".55" stop-color="#D97757"/>
+      <stop offset="1" stop-color="#B6A4FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="360" rx="28" fill="url(#bg)"/>
+  <rect width="1200" height="360" rx="28" fill="url(#glow)"/>
+  <g transform="translate(125 68) scale(.86)" fill="none" stroke="url(#pg)" stroke-width="14" stroke-linecap="round">
+    <rect x="46" y="46" width="70" height="70" rx="18"/>
+    <rect x="140" y="46" width="70" height="70" rx="18" opacity=".82"/>
+    <rect x="46" y="140" width="70" height="70" rx="18" opacity=".82"/>
+    <circle cx="175" cy="175" r="32"/>
+    <circle cx="175" cy="175" r="10" fill="#E58B6C" stroke="none"/>
+  </g>
+  <text x="440" y="165" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="88" font-weight="700" fill="#F3EDE7">Portal</text>
+  <text x="444" y="218" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" fill="#E58B6C" letter-spacing="4">KOLAY PORTAL</text>
+  <text x="444" y="272" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" fill="#B7B1D9">Sunucu, haber, bildirim ve uzak portal tek uygulamada</text>
+</svg>
