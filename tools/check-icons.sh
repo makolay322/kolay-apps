@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Icon audit: every app icon surface in this repo must be byte-identical to the Kolay Elifba source.
 #
-#   tools/check-icons.sh              verify repo files against tools/icon-hashes.txt (CI; needs only coreutils)
+#   tools/check-icons.sh              verify repo files against tools/icon-hashes.txt (CI)
 #                                     and, when the Elifba source is present, that the hash list itself equals the source
 #   tools/check-icons.sh --update     rewrite tools/icon-hashes.txt from the Elifba source (needs the source + ImageMagick)
-#   tools/check-icons.sh --external   also check the catalog tiles and the web favicons (local machine only)
+#   tools/check-icons.sh --external   also check the catalog, Antigravity, kyt and web icons (local machine only)
 #
 # Elifba source: $ELIFBA (default ~/veri/projeler/kolay-tasarim-dili/uygulama-ikonlari). Output: app | surface | status.
 # Exit 1 when any surface is missing, different or stale.
@@ -64,6 +64,13 @@ row() { printf '%-8s | %-32s | %s\n' "$1" "$2" "$3"; }
 bad() { fail=1; row "$1" "$2" "$3"; }
 
 # Require the actual manifest entries, not just unused resources.
+for props in apps/*/version.properties; do
+  appdir=${props%/version.properties}
+  case ${appdir##*/} in
+    hub|qr|scan|prayer|fit|portal) ;;
+    *) bad "${appdir##*/}" "icon mapping" "FAIL new app needs an Elifba mapping";;
+  esac
+done
 for a in hub qr scan prayer fit portal; do
   base=apps/$a
   [ "$a" = portal ] && base=$base/app
@@ -160,10 +167,14 @@ for name in "hub qr scan prayer fit portal".split():
 PYTHON
   then bad catalog "README and catalog URLs" FAIL
   else row catalog "README and catalog URLs" ok; fi
+  cmp -s "$CATALOG_ICONS/../kolay-logo.svg" "$ELIFBA/../logo/svg/kolay-kare-acik-zeminli.svg" &&
+    pixok "$ELIFBA/../logo/png/kolay-kare-acik-zeminli-2048.png" 1024 "$CATALOG_ICONS/../kolay-avatar-1024.png" &&
+    row catalog "profile images" ok || bad catalog "profile images" FAIL
   # Antigravity lives in its own repo (archived): launcher, monochrome, background, notification icon.
   AG="${ANTIGRAVITY_REPO:-$HOME/rc-work/kolay-antigravity}/app/src/main/res"
   if [ ! -d "$AG" ]; then bad antigrav "repo" "FAIL missing"; else
-    for m in "drawable-anydpi-v26/ic_launcher.xml|android/res/mipmap-anydpi-v26/ic_launcher.xml|launcher adaptive" \
+    for m in "mipmap-anydpi-v26/ic_launcher.xml|android/res/mipmap-anydpi-v26/ic_launcher.xml|launcher adaptive" \
+             "mipmap-anydpi-v26/ic_launcher_round.xml|android/res/mipmap-anydpi-v26/ic_launcher_round.xml|launcher round" \
              "drawable/ic_launcher_foreground.xml|android/res/drawable/ic_launcher_foreground.xml|launcher foreground" \
              "drawable/ic_launcher_monochrome.xml|android/res/drawable/ic_launcher_monochrome.xml|launcher monochrome" \
              "values/ic_launcher_background.xml|android/res/values/ic_launcher_background.xml|launcher background" \
@@ -171,7 +182,31 @@ PYTHON
       IFS='|' read -r rel src label <<<"$m"
       if cmp -s "$AG/$rel" "$ELIFBA/antigravity/$src"; then row antigrav "$label" ok; else bad antigrav "$label" "FAIL differs from Elifba $src"; fi
     done
-    pixok "$ELIFBA/antigravity/play-512.png" 192 "$AG/drawable/ic_launcher.png" && row antigrav "legacy png 192" ok || bad antigrav "legacy png 192" "FAIL pixels differ"
+    for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+      pixok "$ELIFBA/antigravity/play-512.png" "${pair#*:}" "$AG/mipmap-${pair%:*}/ic_launcher.png" &&
+        row antigrav "legacy ${pair%:*}" ok || bad antigrav "legacy ${pair%:*}" "FAIL pixels differ"
+    done
+    agDocs="$AG/../../../../docs/assets"
+    cmp -s "$ELIFBA/antigravity/play-512.svg" "$agDocs/logo.svg" &&
+      cmp -s "$ELIFBA/antigravity/play-512.png" "$agDocs/icon.png" &&
+      row antigrav "README assets" ok || bad antigrav "README assets" FAIL
+  fi
+  # Browser extension. Never use the corporate logo as an app icon.
+  KYT="${KYT_REPO:-$HOME/rc-work/kyt}"
+  if [ ! -f "$ELIFBA/kyt/play-512.png" ]; then
+    row kyt "extension and docs" "SKIP no approved Elifba source"
+  else
+    for n in 16 32 48 128; do
+      pixok "$ELIFBA/kyt/play-512.png" "$n" "$KYT/extension/icons/icon$n.png" &&
+        row kyt "extension $n" ok || bad kyt "extension $n" FAIL
+    done
+    for pair in assets/icon256.png:256 docs/img/icon256.png:256 docs/favicon.png:32; do
+      pixok "$ELIFBA/kyt/play-512.png" "${pair#*:}" "$KYT/${pair%:*}" &&
+        row kyt "${pair%:*}" ok || bad kyt "${pair%:*}" FAIL
+    done
+    for f in assets/icon.svg docs/icon.svg; do
+      cmp -s "$ELIFBA/kyt/play-512.svg" "$KYT/$f" && row kyt "$f" ok || bad kyt "$f" FAIL
+    done
   fi
   # Web favicons: machine-local list outside the repo (name|file on disk|Elifba file relative to the design-language root).
   WEB_ICONS="${WEB_ICONS:-$ELIFBA/../web-ikonlari.txt}"
@@ -179,6 +214,9 @@ PYTHON
     while IFS='|' read -r name path src; do
       [ -z "$name" ] && continue
       if [ ! -f "$path" ]; then bad web "$name" "FAIL missing $path"
+      elif [[ "$src" == inline:* ]]; then
+        encoded=$(base64 -w0 "$ELIFBA/../${src#inline:}") &&
+          grep -Fq "base64,$encoded" "$path" && row web "$name" ok || bad web "$name" "FAIL embedded icon differs"
       elif cmp -s "$path" "$ELIFBA/../$src"; then row web "$name" ok
       else bad web "$name" "FAIL differs from Elifba $src"; fi
     done < "$WEB_ICONS"
