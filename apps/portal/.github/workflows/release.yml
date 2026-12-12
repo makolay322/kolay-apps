@@ -53,7 +53,6 @@ jobs:
           KEYSTORE_B64: ${{ secrets.KOLAY_KEYSTORE_B64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KOLAY_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KOLAY_KEY_ALIAS }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           GH_TOKEN: ${{ github.token }}
           VERSION_NAME: ${{ inputs.version }}
         run: tools/release.sh "$VERSION_NAME"
