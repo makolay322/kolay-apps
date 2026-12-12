@@ -196,7 +196,7 @@ public class MainActivity extends Activity {
         retry.setOnClickListener(v -> connect(pendingPath, true));
         box.addView(retry, rl);
 
-        errPortalBtn = Ui.button(this, "Uzak Portal'ı aç", false);
+        errPortalBtn = Ui.button(this, "Aile Portalı'nı aç", false);
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-1, -2);
         pl.topMargin = Ui.dp(10);
         errPortalBtn.setOnClickListener(v -> openRemoteUrl(false));
@@ -319,7 +319,7 @@ public class MainActivity extends Activity {
         String d = Net.norm(Store.get(this, Store.DESK_URL));
         String u = toDesk ? (d.isEmpty() ? p : d) : (p.isEmpty() ? d : p);
         if (u.isEmpty()) {
-            showError("Uzak Portal adresi henüz ayarlanmadı\n\nAyarlar'dan Portal adresini girin.");
+            showError("Aile Portalı adresi henüz ayarlanmadı\n\nAyarlar'dan Aile Portalı adresini girin.");
             return;
         }
         loadWebUrl(u + "/", true);
@@ -451,7 +451,7 @@ public class MainActivity extends Activity {
                         }
                     } else if (loadTarget || errShowing || TextUtils.isEmpty(lastUrl)) {
                         String msg = panelUrls.isEmpty()
-                            ? "Sunucu paneli adresi henüz ayarlanmadı\n\nAyarlar'dan Panel (veya uzak Portal) adresini girin."
+                            ? "Sunucu paneli adresi henüz ayarlanmadı\n\nAyarlar'dan Panel (veya Aile Portalı) adresini girin."
                             : "Sunucuya şu an ulaşılamıyor\n\nAğ gelince veya yenileyince yeniden denenir.\n\n" + String.join("\n", panelUrls);
                         showError(msg);
                     }

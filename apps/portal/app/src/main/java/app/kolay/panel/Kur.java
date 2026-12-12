@@ -20,11 +20,11 @@ final class Kur {
 
     /** Kodun taşıyabileceği alanlar (Store anahtarlarıyla aynı; Store Android'e bağlı olduğundan burada düz metin). */
     static final String[] KEYS = {
-        "panel_urls", "beyin_urls", "news_urls", "news_token", "portal_url", "desk_url",
+        "panel_urls", "beyin_urls", "portal_url", "desk_url",
         "ntfy_urls", "ntfy_topics", "ntfy_user", "ntfy_pass"
     };
     private static final String[] URL_KEYS = {
-        "panel_urls", "beyin_urls", "news_urls", "portal_url", "desk_url", "ntfy_urls"
+        "panel_urls", "beyin_urls", "portal_url", "desk_url", "ntfy_urls"
     };
 
     /** Yapıştırılan metin, derin bağlantı ya da çıplak kod → alan haritası. Hata: IllegalArgumentException (Türkçe mesaj). */
@@ -39,7 +39,7 @@ final class Kur {
             int h = s.indexOf('#');
             if (h < 0) throw new IllegalArgumentException("Bağlantıda kod yok");
             s = s.substring(h + 1);
-        } else throw new IllegalArgumentException("Bu bir Portal kurulum kodu değil (\"" + PREFIX + "\" ile başlamalı)");
+        } else throw new IllegalArgumentException("Bu bir Portal uygulaması kurulum kodu değil (\"" + PREFIX + "\" ile başlamalı)");
         s = s.replaceAll("\\s+", "");
         int end = s.length();
         for (int i = 0; i < s.length(); i++) {
@@ -103,15 +103,13 @@ final class Kur {
     static String summary(Map<String, String> m) {
         StringBuilder b = new StringBuilder();
         line(b, "Panel", m.get("panel_urls"));
-        line(b, "Portal", m.get("portal_url"));
+        line(b, "Aile Portalı", m.get("portal_url"));
         line(b, "Desk", m.get("desk_url"));
         line(b, "ntfy", m.get("ntfy_urls"));
         line(b, "Konular", m.get("ntfy_topics"));
         line(b, "ntfy kullanıcı", m.get("ntfy_user"));
         String p = m.get("ntfy_pass");
         if (p != null && !p.isEmpty()) line(b, "ntfy parola", "kayıtlı (gizli)");
-        String t = m.get("news_token");
-        if (t != null && !t.isEmpty()) line(b, "Haber anahtarı", "kayıtlı (gizli)");
         return b.toString().trim();
     }
 

@@ -33,6 +33,9 @@ jobs:
       - name: Version bump script self-test
         run: tools/test-bump-version.sh
 
+      - name: Icon audit (repo icons must match the Elifba hashes)
+        run: tools/check-icons.sh
+
       - name: Portal unit tests (plain javac)
         run: apps/portal/tests/run.sh
 
