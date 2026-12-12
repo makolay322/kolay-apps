@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name" translatable="false">Haber</string>
+    <string name="privacy_summary">This version contains only public feed addresses. It makes no network requests.</string>
+</resources>

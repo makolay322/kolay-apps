@@ -1,0 +1,3 @@
+<resources>
+    <string name="privacy_summary">ファイルは選択した場所にのみ転送されます。SMB パスワードはこの端末で暗号化されます。</string>
+</resources>

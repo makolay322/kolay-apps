@@ -20,10 +20,10 @@ for a in "$@"; do case "$a" in --update) MODE=update;; --external) EXTERNAL=1;; 
 # app|surface|repo path|Elifba file under <app>/ ("raster:N" = play-512.png resized to N px, "-" = hash-locked only)
 map() {
   local a r
-  for a in hub qr scan prayer fit portal; do
+  for a in hub qr scan prayer fit portal dosyalar haber; do
     echo "$a|README icon|docs/assets/$a.png|play-512.png"
   done
-  for a in hub qr scan prayer fit; do
+  for a in hub qr scan prayer fit dosyalar haber; do
     r=apps/$a/src/main/res
     local mm=mipmap-anydpi; [ "$a" = fit ] && mm=mipmap-anydpi-v26
     echo "$a|launcher adaptive|$r/$mm/ic_launcher.xml|android/res/mipmap-anydpi-v26/ic_launcher.xml"
@@ -44,6 +44,7 @@ map() {
   echo "portal|in-app icon|$r/drawable/ic_launcher.png|raster:192"
   echo "portal|notification large icon|$r/drawable/ic_logo.png|raster:192"
   echo "portal|notification small icon|$r/drawable/ic_stat_notification.xml|android/res/drawable/ic_stat_notification.xml"
+  echo "dosyalar|notification small icon|apps/dosyalar/src/main/res/drawable/ic_stat_notification.xml|android/res/drawable/ic_stat_notification.xml"
   echo "fit|notification small icon|apps/fit/src/main/res/drawable/ic_stat_notification.xml|android/res/drawable/ic_stat_notification.xml"
   echo "prayer|notification small icon|apps/prayer/src/main/res/drawable/ic_stat_notification.xml|android/res/drawable/ic_stat_notification.xml"
   echo "qr|quick settings tile|apps/qr/src/main/res/drawable/ic_qr_tile.xml|android/res/drawable/ic_stat_notification.xml"
@@ -67,11 +68,11 @@ bad() { fail=1; row "$1" "$2" "$3"; }
 for props in apps/*/version.properties; do
   appdir=${props%/version.properties}
   case ${appdir##*/} in
-    hub|qr|scan|prayer|fit|portal) ;;
+    hub|qr|scan|prayer|fit|portal|dosyalar|haber) ;;
     *) bad "${appdir##*/}" "icon mapping" "FAIL new app needs an Elifba mapping";;
   esac
 done
-for a in hub qr scan prayer fit portal; do
+for a in hub qr scan prayer fit portal dosyalar haber; do
   base=apps/$a
   [ "$a" = portal ] && base=$base/app
   manifest=$base/src/main/AndroidManifest.xml
@@ -131,7 +132,7 @@ while IFS='|' read -r app surface path src; do
 done < <(map)
 
 # Stale leftovers: old icon file names and unmapped launcher files must not exist.
-for a in hub qr scan prayer fit portal; do
+for a in hub qr scan prayer fit portal dosyalar haber; do
   while IFS= read -r f; do
     [ -n "${SEEN[$f]:-}" ] && continue
     bad "$a" "stale icon file" "FAIL $f"

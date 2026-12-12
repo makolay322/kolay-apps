@@ -1,0 +1,78 @@
+<?xml version='1.0' encoding='utf-8'?>
+<opml version="2.0">
+  <head>
+    <title>Haber</title>
+  </head>
+  <body>
+    <outline text="Türkiye">
+      <outline text="www.aa.com.tr" type="rss" xmlUrl="https://www.aa.com.tr/tr/rss/default?cat=dunya" />
+      <outline text="www.aa.com.tr" type="rss" xmlUrl="https://www.aa.com.tr/tr/rss/default?cat=ekonomi" />
+      <outline text="www.aa.com.tr" type="rss" xmlUrl="https://www.aa.com.tr/tr/rss/default?cat=guncel" />
+      <outline text="feeds.bbci.co.uk" type="rss" xmlUrl="https://feeds.bbci.co.uk/turkce/rss.xml" />
+      <outline text="bianet.org" type="rss" xmlUrl="https://bianet.org/rss/bianet" />
+      <outline text="www.birgun.net" type="rss" xmlUrl="https://www.birgun.net/rss/home" />
+      <outline text="www.bloomberght.com" type="rss" xmlUrl="https://www.bloomberght.com/rss/tum-haberler.xml" />
+      <outline text="www.cumhuriyet.com.tr" type="rss" xmlUrl="https://www.cumhuriyet.com.tr/rss" />
+      <outline text="www.diken.com.tr" type="rss" xmlUrl="https://www.diken.com.tr/feed/" />
+      <outline text="rss.dw.com" type="rss" xmlUrl="https://rss.dw.com/rdf/rss-tur-all" />
+      <outline text="tr.euronews.com" type="rss" xmlUrl="https://tr.euronews.com/rss" />
+      <outline text="www.haberturk.com" type="rss" xmlUrl="https://www.haberturk.com/rss" />
+      <outline text="www.hurriyet.com.tr" type="rss" xmlUrl="https://www.hurriyet.com.tr/rss/anasayfa" />
+      <outline text="medyascope.tv" type="rss" xmlUrl="https://medyascope.tv/feed/" />
+      <outline text="www.ntv.com.tr" type="rss" xmlUrl="https://www.ntv.com.tr/turkiye.rss" />
+      <outline text="serbestiyet.com" type="rss" xmlUrl="https://serbestiyet.com/feed/" />
+      <outline text="www.sozcu.com.tr" type="rss" xmlUrl="https://www.sozcu.com.tr/feeds-rss-category-sozcu" />
+      <outline text="www.trthaber.com" type="rss" xmlUrl="https://www.trthaber.com/manset_articles.rss" />
+    </outline>
+    <outline text="NRW">
+      <outline text="www.presseportal.de" type="rss" xmlUrl="https://www.presseportal.de/rss/dienststelle_43777.rss2" />
+      <outline text="rp-online.de" type="rss" xmlUrl="https://rp-online.de/nrw/staedte/duesseldorf/feed.rss" />
+      <outline text="rp-online.de" type="rss" xmlUrl="https://rp-online.de/nrw/staedte/erkrath/feed.rss" />
+      <outline text="rp-online.de" type="rss" xmlUrl="https://rp-online.de/nrw/staedte/hilden/feed.rss" />
+      <outline text="rp-online.de" type="rss" xmlUrl="https://rp-online.de/nrw/staedte/mettmann/feed.rss" />
+      <outline text="rp-online.de" type="rss" xmlUrl="https://rp-online.de/nrw/staedte/ratingen/feed.rss" />
+      <outline text="www1.wdr.de" type="rss" xmlUrl="https://www1.wdr.de/politik/politik-in-nrw/uebersicht-landespolitik-100.feed" />
+      <outline text="www1.wdr.de" type="rss" xmlUrl="https://www1.wdr.de/nrw/rheinland/uebersicht-rheinland-100.feed" />
+      <outline text="www.wz.de" type="rss" xmlUrl="https://www.wz.de/nrw/kreis-mettmann/feed.rss" />
+    </outline>
+    <outline text="Yapay Zeka">
+      <outline text="cdn.jsdelivr.net" type="rss" xmlUrl="https://cdn.jsdelivr.net/gh/Olshansk/rss-feeds@main/feeds/feed_anthropic_news.xml" />
+      <outline text="arstechnica.com" type="rss" xmlUrl="https://arstechnica.com/ai/feed/" />
+      <outline text="blog.google" type="rss" xmlUrl="https://blog.google/innovation-and-ai/technology/ai/rss/" />
+      <outline text="deepmind.google" type="rss" xmlUrl="https://deepmind.google/blog/rss.xml" />
+      <outline text="hnrss.org" type="rss" xmlUrl="https://hnrss.org/newest?q=AI+OR+LLM+OR+Anthropic+OR+Claude+OR+OpenAI+OR+Gemini&amp;points=100" />
+      <outline text="hnrss.org" type="rss" xmlUrl="https://hnrss.org/newest?q=Anthropic+OR+Claude&amp;points=30" />
+      <outline text="huggingface.co" type="rss" xmlUrl="https://huggingface.co/blog/feed.xml" />
+      <outline text="www.technologyreview.com" type="rss" xmlUrl="https://www.technologyreview.com/topic/artificial-intelligence/feed" />
+      <outline text="openai.com" type="rss" xmlUrl="https://openai.com/news/rss.xml" />
+      <outline text="simonwillison.net" type="rss" xmlUrl="https://simonwillison.net/atom/everything/" />
+      <outline text="techcrunch.com" type="rss" xmlUrl="https://techcrunch.com/category/artificial-intelligence/feed/" />
+      <outline text="www.theverge.com" type="rss" xmlUrl="https://www.theverge.com/rss/ai-artificial-intelligence/index.xml" />
+    </outline>
+    <outline text="Teknoloji">
+      <outline text="www.aa.com.tr" type="rss" xmlUrl="https://www.aa.com.tr/tr/rss/default?cat=bilim-teknoloji" />
+      <outline text="feeds.arstechnica.com" type="rss" xmlUrl="https://feeds.arstechnica.com/arstechnica/index" />
+      <outline text="www.donanimhaber.com" type="rss" xmlUrl="https://www.donanimhaber.com/rss/tum/" />
+      <outline text="www.heise.de" type="rss" xmlUrl="https://www.heise.de/rss/heise-top-atom.xml" />
+      <outline text="hnrss.org" type="rss" xmlUrl="https://hnrss.org/frontpage?points=300" />
+      <outline text="www.log.com.tr" type="rss" xmlUrl="https://www.log.com.tr/feed/" />
+      <outline text="www.technologyreview.com" type="rss" xmlUrl="https://www.technologyreview.com/feed/" />
+      <outline text="shiftdelete.net" type="rss" xmlUrl="https://shiftdelete.net/feed" />
+      <outline text="techcrunch.com" type="rss" xmlUrl="https://techcrunch.com/feed/" />
+      <outline text="www.theverge.com" type="rss" xmlUrl="https://www.theverge.com/rss/index.xml" />
+      <outline text="www.webtekno.com" type="rss" xmlUrl="https://www.webtekno.com/rss.xml" />
+    </outline>
+    <outline text="Oyun">
+      <outline text="www.eurogamer.net" type="rss" xmlUrl="https://www.eurogamer.net/feed" />
+      <outline text="www.gamesindustry.biz" type="rss" xmlUrl="https://www.gamesindustry.biz/feed" />
+      <outline text="www.gamespot.com" type="rss" xmlUrl="https://www.gamespot.com/feeds/news/" />
+      <outline text="feeds.feedburner.com" type="rss" xmlUrl="https://feeds.feedburner.com/ign/all" />
+      <outline text="kotaku.com" type="rss" xmlUrl="https://kotaku.com/feed" />
+      <outline text="www.merlininkazani.com" type="rss" xmlUrl="https://www.merlininkazani.com/feed" />
+      <outline text="www.pcgamer.com" type="rss" xmlUrl="https://www.pcgamer.com/rss/" />
+      <outline text="www.rockpapershotgun.com" type="rss" xmlUrl="https://www.rockpapershotgun.com/feed" />
+      <outline text="store.steampowered.com" type="rss" xmlUrl="https://store.steampowered.com/feeds/news.xml" />
+      <outline text="www.videogameschronicle.com" type="rss" xmlUrl="https://www.videogameschronicle.com/feed/" />
+    </outline>
+  </body>
+</opml>

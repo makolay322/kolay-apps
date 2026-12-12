@@ -1,0 +1,101 @@
+package io.github.makolay322.dosyalar
+
+import android.content.Context
+import android.content.Intent
+import android.content.res.Configuration
+import android.os.Bundle
+import android.widget.FrameLayout
+import androidx.activity.addCallback
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.ui.graphics.toArgb
+import io.github.makolay322.core.ui.settings.AppSettingsActivity
+import io.github.makolay322.core.ui.theme.DarkModeChoice
+import io.github.makolay322.core.ui.theme.KolayColors
+import io.github.makolay322.core.ui.theme.KolayPalettes
+import io.github.makolay322.core.ui.theme.ThemePreferences
+
+class MainActivity : AppCompatActivity() {
+    private lateinit var nav: Nav
+    private val appearance by lazy { ThemePreferences(this).state.value }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        val dark = when (appearance.darkMode) {
+            DarkModeChoice.DARK -> true
+            DarkModeChoice.LIGHT -> false
+            DarkModeChoice.SYSTEM -> resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+                Configuration.UI_MODE_NIGHT_YES
+        }
+        val palette = Palette(ViewColors(KolayPalettes.resolve(appearance.preset, dark, this)))
+        val root = FrameLayout(this).apply { setBackgroundColor(palette.bg) }
+        nav = Nav(Ctx(this, palette), root)
+        setContentView(root)
+        nav.push(FilesScreen())
+        onBackPressedDispatcher.addCallback(this) {
+            if (nav.top()?.onBack() != true && !nav.pop()) finish()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (appearance != ThemePreferences(this).state.value) {
+            recreate()
+            return
+        }
+        Jobs.resumed(true)
+        nav.top()?.onResume()
+    }
+
+    override fun onPause() {
+        Jobs.resumed(false)
+        nav.top()?.onPause()
+        super.onPause()
+    }
+
+    @Deprecated("Forward the file browser's permission result")
+    override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
+        super.onRequestPermissionsResult(code, permissions, results)
+        nav.top()?.onPermission(code, permissions, results)
+    }
+
+    @Deprecated("Forward the file browser's tree selection")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        nav.top()?.onActivityResult(requestCode, resultCode, data)
+    }
+
+    override fun onDestroy() {
+        nav.destroyAll()
+        super.onDestroy()
+    }
+}
+
+class SettingsActivity : AppSettingsActivity() {
+    override val version = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
+    override val privacy get() = getString(R.string.privacy_summary)
+    override val licenses = "GPL-3.0 · Android Toolkit (MIT) · AndroidX, Media3, SMBJ, asn-one (Apache-2.0) · Bouncy Castle, MBassador, SLF4J (MIT)"
+}
+
+internal class ViewColors(colors: KolayColors) {
+    @JvmField val dark = colors.isDark
+    @JvmField val bg = colors.bg.toArgb()
+    @JvmField val surface = colors.surface.toArgb()
+    @JvmField val surface2 = colors.surface2.toArgb()
+    @JvmField val ink = colors.ink.toArgb()
+    @JvmField val muted = colors.ink2.toArgb()
+    @JvmField val line = colors.line.toArgb()
+    @JvmField val primary = colors.primary.toArgb()
+    @JvmField val onPrimary = colors.onPrimary.toArgb()
+    @JvmField val primarySoft = colors.primarySoft.toArgb()
+    @JvmField val onPrimarySoft = colors.onPrimarySoft.toArgb()
+    @JvmField val ok = colors.ok.toArgb()
+    @JvmField val warn = colors.warn.toArgb()
+    @JvmField val danger = colors.danger.toArgb()
+
+    companion object {
+        @JvmStatic fun dark(context: Context) =
+            ViewColors(KolayPalettes.resolve(ThemePreferences(context).state.value.preset, true, context))
+    }
+}

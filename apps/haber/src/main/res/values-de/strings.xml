@@ -1,0 +1,3 @@
+<resources>
+    <string name="privacy_summary">Diese Version enthält nur öffentliche Feed-Adressen. Sie sendet keine Netzwerkanfragen.</string>
+</resources>

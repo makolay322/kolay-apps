@@ -1,0 +1,3 @@
+<resources>
+    <string name="privacy_summary">Cette version contient uniquement les adresses de flux publics. Elle ne fait aucune requête réseau.</string>
+</resources>

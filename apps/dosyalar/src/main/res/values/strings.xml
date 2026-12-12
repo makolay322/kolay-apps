@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name" translatable="false">Dosyalar</string>
+    <string name="privacy_summary">Files are transferred only to destinations you choose. SMB passwords are encrypted on this device.</string>
+</resources>

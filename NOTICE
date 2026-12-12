@@ -18,3 +18,13 @@ Third-Party Notices
    - AndroidX / Jetpack Compose / CameraX — Apache License 2.0
    - ZXing Core — Apache License 2.0
    - Sora Font — SIL Open Font License 1.1
+
+4. Dosyalar
+   - File browser, transfers, SMB and viewers adapted from Android Toolkit
+     (makolay322, MIT). See apps/dosyalar/src/main/assets/licenses/Toolkit.txt.
+   - SMBJ 0.15.0 (https://central.sonatype.com/artifact/com.hierynomus/smbj/0.15.0)
+     and asn-one — Apache License 2.0
+   - Bouncy Castle bcprov-jdk18on 1.85.2 (https://www.bouncycastle.org/about/license/)
+     — MIT. The provider includes its license in META-INF/LICENSE.md.
+   - Media3 ExoPlayer — Apache License 2.0
+   - MBassador and SLF4J API — MIT
