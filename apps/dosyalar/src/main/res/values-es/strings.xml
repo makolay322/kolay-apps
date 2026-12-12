@@ -1,0 +1,3 @@
+<resources>
+    <string name="privacy_summary">Solo se transfieren archivos a los destinos que elijas. Las contraseñas SMB se cifran en este dispositivo.</string>
+</resources>

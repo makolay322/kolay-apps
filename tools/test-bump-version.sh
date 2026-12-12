@@ -19,4 +19,16 @@ check "other app tags ignored"      "VERSION_NAME=2026.12.01;VERSION_CODE=4" "x-
 check "unreleased bump kept"        "VERSION_NAME=2026.12.02;VERSION_CODE=5" "x-v2026.12.01" 2026.12 "VERSION_NAME=2026.12.02;VERSION_CODE=5;"
 check "moved-in app continues legacy name" "VERSION_NAME=2026.12.04;VERSION_CODE=29;LEGACY_LAST_NAME=2026.12.04" "" 2026.12 "VERSION_NAME=2026.12.05;VERSION_CODE=30;"
 check "moved-in app, new month"           "VERSION_NAME=2026.12.04;VERSION_CODE=29;LEGACY_LAST_NAME=2026.12.04" "" 2027.01 "VERSION_NAME=2027.01.01;VERSION_CODE=30;"
+for app in dosyalar haber; do
+  prefix=$app
+  if [ "$app" = dosyalar ]; then prefix=files; fi
+  mkdir -p "$T/apps/$app"
+  props="$T/apps/$app/version.properties"
+  printf 'VERSION_NAME=2026.12.01\nVERSION_CODE=1\n' > "$props"
+  KOLAY_TAGS="" "$T/tools/bump-version.sh" "$app" 2026.12
+  grep -qx VERSION_CODE=1 "$props"
+  KOLAY_TAGS="$prefix-v2026.12.01" "$T/tools/bump-version.sh" "$app" 2026.12
+  grep -qx VERSION_NAME=2026.12.02 "$props"
+  grep -qx VERSION_CODE=2 "$props"
+done
 exit $fail

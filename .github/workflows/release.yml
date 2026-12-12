@@ -10,6 +10,8 @@ on:
       - 'apps/hub/**'
       - 'apps/fit/**'
       - 'apps/portal/**'
+      - 'apps/dosyalar/**'
+      - 'apps/haber/**'
       - 'core/**'
       - 'gradle/**'
       - 'build.gradle.kts'
@@ -18,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       app:
-        description: 'App to release (all, qr, scan, prayer, hub, fit, or portal)'
+        description: 'App to release (all, qr, scan, prayer, hub, fit, portal, dosyalar, or haber)'
         required: false
         default: 'all'
         type: choice
@@ -30,6 +32,8 @@ on:
           - hub
           - fit
           - portal
+          - dosyalar
+          - haber
 
 permissions:
   contents: read
@@ -270,9 +274,85 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: tools/release.sh portal
 
+  release-dosyalar:
+    if: github.event_name != 'workflow_dispatch' || inputs.app == 'all' || inputs.app == 'dosyalar'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Privacy and secret scan
+        run: |
+          if git ls-files | grep -E '\.(jks|keystore|p12|apk|aab)$'; then
+            echo "::error::binary keystore or apk committed"
+            exit 1
+          fi
+          if git grep -nIE 'BEGIN (EC |RSA |OPENSSH )?PRIVATE KEY|AIza[0-9A-Za-z_-]{35}|/home/[a-z]|/Users/[a-z]|10\.0\.0\.[0-9]' -- . ':!.github'; then
+            echo "::error::possible secret or local path committed"
+            exit 1
+          fi
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build, sign, and publish Kolay Dosyalar github release
+        env:
+          KOLAY_KEYSTORE_B64: ${{ secrets.KOLAY_KEYSTORE_B64 }}
+          KOLAY_KEYSTORE_PASSWORD: ${{ secrets.KOLAY_KEYSTORE_PASSWORD }}
+          KOLAY_KEY_ALIAS: ${{ secrets.KOLAY_KEY_ALIAS }}
+          KOLAY_UPDATE_KEY_PEM: ${{ secrets.KOLAY_UPDATE_KEY_PEM }}
+          GH_TOKEN: ${{ github.token }}
+        run: tools/release.sh dosyalar
+
+  release-haber:
+    if: github.event_name != 'workflow_dispatch' || inputs.app == 'all' || inputs.app == 'haber'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Privacy and secret scan
+        run: |
+          if git ls-files | grep -E '\.(jks|keystore|p12|apk|aab)$'; then
+            echo "::error::binary keystore or apk committed"
+            exit 1
+          fi
+          if git grep -nIE 'BEGIN (EC |RSA |OPENSSH )?PRIVATE KEY|AIza[0-9A-Za-z_-]{35}|/home/[a-z]|/Users/[a-z]|10\.0\.0\.[0-9]' -- . ':!.github'; then
+            echo "::error::possible secret or local path committed"
+            exit 1
+          fi
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build, sign, and publish Kolay Haber github release
+        env:
+          KOLAY_KEYSTORE_B64: ${{ secrets.KOLAY_KEYSTORE_B64 }}
+          KOLAY_KEYSTORE_PASSWORD: ${{ secrets.KOLAY_KEYSTORE_PASSWORD }}
+          KOLAY_KEY_ALIAS: ${{ secrets.KOLAY_KEY_ALIAS }}
+          KOLAY_UPDATE_KEY_PEM: ${{ secrets.KOLAY_UPDATE_KEY_PEM }}
+          GH_TOKEN: ${{ github.token }}
+        run: tools/release.sh haber
+
   mark-releases:
     # Idempotent safety net: hub-latest is the repo's "Latest"; every other app's releases are pre-releases.
-    needs: [release-qr, release-scan, release-prayer, release-hub, release-fit, release-portal]
+    needs: [release-qr, release-scan, release-prayer, release-hub, release-fit, release-portal, release-dosyalar, release-haber]
     if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
@@ -285,7 +365,7 @@ jobs:
         run: |
           for tag in $(gh release list --limit 200 --json tagName --jq '.[].tagName'); do
             case "$tag" in
-              qr-*|scan-*|prayer-*|fit-*|portal-*) gh release edit "$tag" --prerelease ;;
+              qr-*|scan-*|prayer-*|fit-*|portal-*|files-*|haber-*) gh release edit "$tag" --prerelease ;;
             esac
           done
           if gh release view hub-latest >/dev/null 2>&1; then

@@ -20,6 +20,13 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "en-rUS-w360dp-h780dp-xhdpi")
 class HubScreenTest {
+    // ui-test-manifest is debug-only. Register the host in Robolectric for release tests too.
+    init {
+        val app = org.robolectric.RuntimeEnvironment.getApplication()
+        org.robolectric.Shadows.shadowOf(app.packageManager)
+            .addActivityIfNotPresent(android.content.ComponentName(app, ComponentActivity::class.java))
+    }
+
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 

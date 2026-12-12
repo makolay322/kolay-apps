@@ -52,6 +52,8 @@ jobs:
             :apps:scan:testGithubDebugUnitTest \
             :apps:scan:testPlayDebugUnitTest \
             :apps:prayer:testGithubDebugUnitTest \
+            :apps:haber:testGithubDebugUnitTest \
+            :apps:dosyalar:testGithubDebugUnitTest \
             :apps:hub:testDebugUnitTest \
             :apps:fit:testDebugUnitTest \
             :apps:qr:lintGithubDebug \
@@ -59,12 +61,16 @@ jobs:
             :apps:scan:lintGithubDebug \
             :apps:scan:lintPlayDebug \
             :apps:prayer:lintGithubDebug \
+            :apps:haber:lintGithubDebug \
+            :apps:dosyalar:lintGithubDebug \
             :apps:hub:lintDebug \
             :apps:qr:assembleGithubRelease \
             :apps:qr:assemblePlayRelease \
             :apps:scan:assembleGithubRelease \
             :apps:scan:assemblePlayRelease \
             :apps:prayer:assembleGithubRelease \
+            :apps:haber:assembleGithubRelease \
+            :apps:dosyalar:assembleGithubRelease \
             :apps:hub:assembleRelease \
             :apps:fit:assembleRelease
 
@@ -86,7 +92,7 @@ jobs:
 
       - name: Verify only Hub can install packages
         run: |
-          for app in qr scan prayer; do
+          for app in qr scan prayer dosyalar haber; do
             M="apps/$app/build/intermediates/merged_manifests/githubRelease/processGithubReleaseManifest/AndroidManifest.xml"
             test -f "$M"
             if grep -qE 'REQUEST_INSTALL_PACKAGES|core\.update' "$M"; then
@@ -106,6 +112,8 @@ jobs:
             apps/qr/build/outputs/apk/*/release/*.apk
             apps/scan/build/outputs/apk/*/release/*.apk
             apps/prayer/build/outputs/apk/*/release/*.apk
+            apps/haber/build/outputs/apk/*/release/*.apk
+            apps/dosyalar/build/outputs/apk/*/release/*.apk
             apps/hub/build/outputs/apk/release/*.apk
             apps/fit/build/outputs/apk/release/*.apk
             apps/portal/out/*.apk
