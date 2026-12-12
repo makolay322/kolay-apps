@@ -74,6 +74,31 @@ class CatalogTest {
     }
 
     @Test
+    fun calendarVersionNamesAreComparedByVersionCodeOnly() {
+        // 2026.12 switch: versionName becomes YYYY.MM.NN, versionCode keeps counting up (1.0.2/vc3 -> 2026.12.01/vc4).
+        val kp = KeyPairGenerator.getInstance("EC").apply { initialize(256) }.generateKeyPair()
+        val pub = Base64.getEncoder().encodeToString(kp.public.encoded)
+        val entry = """{"id":"qr","name":"Kolay QR","package":"io.github.makolay322.qr","repo":"makolay322/kolay-apps","versionName":"2026.12.01","versionCode":4,"manifestUrl":"https://github.com/makolay322/kolay-apps/releases/download/qr-latest/manifest.json","pubkey":"$pub"}"""
+        val qr = Catalog.parse(catalog(entry)).apps.single()
+        assertEquals("2026.12.01", qr.versionName)
+        assertEquals(AppStatus.UPDATE_AVAILABLE, Catalog.status(3, qr.versionCode)) // installed 1.0.2
+        assertEquals(AppStatus.UP_TO_DATE, Catalog.status(4, qr.versionCode))
+        // A smaller-looking name with a lower code is never offered over a newer install.
+        assertEquals(AppStatus.UP_TO_DATE, Catalog.status(5, 4))
+
+        val apk = File.createTempFile("kolay-qr", ".apk").apply { writeBytes(ByteArray(4096) { (it * 7).toByte() }); deleteOnExit() }
+        val sig = Signature.getInstance("SHA256withECDSA").apply { initSign(kp.private); update(apk.readBytes()) }.sign()
+        val prefix = io.github.makolay322.core.update.RemoteInstaller.allowedPrefix(qr.repoBase)
+        val raw = """{"versionCode":4,"versionName":"2026.12.01","size":${apk.length()},"sha256":"${UpdateVerifier.sha256(apk)}",""" +
+            """"signature":"${Base64.getEncoder().encodeToString(sig)}","url":"${prefix}qr-v2026.12.01/Kolay-QR.apk"}"""
+        val mf = UpdateVerifier.parseAndValidateManifest(raw, prefix)
+        assertEquals(4L, mf.versionCode)
+        assertTrue(UpdateVerifier.isUpdateNewer(mf.versionCode, 3))
+        assertFalse(UpdateVerifier.isUpdateNewer(mf.versionCode, 4))
+        assertTrue(UpdateVerifier.verifySignature(apk, UpdateVerifier.decodeBase64(mf.signature), listOf(qr.pubkey)))
+    }
+
+    @Test
     fun manifestSignatureAndDigestVerification() {
         val kp = KeyPairGenerator.getInstance("EC").apply { initialize(256) }.generateKeyPair()
         val pub = Base64.getEncoder().encodeToString(kp.public.encoded)

@@ -1,26 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upd_check_title">アップデートを確認</string>
-    <string name="upd_check_sub">検証済み GitHub リリース</string>
-    <string name="upd_checking">アップデートを確認中…</string>
-    <string name="upd_status_verified">アップデートを検証しました (v%1$s)</string>
-    <string name="upd_status_up_to_date">最新バージョンです (v%1$s)</string>
-    <string name="upd_sheet_title">アップデートの準備完了 (v%1$s)</string>
-    <string name="upd_sheet_body">アップデートはダウンロードされ、SHA-256 と ECDSA 署名で検証されました。今すぐインストールしますか？</string>
-    <string name="upd_sheet_install">インストール</string>
-    <string name="upd_sheet_later">後で</string>
-    <string name="upd_allow_unknown_sources">先に %1$s の不明なアプリのインストールを許可してください。</string>
-    <string name="upd_installing">%1$s を更新中…</string>
     <string name="upd_cancelled">アップデートをキャンセルしました</string>
-    <string name="upd_err_no_key">アップデート用公開鍵が設定されていません</string>
     <string name="upd_err_sha">SHA-256 が一致しません</string>
     <string name="upd_err_sig">署名の検証に失敗しました</string>
     <string name="upd_err_parse_apk">APK を読み込めませんでした</string>
     <string name="upd_err_pkg">パッケージ名が一致しません</string>
     <string name="upd_err_vc">バージョンコードが一致しません</string>
     <string name="upd_err_cert">署名証明書が一致しません</string>
-    <string name="upd_err_no_staged">準備済みのアップデートがありません</string>
-    <string name="upd_err_corrupted">ダウンロードしたファイルが破損しています</string>
-    <string name="upd_err_failed">確認に失敗しました: %1$s</string>
     <string name="upd_err_install">インストールに失敗しました: %1$s</string>
 </resources>

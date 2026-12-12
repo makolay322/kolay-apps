@@ -54,12 +54,22 @@ trap 'rm -rf "$TMP"' EXIT
 . "./$APP_DIR/version.properties"
 VN="${VERSION_NAME:?VERSION_NAME missing in $APP_DIR/version.properties}"
 VC="${VERSION_CODE:?VERSION_CODE missing in $APP_DIR/version.properties}"
+[[ "$VN" =~ ^[0-9]{4}\.(0[1-9]|1[0-2])\.[0-9]{2,}$ ]] || { echo "VERSION_NAME $VN is not YYYY.MM.NN (use tools/bump-version.sh $APP)" >&2; exit 1; }
 TAG="${TAG_PREFIX}-v${VN}"
 LATEST_TAG="${TAG_PREFIX}-latest"
 
 if gh release view "$TAG" >/dev/null 2>&1; then
   echo "Release $TAG already exists; skipping cleanly."
   exit 0
+fi
+
+# versionCode must keep growing: Android (and Hub) never install a lower or equal one over the old app.
+if gh release download "$LATEST_TAG" --pattern manifest.json --output "$TMP/published.json" 2>/dev/null; then
+  PUB_VC=$(sed -n 's/.*"versionCode":\([0-9]*\).*/\1/p' "$TMP/published.json")
+  if [ -n "$PUB_VC" ] && [ "$VC" -le "$PUB_VC" ]; then
+    echo "VERSION_CODE $VC is not above the published $PUB_VC" >&2
+    exit 1
+  fi
 fi
 
 if [ "$CI_MODE" = true ]; then

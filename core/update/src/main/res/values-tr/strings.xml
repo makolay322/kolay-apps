@@ -1,26 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upd_check_title">Güncellemeleri denetle</string>
-    <string name="upd_check_sub">Doğrulanmış GitHub sürümü</string>
-    <string name="upd_checking">Güncellemeler denetleniyor…</string>
-    <string name="upd_status_verified">Yeni sürüm doğrulandı (v%1$s)</string>
-    <string name="upd_status_up_to_date">Güncel (v%1$s)</string>
-    <string name="upd_sheet_title">Güncelleme hazır (v%1$s)</string>
-    <string name="upd_sheet_body">Güncelleme indirildi ve SHA-256 ile ECDSA imzası doğrulandı. Şimdi kurulsun mu?</string>
-    <string name="upd_sheet_install">Kur</string>
-    <string name="upd_sheet_later">Sonra</string>
-    <string name="upd_allow_unknown_sources">Kurulum için önce %1$s için bilinmeyen uygulama yükleme iznini açın.</string>
-    <string name="upd_installing">%1$s güncelleniyor…</string>
     <string name="upd_cancelled">Güncelleme iptal edildi</string>
-    <string name="upd_err_no_key">Güncelleme ortak anahtarı tanımlı değil</string>
     <string name="upd_err_sha">SHA-256 uyuşmuyor</string>
     <string name="upd_err_sig">İmza doğrulaması başarısız</string>
     <string name="upd_err_parse_apk">APK okunamadı</string>
     <string name="upd_err_pkg">Paket adı uyuşmuyor</string>
     <string name="upd_err_vc">Sürüm numarası uyuşmuyor</string>
     <string name="upd_err_cert">İmza sertifikası uyuşmuyor</string>
-    <string name="upd_err_no_staged">İndirilmiş güncelleme yok</string>
-    <string name="upd_err_corrupted">İndirilen dosya bozulmuş</string>
-    <string name="upd_err_failed">Güncelleme denetlenemedi: %1$s</string>
     <string name="upd_err_install">Kurulum başarısız: %1$s</string>
 </resources>

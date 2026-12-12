@@ -27,7 +27,6 @@ import io.github.makolay322.core.ui.theme.ThemePreset
 import io.github.makolay322.qr.R
 import io.github.makolay322.qr.data.HistoryStore
 import io.github.makolay322.qr.domain.QrClassifier
-import io.github.makolay322.qr.update.UpdateBridge
 
 enum class QrTab(val id: String) {
     SCAN("scan"),
@@ -46,7 +45,6 @@ fun QrApp(
     onSelectLanguage: (String) -> Unit,
     historyStore: HistoryStore,
     scanRequestSeq: Int,
-    updateBridge: UpdateBridge,
 ) {
     val k = KolayThemeTokens.colors
     var selectedTab by rememberSaveable { mutableStateOf(QrTab.SCAN.id) }
@@ -105,7 +103,6 @@ fun QrApp(
                     onSelectDarkMode = onSelectDarkMode,
                     currentLanguageTag = currentLanguageTag,
                     onSelectLanguage = onSelectLanguage,
-                    updateBridge = updateBridge,
                 )
             }
         }
@@ -121,6 +118,4 @@ fun QrApp(
             )
         }
     }
-
-    updateBridge.UpdateOfferHost(activity = activity)
 }

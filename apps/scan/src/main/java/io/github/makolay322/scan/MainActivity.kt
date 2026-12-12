@@ -20,7 +20,7 @@ import io.github.makolay322.scan.data.DocumentLibraryStore
 import io.github.makolay322.scan.data.ScanPreferences
 import io.github.makolay322.scan.ocr.TessDataManager
 import io.github.makolay322.scan.ui.ScanApp
-import io.github.makolay322.scan.update.FlavorUpdateBridge
+import java.io.File
 
 class MainActivity : AppCompatActivity() {
 
@@ -38,7 +38,9 @@ class MainActivity : AppCompatActivity() {
         tessManager = TessDataManager(this)
         currentLanguageTag = AppLanguageManager.currentTag()
 
-        FlavorUpdateBridge.checkOnLaunch(this)
+        // The in-app updater was removed (updates come from Kolay Hub); drop what it left behind.
+        File(filesDir, "upd").deleteRecursively()
+        deleteSharedPreferences("kolay_upd")
 
         setContent {
             val appearance by themePrefs.state.collectAsState()
@@ -58,7 +60,6 @@ class MainActivity : AppCompatActivity() {
 
             KolayTheme(preset = appearance.preset, darkMode = appearance.darkMode) {
                 ScanApp(
-                    activity = this,
                     appearance = appearance,
                     onSelectPreset = themePrefs::setPreset,
                     onSelectDarkMode = themePrefs::setDarkMode,
@@ -70,7 +71,6 @@ class MainActivity : AppCompatActivity() {
                     scanPrefs = scanPrefs,
                     docStore = docStore,
                     tessManager = tessManager,
-                    updateBridge = FlavorUpdateBridge,
                 )
             }
         }
@@ -78,12 +78,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        FlavorUpdateBridge.onForegroundChanged(true)
         currentLanguageTag = AppLanguageManager.currentTag()
-    }
-
-    override fun onPause() {
-        FlavorUpdateBridge.onForegroundChanged(false)
-        super.onPause()
     }
 }

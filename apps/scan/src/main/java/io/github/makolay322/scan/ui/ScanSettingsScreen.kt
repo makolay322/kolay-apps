@@ -1,6 +1,5 @@
 package io.github.makolay322.scan.ui
 
-import android.app.Activity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,12 +22,10 @@ import io.github.makolay322.scan.BuildConfig
 import io.github.makolay322.scan.R
 import io.github.makolay322.scan.data.ScanSettingsState
 import io.github.makolay322.scan.ocr.TessDataManager
-import io.github.makolay322.scan.update.UpdateBridge
 import java.util.Locale
 
 @Composable
 fun ScanSettingsScreen(
-    activity: Activity?,
     appearance: AppearanceSettings,
     onSelectPreset: (ThemePreset) -> Unit,
     onSelectDarkMode: (DarkModeChoice) -> Unit,
@@ -39,7 +36,6 @@ fun ScanSettingsScreen(
     tessManager: TessDataManager?,
     installedOcrCount: Int,
     installedOcrBytes: Long,
-    updateBridge: UpdateBridge,
     modifier: Modifier = Modifier,
 ) {
     val k = KolayThemeTokens.colors
@@ -91,10 +87,6 @@ fun ScanSettingsScreen(
                 },
                 onClick = { showOcrSheet = true },
             )
-
-            if (activity != null && updateBridge.isSupported) {
-                updateBridge.SettingsUpdateRow(activity = activity)
-            }
         },
     )
 

@@ -1,7 +1,6 @@
 package io.github.makolay322.prayer.ui
 
 import android.Manifest
-import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -46,7 +45,6 @@ import io.github.makolay322.prayer.domain.Hadith
 import io.github.makolay322.prayer.domain.HadithSelector
 import io.github.makolay322.prayer.domain.NotificationMask
 import io.github.makolay322.prayer.notify.Alarms
-import io.github.makolay322.prayer.update.UpdateBridge
 import io.github.makolay322.prayer.widget.PrayerWidget
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -79,7 +77,6 @@ private object Sub {
 
 @Composable
 fun PrayerApp(
-    activity: Activity,
     appearance: AppearanceSettings,
     onSelectPreset: (ThemePreset) -> Unit,
     onSelectDarkMode: (DarkModeChoice) -> Unit,
@@ -88,7 +85,6 @@ fun PrayerApp(
     prefs: PrayerPrefs,
     secrets: SecretStore,
     resumeCount: Int,
-    updateBridge: UpdateBridge,
 ) {
     val k = KolayThemeTokens.colors
     val context = LocalContext.current
@@ -255,9 +251,6 @@ fun PrayerApp(
                             }
                         },
                     ),
-                    updateRow = if (updateBridge.isSupported) {
-                        { updateBridge.SettingsUpdateRow(activity = activity) }
-                    } else null,
                 )
             }
         }
@@ -271,6 +264,4 @@ fun PrayerApp(
             onDismiss = { showLocation = false },
         )
     }
-
-    updateBridge.UpdateOfferHost(activity = activity)
 }

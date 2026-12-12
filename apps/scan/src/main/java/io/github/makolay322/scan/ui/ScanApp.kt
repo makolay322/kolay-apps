@@ -1,6 +1,5 @@
 package io.github.makolay322.scan.ui
 
-import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,7 +35,6 @@ import io.github.makolay322.scan.edge.QuadDetector
 import io.github.makolay322.scan.imaging.PageFilter
 import io.github.makolay322.scan.imaging.PageImaging
 import io.github.makolay322.scan.ocr.TessDataManager
-import io.github.makolay322.scan.update.UpdateBridge
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -63,7 +61,6 @@ private sealed class ActiveFlow {
 
 @Composable
 fun ScanApp(
-    activity: Activity,
     appearance: AppearanceSettings,
     onSelectPreset: (ThemePreset) -> Unit,
     onSelectDarkMode: (DarkModeChoice) -> Unit,
@@ -72,7 +69,6 @@ fun ScanApp(
     scanPrefs: ScanPreferences,
     docStore: DocumentLibraryStore,
     tessManager: TessDataManager,
-    updateBridge: UpdateBridge,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -260,7 +256,6 @@ fun ScanApp(
                         ScanTab.PDF_TOOLS.id -> PdfToolsScreen()
 
                         ScanTab.SETTINGS.id -> ScanSettingsScreen(
-                            activity = activity,
                             appearance = appearance,
                             onSelectPreset = onSelectPreset,
                             onSelectDarkMode = onSelectDarkMode,
@@ -271,13 +266,10 @@ fun ScanApp(
                             tessManager = tessManager,
                             installedOcrCount = tessManager.installedCodes().size,
                             installedOcrBytes = tessManager.totalInstalledBytes(),
-                            updateBridge = updateBridge,
                         )
                     }
                 }
             }
         }
     }
-
-    updateBridge.UpdateOfferHost(activity = activity)
 }

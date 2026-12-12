@@ -1,26 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upd_check_title">Nach Updates suchen</string>
-    <string name="upd_check_sub">Verifiziertes GitHub-Release</string>
-    <string name="upd_checking">Suche nach Updates…</string>
-    <string name="upd_status_verified">Update verifiziert (v%1$s)</string>
-    <string name="upd_status_up_to_date">Aktuell (v%1$s)</string>
-    <string name="upd_sheet_title">Update bereit (v%1$s)</string>
-    <string name="upd_sheet_body">Das Update wurde geladen und mit SHA-256 sowie ECDSA-Signatur geprüft. Jetzt installieren?</string>
-    <string name="upd_sheet_install">Installieren</string>
-    <string name="upd_sheet_later">Später</string>
-    <string name="upd_allow_unknown_sources">Erlaube zuerst unbekannte Apps für %1$s zu installieren.</string>
-    <string name="upd_installing">%1$s wird aktualisiert…</string>
     <string name="upd_cancelled">Update abgebrochen</string>
-    <string name="upd_err_no_key">Öffentlicher Update-Schlüssel nicht konfiguriert</string>
     <string name="upd_err_sha">SHA-256 stimmt nicht überein</string>
     <string name="upd_err_sig">Signaturprüfung fehlgeschlagen</string>
     <string name="upd_err_parse_apk">APK konnte nicht gelesen werden</string>
     <string name="upd_err_pkg">Paketname stimmt nicht überein</string>
     <string name="upd_err_vc">Versionscode stimmt nicht überein</string>
     <string name="upd_err_cert">Signaturzertifikat stimmt nicht überein</string>
-    <string name="upd_err_no_staged">Kein vorbereitetes Update vorhanden</string>
-    <string name="upd_err_corrupted">Heruntergeladene Datei beschädigt</string>
-    <string name="upd_err_failed">Update-Prüfung fehlgeschlagen: %1$s</string>
     <string name="upd_err_install">Installation fehlgeschlagen: %1$s</string>
 </resources>

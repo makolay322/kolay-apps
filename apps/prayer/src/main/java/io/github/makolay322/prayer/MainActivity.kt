@@ -21,7 +21,7 @@ import io.github.makolay322.prayer.data.PrayerPrefs
 import io.github.makolay322.prayer.data.SecretStore
 import io.github.makolay322.prayer.notify.Alarms
 import io.github.makolay322.prayer.ui.PrayerApp
-import io.github.makolay322.prayer.update.FlavorUpdateBridge
+import java.io.File
 
 class MainActivity : AppCompatActivity() {
 
@@ -38,7 +38,9 @@ class MainActivity : AppCompatActivity() {
         val secrets = SecretStore(this)
         currentLanguageTag = AppLanguageManager.currentTag()
 
-        FlavorUpdateBridge.checkOnLaunch(this)
+        // The in-app updater was removed (updates come from Kolay Hub); drop what it left behind.
+        File(filesDir, "upd").deleteRecursively()
+        deleteSharedPreferences("kolay_upd")
 
         setContent {
             val appearance by themePrefs.state.collectAsState()
@@ -58,7 +60,6 @@ class MainActivity : AppCompatActivity() {
 
             KolayTheme(preset = appearance.preset, darkMode = appearance.darkMode) {
                 PrayerApp(
-                    activity = this,
                     appearance = appearance,
                     onSelectPreset = themePrefs::setPreset,
                     onSelectDarkMode = themePrefs::setDarkMode,
@@ -72,7 +73,6 @@ class MainActivity : AppCompatActivity() {
                     prefs = prefs,
                     secrets = secrets,
                     resumeCount = resumeCount,
-                    updateBridge = FlavorUpdateBridge,
                 )
             }
         }
@@ -80,15 +80,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        FlavorUpdateBridge.onForegroundChanged(true)
         currentLanguageTag = AppLanguageManager.currentTag()
         prefs.languageTag = currentLanguageTag
         resumeCount++
         Alarms.refresh(this)
-    }
-
-    override fun onPause() {
-        FlavorUpdateBridge.onForegroundChanged(false)
-        super.onPause()
     }
 }

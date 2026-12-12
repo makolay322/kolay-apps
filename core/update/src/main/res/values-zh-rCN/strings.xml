@@ -1,26 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upd_check_title">检查更新</string>
-    <string name="upd_check_sub">已验证的 GitHub 发布版</string>
-    <string name="upd_checking">正在检查更新…</string>
-    <string name="upd_status_verified">已验证更新 (v%1$s)</string>
-    <string name="upd_status_up_to_date">已是最新版本 (v%1$s)</string>
-    <string name="upd_sheet_title">更新已就绪 (v%1$s)</string>
-    <string name="upd_sheet_body">更新已下载并通过 SHA-256 与 ECDSA 签名验证。现在安装吗？</string>
-    <string name="upd_sheet_install">安装</string>
-    <string name="upd_sheet_later">稍后</string>
-    <string name="upd_allow_unknown_sources">请先允许 %1$s 安装未知应用。</string>
-    <string name="upd_installing">正在更新 %1$s…</string>
     <string name="upd_cancelled">已取消更新</string>
-    <string name="upd_err_no_key">未配置更新公钥</string>
     <string name="upd_err_sha">SHA-256 校验失败</string>
     <string name="upd_err_sig">签名验证失败</string>
     <string name="upd_err_parse_apk">无法读取 APK</string>
     <string name="upd_err_pkg">包名不匹配</string>
     <string name="upd_err_vc">版本号不匹配</string>
     <string name="upd_err_cert">签名证书不匹配</string>
-    <string name="upd_err_no_staged">没有已下载的更新</string>
-    <string name="upd_err_corrupted">已下载的文件损坏</string>
-    <string name="upd_err_failed">检查更新失败：%1$s</string>
     <string name="upd_err_install">安装失败：%1$s</string>
 </resources>

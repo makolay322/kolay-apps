@@ -5,8 +5,8 @@
 - **Launcher label:** `QR`
 - **Features:** CameraX + ZXing QR scanner, torch, pinch & slider zoom, gallery image decoding via system photo picker, safe link inspection with app-link resolution, local-only scan history, QR creation (text/link, Wi-Fi, vCard), Quick Settings tile, 4 themes (Kolay, Wallpaper/Material You on API 31+, Takımyıldız, Kağıt atlas), and 12 languages with per-app language selection.
 - **Flavors:**
-  - `github`: Includes the signed GitHub Releases self-updater (`INTERNET` and `REQUEST_INSTALL_PACKAGES` permissions).
-  - `play`: Google Play distribution without self-updater code and without `INTERNET` or `REQUEST_INSTALL_PACKAGES` permissions.
+  - `github`: APK published on GitHub Releases and installed/updated by Kolay Hub; no in-app updater and no `INTERNET` permission.
+  - `play`: Google Play distribution; no `INTERNET` permission.
 
 ## Kolay Scan (`apps:scan`)
 - **Application ID:** `io.github.makolay322.scan`
@@ -22,8 +22,8 @@
   - Wi-Fi network scanner (eSCL / AirScan): mDNS discovery (`_uscan._tcp`, `_uscans._tcp`) + manual host, flatbed/ADF/duplex, HTTPS first with per-device TOFU certificate pinning, plain HTTP restricted strictly to private LAN addresses.
   - PDF tools (`pdfbox-android`): merge PDFs, split/extract selected pages, reorder, rotate, delete, and insert images, with password unlock and clear error handling for broken PDFs.
 - **Flavors:**
-  - `github`: `arm64-v8a` APK with signed GitHub Releases self-updater (`CAMERA`, `INTERNET`, `REQUEST_INSTALL_PACKAGES`).
-  - `play`: Google Play distribution without self-updater (`CAMERA`, `INTERNET` for on-demand OCR language download and LAN eSCL scanner; no `REQUEST_INSTALL_PACKAGES` and no storage permissions).
+  - `github`: `arm64-v8a` APK published on GitHub Releases and installed/updated by Kolay Hub; no in-app updater (`CAMERA`, `INTERNET`).
+  - `play`: Google Play distribution (`CAMERA`, `INTERNET` for on-demand OCR language download and LAN eSCL scanner; no storage permissions).
 
 ## Kolay Hub (`apps:hub`)
 - **Application ID:** `io.github.makolay322.hub`

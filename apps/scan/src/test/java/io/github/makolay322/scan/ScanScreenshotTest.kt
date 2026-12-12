@@ -44,7 +44,6 @@ import io.github.makolay322.scan.ui.PdfToolPageItem
 import io.github.makolay322.scan.ui.PdfToolsContent
 import io.github.makolay322.scan.ui.ScanSettingsScreen
 import io.github.makolay322.scan.ui.ScanTab
-import io.github.makolay322.scan.update.FlavorUpdateBridge
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -299,7 +298,6 @@ class ScanScreenshotTest {
     private fun renderSettings(name: String, dark: Boolean, rtl: Boolean = false) {
         capture(name, dark = dark, rtl = rtl, selectedTab = ScanTab.SETTINGS) {
             ScanSettingsScreen(
-                activity = composeRule.activity,
                 appearance = AppearanceSettings(
                     preset = ThemePreset.KOLAY,
                     darkMode = if (dark) DarkModeChoice.DARK else DarkModeChoice.LIGHT,
@@ -317,7 +315,6 @@ class ScanScreenshotTest {
                 tessManager = null,
                 installedOcrCount = 2,
                 installedOcrBytes = 8_663_642L,
-                updateBridge = FlavorUpdateBridge,
             )
         }
     }

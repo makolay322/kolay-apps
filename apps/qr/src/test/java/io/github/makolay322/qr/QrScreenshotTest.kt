@@ -36,7 +36,6 @@ import io.github.makolay322.qr.ui.QrSettingsScreen
 import io.github.makolay322.qr.ui.QrTab
 import io.github.makolay322.qr.ui.ResultSheetBody
 import io.github.makolay322.qr.ui.ScanScreenContent
-import io.github.makolay322.qr.update.FlavorUpdateBridge
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -221,7 +220,6 @@ class QrScreenshotTest {
                 onSelectDarkMode = {},
                 currentLanguageTag = if (rtl) "ar" else "en",
                 onSelectLanguage = {},
-                updateBridge = FlavorUpdateBridge,
             )
         }
     }

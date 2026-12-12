@@ -30,6 +30,9 @@ jobs:
             exit 1
           fi
 
+      - name: Version bump script self-test
+        run: tools/test-bump-version.sh
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
@@ -72,6 +75,17 @@ jobs:
             echo "::error::scan play flavor manifest declares forbidden permission"
             exit 1
           fi
+
+      - name: Verify only Hub can install packages
+        run: |
+          for app in qr scan prayer; do
+            M="apps/$app/build/intermediates/merged_manifests/githubRelease/processGithubReleaseManifest/AndroidManifest.xml"
+            test -f "$M"
+            if grep -qE 'REQUEST_INSTALL_PACKAGES|core\.update' "$M"; then
+              echo "::error::$app must not carry an updater (updates come from Kolay Hub)"
+              exit 1
+            fi
+          done
 
       - name: Upload Release APKs
         uses: actions/upload-artifact@v4

@@ -26,24 +26,10 @@ class UpdateVerifierTest {
         val derSig = signer.sign()
 
         val pubB64 = Base64.getEncoder().encodeToString(kp.public.encoded)
-        val pem = "-----BEGIN PUBLIC KEY-----\n$pubB64\n-----END PUBLIC KEY-----\n"
-        val parsedKeys = UpdateVerifier.parsePemPublicKeys(pem)
-        assertEquals(listOf(pubB64), parsedKeys)
-
-        assertTrue(UpdateVerifier.verifySignature(payload, derSig, parsedKeys.first()))
+        assertTrue(UpdateVerifier.verifySignature(payload, derSig, pubB64))
 
         val tampered = "kolay-qr-tampered-payload".toByteArray(Charsets.UTF_8)
-        assertFalse(UpdateVerifier.verifySignature(tampered, derSig, parsedKeys.first()))
-    }
-
-    @Test
-    fun `placeholder pem returns no keys`() {
-        val placeholder = """
-            -----BEGIN PUBLIC KEY-----
-            PLACEHOLDER_REPLACE_WITH_REAL_ECDSA_P256_SPKI_PUBLIC_KEY
-            -----END PUBLIC KEY-----
-        """.trimIndent()
-        assertTrue(UpdateVerifier.parsePemPublicKeys(placeholder).isEmpty())
+        assertFalse(UpdateVerifier.verifySignature(tampered, derSig, pubB64))
     }
 
     @Test

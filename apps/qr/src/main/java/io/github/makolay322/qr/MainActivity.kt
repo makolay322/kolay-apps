@@ -20,7 +20,7 @@ import io.github.makolay322.core.ui.theme.KolayTheme
 import io.github.makolay322.core.ui.theme.ThemePreferences
 import io.github.makolay322.qr.data.HistoryStore
 import io.github.makolay322.qr.ui.QrApp
-import io.github.makolay322.qr.update.FlavorUpdateBridge
+import java.io.File
 
 class MainActivity : AppCompatActivity() {
 
@@ -39,7 +39,9 @@ class MainActivity : AppCompatActivity() {
             scanRequestSeq++
         }
 
-        FlavorUpdateBridge.checkOnLaunch(this)
+        // The in-app updater was removed (updates come from Kolay Hub); drop what it left behind.
+        File(filesDir, "upd").deleteRecursively()
+        deleteSharedPreferences("kolay_upd")
 
         setContent {
             val appearance by themePrefs.state.collectAsState()
@@ -70,7 +72,6 @@ class MainActivity : AppCompatActivity() {
                     },
                     historyStore = historyStore,
                     scanRequestSeq = scanRequestSeq,
-                    updateBridge = FlavorUpdateBridge,
                 )
             }
         }
@@ -86,12 +87,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        FlavorUpdateBridge.onForegroundChanged(true)
         currentLanguageTag = AppLanguageManager.currentTag()
-    }
-
-    override fun onPause() {
-        FlavorUpdateBridge.onForegroundChanged(false)
-        super.onPause()
     }
 }

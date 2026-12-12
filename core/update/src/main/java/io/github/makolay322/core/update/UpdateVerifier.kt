@@ -38,30 +38,6 @@ object UpdateVerifier {
         return lower == "github.com" || lower.endsWith(".githubusercontent.com")
     }
 
-    fun parsePemPublicKeys(pem: String): List<String> {
-        if (pem.isBlank() || pem.contains("PLACEHOLDER", ignoreCase = true)) return emptyList()
-        val keys = mutableListOf<String>()
-        val current = StringBuilder()
-        var inBlock = false
-        for (rawLine in pem.lineSequence()) {
-            val line = rawLine.trim()
-            when {
-                line == "-----BEGIN PUBLIC KEY-----" -> {
-                    current.clear()
-                    inBlock = true
-                }
-                line == "-----END PUBLIC KEY-----" -> {
-                    if (inBlock && current.isNotEmpty()) {
-                        keys += current.toString()
-                    }
-                    inBlock = false
-                }
-                inBlock && !line.startsWith("#") -> current.append(line)
-            }
-        }
-        return keys
-    }
-
     fun parseAndValidateManifest(
         rawJson: String,
         allowedDownloadPrefix: String,

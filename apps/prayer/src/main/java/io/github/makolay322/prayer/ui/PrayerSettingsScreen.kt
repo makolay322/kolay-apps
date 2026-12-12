@@ -57,7 +57,6 @@ fun PrayerSettingsScreen(
     hasKey: Boolean,
     actions: PrayerSettingsActions,
     modifier: Modifier = Modifier,
-    updateRow: (@Composable () -> Unit)? = null,
 ) {
     var sheet by remember { mutableStateOf("") }
     val method = stringResource(methodName(settings.effectiveMethod))
@@ -150,7 +149,6 @@ fun PrayerSettingsScreen(
                     onClick = actions.removeKey,
                 )
             }
-            updateRow?.invoke()
         },
     )
 

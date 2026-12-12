@@ -1,26 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upd_check_title">التحقق من التحديثات</string>
-    <string name="upd_check_sub">إصدار GitHub موثّق</string>
-    <string name="upd_checking">جارٍ التحقق من التحديثات…</string>
-    <string name="upd_status_verified">تم التحقق من التحديث (v%1$s)</string>
-    <string name="upd_status_up_to_date">محدّث (v%1$s)</string>
-    <string name="upd_sheet_title">التحديث جاهز (v%1$s)</string>
-    <string name="upd_sheet_body">تم تنزيل التحديث والتحقق منه عبر SHA-256 وتوقيع ECDSA. هل تريد التثبيت الآن؟</string>
-    <string name="upd_sheet_install">تثبيت</string>
-    <string name="upd_sheet_later">لاحقًا</string>
-    <string name="upd_allow_unknown_sources">يرجى السماح بتثبيت التطبيقات غير المعروفة لـ %1$s أولًا.</string>
-    <string name="upd_installing">جارٍ تحديث %1$s…</string>
     <string name="upd_cancelled">تم إلغاء التحديث</string>
-    <string name="upd_err_no_key">مفتاح التحقق غير مُعدّ</string>
     <string name="upd_err_sha">عدم تطابق SHA-256</string>
     <string name="upd_err_sig">فشل التحقق من التوقيع</string>
     <string name="upd_err_parse_apk">تعذر قراءة ملف APK</string>
     <string name="upd_err_pkg">عدم تطابق اسم الحزمة</string>
     <string name="upd_err_vc">عدم تطابق رقم الإصدار</string>
     <string name="upd_err_cert">عدم تطابق شهادة التوقيع</string>
-    <string name="upd_err_no_staged">لا يوجد تحديث جاهز</string>
-    <string name="upd_err_corrupted">الملف المنزّل تالف</string>
-    <string name="upd_err_failed">فشل التحقق: %1$s</string>
     <string name="upd_err_install">فشل التثبيت: %1$s</string>
 </resources>

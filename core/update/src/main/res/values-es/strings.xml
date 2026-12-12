@@ -1,26 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upd_check_title">Buscar actualizaciones</string>
-    <string name="upd_check_sub">Lanzamiento verificado de GitHub</string>
-    <string name="upd_checking">Buscando actualizaciones…</string>
-    <string name="upd_status_verified">Actualización verificada (v%1$s)</string>
-    <string name="upd_status_up_to_date">Actualizado (v%1$s)</string>
-    <string name="upd_sheet_title">Actualización lista (v%1$s)</string>
-    <string name="upd_sheet_body">La actualización se descargó y verificó con SHA-256 y firma ECDSA. ¿Instalar ahora?</string>
-    <string name="upd_sheet_install">Instalar</string>
-    <string name="upd_sheet_later">Más tarde</string>
-    <string name="upd_allow_unknown_sources">Permite instalar aplicaciones desconocidas para %1$s primero.</string>
-    <string name="upd_installing">Actualizando %1$s…</string>
     <string name="upd_cancelled">Actualización cancelada</string>
-    <string name="upd_err_no_key">Clave pública de actualización no configurada</string>
     <string name="upd_err_sha">Error de verificación SHA-256</string>
     <string name="upd_err_sig">Error de verificación de firma</string>
     <string name="upd_err_parse_apk">No se pudo leer el APK</string>
     <string name="upd_err_pkg">El nombre del paquete no coincide</string>
     <string name="upd_err_vc">El código de versión no coincide</string>
     <string name="upd_err_cert">El certificado de firma no coincide</string>
-    <string name="upd_err_no_staged">No hay actualización preparada</string>
-    <string name="upd_err_corrupted">Archivo descargado dañado</string>
-    <string name="upd_err_failed">Error al comprobar: %1$s</string>
     <string name="upd_err_install">Error de instalación: %1$s</string>
 </resources>

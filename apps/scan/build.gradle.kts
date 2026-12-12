@@ -16,15 +16,6 @@ val versionProps = Properties().apply {
     }
 }
 
-val updatePubKeyPemEscaped: String = project.file("update_pubkey.pem")
-    .takeIf { it.exists() }
-    ?.readText(Charsets.UTF_8)
-    ?.replace("\\", "\\\\")
-    ?.replace("\"", "\\\"")
-    ?.replace("\r", "")
-    ?.replace("\n", "\\n")
-    ?: ""
-
 val releaseKeystorePath = System.getenv("KEYSTORE_PATH")
 val releaseKeystorePass = System.getenv("KEYSTORE_PASSWORD")
     ?: System.getenv("KEYSTORE_PASS_FILE")?.let { p ->
@@ -49,16 +40,12 @@ android {
     productFlavors {
         create("github") {
             dimension = "distribution"
-            buildConfigField("boolean", "HAS_UPDATER", "true")
-            buildConfigField("String", "UPDATE_PUBKEY_PEM", "\"$updatePubKeyPemEscaped\"")
             ndk {
                 abiFilters += listOf("arm64-v8a")
             }
         }
         create("play") {
             dimension = "distribution"
-            buildConfigField("boolean", "HAS_UPDATER", "false")
-            buildConfigField("String", "UPDATE_PUBKEY_PEM", "\"\"")
             ndk {
                 // Play distributes via AAB per-ABI splits; restrict to mobile ARM ABIs to keep artifact lean.
                 abiFilters += listOf("arm64-v8a", "armeabi-v7a")
@@ -160,7 +147,6 @@ android {
 
 dependencies {
     implementation(project(":core:ui"))
-    "githubImplementation"(project(":core:update"))
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)

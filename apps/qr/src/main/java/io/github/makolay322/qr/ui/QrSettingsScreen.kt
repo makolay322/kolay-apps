@@ -18,7 +18,6 @@ import io.github.makolay322.core.ui.theme.ThemePreset
 import io.github.makolay322.qr.BuildConfig
 import io.github.makolay322.qr.QrTileService
 import io.github.makolay322.qr.R
-import io.github.makolay322.qr.update.UpdateBridge
 
 @Composable
 fun QrSettingsScreen(
@@ -28,7 +27,6 @@ fun QrSettingsScreen(
     onSelectDarkMode: (DarkModeChoice) -> Unit,
     currentLanguageTag: String,
     onSelectLanguage: (String) -> Unit,
-    updateBridge: UpdateBridge,
     modifier: Modifier = Modifier,
 ) {
     val tileAddedMsg = stringResource(R.string.qs_tile_added)
@@ -56,9 +54,6 @@ fun QrSettingsScreen(
                         requestQuickTile(activity, tileLabel, tileAddedMsg, tileAlreadyMsg)
                     },
                 )
-            }
-            if (activity != null && updateBridge.isSupported) {
-                updateBridge.SettingsUpdateRow(activity = activity)
             }
         },
     )

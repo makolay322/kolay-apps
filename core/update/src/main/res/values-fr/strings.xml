@@ -1,26 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upd_check_title">Vérifier les mises à jour</string>
-    <string name="upd_check_sub">Version GitHub vérifiée</string>
-    <string name="upd_checking">Recherche de mises à jour…</string>
-    <string name="upd_status_verified">Mise à jour vérifiée (v%1$s)</string>
-    <string name="upd_status_up_to_date">À jour (v%1$s)</string>
-    <string name="upd_sheet_title">Mise à jour prête (v%1$s)</string>
-    <string name="upd_sheet_body">La mise à jour a été téléchargée et vérifiée par SHA-256 et signature ECDSA. Installer maintenant ?</string>
-    <string name="upd_sheet_install">Installer</string>
-    <string name="upd_sheet_later">Plus tard</string>
-    <string name="upd_allow_unknown_sources">Autorisez d\'abord l\'installation d\'applications inconnues pour %1$s.</string>
-    <string name="upd_installing">Mise à jour de %1$s…</string>
     <string name="upd_cancelled">Mise à jour annulée</string>
-    <string name="upd_err_no_key">Clé publique de mise à jour non configurée</string>
     <string name="upd_err_sha">Empreinte SHA-256 invalide</string>
     <string name="upd_err_sig">Échec de vérification de la signature</string>
     <string name="upd_err_parse_apk">Impossible de lire l\'APK</string>
     <string name="upd_err_pkg">Nom du paquet différent</string>
     <string name="upd_err_vc">Code de version différent</string>
     <string name="upd_err_cert">Certificat de signature différent</string>
-    <string name="upd_err_no_staged">Aucune mise à jour prête</string>
-    <string name="upd_err_corrupted">Fichier téléchargé corrompu</string>
-    <string name="upd_err_failed">Échec de vérification : %1$s</string>
     <string name="upd_err_install">Échec d\'installation : %1$s</string>
 </resources>
