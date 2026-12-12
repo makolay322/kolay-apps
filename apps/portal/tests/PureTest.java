@@ -20,6 +20,47 @@ public class PureTest {
         byte[] b = body.getBytes("UTF-8"); x.getResponseHeaders().add("Content-Type", "application/json");
         x.sendResponseHeaders(code, b.length); x.getResponseBody().write(b); x.close();
     }
+    static void kurBad(String code, String m) {
+        try { Kur.parse(code); ok(false, m); } catch (IllegalArgumentException e) { ok(e.getMessage() != null && !e.getMessage().isEmpty(), m); }
+    }
+    static String b64(String json) { return Base64.getUrlEncoder().withoutPadding().encodeToString(json.getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
+
+    static void kurTests() {
+        java.util.Map<String, String> in = new java.util.LinkedHashMap<>();
+        in.put("panel_urls", "http://panel.example.invalid,https://panel2.example.invalid:8443");
+        in.put("portal_url", "https://portal.example.invalid");
+        in.put("desk_url", "");
+        in.put("ntfy_urls", "http://ntfy.example.invalid:2586");
+        in.put("ntfy_topics", "sunucu,haber");
+        in.put("ntfy_user", "ornek");
+        in.put("ntfy_pass", "sahte-\"parola\\ğ");
+        in.put("news_token", "sahte-token");
+        String code = Kur.encode(in);
+        ok(code.startsWith(Kur.PREFIX) && code.substring(Kur.PREFIX.length()).matches("[A-Za-z0-9_-]+"), "Kur kod bicimi (onek + base64url)");
+        java.util.Map<String, String> back = Kur.parse(code);
+        ok(back.equals(in), "Kur uret -> ayristir dongusu");
+        ok(Kur.parse("  " + code.substring(0, 20) + "\n" + code.substring(20) + "  ").equals(in), "Kur bosluk/satir kirilimi tolere edilir");
+        ok(Kur.parse(Kur.LINK + code).equals(in), "Kur derin baglanti (onekli)");
+        ok(Kur.parse(Kur.LINK + code.substring(Kur.PREFIX.length())).equals(in), "Kur derin baglanti (oneksiz)");
+        ok(Kur.parse("Portal kodu: " + code + " (15 dk)").equals(in), "Kur cevre metinden cikarilir");
+        String std = Base64.getUrlEncoder().withoutPadding().encodeToString("{\"v\":1,\"ntfy_urls\":\"http://x.example.invalid\"}".getBytes());
+        ok(Kur.b64url("{\"v\":1,\"ntfy_urls\":\"http://x.example.invalid\"}".getBytes()).equals(std), "Kur base64url JDK ile ayni");
+        ok("http://a.example.invalid,http://b.example.invalid".equals(Kur.parse(Kur.PREFIX + b64("{\"v\":1,\"panel_urls\":[\"http://a.example.invalid\",\"http://b.example.invalid\"],\"bilinmeyen\":5}")).get("panel_urls")), "Kur dizi alan + bilinmeyen alan yok sayilir");
+        ok(!Kur.summary(back).contains("parola\"") && Kur.summary(back).contains("ntfy parola: kayıtlı"), "Kur ozet parolayi gostermez");
+        kurBad("", "Kur bos kod reddedilir");
+        kurBad("merhaba", "Kur oneksiz metin reddedilir");
+        kurBad(Kur.PREFIX + "!!!!", "Kur bozuk base64 reddedilir");
+        kurBad(Kur.PREFIX + b64("[1,2]"), "Kur nesne olmayan JSON reddedilir");
+        kurBad(Kur.PREFIX + b64("{\"v\":2,\"panel_urls\":\"http://a.example.invalid\"}"), "Kur bilinmeyen surum reddedilir");
+        kurBad(Kur.PREFIX + b64("{\"panel_urls\":\"http://a.example.invalid\"}"), "Kur surumsuz kod reddedilir");
+        kurBad(Kur.PREFIX + b64("{\"v\":1,\"ntfy_topics\":\"x\"}"), "Kur adressiz kod reddedilir");
+        kurBad(Kur.PREFIX + b64("{\"v\":1,\"panel_urls\":\"javascript:alert(1)\"}"), "Kur gecersiz adres reddedilir");
+        kurBad(Kur.PREFIX + b64("{\"v\":1,\"panel_urls\":\"http://u@a.example.invalid\"}"), "Kur kullanici@ adres reddedilir");
+        kurBad(Kur.PREFIX + b64("{\"v\":1,\"panel_urls\":5}"), "Kur yanlis tipli alan reddedilir");
+        kurBad(Kur.PREFIX + code.substring(Kur.PREFIX.length(), 30), "Kur kesik kod reddedilir");
+        kurBad("kolayportal://kur", "Kur kodsuz baglanti reddedilir");
+    }
+
     public static void main(String[] a) throws Exception {
         Object o = Json.parse("{\"a\":[1,2.5,\"x\\u00e7\\n\",null,true],\"b\":{}}");
         ok(Json.arr(Json.obj(o).get("a")).size() == 5 && "xç\n".equals(Json.arr(Json.obj(o).get("a")).get(2)), "Json temel + unicode kacisi");
@@ -105,6 +146,8 @@ public class PureTest {
             && Arrays.equals(derSig, decoded)
             && Verify.signature(tmp, decoded, new String[]{pubB64})
             && !Verify.signature(tmp, tampered, new String[]{pubB64}), "Verify ECDSA P-256 + SHA-256 + Base64");
+
+        kurTests();
 
         hs.stop(0);
         slow.stop(0);

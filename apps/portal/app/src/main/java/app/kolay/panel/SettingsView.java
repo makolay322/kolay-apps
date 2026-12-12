@@ -86,6 +86,11 @@ final class SettingsView extends LinearLayout {
         jumpRow.addView(jChips);
         b.addView(jumpRow);
 
+        sec(b, "Kurulum kodu");
+        TextView kur = Ui.button(a, "Kurulum kodu gir (yapıştır / QR)", true);
+        kur.setOnClickListener(v -> KurUi.show(a, null));
+        b.addView(kur, new LayoutParams(-1, -2));
+
         sec(b, "Bağlantı (etkin)");
         act = Ui.tv(a, "", 13, Th.ink2, false); act.setLineSpacing(0, 1.2f);
         act.setBackground(Th.box(Th.surface, 12, Th.line));

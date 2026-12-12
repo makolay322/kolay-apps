@@ -43,6 +43,18 @@ In Settings, you can choose between **Takımyıldız** (Constellation), **Sıcak
 > [!TIP]
 > All addresses, usernames, passwords, and tokens are stored encrypted solely on your phone using Android Keystore AES-256-GCM. This repository contains **no server addresses, IPs, or secrets**.
 
+## 🔑 Setup code (Kurulum kodu)
+
+Instead of typing every address and the ntfy credentials by hand, the app accepts a one-step **setup code**:
+
+- **Format:** `kolayportal1:` + base64url (no padding) of a JSON object, e.g.
+  `{"v":1,"panel_urls":"http://panel.example.invalid","portal_url":"https://portal.example.invalid","ntfy_urls":"https://ntfy.example.invalid","ntfy_topics":"sunucu,haber","ntfy_user":"reader","ntfy_pass":"…"}`.
+  Supported keys: `panel_urls`, `beyin_urls`, `news_urls`, `news_token`, `portal_url`, `desk_url`, `ntfy_urls`, `ntfy_topics`, `ntfy_user`, `ntfy_pass` (lists may be comma-separated strings or JSON arrays). Unknown keys are ignored; `v` must be `1`. Keys missing from the code leave the saved value unchanged.
+- **Ways to enter it:** Settings → **"Kurulum kodu gir"** (paste, or "Panodan yapıştır"); share the text to Portal via Android's *Share* menu; or open the deep link `kolayportal://kur#<code>` — e.g. by scanning a QR code with the phone camera.
+- The code is validated (prefix, version, URL syntax) and a summary is shown first (secrets are never displayed); nothing is stored until you tap **"Kaydet"**. Values are saved to the same Keystore-encrypted storage and the app reconnects.
+- The panel login password is **not** part of the code: sign in once inside the WebView (the session cookie is kept).
+- Generate the code on your own server; treat it like a password (it contains the ntfy credentials).
+
 ## ⚙️ How it works
 
 ```

@@ -149,6 +149,24 @@ public class MainActivity extends Activity {
             connect(pendingPath, true);
         }
         watchNetwork();
+        handleSetupIntent(getIntent());
+    }
+
+    /** kolayportal://kur#kod derin bağlantısı ya da "Paylaş" ile gelen metin → kurulum kodu kutusu (onaysız kaydetmez). */
+    private boolean handleSetupIntent(Intent i) {
+        if (i == null) return false;
+        String code = null;
+        if (Intent.ACTION_VIEW.equals(i.getAction()) && i.getData() != null && "kolayportal".equals(i.getData().getScheme())) {
+            code = i.getDataString();
+        } else if (Intent.ACTION_SEND.equals(i.getAction())) {
+            CharSequence t = i.getCharSequenceExtra(Intent.EXTRA_TEXT);
+            if (t != null) code = t.toString();
+        }
+        if (code == null) return false;
+        setIntent(new Intent(this, MainActivity.class));
+        final String c = code;
+        root.post(() -> KurUi.show(this, c));
+        return true;
     }
 
     private LinearLayout buildErrorView() {
@@ -247,6 +265,7 @@ public class MainActivity extends Activity {
         super.onNewIntent(i);
         setIntent(i);
         if (customView != null) hideCustom();
+        if (handleSetupIntent(i)) return;
         if (settings != null && settings.getVisibility() == View.VISIBLE) closeSettings();
         if (i != null && i.hasExtra("path")) {
             String target = normalizePath(i.getStringExtra("path"));
