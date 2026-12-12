@@ -41,6 +41,7 @@ final class SettingsView extends LinearLayout {
     private final TextView act, verTv;
     private final TextView jumpSec, jEv, jBeyin, jHaber, jPortal, jDesk;
     private final HorizontalScrollView jumpRow;
+    private final LinearLayout adv;   // misafir (ev rolü) görmez: kurulum kodu, adresler, ntfy
 
     SettingsView(MainActivity a) {
         super(a); this.a = a;
@@ -86,11 +87,6 @@ final class SettingsView extends LinearLayout {
         jumpRow.addView(jChips);
         b.addView(jumpRow);
 
-        sec(b, "Kurulum kodu");
-        TextView kur = Ui.button(a, "Kurulum kodu gir (yapıştır / QR)", true);
-        kur.setOnClickListener(v -> KurUi.show(a, null));
-        b.addView(kur, new LayoutParams(-1, -2));
-
         sec(b, "Bağlantı (etkin)");
         act = Ui.tv(a, "", 13, Th.ink2, false); act.setLineSpacing(0, 1.2f);
         act.setBackground(Th.box(Th.surface, 12, Th.line));
@@ -104,6 +100,19 @@ final class SettingsView extends LinearLayout {
         });
         LayoutParams rp = new LayoutParams(-1, -2); rp.topMargin = Ui.dp(8);
         b.addView(repick, rp);
+        TextView reset = Ui.button(a, "Bağlantıyı sıfırla / adresi değiştir", false);
+        reset.setTextColor(Th.danger);
+        reset.setOnClickListener(v -> KolayView.confirmReset(a));
+        LayoutParams rsp = new LayoutParams(-1, -2); rsp.topMargin = Ui.dp(8);
+        b.addView(reset, rsp);
+
+        adv = new LinearLayout(a); adv.setOrientation(VERTICAL);
+        b.addView(adv, new LayoutParams(-1, -2));
+        b = adv;
+        sec(b, "Kurulum kodu");
+        TextView kur = Ui.button(a, "Kurulum kodu gir (yapıştır / QR)", false);
+        kur.setOnClickListener(v -> KurUi.show(a, null));
+        b.addView(kur, new LayoutParams(-1, -2));
 
         sec(b, "Adresler");
         field(b, Store.PANEL_URLS, "Sunucu paneli adres(ler)i — LAN / Tailscale, virgülle", false);
@@ -115,6 +124,7 @@ final class SettingsView extends LinearLayout {
         field(b, Store.NTFY_TOPICS, "Konular — virgülle (örn. sunucu,haber,medya,ev)", false);
         field(b, Store.NTFY_USER, "Kullanıcı (isteğe bağlı)", false);
         field(b, Store.NTFY_PASS, "Parola (isteğe bağlı)", true);
+        b = (LinearLayout) adv.getParent();
 
         sec(b, "Tema");
         LinearLayout th = new LinearLayout(a);
@@ -320,14 +330,23 @@ final class SettingsView extends LinearLayout {
         boolean anyJump = hasPanel || hasPortal || hasDesk;
         jumpSec.setVisibility(anyJump ? VISIBLE : GONE);
         jumpRow.setVisibility(anyJump ? VISIBLE : GONE);
+        boolean guest = Store.guest(a);
+        adv.setVisibility(guest ? GONE : VISIBLE);
         jEv.setVisibility(hasPanel ? VISIBLE : GONE);
-        jBeyin.setVisibility(hasPanel ? VISIBLE : GONE);
-        jHaber.setVisibility(hasPanel ? VISIBLE : GONE);
-        jPortal.setVisibility(hasPortal ? VISIBLE : GONE);
-        jDesk.setVisibility(hasDesk ? VISIBLE : GONE);
+        jBeyin.setVisibility(hasPanel && !guest ? VISIBLE : GONE);
+        jHaber.setVisibility(hasPanel && !guest ? VISIBLE : GONE);
+        jPortal.setVisibility(hasPortal && !guest ? VISIBLE : GONE);
+        jDesk.setVisibility(hasDesk && !guest ? VISIBLE : GONE);
 
-        act.setText("Panel: " + show("panel")
-            + "\nntfy: " + show("ntfy")
+        String tok = "";
+        long exp = Store.ntfyExp(a);
+        if (Store.isSet(a, Store.NTFY_TOKEN) && exp > 0) {
+            long days = (exp - System.currentTimeMillis() / 1000) / 86400;
+            tok = "\nBildirim anahtarı: " + (days >= 0 ? days + " gün geçerli (kendiliğinden yenilenir)" : "süresi doldu — bağlantıyı sıfırlayın");
+        }
+        act.setText((guest ? "Misafir girişi: yalnız ev ekranı\n" : "")
+            + "Panel: " + show("panel")
+            + (guest ? "" : "\nntfy: " + show("ntfy") + tok)
             + (a.lanDown ? "\n⚠ Yerel sunucuya ulaşılamıyor" : ""));
         refreshVersion();
     }

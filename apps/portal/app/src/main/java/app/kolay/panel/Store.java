@@ -22,7 +22,10 @@ final class Store {
     private Store() {}
     static final String NTFY_URLS = "ntfy_urls", NTFY_TOPICS = "ntfy_topics", NTFY_USER = "ntfy_user", NTFY_PASS = "ntfy_pass",
         NEWS_URLS = "news_urls", NEWS_TOKEN = "news_token", PANEL_URLS = "panel_urls", BEYIN_URLS = "beyin_urls",
-        PORTAL_URL = "portal_url", DESK_URL = "desk_url";
+        PORTAL_URL = "portal_url", DESK_URL = "desk_url", NTFY_TOKEN = "ntfy_token";
+    /** Kolay kurulumun yazdığı / sıfırlamanın sildiği tüm şifreli anahtarlar. */
+    static final String[] ALL = {PANEL_URLS, BEYIN_URLS, NEWS_URLS, NEWS_TOKEN, PORTAL_URL, DESK_URL,
+        NTFY_URLS, NTFY_TOPICS, NTFY_USER, NTFY_PASS, NTFY_TOKEN};
     private static final String ALIAS = "portal_secret_v1";
     private static final Map<String, String> cache = new HashMap<>();
     private static SharedPreferences sp;
@@ -81,6 +84,36 @@ final class Store {
     static String theme(Context c) { return Tm.norm(plain(c).getString("theme", null)); }
     static void setTheme(Context c, String t) { plain(c).edit().putString("theme", t).apply(); }
     static SharedPreferences prefs(Context c) { return plain(c); }
+
+    /** Sunucunun verdiği rol: "admin", "ev" (misafir) ya da "" (eski / elle kurulum = tam ayarlar). */
+    static String role(Context c) { return plain(c).getString("role", ""); }
+    static boolean guest(Context c) { return "ev".equals(role(c)); }
+    static long ntfyExp(Context c) { return plain(c).getLong("ntfy_exp", 0); }
+
+    /** Kolay kurulum sonucu: eski adres/kimlik bilgileri tamamen sunucunun verdiğiyle değişir. */
+    static synchronized void applyKolay(Context c, Kolay.Result r, String address) {
+        for (String k : ALL) set(c, k, "");
+        for (java.util.Map.Entry<String, String> e : r.values.entrySet()) set(c, e.getKey(), e.getValue());
+        if (r.ntfyToken != null) set(c, NTFY_TOKEN, r.ntfyToken);
+        plain(c).edit().putString("role", r.role).putLong("ntfy_exp", r.ntfyToken != null ? r.ntfyExp : 0)
+            .remove("ntfy_since").remove("renew_try").apply();
+        set(c, "kur_addr", address);
+    }
+
+    static synchronized void setToken(Context c, String token, long exp) {
+        set(c, NTFY_TOKEN, token);
+        plain(c).edit().putLong("ntfy_exp", token == null || token.isEmpty() ? 0 : exp).apply();
+    }
+
+    /** "Bağlantıyı sıfırla": tüm adres/kimlik bilgileri silinir (tema ve son girilen adres kalır). */
+    static synchronized void resetAll(Context c) {
+        for (String k : ALL) set(c, k, "");
+        SharedPreferences.Editor e = plain(c).edit().remove("role").remove("ntfy_exp").remove("ntfy_since").remove("renew_try");
+        for (String n : new String[]{"panel", "ntfy"}) e.remove("active_" + n);
+        e.apply();
+    }
+
+    static String lastAddress(Context c) { return get(c, "kur_addr"); }
 
     static void setActive(Context c, String name, String base) { plain(c).edit().putString("active_" + name, base == null ? "" : base).apply(); }
     static String active(Context c, String name) { return plain(c).getString("active_" + name, ""); }

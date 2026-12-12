@@ -76,8 +76,10 @@ final class KurUi {
             try {
                 parsed[0] = Kur.parse(in.getText().toString());
                 status.setTextColor(Th.ink2);
-                status.setText("Kaydedilecek:\n" + Kur.summary(parsed[0]));
-                ok.setText("Kaydet");
+                boolean adr = Kolay.addressOnly(parsed[0]);
+                status.setText(adr ? "Sunucu adresi: " + parsed[0].get("panel_urls").replace(",", ", ") + "\nSonraki adımda parolanızı girersiniz."
+                    : "Kaydedilecek:\n" + Kur.summary(parsed[0]));
+                ok.setText(adr ? "Devam" : "Kaydet");
             } catch (IllegalArgumentException e) {
                 parsed[0] = null;
                 status.setTextColor(Th.danger);
@@ -101,6 +103,11 @@ final class KurUi {
         cancel.setOnClickListener(v -> d.dismiss());
         ok.setOnClickListener(v -> {
             if (parsed[0] == null) { check.run(); return; }
+            if (Kolay.addressOnly(parsed[0])) {  // sırsız adres kodu (portal-kodu --adres): parolayla kolay kurulum
+                d.dismiss();
+                a.showKolay(parsed[0].get("panel_urls"));
+                return;
+            }
             try {
                 for (Map.Entry<String, String> e : parsed[0].entrySet()) Store.set(a, e.getKey(), e.getValue());
             } catch (RuntimeException ex) {

@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
     TextView errMsg, errPortalBtn;
     ImageView remoteFab;
     SettingsView settings;
+    KolayView kolay;
 
     static volatile boolean foreground;
     volatile boolean lanDown;
@@ -67,6 +68,7 @@ public class MainActivity extends Activity {
     private String pendingPath = "/ev";
     private String lastUrl = "";
     private final AtomicBoolean picking = new AtomicBoolean();
+    private long lastAutoRepick;
 
     Dl dl;
     View customView; WebChromeClient.CustomViewCallback customCb;
@@ -124,7 +126,13 @@ public class MainActivity extends Activity {
 
         settings = new SettingsView(this);
         settings.setVisibility(View.GONE);
+        settings.setElevation(Ui.dp(6));   // yüzen dişlinin (4dp) üstünde
         root.addView(settings, new FrameLayout.LayoutParams(-1, -1));
+
+        kolay = new KolayView(this);
+        kolay.setVisibility(View.GONE);
+        kolay.setElevation(Ui.dp(8));
+        root.addView(kolay, new FrameLayout.LayoutParams(-1, -1));
 
         setContentView(root);
 
@@ -142,8 +150,7 @@ public class MainActivity extends Activity {
         if (SettingsView.hasPendingDraft()) {
             settings.restoreDraft(SettingsView.takePendingDraft());
         } else if (unconfigured) {
-            showError("Henüz sunucu adresi ayarlanmadı\n\nAyarlar'dan Panel (veya uzak Portal) adresini girin.");
-            openSettings();
+            kolay.open(null);
         } else if (b != null && b.getBoolean("remoteMode", false) && hasRemote()) {
             openRemoteUrl(b.getBoolean("remoteDesk", false));
         } else {
@@ -292,7 +299,8 @@ public class MainActivity extends Activity {
     private void loadWebUrl(String url, boolean remote) {
         err.setVisibility(View.GONE);
         remoteMode = remote;
-        remoteFab.setVisibility(remote ? View.VISIBLE : View.GONE);
+        // misafir (ev rolü) panelde uygulama ayarları dişlisini görmez: ayarlar (tema, bağlantıyı sıfırla) için yüzen dişli
+        remoteFab.setVisibility(remote || Store.guest(this) ? View.VISIBLE : View.GONE);
         lastUrl = url;
         web.loadUrl(url);
     }
@@ -341,6 +349,26 @@ public class MainActivity extends Activity {
 
     void openSettings() { settings.open(); }
 
+    /** Kolay kurulum ekranı (adres + parola); prefill = QR / adres kodundan gelen adres. */
+    void showKolay(String prefill) {
+        closeSettings();
+        kolay.open(prefill);
+    }
+
+    /** "Bağlantıyı sıfırla" sonrası: WebView boşaltılır, kolay kurulum ekranı açılır. */
+    void afterReset(String lastAddress) {
+        activePanel = "";
+        lastUrl = "";
+        remoteMode = false;
+        lanDown = false;
+        try { web.stopLoading(); web.clearHistory(); web.loadUrl("about:blank"); } catch (Exception ignored) {}
+        err.setVisibility(View.GONE);
+        remoteFab.setVisibility(View.GONE);
+        settings.reloadFromStore();
+        settings.refreshActive();
+        showKolay(lastAddress);
+    }
+
     void closeSettings() {
         hideIme();
         settings.setVisibility(View.GONE);
@@ -368,6 +396,7 @@ public class MainActivity extends Activity {
     }
 
     void afterSave() {
+        if (kolay != null) kolay.setVisibility(View.GONE);
         themeCookies();
         NtfyService.poke(this);
         closeSettings();
@@ -382,6 +411,7 @@ public class MainActivity extends Activity {
     void connect(final String path, final boolean loadTarget) {
         pendingPath = normalizePath(path);
         if (!picking.compareAndSet(false, true)) return;
+        final String prev = activePanel;
         new Thread(() -> {
             ExecutorService ex = Executors.newFixedThreadPool(2);
             try {
@@ -405,8 +435,13 @@ public class MainActivity extends Activity {
                     settings.refreshActive();
                     boolean errShowing = err.getVisibility() == View.VISIBLE;
                     if (p != null) {
+                        // ağ değişti (Wi-Fi <-> mobil/Tailscale): açık sayfa eski adreste kalmasın, aynı yolu yeni adreste aç
+                        boolean moved = !prev.isEmpty() && !p.equals(prev) && !remoteMode && lastUrl.startsWith(prev);
                         if (loadTarget || errShowing || TextUtils.isEmpty(lastUrl)) {
                             loadWebUrl(p + pendingPath, false);
+                        } else if (moved) {
+                            String rest = lastUrl.substring(prev.length());
+                            loadWebUrl(p + (rest.startsWith("/") ? rest : pendingPath), false);
                         } else if (wasDown && remoteMode) {
                             Toast.makeText(this, "Ev ağına bağlanıldı (Ayarlar'dan Panel'e geçebilirsiniz)", Toast.LENGTH_SHORT).show();
                         }
@@ -567,6 +602,8 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() {
         if (customView != null) { hideCustom(); return; }
+        if (kolay.getVisibility() == View.VISIBLE && !isUnconfigured()) { hideIme(); kolay.setVisibility(View.GONE); return; }
+        if (kolay.getVisibility() == View.VISIBLE) { super.onBackPressed(); return; }
         if (settings.getVisibility() == View.VISIBLE) { closeSettings(); return; }
         if (web != null && web.canGoBack()) { web.goBack(); return; }
         super.onBackPressed();
@@ -596,6 +633,16 @@ public class MainActivity extends Activity {
         @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
             if (r.isForMainFrame()) {
                 prog.setVisibility(View.GONE);
+                long now = System.currentTimeMillis();
+                // zaman aşımı / ulaşılamadı: bir kez öbür adrese (LAN <-> Tailscale, sonra uzak Portal) kendiliğinden geç
+                if (!remoteMode && now - lastAutoRepick > 20000 && !Store.urls(MainActivity.this, Store.PANEL_URLS).isEmpty()) {
+                    lastAutoRepick = now;
+                    Uri u = r.getUrl();
+                    String path = u.getEncodedPath() == null ? "/ev" : u.getEncodedPath() + (u.getEncodedQuery() != null ? "?" + u.getEncodedQuery() : "");
+                    activePanel = "";
+                    connect(path, true);
+                    return;
+                }
                 showError("Bağlantı kurulamadı\n" + e.getDescription());
             }
         }

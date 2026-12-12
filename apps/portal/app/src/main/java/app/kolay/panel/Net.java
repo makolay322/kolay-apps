@@ -38,7 +38,7 @@ final class Net {
         final BlockingQueue<String> q = new ArrayBlockingQueue<>(bases.size());
         for (final String b : bases) {
             Thread t = new Thread(() -> {
-                try { Resp r = req("GET", b + probe, null, null, timeoutMs); q.offer(r.code < 500 ? b : ""); }
+                try { Resp r = req("GET", b + probe, (String) null, null, timeoutMs); q.offer(r.code < 500 ? b : ""); }
                 catch (Exception e) { q.offer(""); }
             });
             t.setDaemon(true); t.start();
@@ -66,11 +66,18 @@ final class Net {
     }
 
     static Resp req(String method, String url, String auth, String body, int timeoutMs) throws Exception {
+        java.util.Map<String, String> h = new java.util.HashMap<>();
+        if (auth != null) h.put("Authorization", auth);
+        return req(method, url, h, body, timeoutMs);
+    }
+
+    static Resp req(String method, String url, java.util.Map<String, String> headers, String body, int timeoutMs) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(timeoutMs); c.setReadTimeout(Math.max(timeoutMs, 4000));
+        c.setInstanceFollowRedirects(false);
         c.setRequestMethod(method);
         c.setRequestProperty("Accept", "application/json");
-        if (auth != null) c.setRequestProperty("Authorization", auth);
+        for (java.util.Map.Entry<String, String> e : headers.entrySet()) c.setRequestProperty(e.getKey(), e.getValue());
         if (body != null) { c.setDoOutput(true); c.getOutputStream().write(body.getBytes("UTF-8")); }
         Resp r = new Resp(); r.code = c.getResponseCode();
         InputStream in = r.code >= 400 ? c.getErrorStream() : c.getInputStream();

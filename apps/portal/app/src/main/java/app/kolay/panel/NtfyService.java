@@ -120,6 +120,7 @@ public class NtfyService extends Service {
                 setOngoing("Sunucuya ulaşılamıyor, " + (backoff / 1000) + " sn sonra yeniden denenecek");
                 sleep(backoff); backoff = Math.min(backoff * 2, 60000); continue;
             }
+            maybeRenew();
             long t0 = System.currentTimeMillis();
             try { stream(base); } catch (Exception ignored) {}
             if (System.currentTimeMillis() - t0 > 30000) backoff = 2000;
@@ -137,12 +138,18 @@ public class NtfyService extends Service {
         HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
         cur = c;
         c.setConnectTimeout(5000); c.setReadTimeout(90000);
+        String token = Store.get(this, Store.NTFY_TOKEN);
         String user = Store.get(this, Store.NTFY_USER), pass = Store.get(this, Store.NTFY_PASS);
-        if (!user.isEmpty() || !pass.isEmpty()) {
-            c.setRequestProperty("Authorization", Net.basic(user, pass));
-        }
+        boolean creds = !token.isEmpty() || !user.isEmpty() || !pass.isEmpty();
+        if (creds && !Kolay.safeUrl(base, Kolay.DNS)) { c.disconnect(); throw new Exception("kimlik yalniz HTTPS / ozel ag"); }
+        if (!token.isEmpty()) c.setRequestProperty("Authorization", "Bearer " + token);
+        else if (!user.isEmpty() || !pass.isEmpty()) c.setRequestProperty("Authorization", Net.basic(user, pass));
         int code = c.getResponseCode();
-        if (code == 401 || code == 403) { setOngoing("Kimlik doğrulama reddedildi (" + code + "): ayarları denetleyin"); c.disconnect(); sleep(60000); return; }
+        if (code == 401 || code == 403) {
+            setOngoing(token.isEmpty() ? "Kimlik doğrulama reddedildi (" + code + "): ayarları denetleyin"
+                : "Bildirim anahtarı geçersiz ya da süresi doldu: Ayarlar > Bağlantıyı sıfırla");
+            c.disconnect(); sleep(60000); return;
+        }
         if (code != 200) { c.disconnect(); throw new Exception("HTTP " + code); }
         setOngoing("Bağlı: " + Net.label(base));
         NtfyDb db = NtfyDb.get(this);
@@ -160,6 +167,22 @@ public class NtfyService extends Service {
                 if (!hist && m.time > p.getLong("ntfy_since", 0)) p.edit().putLong("ntfy_since", m.time).apply();
             }
         } finally { cur = null; c.disconnect(); }
+    }
+
+    /** Kolay kurulum token'ı: bitişe 7 günden az kala panelden yeniler (ulaşılamazsa 1 sa, reddedilirse 6 sa sonra yeniden). */
+    private void maybeRenew() {
+        String tok = Store.get(this, Store.NTFY_TOKEN);
+        if (tok.isEmpty()) return;
+        long now = System.currentTimeMillis() / 1000;
+        if (!Kolay.needsRenew(Store.ntfyExp(this), now)) return;
+        SharedPreferences p = Store.prefs(this);
+        if (now < p.getLong("renew_try", 0)) return;
+        int[] code = new int[1];
+        String[] r = Kolay.renew(Store.urls(this, Store.PANEL_URLS), tok, Kolay.DNS, 6000, code);
+        if (r != null) {
+            try { Store.setToken(this, r[0], Long.parseLong(r[1])); p.edit().remove("renew_try").apply(); return; } catch (RuntimeException ignored) {}
+        }
+        p.edit().putLong("renew_try", now + (code[0] == 0 ? 3600 : 6 * 3600)).apply();
     }
 
     private void notify(NtfyMsg m) {

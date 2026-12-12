@@ -22,6 +22,18 @@ final class Json {
     static long lng(Map<String, Object> m, String k, long d) { Object v = m == null ? null : m.get(k); return v instanceof Number ? ((Number) v).longValue() : d; }
     static boolean bool(Map<String, Object> m, String k) { return m != null && Boolean.TRUE.equals(m.get(k)); }
 
+    /** JSON metin değeri (tırnaklı, kaçışlı). */
+    static String quote(String v) {
+        StringBuilder b = new StringBuilder("\"");
+        for (int k = 0; k < v.length(); k++) {
+            char c = v.charAt(k);
+            if (c == '"' || c == '\\') b.append('\\').append(c);
+            else if (c < 0x20) b.append(String.format("\\u%04x", (int) c));
+            else b.append(c);
+        }
+        return b.append('"').toString();
+    }
+
     private void ws() { while (i < s.length() && s.charAt(i) <= ' ') i++; }
     private Object val() {
         if (i >= s.length()) throw new IllegalArgumentException("beklenmedik son");

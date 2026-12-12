@@ -56,6 +56,78 @@ public class PureTest {
         kurBad("kolayportal://kur", "Kur kodsuz baglanti reddedilir");
     }
 
+    static byte[] ip(int... b) { byte[] o = new byte[b.length]; for (int i = 0; i < b.length; i++) o[i] = (byte) b[i]; return o; }
+
+    static void kolayTests() throws Exception {
+        // adres girdisi
+        ok(Arrays.asList("http://192.168.1.10").equals(Kolay.candidates(" 192.168.1.10/ ")), "Kolay.candidates duz IP");
+        ok(Arrays.asList("http://192.168.1.10", "http://100.64.0.7:8080").equals(Kolay.candidates("192.168.1.10, http://100.64.0.7:8080")), "Kolay.candidates coklu + port");
+        ok(Kolay.candidates("http://a.example.invalid/yol").isEmpty() && Kolay.candidates("").isEmpty() && Kolay.candidates("http://u@h.example.invalid").isEmpty(), "Kolay.candidates yol/bos/kullanici@ reddedilir");
+        java.util.Map<String, String> adr = new java.util.LinkedHashMap<>(); adr.put("panel_urls", "http://192.168.1.10,http://100.64.0.7");
+        ok(Kolay.candidates(Kur.LINK + Kur.encode(adr)).size() == 2 && Kolay.addressOnly(Kur.parse(Kur.encode(adr))), "Kolay adres-kodu (QR) -> adayler + addressOnly");
+        adr.put("ntfy_pass", "x"); ok(!Kolay.addressOnly(adr), "Kolay sirli kod addressOnly degil");
+        // ozel ag kurali
+        ok(Kolay.privateAddr(ip(10, 1, 2, 3)) && Kolay.privateAddr(ip(172, 20, 0, 1)) && Kolay.privateAddr(ip(192, 168, 0, 1)) && Kolay.privateAddr(ip(100, 64, 0, 1))
+            && Kolay.privateAddr(ip(100, 127, 255, 1)) && Kolay.privateAddr(ip(127, 0, 0, 1)), "Kolay.privateAddr LAN/Tailscale/loopback");
+        ok(!Kolay.privateAddr(ip(203, 0, 113, 5)) && !Kolay.privateAddr(ip(100, 128, 0, 1)) && !Kolay.privateAddr(ip(172, 32, 0, 1)) && !Kolay.privateAddr(ip(8, 8, 8, 8)), "Kolay.privateAddr genel adres degil");
+        byte[] v6 = new byte[16]; v6[0] = (byte) 0xfd; v6[1] = 0x7a; byte[] g6 = new byte[16]; g6[0] = 0x20; g6[1] = 0x01;
+        ok(Kolay.privateAddr(v6) && !Kolay.privateAddr(g6), "Kolay.privateAddr IPv6 ULA / genel");
+        Kolay.Resolver pub = h -> new byte[][]{ip(203, 0, 113, 5)}, priv = h -> new byte[][]{ip(192, 168, 1, 10)}, mixed = h -> new byte[][]{ip(192, 168, 1, 10), ip(203, 0, 113, 5)};
+        ok(Kolay.safeUrl("https://x.example.invalid", pub) && !Kolay.safeUrl("http://x.example.invalid", pub) && Kolay.safeUrl("http://x.example.invalid", priv)
+            && !Kolay.safeUrl("http://x.example.invalid", mixed) && !Kolay.safeUrl("ftp://x", priv) && !Kolay.safeUrl("http://x", h -> { throw new java.net.UnknownHostException(); }), "Kolay.safeUrl duz HTTP yalniz ozel ag");
+        // istek govdesi
+        Object jb = Json.parse(Kolay.body("p\"a\\ğ\n", "Pixel 7"));
+        ok("p\"a\\ğ\n".equals(Json.str(Json.obj(jb), "password")) && "Pixel 7".equals(Json.str(Json.obj(jb), "device")), "Kolay.body JSON kacisi");
+        // yanit esleme
+        Kolay.Result r = Kolay.parse(200, "{\"v\":1,\"role\":\"admin\",\"panel_urls\":[\"http://192.168.1.10\",\"http://100.64.0.7\"],\"ntfy_urls\":[\"http://192.168.1.10:2586\"],\"ntfy_topics\":[\"sunucu\",\"ev\"],\"ntfy_token\":\"tk_abcdefghijklmnopqrstuvwxyz012\",\"ntfy_expires\":1900000000,\"panel_cookie\":\"AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-ab\",\"panel_cookie_exp\":1800000000,\"portal_url\":\"https://portal.example.invalid\"}");
+        ok(r.ok() && "admin".equals(r.role) && "http://192.168.1.10,http://100.64.0.7".equals(r.values.get("panel_urls")) && "sunucu,ev".equals(r.values.get("ntfy_topics"))
+            && r.ntfyToken.startsWith("tk_") && r.ntfyExp == 1900000000L && "".equals(r.values.get("desk_url")), "Kolay.parse yonetici -> tam ayar");
+        r = Kolay.parse(200, "{\"v\":1,\"role\":\"ev\",\"panel_urls\":[\"http://100.64.0.7\"],\"panel_cookie\":\"AbCdEfGhIjKlMnOpQrStUvWxYz0123\",\"ntfy_token\":\"tk_abcdefghijklmnopqrstuvwxyz012\",\"ntfy_urls\":[\"http://x\"]}");
+        ok(r.ok() && "ev".equals(r.role) && r.ntfyToken == null && r.values.keySet().equals(new java.util.HashSet<>(Arrays.asList("panel_urls"))), "Kolay.parse misafir -> yalniz panel (ntfy alanlari yok sayilir)");
+        ok(!Kolay.parse(200, "{\"role\":\"root\",\"panel_urls\":[\"http://a\"],\"panel_cookie\":\"AbCdEfGhIjKlMnOpQrStUvWxYz0123\"}").ok(), "Kolay.parse bilinmeyen rol reddedilir");
+        ok("Parola yanlış. (3 deneme kaldı)".equals(Kolay.parse(401, "{\"error\":\"Parola yanlış. (3 deneme kaldı)\",\"kod\":\"parola\"}").error), "Kolay.parse 401 -> parola yanlis");
+        ok(Kolay.parse(429, "{\"error\":\"Çok fazla deneme. 5 dakika bekleyin.\",\"kod\":\"kilit\",\"retry\":300}").error.contains("5 dakika"), "Kolay.parse 429 -> bekleme suresi");
+        ok(Kolay.parse(403, "{\"kod\":\"ag\"}").error.contains("Tailscale") && Kolay.parse(404, "not found").error.contains("bulunamadı") && Kolay.parse(200, "<html>").error.contains("bulunamadı"), "Kolay.parse ag disi / 404 / HTML");
+        ok(Kolay.netError(new java.net.UnknownHostException()).contains("bulunamadı") && Kolay.netError(new java.net.SocketTimeoutException()).contains("ulaşılamadı"), "Kolay.netError sade Turkce");
+        ok(Kolay.needsRenew(1000 + 6 * 86400, 1000) && !Kolay.needsRenew(1000 + 8 * 86400, 1000) && !Kolay.needsRenew(0, 1000), "Kolay.needsRenew 7 gun esigi");
+        ok(Kolay.cookie("TOK", 2000, 1000).equals("dash_s=TOK; Path=/; Max-Age=1000; HttpOnly; SameSite=Strict"), "Kolay.cookie bicimi");
+
+        // sahte panel: ilk aday olu, ikincisi yanit verir; baslik ve govde denetlenir
+        final String[] seen = new String[3];
+        HttpServer ps = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        ps.createContext("/api/portal/kur", x -> {
+            seen[0] = x.getRequestHeaders().getFirst("X-Kolay-Portal");
+            String b = new String(readAll(x.getRequestBody()), "UTF-8");
+            String pw = Json.str(Json.obj(Json.parse(b)), "password");
+            if ("dogru".equals(pw)) send(x, 200, "{\"v\":1,\"role\":\"ev\",\"panel_urls\":[\"http://100.64.0.7\"],\"panel_cookie\":\"AbCdEfGhIjKlMnOpQrStUvWxYz0123\",\"panel_cookie_exp\":1}");
+            else send(x, 401, "{\"error\":\"Parola yanlış.\",\"kod\":\"parola\"}");
+        });
+        ps.createContext("/api/portal/yenile", x -> {
+            seen[1] = x.getRequestHeaders().getFirst("Authorization");
+            if ("Bearer tk_eskieskieskieskieski1".equals(seen[1])) send(x, 200, "{\"ntfy_token\":\"tk_yeniyeniyeniyeniyeni1\",\"ntfy_expires\":1900000000}");
+            else send(x, 401, "{\"kod\":\"anahtar\"}");
+        });
+        ps.start();
+        String pb = "http://127.0.0.1:" + ps.getAddress().getPort();
+        Kolay.Resolver lo = h -> new byte[][]{ip(127, 0, 0, 1)};
+        Kolay.Result lr = Kolay.login("http://127.0.0.1:1, " + pb, "dogru", "Test", lo, 1500);
+        ok(lr.ok() && "ev".equals(lr.role) && "1".equals(seen[0]), "Kolay.login olu adaydan sonrakine gecer, baslik gonderilir");
+        ok("Parola yanlış.".equals(Kolay.login(pb, "yanlis", "Test", lo, 1500).error), "Kolay.login yanlis parola mesaji");
+        ok(Kolay.login("http://127.0.0.1:1", "x", "T", lo, 800).error.contains("ulaşılamadı"), "Kolay.login sunucu yok -> ulasilamadi");
+        ok(Kolay.login(pb, "dogru", "T", pub, 800).error.contains("internette"), "Kolay.login genel adrese duz HTTP ile parola gondermez");
+        int[] rc = new int[1];
+        String[] nt = Kolay.renew(Arrays.asList("http://127.0.0.1:1", pb), "tk_eskieskieskieskieski1", lo, 1500, rc);
+        ok(nt != null && "tk_yeniyeniyeniyeniyeni1".equals(nt[0]) && "1900000000".equals(nt[1]), "Kolay.renew yeni token");
+        ok(Kolay.renew(Arrays.asList(pb), "tk_gecersizgecersizgec1", lo, 1500, rc) == null && rc[0] == 401, "Kolay.renew iptal/gecersiz -> 401");
+        ps.stop(0);
+    }
+
+    static byte[] readAll(java.io.InputStream in) throws java.io.IOException {
+        java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[4096]; int n;
+        while ((n = in.read(b)) > 0) o.write(b, 0, n);
+        return o.toByteArray();
+    }
+
     public static void main(String[] a) throws Exception {
         Object o = Json.parse("{\"a\":[1,2.5,\"x\\u00e7\\n\",null,true],\"b\":{}}");
         ok(Json.arr(Json.obj(o).get("a")).size() == 5 && "xç\n".equals(Json.arr(Json.obj(o).get("a")).get(2)), "Json temel + unicode kacisi");
@@ -125,6 +197,7 @@ public class PureTest {
             && Arrays.equals(new byte[]{(byte) 0xfb, (byte) 0xff}, Verify.decodeBase64("-_8")), "Verify.decodeBase64 (standart + URL-safe)");
 
         kurTests();
+        kolayTests();
 
         hs.stop(0);
         slow.stop(0);
