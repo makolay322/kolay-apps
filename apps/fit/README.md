@@ -10,7 +10,7 @@ A modern, fully offline Android fitness app offering personalized workout progra
 
 ## Download & Updates
 
-- Download the latest signed APK (`Kolay-Fit.apk`, phone launcher name: **Fit**) from **[GitHub Releases](https://github.com/makolay322/Kolay-Fit/releases/latest)**.
+- Download the latest signed APK (`Kolay-Fit.apk`, phone launcher name: **Fit**) from **[GitHub Releases](https://github.com/makolay322/kolay-apps/releases/tag/fit-latest)**.
 - The app has no built-in updater. Updates are delivered only through the separate **Kolay Hub** app, which reads `manifest.json` from the latest release and verifies SHA-256, ECDSA P-256 signature, package, versionCode and signing certificate.
 - Version format: `YYYY.MM.NN` (NN = Nth release of the month).
 

@@ -82,12 +82,17 @@ final class Store {
     /** Açılışta/servis başında: eski kurulum bilgisini yeni konulara taşı, kullanılmayan haber anahtarlarını sil. */
     static synchronized void migrate(Context c) {
         for (String k : new String[]{"news_urls", "news_token"}) if (isSet(c, k)) set(c, k, "");
-        String cur = get(c, NTFY_TOPICS).trim();
-        if (cur.isEmpty()) return;   // ntfy hiç kurulmamış
-        String neu = Kolay.migrateTopics(cur);
-        if (!neu.equals(cur)) { set(c, NTFY_TOPICS, neu); plain(c).edit().remove("ntfy_since").apply(); }
+        if (urls(c, NTFY_URLS).isEmpty() && !isSet(c, NTFY_TOPICS)) return;
+        if (Kolay.needsTopicMigration(get(c, NTFY_TOPICS))) {
+            try {
+                set(c, NTFY_TOPICS, Kolay.TOPICS);
+                plain(c).edit().remove("ntfy_since").apply();
+            } catch (IllegalStateException unavailable) {
+                // Retry on the next launch. The stream always uses the fixed pair.
+            }
+        }
     }
-    static boolean ntfyReady(Context c) { return !urls(c, NTFY_URLS).isEmpty() && !get(c, NTFY_TOPICS).trim().isEmpty(); }
+    static boolean ntfyReady(Context c) { return !urls(c, NTFY_URLS).isEmpty(); }
 
     static String theme(Context c) { return Tm.norm(plain(c).getString("theme", null)); }
     static void setTheme(Context c, String t) { plain(c).edit().putString("theme", t).apply(); }
@@ -110,6 +115,7 @@ final class Store {
 
     static synchronized void setToken(Context c, String token, long exp) {
         set(c, NTFY_TOKEN, token);
+        migrate(c);
         plain(c).edit().putLong("ntfy_exp", token == null || token.isEmpty() ? 0 : exp).apply();
     }
 

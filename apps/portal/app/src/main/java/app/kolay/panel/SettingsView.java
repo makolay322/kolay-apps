@@ -39,7 +39,7 @@ final class SettingsView extends LinearLayout {
     private final Map<String, Boolean> revealed = new HashMap<>();
     private final Map<String, TextView> toggleBtns = new HashMap<>();
     private final TextView act, verTv;
-    private final TextView jumpSec, jEv, jBeyin, jPortal, jDesk;
+    private final TextView jumpSec, jEv, jBeyin, jPortal, jRequests, jDesk;
     private final HorizontalScrollView jumpRow;
     private final LinearLayout adv;   // misafir (ev rolü) görmez: kurulum kodu, adresler, ntfy
 
@@ -82,6 +82,7 @@ final class SettingsView extends LinearLayout {
         jEv = jumpChip(jChips, "Ev", () -> { a.closeSettings(); a.openPanelPath("/ev"); }, false);
         jBeyin = jumpChip(jChips, "Beyin", () -> { a.closeSettings(); a.openPanelPath("/"); }, true);
         jPortal = jumpChip(jChips, "Aile Portalı", () -> { a.closeSettings(); a.openRemoteUrl(false); }, true);
+        jRequests = jumpChip(jChips, "İstekler", () -> { a.closeSettings(); a.openRequests(); }, true);
         jDesk = jumpChip(jChips, "Desk", () -> { a.closeSettings(); a.openRemoteUrl(true); }, true);
         jumpRow.addView(jChips);
         b.addView(jumpRow);
@@ -120,7 +121,7 @@ final class SettingsView extends LinearLayout {
 
         sec(b, "Arka plan bildirimleri (ntfy)");
         field(b, Store.NTFY_URLS, "ntfy adres(ler)i — LAN / Tailscale / HTTPS (yedek), virgülle", false);
-        field(b, Store.NTFY_TOPICS, "Konular — virgülle (acil: arıza/işlem gerekir, bilgi: bilgi amaçlı)", false);
+        b.addView(Ui.tv(a, "Acil bildirimler yüksek, bilgi bildirimleri normal önceliklidir.", 13, Th.ink3, false));
         field(b, Store.NTFY_USER, "Kullanıcı (isteğe bağlı)", false);
         field(b, Store.NTFY_PASS, "Parola (isteğe bağlı)", true);
         b = (LinearLayout) adv.getParent();
@@ -334,6 +335,7 @@ final class SettingsView extends LinearLayout {
         jEv.setVisibility(hasPanel ? VISIBLE : GONE);
         jBeyin.setVisibility(hasPanel && !guest ? VISIBLE : GONE);
         jPortal.setVisibility(hasPortal && !guest ? VISIBLE : GONE);
+        jRequests.setVisibility(hasPortal && !guest ? VISIBLE : GONE);
         jDesk.setVisibility(hasDesk && !guest ? VISIBLE : GONE);
 
         String tok = "";
@@ -365,6 +367,7 @@ final class SettingsView extends LinearLayout {
                 }
                 Store.set(a, key, v);
             }
+            Store.migrate(a);
             clearDraft();
             Toast.makeText(a, "Kaydedildi", Toast.LENGTH_SHORT).show();
             a.afterSave();

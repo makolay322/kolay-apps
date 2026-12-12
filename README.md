@@ -1,5 +1,7 @@
 # Kolay Apps
 
+<a href="apps/hub"><img src="docs/assets/hub.png" width="56" alt="Hub"></a> <a href="apps/qr"><img src="docs/assets/qr.png" width="56" alt="QR"></a> <a href="apps/scan"><img src="docs/assets/scan.png" width="56" alt="Scan"></a> <a href="apps/prayer"><img src="docs/assets/prayer.png" width="56" alt="Prayer"></a> <a href="apps/fit"><img src="docs/assets/fit.png" width="56" alt="Fit"></a> <a href="apps/portal"><img src="docs/assets/portal.png" width="56" alt="Portal"></a>
+
 Small, privacy-first Android apps. No ads, no tracking, no accounts — your data stays on your device.
 
 ## Install
@@ -12,7 +14,7 @@ Install **Hub** once. Every other Kolay app is installed and updated from inside
 2. Open **Hub**, pick an app, tap Install.
 3. Updates appear in Hub. Each download is verified (SHA-256, signature, package and signing certificate) before it is installed.
 
-Hub currently offers: **QR**, **Scan**, **Prayer** (and itself). Please do not download the other apps' APKs by hand from the Releases page; Hub keeps them up to date for you.
+Hub currently offers: **QR**, **Scan**, **Prayer**, **Fit**, **Portal** and **Hub**. Please do not download the other apps' APKs by hand from the Releases page; Hub keeps them up to date for you.
 
 Requires Android 8.0 (API 26) or newer.
 

@@ -36,29 +36,31 @@ fi
 
 . ./version.properties
 
-rm -rf out
-mkdir -p out/cls out/gen
+mkdir -p out
+WORK=$(mktemp -d out/build.XXXXXXXX)
+trap 'find "$WORK" -depth -delete' EXIT
+mkdir "$WORK/cls" "$WORK/gen"
 
-"$BT/aapt2" compile --dir app/src/main/res -o out/res.zip
-"$BT/aapt2" link -o out/base.apk out/res.zip -I "$JAR" \
+"$BT/aapt2" compile --dir app/src/main/res -o "$WORK"/res.zip
+"$BT/aapt2" link -o "$WORK"/base.apk "$WORK"/res.zip -I "$JAR" \
   --manifest app/src/main/AndroidManifest.xml \
   --min-sdk-version 24 --target-sdk-version 34 \
   --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" \
-  --java out/gen
+  --java "$WORK"/gen
 
-javac -encoding UTF-8 -source 8 -target 8 -Xlint:deprecation -Xlint:-options -cp "$JAR" -d out/cls \
-  $(find app/src out/gen -name '*.java')
+javac -encoding UTF-8 -source 8 -target 8 -Xlint:deprecation -Xlint:-options -cp "$JAR" -d "$WORK"/cls \
+  $(find app/src "$WORK"/gen -name '*.java')
 
-[ -f out/cls/app/kolay/panel/MainActivity.class ] && [ -f out/cls/app/kolay/panel/NtfyService.class ] || {
+[ -f "$WORK"/cls/app/kolay/panel/MainActivity.class ] && [ -f "$WORK"/cls/app/kolay/panel/NtfyService.class ] || {
   echo "Compilation error: expected class files missing" >&2
   exit 1
 }
 
-"$BT/d8" --lib "$JAR" --min-api 24 --output out $(find out/cls -name '*.class')
+"$BT/d8" --lib "$JAR" --min-api 24 --output "$WORK" $(find "$WORK"/cls -name '*.class')
 
-cp out/base.apk out/un.apk
-(cd out && zip -q un.apk classes.dex)
-"$BT/zipalign" -f 4 out/un.apk out/al.apk
+cp "$WORK"/base.apk "$WORK"/un.apk
+(cd "$WORK" && zip -q un.apk classes.dex)
+"$BT/zipalign" -f 4 "$WORK"/un.apk "$WORK"/al.apk
 
 OUT_APK="${OUT_APK:-out/Portal-${VERSION_NAME}.apk}"
 if [ -n "${KEYSTORE_PATH:-}" ]; then
@@ -67,18 +69,18 @@ if [ -n "${KEYSTORE_PATH:-}" ]; then
     --ks "$KEYSTORE_PATH" \
     --ks-pass "file:$KEYSTORE_PASS_FILE" \
     --ks-key-alias "${KEY_ALIAS:-k}" \
-    --out "$OUT_APK" out/al.apk
+    --out "$OUT_APK" "$WORK"/al.apk
 else
-  keytool -genkeypair -keystore out/debug.jks -storetype PKCS12 \
+  keytool -genkeypair -keystore "$WORK"/debug.jks -storetype PKCS12 \
     -storepass android123 -keypass android123 -alias debug \
     -keyalg RSA -keysize 2048 -validity 10000 \
     -dname "CN=Portal Debug,O=Kolay" >/dev/null 2>&1
   "$BT/apksigner" sign \
-    --ks out/debug.jks \
+    --ks "$WORK"/debug.jks \
     --ks-pass pass:android123 \
     --key-pass pass:android123 \
     --ks-key-alias debug \
-    --out "$OUT_APK" out/al.apk
+    --out "$OUT_APK" "$WORK"/al.apk
 fi
 
 "$BT/apksigner" verify --verbose "$OUT_APK"

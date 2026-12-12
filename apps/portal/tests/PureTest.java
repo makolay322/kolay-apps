@@ -41,10 +41,14 @@ public class PureTest {
         ok(Kur.b64url("{\"v\":1,\"ntfy_urls\":\"http://x.example.invalid\"}".getBytes()).equals(std), "Kur base64url JDK ile ayni");
         ok("http://a.example.invalid,http://b.example.invalid".equals(Kur.parse(Kur.PREFIX + b64("{\"v\":1,\"panel_urls\":[\"http://a.example.invalid\",\"http://b.example.invalid\"],\"bilinmeyen\":5}")).get("panel_urls")), "Kur dizi alan + bilinmeyen alan yok sayilir");
         ok(!Kur.summary(back).contains("parola\"") && Kur.summary(back).contains("ntfy parola: kayıtlı"), "Kur ozet parolayi gostermez");
-        ok("acil,bilgi".equals(Kolay.migrateTopics("sunucu,haber,medya,ev")), "Eski 4 konu -> acil,bilgi");
-        ok("acil,bilgi".equals(Kolay.migrateTopics("acil,bilgi")) && "acil,bilgi".equals(Kolay.migrateTopics("bilgi, acil")), "Yeni konular degismez (idempotent)");
-        ok("acil,bilgi,ozel".equals(Kolay.migrateTopics("sunucu, ozel ;ev")), "Ozel konu korunur, eski konu silinir");
-        ok("acil,bilgi".equals(Kolay.migrateTopics("")) && "acil,bilgi".equals(Kolay.migrateTopics(null)), "Bos kayit -> acil,bilgi");
+        for (String saved : new String[]{null, "", "sunucu,haber,medya,ev", "bilgi,acil", "acil,bilgi,ozel"}) {
+            ok(Kolay.needsTopicMigration(saved), "Eski/eksik konu kaydi tasinir");
+        }
+        ok(!Kolay.needsTopicMigration("acil,bilgi"), "Yeni kayitta bildirim gecmisi sifirlanmaz");
+        in.put("ntfy_topics", "ev,haber,ozel");
+        ok("acil,bilgi".equals(Kur.parse(Kur.encode(in)).get("ntfy_topics")), "Eski QR yalniz iki konu kullanir");
+        in.remove("ntfy_topics");
+        ok("acil,bilgi".equals(Kur.parse(Kur.encode(in)).get("ntfy_topics")), "Konusuz ntfy kodu");
         ok(!Kur.summary(Kur.parse(Kur.PREFIX + b64("{\"v\":1,\"panel_urls\":\"http://a.example.invalid\",\"news_token\":\"x\"}"))).contains("Haber"), "Eski haber anahtari yok sayilir");
         kurBad("", "Kur bos kod reddedilir");
         kurBad("merhaba", "Kur oneksiz metin reddedilir");
@@ -159,11 +163,12 @@ public class PureTest {
         ok("LAN".equals(Net.label("http://192.168.1.10")) && "Tailscale".equals(Net.label("http://100.64.0.10:2586")) && "HTTPS".equals(Net.label("https://nt.example.com")), "Net.label");
         ok(Net.basic("user:ı", "p/ss?").equals("Basic " + Base64.getEncoder().encodeToString("user:ı:p/ss?".getBytes("UTF-8"))), "Net.basic == java Base64");
 
-        NtfyMsg m = NtfyMsg.parse("{\"id\":\"abc\",\"time\":1796407292,\"event\":\"message\",\"topic\":\"alerts\",\"title\":\"Disk\",\"message\":\"%90\",\"priority\":5,\"tags\":[\"warning\",\"x\"],\"click\":\"https://c\"}");
-        ok(m != null && m.priority == 5 && "warning,x".equals(m.tags) && "Disk".equals(m.title), "NtfyMsg.parse mesaj");
-        ok(NtfyMsg.parse("{\"id\":\"k\",\"event\":\"keepalive\",\"topic\":\"alerts\"}") == null && NtfyMsg.parse("{\"event\":\"open\"}") == null && NtfyMsg.parse("garbage") == null, "keepalive/open/cop satir yok sayilir");
-        NtfyMsg d = NtfyMsg.parse("{\"id\":\"z\",\"time\":1,\"event\":\"message\",\"topic\":\"home\",\"message\":\"m\"}");
-        ok(d.priority == 3 && d.title == null && "sunucu".equals(NtfyMsg.group("media")) && "sunucu".equals(NtfyMsg.group("home")), "oncelik varsayilani 3");
+        NtfyMsg m = NtfyMsg.parse("{\"id\":\"abc\",\"time\":1796407292,\"event\":\"message\",\"topic\":\"bilgi\",\"title\":\"Disk\",\"message\":\"%90\",\"priority\":5,\"tags\":[\"warning\",\"x\"],\"click\":\"https://c\"}");
+        ok(m != null && !m.urgent() && m.priority == 5 && "warning,x".equals(m.tags) && "Disk".equals(m.title), "NtfyMsg.parse mesaj");
+        ok(NtfyMsg.parse("{\"id\":\"k\",\"event\":\"keepalive\",\"topic\":\"bilgi\"}") == null && NtfyMsg.parse("{\"event\":\"open\"}") == null && NtfyMsg.parse("garbage") == null, "keepalive/open/cop satir yok sayilir");
+        ok(NtfyMsg.parse("{\"id\":\"x\",\"event\":\"message\",\"topic\":\"haber\"}") == null, "Eski konu bildirim uretmez");
+        NtfyMsg d = NtfyMsg.parse("{\"id\":\"z\",\"time\":1,\"event\":\"message\",\"topic\":\"acil\",\"message\":\"m\"}");
+        ok(d.urgent() && d.priority == 3 && d.title == null && "sunucu".equals(NtfyMsg.group("bilgi")) && "sunucu".equals(NtfyMsg.group("acil")), "oncelik varsayilani 3");
 
         t0 = System.currentTimeMillis();
         ok(Net.pick(Arrays.asList("http://127.0.0.1:1", "http://127.0.0.1:2"), "/", 1500) == null && System.currentTimeMillis() - t0 < 1900, "Net.pick: ag yok -> null (<1.9 sn)");
