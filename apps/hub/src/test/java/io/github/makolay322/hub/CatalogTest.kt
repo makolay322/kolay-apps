@@ -101,4 +101,23 @@ class CatalogTest {
         }
         assertNull(null)
     }
+
+    @Test
+    fun iconFieldIsOptionalAndOnlyRawGithubUrlsAreUsed() {
+        val withIcon = app().replace("\"extra\":1", "\"icon\":\"https://raw.githubusercontent.com/makolay322/makolay322/main/assets/icons/qr.png\"")
+        val evil = app().replace("\"extra\":1", "\"icon\":\"https://example.com/x.png\"")
+        val parsed = Catalog.parse(catalog(withIcon, evil.replace("\"qr\"", "\"scan\"").replace("qr\"", "scan\"")))
+        assertEquals("https://raw.githubusercontent.com/makolay322/makolay322/main/assets/icons/qr.png", parsed.apps[0].iconUrl)
+        assertNull(Catalog.parse(catalog(app())).apps[0].iconUrl)
+        assertNull(CatalogApp("a", "A", "a.b", "o/r", "", "1", 1, "https://github.com/o/r/releases/x", "k", 1, "https://example.com/x.png").iconUrl)
+    }
+
+    @Test
+    fun autoUpdateChecksAtMostEverySixHours() {
+        val h = 60L * 60 * 1000
+        assertTrue(AutoUpdatePolicy.due(10 * h, 0))
+        assertFalse(AutoUpdatePolicy.due(10 * h, 5 * h))
+        assertTrue(AutoUpdatePolicy.due(11 * h, 5 * h))
+        assertTrue(AutoUpdatePolicy.due(1 * h, 5 * h)) // clock moved backwards
+    }
 }

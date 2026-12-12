@@ -30,4 +30,6 @@
     <string name="hub_msg_error">Başarısız: %1$s</string>
     <string name="hub_privacy_text">Kolay Hub yalnızca GitHub\'daki herkese açık uygulama listesini ve sürüm dosyalarını okur. Kişisel veri göndermez; reklam, analiz ve hesap yoktur; önbelleğe alınan liste dışında bir şey saklamaz.</string>
     <string name="hub_licenses_text">Kolay Hub — GNU Genel Kamu Lisansı v3.0 (GPL-3.0). Uygulama adları ve simgeleri lisans dışındadır.\n\nÜçüncü taraf açık kaynak kitaplıklar:\n• AndroidX (Core, AppCompat, Activity, Lifecycle, Compose) — Apache License 2.0\n• Kotlin Standard Library, Coroutines, Serialization — Apache License 2.0\n• Sora yazı tipi — SIL Open Font License 1.1</string>
+    <string name="hub_auto_update_title">Hub\'ı otomatik güncelle</string>
+    <string name="hub_auto_update_desc">Yeni Hub sürümlerini arka planda denetler, kurmadan önce onayınızı ister.</string>
 </resources>

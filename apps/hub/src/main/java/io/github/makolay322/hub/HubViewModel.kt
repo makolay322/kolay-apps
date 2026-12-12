@@ -5,9 +5,11 @@ import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.makolay322.core.update.AppUpdater
+import io.github.makolay322.core.update.PreparedInstall
 import io.github.makolay322.core.update.RemoteInstaller
 import io.github.makolay322.core.update.RemoteTarget
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,6 +40,7 @@ data class HubUiState(
     val confirm: HubRow? = null,
     val workingPackage: String? = null,
     val message: HubMessage? = null,
+    val autoUpdate: Boolean = true,
 )
 
 class HubViewModel(application: Application) : AndroidViewModel(application) {
@@ -45,10 +48,13 @@ class HubViewModel(application: Application) : AndroidViewModel(application) {
     val state: StateFlow<HubUiState> = _state.asStateFlow()
 
     private var catalog: List<CatalogApp> = emptyList()
-    private var offeredSelfUpdate = false
+    private var selfPrepared: PreparedInstall? = null
+    private var selfJob: Job? = null
     private val prefs = application.getSharedPreferences("hub_catalog", 0)
+    private val settings = application.getSharedPreferences("hub_settings", 0)
 
     init {
+        _state.update { it.copy(autoUpdate = settings.getBoolean(KEY_AUTO_UPDATE, true)) }
         prefs.getString("raw", null)?.let { cached ->
             runCatching { Catalog.parse(cached) }.onSuccess { catalog = it.apps; rebuild(loading = true) }
         }
@@ -69,7 +75,7 @@ class HubViewModel(application: Application) : AndroidViewModel(application) {
             result.onSuccess {
                 catalog = it.apps
                 rebuild(loading = false)
-                offerSelfUpdateOnce()
+                maybeAutoUpdateSelf()
             }.onFailure { e ->
                 val detail = e.message?.takeIf { m -> m.isNotBlank() } ?: e.javaClass.simpleName
                 rebuild(loading = false, error = if (catalog.isEmpty()) detail else null)
@@ -91,17 +97,12 @@ class HubViewModel(application: Application) : AndroidViewModel(application) {
         val app = row.app
         _state.update { it.copy(confirm = null, workingPackage = app.packageName, message = null) }
         val ctx = getApplication<Application>()
+        val ready = selfPrepared?.takeIf { it.target.packageName == app.packageName }
+        if (ready != null) selfPrepared = null
         viewModelScope.launch {
             val outcome = withContext(Dispatchers.IO) {
                 runCatching {
-                    val target = RemoteTarget(
-                        packageName = app.packageName,
-                        label = app.name,
-                        repoBase = app.repoBase,
-                        manifestUrl = app.manifestUrl,
-                        publicKeyB64 = app.pubkey,
-                    )
-                    val prepared = RemoteInstaller.prepare(ctx, target)
+                    val prepared = ready ?: RemoteInstaller.prepare(ctx, targetFor(app))
                     if (prepared != null) RemoteInstaller.commit(ctx, prepared)
                     prepared != null
                 }
@@ -119,11 +120,43 @@ class HubViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun offerSelfUpdateOnce() {
-        if (offeredSelfUpdate) return
-        val self = _state.value.rows.firstOrNull { it.isSelf && it.status == AppStatus.UPDATE_AVAILABLE } ?: return
-        offeredSelfUpdate = true
-        _state.update { it.copy(confirm = self) }
+    fun setAutoUpdate(enabled: Boolean) {
+        settings.edit().putBoolean(KEY_AUTO_UPDATE, enabled).apply()
+        _state.update { it.copy(autoUpdate = enabled) }
+        if (enabled) maybeAutoUpdateSelf()
+    }
+
+    private fun targetFor(app: CatalogApp) = RemoteTarget(
+        packageName = app.packageName,
+        label = app.name,
+        repoBase = app.repoBase,
+        manifestUrl = app.manifestUrl,
+        publicKeyB64 = app.pubkey,
+    )
+
+    /**
+     * When the catalog lists a newer Hub (at most every 6 hours), downloads and verifies it in the
+     * background (SHA-256, signature, package, versionCode, certificate) and then shows the themed
+     * confirmation sheet. Nothing is installed without the user confirming.
+     */
+    private fun maybeAutoUpdateSelf() {
+        if (!_state.value.autoUpdate || selfJob?.isActive == true || selfPrepared != null) return
+        val self = _state.value.rows.firstOrNull { it.isSelf && it.compatible && it.status == AppStatus.UPDATE_AVAILABLE } ?: return
+        val now = System.currentTimeMillis()
+        if (!AutoUpdatePolicy.due(now, settings.getLong(KEY_LAST_SELF_CHECK, 0L))) return
+        settings.edit().putLong(KEY_LAST_SELF_CHECK, now).apply()
+        val ctx = getApplication<Application>()
+        selfJob = viewModelScope.launch {
+            val prepared = withContext(Dispatchers.IO) {
+                runCatching { RemoteInstaller.prepare(ctx, targetFor(self.app)) }.getOrNull()
+            }
+            if (prepared == null || !_state.value.autoUpdate) {
+                prepared?.apk?.delete()
+                return@launch
+            }
+            selfPrepared = prepared
+            _state.update { if (it.confirm == null) it.copy(confirm = self) else it }
+        }
     }
 
     private fun rebuild(loading: Boolean, error: String? = null) {
@@ -139,3 +172,6 @@ class HubViewModel(application: Application) : AndroidViewModel(application) {
         _state.update { it.copy(loading = loading, error = error, rows = rows) }
     }
 }
+
+private const val KEY_AUTO_UPDATE = "auto_update_self"
+private const val KEY_LAST_SELF_CHECK = "last_self_check"

@@ -30,4 +30,6 @@
     <string name="hub_msg_error">فشل: %1$s</string>
     <string name="hub_privacy_text">يقرأ Kolay Hub قائمة التطبيقات العامة وملفات الإصدارات من GitHub فقط. لا يرسل بيانات شخصية، ولا إعلانات ولا تحليلات ولا حسابات، ولا يخزّن سوى القائمة المخزّنة مؤقتًا.</string>
     <string name="hub_licenses_text">Kolay Hub — رخصة جنو العمومية v3.0 (GPL-3.0). أسماء التطبيقات وأيقوناتها مستثناة من الرخصة.\n\nمكتبات مفتوحة المصدر من جهات خارجية:\n• AndroidX (Core, AppCompat, Activity, Lifecycle, Compose) — Apache License 2.0\n• Kotlin Standard Library, Coroutines, Serialization — Apache License 2.0\n• خط Sora — SIL Open Font License 1.1</string>
+    <string name="hub_auto_update_title">تحديث Hub تلقائيًا</string>
+    <string name="hub_auto_update_desc">يبحث عن إصدارات Hub الجديدة في الخلفية ويسألك قبل التثبيت.</string>
 </resources>

@@ -58,6 +58,7 @@ class MainActivity : AppCompatActivity() {
                         currentLanguageTag = tag
                         AppLanguageManager.setLanguage(tag)
                     },
+                    onAutoUpdateChange = viewModel::setAutoUpdate,
                     onRefresh = viewModel::refresh,
                     onRequestInstall = viewModel::requestInstall,
                     onConfirmInstall = viewModel::confirmInstall,

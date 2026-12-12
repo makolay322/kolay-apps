@@ -138,19 +138,31 @@ cat > out/manifest.json <<JSON
 {"versionCode":$VC,"versionName":"$VN","size":$SIZE,"sha256":"$SHA","signature":"$SIG","url":"$URL"}
 JSON
 
+# Release marking on the repo page: only Kolay Hub is the repo's "Latest" release (its `hub-latest`);
+# every other app's releases are pre-releases. Never draft: manifest download URLs must keep working.
+if [ "$APP" = hub ]; then
+  VERSION_FLAGS=(--latest=false)   # hub-vX.Y.Z is a normal release but must not steal "Latest"
+  LATEST_FLAGS=(--latest)
+else
+  VERSION_FLAGS=(--prerelease)
+  LATEST_FLAGS=(--prerelease)
+fi
+
 gh release create "$TAG" "$APK" out/manifest.json \
   --target "$SHA_HEAD" \
   --title "$TITLE_PREFIX $VN" \
-  --notes "$TITLE_PREFIX $VN (versionCode $VC) — commit ${SHA_HEAD:0:7}"
+  --notes "$TITLE_PREFIX $VN (versionCode $VC) — commit ${SHA_HEAD:0:7}" \
+  "${VERSION_FLAGS[@]}"
 
 if gh release view "$LATEST_TAG" >/dev/null 2>&1; then
   gh release upload "$LATEST_TAG" out/manifest.json "$APK" --clobber
-  gh release edit "$LATEST_TAG" --target "$SHA_HEAD" --notes "Latest $TITLE_PREFIX release: $VN (versionCode $VC)"
+  gh release edit "$LATEST_TAG" --target "$SHA_HEAD" --notes "Latest $TITLE_PREFIX release: $VN (versionCode $VC)" "${LATEST_FLAGS[@]}"
 else
   gh release create "$LATEST_TAG" out/manifest.json "$APK" \
     --target "$SHA_HEAD" \
     --title "$TITLE_PREFIX Latest" \
-    --notes "Latest $TITLE_PREFIX release: $VN (versionCode $VC)"
+    --notes "Latest $TITLE_PREFIX release: $VN (versionCode $VC)" \
+    "${LATEST_FLAGS[@]}"
 fi
 
 echo "Released $TAG (versionCode $VC) and refreshed $LATEST_TAG"

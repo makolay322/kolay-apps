@@ -5,7 +5,15 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +45,7 @@ import io.github.makolay322.core.ui.components.KolayNavItem
 import io.github.makolay322.core.ui.components.KolayPrimaryButton
 import io.github.makolay322.core.ui.components.KolaySheetContent
 import io.github.makolay322.core.ui.components.KolayStatusTag
+import io.github.makolay322.core.ui.components.KolaySwitchRow
 import io.github.makolay322.core.ui.components.KolayTonalButton
 import io.github.makolay322.core.ui.icons.KolayIcons
 import io.github.makolay322.core.ui.settings.SettingsScaffold
@@ -45,6 +54,8 @@ import io.github.makolay322.core.ui.theme.DarkModeChoice
 import io.github.makolay322.core.ui.theme.KolayThemeTokens
 import io.github.makolay322.core.ui.theme.ThemePreset
 import io.github.makolay322.hub.AppStatus
+import io.github.makolay322.hub.CatalogApp
+import io.github.makolay322.hub.IconCache
 import io.github.makolay322.hub.BuildConfig
 import io.github.makolay322.hub.HubMessage
 import io.github.makolay322.hub.HubRow
@@ -63,6 +74,7 @@ fun HubApp(
     onSelectDarkMode: (DarkModeChoice) -> Unit,
     currentLanguageTag: String,
     onSelectLanguage: (String) -> Unit,
+    onAutoUpdateChange: (Boolean) -> Unit,
     onRefresh: () -> Unit,
     onRequestInstall: (HubRow) -> Unit,
     onConfirmInstall: () -> Unit,
@@ -101,6 +113,15 @@ fun HubApp(
                     versionLabel = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
                     privacySummary = stringResource(R.string.hub_privacy_text),
                     licensesText = stringResource(R.string.hub_licenses_text),
+                    extraAppSection = {
+                        KolaySwitchRow(
+                            title = stringResource(R.string.hub_auto_update_title),
+                            subtitle = stringResource(R.string.hub_auto_update_desc),
+                            checked = state.autoUpdate,
+                            onCheckedChange = onAutoUpdateChange,
+                            leadingIcon = KolayIcons.Download,
+                        )
+                    },
                 )
             }
         }
@@ -223,7 +244,8 @@ private fun AppCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Column(Modifier.weight(1f)) {
+            AppIcon(row.app)
+            Column(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
                 Text(row.app.name, style = MaterialTheme.typography.titleMedium, color = k.ink)
                 if (row.isSelf) {
                     Text(stringResource(R.string.hub_this_app), style = MaterialTheme.typography.labelSmall, color = k.ink3)
@@ -288,4 +310,24 @@ private fun io.github.makolay322.hub.CatalogApp.minSdkLabel(): String = when (mi
     24 -> "7.0"; 26 -> "8.0"; 27 -> "8.1"; 28 -> "9"; 29 -> "10"; 30 -> "11"; 31 -> "12"; 32 -> "12L"; 33 -> "13"
     34 -> "14"; 35 -> "15"; 36 -> "16"
     else -> "API $minSdk"
+}
+
+/** Rounded-square app icon from the disk cache; the first letter of the name while it is missing. */
+@Composable
+private fun AppIcon(app: CatalogApp, size: Dp = 48.dp) {
+    val k = KolayThemeTokens.colors
+    val ctx = LocalContext.current.applicationContext
+    val bitmap by produceState(IconCache.peek(app), app.iconUrl) {
+        IconCache.load(ctx, app)?.let { value = it }
+    }
+    val shape = RoundedCornerShape(size / 4)
+    Box(Modifier.size(size).clip(shape).background(k.surface2), contentAlignment = Alignment.Center) {
+        val bmp = bitmap
+        if (bmp != null) {
+            Image(bitmap = bmp.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize())
+        } else {
+            val name = app.name.removePrefix("Kolay").trim().ifEmpty { app.name }
+            Text(name.take(1).uppercase(), style = MaterialTheme.typography.titleMedium, color = k.ink2)
+        }
+    }
 }

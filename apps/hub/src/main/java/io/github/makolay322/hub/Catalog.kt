@@ -7,6 +7,7 @@ import kotlinx.serialization.json.Json
 
 const val CATALOG_URL = "https://raw.githubusercontent.com/makolay322/makolay322/main/catalog.json"
 const val CATALOG_SCHEMA = 1
+const val ICON_URL_PREFIX = "https://raw.githubusercontent.com/"
 
 @Serializable
 data class CatalogApp(
@@ -22,8 +23,13 @@ data class CatalogApp(
     /** Pinned ECDSA P-256 public key (X.509 DER, base64) for this app's release signatures. */
     val pubkey: String,
     val minSdk: Int = 1,
+    /** Optional 512 px PNG icon URL (added to the catalog later; older catalogs and Hubs ignore it). */
+    val icon: String = "",
 ) {
     val repoBase: String get() = "https://github.com/$repo"
+
+    /** The icon URL if it is a plausible raw.githubusercontent.com HTTPS URL, else null. */
+    val iconUrl: String? get() = icon.takeIf { it.length <= 300 && it.startsWith(ICON_URL_PREFIX) }
 }
 
 @Serializable

@@ -30,4 +30,6 @@
     <string name="hub_msg_error">Fehlgeschlagen: %1$s</string>
     <string name="hub_privacy_text">Kolay Hub liest nur die öffentliche App-Liste und Release-Dateien von GitHub. Es sendet keine persönlichen Daten, hat keine Werbung, Analysen oder Konten und speichert nur die zwischengespeicherte Liste.</string>
     <string name="hub_licenses_text">Kolay Hub — GNU General Public License v3.0 (GPL-3.0). App-Namen und Symbole sind von der Lizenz ausgenommen.\n\nOpen-Source-Bibliotheken von Drittanbietern:\n• AndroidX (Core, AppCompat, Activity, Lifecycle, Compose) — Apache License 2.0\n• Kotlin Standard Library, Coroutines, Serialization — Apache License 2.0\n• Sora-Schrift — SIL Open Font License 1.1</string>
+    <string name="hub_auto_update_title">Hub automatisch aktualisieren</string>
+    <string name="hub_auto_update_desc">Prüft im Hintergrund auf neue Hub-Versionen und fragt vor der Installation nach.</string>
 </resources>
