@@ -21,10 +21,10 @@ import javax.crypto.spec.GCMParameterSpec;
 final class Store {
     private Store() {}
     static final String NTFY_URLS = "ntfy_urls", NTFY_TOPICS = "ntfy_topics", NTFY_USER = "ntfy_user", NTFY_PASS = "ntfy_pass",
-        NEWS_URLS = "news_urls", NEWS_TOKEN = "news_token", PANEL_URLS = "panel_urls", BEYIN_URLS = "beyin_urls",
+        PANEL_URLS = "panel_urls", BEYIN_URLS = "beyin_urls",
         PORTAL_URL = "portal_url", DESK_URL = "desk_url", NTFY_TOKEN = "ntfy_token";
     /** Kolay kurulumun yazdığı / sıfırlamanın sildiği tüm şifreli anahtarlar. */
-    static final String[] ALL = {PANEL_URLS, BEYIN_URLS, NEWS_URLS, NEWS_TOKEN, PORTAL_URL, DESK_URL,
+    static final String[] ALL = {PANEL_URLS, BEYIN_URLS, PORTAL_URL, DESK_URL,
         NTFY_URLS, NTFY_TOPICS, NTFY_USER, NTFY_PASS, NTFY_TOKEN};
     private static final String ALIAS = "portal_secret_v1";
     private static final Map<String, String> cache = new HashMap<>();
@@ -79,6 +79,14 @@ final class Store {
 
     static boolean isSet(Context c, String k) { return sp(c).contains("s_" + k); }
     static List<String> urls(Context c, String k) { return Net.split(get(c, k)); }
+    /** Açılışta/servis başında: eski kurulum bilgisini yeni konulara taşı, kullanılmayan haber anahtarlarını sil. */
+    static synchronized void migrate(Context c) {
+        for (String k : new String[]{"news_urls", "news_token"}) if (isSet(c, k)) set(c, k, "");
+        String cur = get(c, NTFY_TOPICS).trim();
+        if (cur.isEmpty()) return;   // ntfy hiç kurulmamış
+        String neu = Kolay.migrateTopics(cur);
+        if (!neu.equals(cur)) { set(c, NTFY_TOPICS, neu); plain(c).edit().remove("ntfy_since").apply(); }
+    }
     static boolean ntfyReady(Context c) { return !urls(c, NTFY_URLS).isEmpty() && !get(c, NTFY_TOPICS).trim().isEmpty(); }
 
     static String theme(Context c) { return Tm.norm(plain(c).getString("theme", null)); }

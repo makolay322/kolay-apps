@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# Icon audit: every app icon surface in this repo must be byte-identical to the Kolay Elifba source.
+#
+#   tools/check-icons.sh              verify repo files against tools/icon-hashes.txt (CI; needs only coreutils)
+#                                     and, when the Elifba source is present, that the hash list itself equals the source
+#   tools/check-icons.sh --update     rewrite tools/icon-hashes.txt from the Elifba source (needs the source + ImageMagick)
+#   tools/check-icons.sh --external   also check the catalog tiles and the web favicons (local machine only)
+#
+# Elifba source: $ELIFBA (default ~/veri/projeler/kolay-tasarim-dili/uygulama-ikonlari). Output: app | surface | status.
+# Exit 1 when any surface is missing, different or stale.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+ELIFBA="${ELIFBA:-$HOME/veri/projeler/kolay-tasarim-dili/uygulama-ikonlari}"
+CATALOG_ICONS="${CATALOG_ICONS:-$HOME/rc-work/makolay322/assets/icons}"
+HASHES=tools/icon-hashes.txt
+MODE=check; EXTERNAL=0
+for a in "$@"; do case "$a" in --update) MODE=update;; --external) EXTERNAL=1;; *) echo "usage: $0 [--update] [--external]" >&2; exit 2;; esac; done
+
+# app|surface|repo path|Elifba file under <app>/ ("raster:N" = play-512.png resized to N px, "-" = hash-locked only)
+map() {
+  local a r
+  for a in hub qr scan prayer fit; do
+    r=apps/$a/src/main/res
+    local mm=mipmap-anydpi; [ "$a" = fit ] && mm=mipmap-anydpi-v26
+    echo "$a|launcher adaptive|$r/$mm/ic_launcher.xml|android/res/mipmap-anydpi-v26/ic_launcher.xml"
+    echo "$a|launcher round|$r/$mm/ic_launcher_round.xml|android/res/mipmap-anydpi-v26/ic_launcher_round.xml"
+    echo "$a|launcher foreground|$r/drawable/ic_launcher_foreground.xml|android/res/drawable/ic_launcher_foreground.xml"
+    echo "$a|launcher monochrome|$r/drawable/ic_launcher_monochrome.xml|android/res/drawable/ic_launcher_monochrome.xml"
+    echo "$a|launcher background|$r/values/ic_launcher_background.xml|android/res/values/ic_launcher_background.xml"
+  done
+  r=apps/portal/app/src/main/res
+  echo "portal|launcher adaptive|$r/mipmap-anydpi-v26/ic_launcher.xml|android/res/mipmap-anydpi-v26/ic_launcher.xml"
+  echo "portal|launcher round|$r/mipmap-anydpi-v26/ic_launcher_round.xml|android/res/mipmap-anydpi-v26/ic_launcher_round.xml"
+  echo "portal|launcher foreground|$r/drawable/ic_launcher_foreground.xml|android/res/drawable/ic_launcher_foreground.xml"
+  echo "portal|launcher monochrome|$r/drawable/ic_launcher_monochrome.xml|android/res/drawable/ic_launcher_monochrome.xml"
+  echo "portal|launcher background|$r/values/ic_launcher_background.xml|android/res/values/ic_launcher_background.xml"
+  local d s
+  for d in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do set -- $d
+    echo "portal|legacy png $1 (API 24-25)|$r/mipmap-$1/ic_launcher.png|raster:$2"; done
+  echo "portal|in-app icon|$r/drawable/ic_launcher.png|raster:192"
+  echo "portal|notification large icon|$r/drawable/ic_logo.png|raster:192"
+  echo "portal|notification small icon|$r/drawable/ic_stat_notification.xml|android/res/drawable/ic_stat_notification.xml"
+  echo "fit|notification small icon|apps/fit/src/main/res/drawable/ic_stat_notification.xml|android/res/drawable/ic_stat_notification.xml"
+  echo "prayer|notification small icon|apps/prayer/src/main/res/drawable/ic_stat_notification.xml|android/res/drawable/ic_stat_notification.xml"
+  echo "qr|quick settings tile|apps/qr/src/main/res/drawable/ic_qr_tile.xml|android/res/drawable/ic_stat_notification.xml"
+  echo "fit|README logo|apps/fit/docs/assets/logo.svg|-"
+  echo "fit|README banner|apps/fit/docs/assets/banner.svg|-"
+  echo "portal|README logo|apps/portal/docs/assets/logo.svg|-"
+  echo "portal|README banner|apps/portal/docs/assets/banner.svg|-"
+}
+
+sha() { sha256sum "$1" | cut -d' ' -f1; }
+# pixok <elifba play-512.png> <size> <file>: the file equals the Elifba PNG resized to <size> px (normalized RMSE < 1%)
+pixok() {
+  local out norm
+  out=$(magick "$1" -resize "${2}x${2}" -strip png:- | magick compare -metric RMSE png:- "$3" null: 2>&1)
+  norm=$(sed -n 's/.*(\(.*\)).*/\1/p' <<<"$out")
+  awk -v v="${norm:-1}" 'BEGIN{exit !(v+0<0.01)}'
+}
+fail=0
+declare -A SEEN
+row() { printf '%-8s | %-32s | %s\n' "$1" "$2" "$3"; }
+bad() { fail=1; row "$1" "$2" "$3"; }
+
+if [ "$MODE" = update ]; then
+  [ -d "$ELIFBA" ] || { echo "Elifba source not found: $ELIFBA" >&2; exit 2; }
+  command -v magick >/dev/null || { echo "ImageMagick (magick) needed for --update" >&2; exit 2; }
+  : > "$HASHES.new"
+  while IFS='|' read -r app surface path src; do
+    [ -f "$path" ] || { bad "$app" "$surface" "FAIL missing $path"; continue; }
+    case "$src" in
+      -) h=$(sha "$path");;
+      raster:*) n=${src#raster:}
+        if pixok "$ELIFBA/$app/play-512.png" "$n" "$path"; then h=$(sha "$path")
+        else bad "$app" "$surface" "FAIL pixels differ from Elifba play-512.png"; continue; fi;;
+      *) if ! cmp -s "$ELIFBA/$app/$src" "$path"; then bad "$app" "$surface" "FAIL differs from Elifba $src"; continue; fi; h=$(sha "$ELIFBA/$app/$src");;
+    esac
+    printf '%s\t%s\t%s\n' "$app" "$path" "$h" >> "$HASHES.new"
+  done < <(map)
+  [ "$fail" = 0 ] || { rm -f "$HASHES.new"; echo "update aborted: repo differs from Elifba" >&2; exit 1; }
+  mv "$HASHES.new" "$HASHES"; echo "wrote $HASHES ($(wc -l < "$HASHES") entries)"; exit 0
+fi
+
+[ -f "$HASHES" ] || { echo "missing $HASHES (run tools/check-icons.sh --update)" >&2; exit 2; }
+HAVE_SRC=0; [ -d "$ELIFBA" ] && HAVE_SRC=1
+while IFS='|' read -r app surface path src; do
+  SEEN[$path]=1
+  want=$(awk -F'\t' -v p="$path" '$2==p{print $3}' "$HASHES")
+  if [ -z "$want" ]; then bad "$app" "$surface" "FAIL not in $HASHES"; continue; fi
+  if [ ! -f "$path" ]; then bad "$app" "$surface" "FAIL missing"; continue; fi
+  if [ "$(sha "$path")" != "$want" ]; then bad "$app" "$surface" "FAIL hash differs from Elifba reference"; continue; fi
+  note=ok
+  if [ "$HAVE_SRC" = 1 ]; then
+    case "$src" in
+      -) ;;
+      raster:*) n=${src#raster:}
+        if command -v magick >/dev/null; then
+          pixok "$ELIFBA/$app/play-512.png" "$n" "$path" || { bad "$app" "$surface" "FAIL pixels differ from Elifba play-512.png"; continue; }
+        fi;;
+      *) [ "$(sha "$ELIFBA/$app/$src")" = "$want" ] || { bad "$app" "$surface" "FAIL Elifba source changed; run --update after updating the app"; continue; };;
+    esac
+  else note="ok (hash only; Elifba source not present)"; fi
+  row "$app" "$surface" "$note"
+done < <(map)
+
+# Stale leftovers: old icon file names and unmapped launcher files must not exist.
+for a in hub qr scan prayer fit portal; do
+  while IFS= read -r f; do
+    [ -n "${SEEN[$f]:-}" ] && continue
+    bad "$a" "stale icon file" "FAIL $f"
+  done < <(find "apps/$a" \( -path '*/build' -o -path '*/out' \) -prune -o -type f \( \
+      -name 'ic_launcher*' -o -name 'ic_fg*' -o -name 'ic_bg*' -o -name 'ic_mono*' -o -name 'ic_notif*' -o -name 'ic_stat*' -o -name 'ic_logo*' \) -print | sort)
+done
+
+if [ "$EXTERNAL" = 1 ]; then
+  [ "$HAVE_SRC" = 1 ] || { echo "--external needs the Elifba source" >&2; exit 2; }
+  for a in hub qr scan prayer fit portal; do
+    t="$CATALOG_ICONS/$a.png"
+    if [ ! -f "$t" ]; then bad "$a" "catalog tile" "FAIL missing $t"
+    elif cmp -s "$t" "$ELIFBA/$a/play-512.png"; then row "$a" "catalog tile (assets/icons)" ok
+    else bad "$a" "catalog tile (assets/icons)" "FAIL differs from Elifba play-512.png"; fi
+  done
+  # Web favicons: machine-local list outside the repo (name|file on disk|Elifba file relative to the design-language root).
+  WEB_ICONS="${WEB_ICONS:-$ELIFBA/../web-ikonlari.txt}"
+  if [ -f "$WEB_ICONS" ]; then
+    while IFS='|' read -r name path src; do
+      [ -z "$name" ] && continue
+      if [ ! -f "$path" ]; then bad web "$name" "FAIL missing $path"
+      elif cmp -s "$path" "$ELIFBA/../$src"; then row web "$name" ok
+      else bad web "$name" "FAIL differs from Elifba $src"; fi
+    done < "$WEB_ICONS"
+  fi
+fi
+
+[ "$fail" = 0 ] && echo "ICON CHECK PASSED" || echo "ICON CHECK FAILED"
+exit "$fail"

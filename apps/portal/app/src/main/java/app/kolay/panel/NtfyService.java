@@ -52,11 +52,12 @@ public class NtfyService extends Service {
     static void poke(Context c) { start(c); c.sendBroadcast(new Intent("app.kolay.panel.POKE").setPackage(c.getPackageName())); }
 
     static void channels(Context c) {
+        Store.migrate(c);
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel(CH_SVC, "Bağlantı durumu (sessiz)", NotificationManager.IMPORTANCE_LOW));
-        nm.createNotificationChannel(new NotificationChannel(CH_NORMAL, "Normal bildirimler", NotificationManager.IMPORTANCE_DEFAULT));
-        NotificationChannel k = new NotificationChannel(CH_CRIT, "Kritik bildirimler", NotificationManager.IMPORTANCE_HIGH);
+        nm.createNotificationChannel(new NotificationChannel(CH_NORMAL, "Bilgi bildirimleri", NotificationManager.IMPORTANCE_DEFAULT));
+        NotificationChannel k = new NotificationChannel(CH_CRIT, "Acil bildirimler", NotificationManager.IMPORTANCE_HIGH);
         k.enableVibration(true); nm.createNotificationChannel(k);
     }
 
@@ -68,7 +69,7 @@ public class NtfyService extends Service {
         return PendingIntent.getActivity(this, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
     private Notification ongoing(String text) {
-        Notification.Builder b = builder(CH_SVC).setSmallIcon(R.drawable.ic_stat_app).setContentTitle("Portal bildirimleri").setContentText(text)
+        Notification.Builder b = builder(CH_SVC).setSmallIcon(R.drawable.ic_stat_notification).setContentTitle("Portal bildirimleri").setContentText(text)
             .setOngoing(true).setContentIntent(open());
         if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MIN);
         return b.build();
@@ -186,10 +187,10 @@ public class NtfyService extends Service {
     }
 
     private void notify(NtfyMsg m) {
-        boolean crit = m.priority >= 4;
+        boolean crit = m.priority >= 4 || "acil".equals(m.topic);
         String title = m.title != null && !m.title.isEmpty() ? m.title : "Bildirim · " + m.topic;
         String text = Md.plain(m.message);
-        Notification.Builder b = builder(crit ? CH_CRIT : CH_NORMAL).setSmallIcon(R.drawable.ic_stat_app).setContentTitle(title)
+        Notification.Builder b = builder(crit ? CH_CRIT : CH_NORMAL).setSmallIcon(R.drawable.ic_stat_notification).setContentTitle(title)
             .setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text.length() > 400 ? text.substring(0, 400) + "…" : text))
             .setLargeIcon(android.graphics.BitmapFactory.decodeResource(getResources(), R.drawable.ic_logo)).setWhen(m.time * 1000).setAutoCancel(true).setContentIntent(open());
         if (Build.VERSION.SDK_INT < 26) b.setPriority(crit ? Notification.PRIORITY_HIGH : Notification.PRIORITY_DEFAULT);
