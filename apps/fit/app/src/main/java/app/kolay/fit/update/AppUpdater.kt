@@ -43,7 +43,7 @@ object AppUpdater {
     const val REPO_BASE = "https://github.com/makolay322/Kolay-Fit/"
     const val MANIFEST_URL = REPO_BASE + "releases/latest/download/manifest.json"
     val UPDATE_PUBLIC_KEYS = listOf(
-        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEYGxW1zSE/iIflhb9QjHm8vwqLWV8fyelRzf/D/1dlXUP6oSJJzvWxGQV6kJ7yfn0W8ho1fLEF/khE+bJJPnj9g=="
+        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEU4d22S2kN5xt+adxdFnylAD7gZk/RdusZ2xthEIndt/31Ui4OKtFlt+kqxpNWZiSd4X6DRmdnEnhBE9iKbNguQ=="
     )
 
     const val ACTION_RESULT = "app.kolay.fit.INSTALL_RESULT"
