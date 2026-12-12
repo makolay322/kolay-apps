@@ -1,8 +1,6 @@
 package app.kolay.fit.ui.screens
 
 import android.Manifest
-import android.app.Activity
-import android.content.ContextWrapper
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -32,7 +30,6 @@ import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -92,7 +89,7 @@ import app.kolay.fit.ui.i18n.LocalStrings
 import app.kolay.fit.ui.i18n.label
 import app.kolay.fit.ui.theme.LocalFitColors
 import app.kolay.fit.ui.theme.tabular
-import app.kolay.fit.update.AppUpdater
+import app.kolay.fit.BuildConfig
 import kotlin.math.roundToInt
 
 private enum class ResetKind { WORKOUT, NUTRITION, ALL }
@@ -126,8 +123,6 @@ fun ProgressProfileScreen(
     var showWeightDialog by remember { mutableStateOf(false) }
     var pendingReset by remember { mutableStateOf<ResetKind?>(null) }
     var notifFeedback by remember { mutableStateOf<String?>(null) }
-    var updateFeedback by remember { mutableStateOf<String?>(null) }
-    var checkingUpdates by remember { mutableStateOf(false) }
 
     val permLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -664,41 +659,16 @@ fun ProgressProfileScreen(
                         }
                     }
 
-                    // App Updates
+                    // Version
                     item {
-                        val installedVer = remember { AppUpdater.installedVersionName(context) }
-                        val installedVc = remember { AppUpdater.installedVersionCode(context) }
                         FitCard {
-                            Text(s.updatesSection, style = MaterialTheme.typography.titleMedium, color = colors.ink)
+                            Text(s.versionSection, style = MaterialTheme.typography.titleMedium, color = colors.ink)
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                text = "${s.installedVersionLabel}: v$installedVer ($installedVc)",
+                                text = "${s.installedVersionLabel}: v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
                                 style = MaterialTheme.typography.bodyMedium.tabular(),
                                 color = colors.ink2
                             )
-                            Spacer(Modifier.height(10.dp))
-                            OutlinedButton(
-                                onClick = {
-                                    val act = tailActivity(context) ?: return@OutlinedButton
-                                    checkingUpdates = true
-                                    updateFeedback = s.checkingUpdates
-                                    AppUpdater.check(act, force = true) { msg ->
-                                        checkingUpdates = false
-                                        if (msg.isNotBlank()) updateFeedback = msg
-                                    }
-                                },
-                                enabled = !checkingUpdates,
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(colors.buttonRadius)
-                            ) {
-                                Icon(Icons.Rounded.SystemUpdateAlt, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(if (checkingUpdates) s.checkingUpdates else s.checkUpdatesBtn)
-                            }
-                            updateFeedback?.let { msg ->
-                                Spacer(Modifier.height(6.dp))
-                                Text(msg, style = MaterialTheme.typography.bodySmall, color = colors.info)
-                            }
                         }
                     }
 
@@ -966,10 +936,4 @@ private fun KpiCard(value: String, label: String, modifier: Modifier = Modifier)
         Spacer(Modifier.height(2.dp))
         Text(label, style = MaterialTheme.typography.bodySmall, color = colors.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
-}
-
-private tailrec fun tailActivity(context: android.content.Context): Activity? = when (context) {
-    is Activity -> context
-    is ContextWrapper -> tailActivity(context.baseContext)
-    else -> null
 }

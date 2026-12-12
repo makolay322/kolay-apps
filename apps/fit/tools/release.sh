@@ -46,6 +46,7 @@ fi
 REPO=$(git config remote.origin.url | sed -E 's#.*github.com[:/]##; s#\.git$##')
 
 . ./version.properties
+. tools/version-name.sh
 VC="$VERSION_CODE"
 VN="${1:-$VERSION_NAME}"
 
@@ -55,10 +56,8 @@ if curl -fsSL "https://github.com/$REPO/releases/latest/download/manifest.json" 
   LVN=$(sed -n 's/.*"versionName":"\([^"]*\)".*/\1/p' "$TMP/latest.json")
   if [ -n "$LVC" ] && [ "$LVC" -ge "$VC" ]; then
     VC=$(( LVC + 1 ))
-    if [ -z "${1:-}" ] && [ -n "$LVN" ]; then
-      VN="${LVN%.*}.$(( ${LVN##*.} + 1 ))"
-    fi
   fi
+  [ -n "${1:-}" ] || VN=$(next_version_name "$LVN" "$(date -u +%Y.%m)")
 elif gh release view >/dev/null 2>&1; then
   echo "latest release exists but its manifest.json could not be read" >&2
   exit 1
@@ -80,11 +79,6 @@ openssl ec -in "$KEY" -pubout -out "$TMP/pub.pem" 2>/dev/null
 echo "$SIG" | base64 -d > "$TMP/sig.der"
 openssl dgst -sha256 -verify "$TMP/pub.pem" -signature "$TMP/sig.der" "$APK" >/dev/null || {
   echo "signature self-check failed" >&2
-  exit 1
-}
-PUB=$(openssl ec -in "$KEY" -pubout -outform DER 2>/dev/null | base64 -w0)
-grep -q "$PUB" app/src/main/java/app/kolay/fit/update/AppUpdater.kt || {
-  echo "signing key is not in AppUpdater.UPDATE_PUBLIC_KEYS" >&2
   exit 1
 }
 

@@ -8,10 +8,11 @@ A modern, fully offline Android fitness app offering personalized workout progra
 
 ---
 
-## Download & Self-Update
+## Download & Updates
 
 - Download the latest signed APK (`Kolay-Fit.apk`, phone launcher name: **Fit**) from **[GitHub Releases](https://github.com/makolay322/Kolay-Fit/releases/latest)**.
-- The app checks `manifest.json` on launch and via **Progress → App Update → Check for Updates**; it verifies the downloaded APK's **SHA-256** digest, **ECDSA P-256** signature, and signing certificate before offering an in-place install.
+- The app has no built-in updater. Updates are delivered only through the separate **Kolay Hub** app, which reads `manifest.json` from the latest release and verifies SHA-256, ECDSA P-256 signature, package, versionCode and signing certificate.
+- Version format: `YYYY.MM.NN` (NN = Nth release of the month).
 
 ---
 
@@ -32,7 +33,7 @@ A modern, fully offline Android fitness app offering personalized workout progra
 - **Language & UI:** Kotlin 2.0, Jetpack Compose (Material 3), Custom Canvas visuals
 - **Data & Persistence:** 100% on-device atomic JSON (`kotlinx.serialization`), `minSdk 26`, `targetSdk 34`
 - **Notifications:** Android `WorkManager` daily workout and evening streak-saver notifications
-- **Updater:** GitHub Releases `manifest.json` + ECDSA P-256 verified `PackageInstaller`
+- **Distribution:** signed GitHub Releases (`manifest.json` + ECDSA P-256 signature), installed via Kolay Hub
 
 ---
 
