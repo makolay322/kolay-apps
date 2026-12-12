@@ -97,7 +97,7 @@ final class KolayView extends FrameLayout {
         TextView kod = Ui.button(a, "Kurulum kodu / QR", false);
         kod.setOnClickListener(v -> KurUi.show(a, null));
         col.addView(kod, lp(16, 0));
-        TextView qh = Ui.tv(a, "QR'ı telefonun kamerasıyla okutun; Portal kendiliğinden açılır.", 12, Th.ink3, false);
+        TextView qh = Ui.tv(a, "QR'ı telefonun kamerasıyla okutun; uygulama kendiliğinden bağlanır.", 12, Th.ink3, false);
         qh.setGravity(Gravity.CENTER);
         col.addView(qh, lp(8, 0));
 

@@ -39,7 +39,7 @@ final class SettingsView extends LinearLayout {
     private final Map<String, Boolean> revealed = new HashMap<>();
     private final Map<String, TextView> toggleBtns = new HashMap<>();
     private final TextView act, verTv;
-    private final TextView jumpSec, jEv, jBeyin, jHaber, jPortal, jDesk;
+    private final TextView jumpSec, jEv, jBeyin, jPortal, jDesk;
     private final HorizontalScrollView jumpRow;
     private final LinearLayout adv;   // misafir (ev rolü) görmez: kurulum kodu, adresler, ntfy
 
@@ -81,8 +81,7 @@ final class SettingsView extends LinearLayout {
         jChips.setOrientation(HORIZONTAL);
         jEv = jumpChip(jChips, "Ev", () -> { a.closeSettings(); a.openPanelPath("/ev"); }, false);
         jBeyin = jumpChip(jChips, "Beyin", () -> { a.closeSettings(); a.openPanelPath("/"); }, true);
-        jHaber = jumpChip(jChips, "Haber", () -> { a.closeSettings(); a.openPanelPath("/haber"); }, true);
-        jPortal = jumpChip(jChips, "Portal", () -> { a.closeSettings(); a.openRemoteUrl(false); }, true);
+        jPortal = jumpChip(jChips, "Aile Portalı", () -> { a.closeSettings(); a.openRemoteUrl(false); }, true);
         jDesk = jumpChip(jChips, "Desk", () -> { a.closeSettings(); a.openRemoteUrl(true); }, true);
         jumpRow.addView(jChips);
         b.addView(jumpRow);
@@ -116,12 +115,12 @@ final class SettingsView extends LinearLayout {
 
         sec(b, "Adresler");
         field(b, Store.PANEL_URLS, "Sunucu paneli adres(ler)i — LAN / Tailscale, virgülle", false);
-        field(b, Store.PORTAL_URL, "Portal — ev dışı uzak erişim adresi (HTTPS)", false);
-        field(b, Store.DESK_URL, "Desk — ikinci Portal kısayolu (isteğe bağlı)", false);
+        field(b, Store.PORTAL_URL, "Aile Portalı — ev dışı uzak erişim adresi (HTTPS)", false);
+        field(b, Store.DESK_URL, "Desk — ikinci uzak kısayol (isteğe bağlı)", false);
 
         sec(b, "Arka plan bildirimleri (ntfy)");
         field(b, Store.NTFY_URLS, "ntfy adres(ler)i — LAN / Tailscale / HTTPS (yedek), virgülle", false);
-        field(b, Store.NTFY_TOPICS, "Konular — virgülle (örn. sunucu,haber,medya,ev)", false);
+        field(b, Store.NTFY_TOPICS, "Konular — virgülle (acil: arıza/işlem gerekir, bilgi: bilgi amaçlı)", false);
         field(b, Store.NTFY_USER, "Kullanıcı (isteğe bağlı)", false);
         field(b, Store.NTFY_PASS, "Parola (isteğe bağlı)", true);
         b = (LinearLayout) adv.getParent();
@@ -334,7 +333,6 @@ final class SettingsView extends LinearLayout {
         adv.setVisibility(guest ? GONE : VISIBLE);
         jEv.setVisibility(hasPanel ? VISIBLE : GONE);
         jBeyin.setVisibility(hasPanel && !guest ? VISIBLE : GONE);
-        jHaber.setVisibility(hasPanel && !guest ? VISIBLE : GONE);
         jPortal.setVisibility(hasPortal && !guest ? VISIBLE : GONE);
         jDesk.setVisibility(hasDesk && !guest ? VISIBLE : GONE);
 

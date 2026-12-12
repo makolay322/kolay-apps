@@ -122,6 +122,19 @@ final class Kolay {
         return b.toString();
     }
 
+
+    static final String[] TOPICS_NEW = {"acil", "bilgi"};
+    /** Eski dört konu (sunucu, haber, medya, ev) artık yok; yerine acil + bilgi gelir. Başka (özel) konular korunur. */
+    static String migrateTopics(String old) {
+        java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>();
+        java.util.Collections.addAll(out, TOPICS_NEW);
+        if (old != null) for (String p : old.split("[,;\\s]+")) {
+            String t = p.trim();
+            if (t.isEmpty() || t.equals("sunucu") || t.equals("haber") || t.equals("medya") || t.equals("ev")) continue;
+            out.add(t);
+        }
+        return String.join(",", out);
+    }
     /** HTTP kodu + gövde → sade Türkçe sonuç. */
     static Result parse(int code, String body) {
         Result r = new Result();

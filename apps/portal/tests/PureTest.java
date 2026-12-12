@@ -26,11 +26,10 @@ public class PureTest {
         in.put("portal_url", "https://portal.example.invalid");
         in.put("desk_url", "");
         in.put("ntfy_urls", "http://ntfy.example.invalid:2586");
-        in.put("ntfy_topics", "sunucu,haber");
+        in.put("ntfy_topics", "acil,bilgi");
         in.put("ntfy_user", "ornek");
         in.put("ntfy_pass", "sahte-\"parola\\ğ");
-        in.put("news_token", "sahte-token");
-        String code = Kur.encode(in);
+                String code = Kur.encode(in);
         ok(code.startsWith(Kur.PREFIX) && code.substring(Kur.PREFIX.length()).matches("[A-Za-z0-9_-]+"), "Kur kod bicimi (onek + base64url)");
         java.util.Map<String, String> back = Kur.parse(code);
         ok(back.equals(in), "Kur uret -> ayristir dongusu");
@@ -42,6 +41,11 @@ public class PureTest {
         ok(Kur.b64url("{\"v\":1,\"ntfy_urls\":\"http://x.example.invalid\"}".getBytes()).equals(std), "Kur base64url JDK ile ayni");
         ok("http://a.example.invalid,http://b.example.invalid".equals(Kur.parse(Kur.PREFIX + b64("{\"v\":1,\"panel_urls\":[\"http://a.example.invalid\",\"http://b.example.invalid\"],\"bilinmeyen\":5}")).get("panel_urls")), "Kur dizi alan + bilinmeyen alan yok sayilir");
         ok(!Kur.summary(back).contains("parola\"") && Kur.summary(back).contains("ntfy parola: kayıtlı"), "Kur ozet parolayi gostermez");
+        ok("acil,bilgi".equals(Kolay.migrateTopics("sunucu,haber,medya,ev")), "Eski 4 konu -> acil,bilgi");
+        ok("acil,bilgi".equals(Kolay.migrateTopics("acil,bilgi")) && "acil,bilgi".equals(Kolay.migrateTopics("bilgi, acil")), "Yeni konular degismez (idempotent)");
+        ok("acil,bilgi,ozel".equals(Kolay.migrateTopics("sunucu, ozel ;ev")), "Ozel konu korunur, eski konu silinir");
+        ok("acil,bilgi".equals(Kolay.migrateTopics("")) && "acil,bilgi".equals(Kolay.migrateTopics(null)), "Bos kayit -> acil,bilgi");
+        ok(!Kur.summary(Kur.parse(Kur.PREFIX + b64("{\"v\":1,\"panel_urls\":\"http://a.example.invalid\",\"news_token\":\"x\"}"))).contains("Haber"), "Eski haber anahtari yok sayilir");
         kurBad("", "Kur bos kod reddedilir");
         kurBad("merhaba", "Kur oneksiz metin reddedilir");
         kurBad(Kur.PREFIX + "!!!!", "Kur bozuk base64 reddedilir");
@@ -79,8 +83,8 @@ public class PureTest {
         Object jb = Json.parse(Kolay.body("p\"a\\ğ\n", "Pixel 7"));
         ok("p\"a\\ğ\n".equals(Json.str(Json.obj(jb), "password")) && "Pixel 7".equals(Json.str(Json.obj(jb), "device")), "Kolay.body JSON kacisi");
         // yanit esleme
-        Kolay.Result r = Kolay.parse(200, "{\"v\":1,\"role\":\"admin\",\"panel_urls\":[\"http://192.168.1.10\",\"http://100.64.0.7\"],\"ntfy_urls\":[\"http://192.168.1.10:2586\"],\"ntfy_topics\":[\"sunucu\",\"ev\"],\"ntfy_token\":\"tk_abcdefghijklmnopqrstuvwxyz012\",\"ntfy_expires\":1900000000,\"panel_cookie\":\"AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-ab\",\"panel_cookie_exp\":1800000000,\"portal_url\":\"https://portal.example.invalid\"}");
-        ok(r.ok() && "admin".equals(r.role) && "http://192.168.1.10,http://100.64.0.7".equals(r.values.get("panel_urls")) && "sunucu,ev".equals(r.values.get("ntfy_topics"))
+        Kolay.Result r = Kolay.parse(200, "{\"v\":1,\"role\":\"admin\",\"panel_urls\":[\"http://192.168.1.10\",\"http://100.64.0.7\"],\"ntfy_urls\":[\"http://192.168.1.10:2586\"],\"ntfy_topics\":[\"acil\",\"bilgi\"],\"ntfy_token\":\"tk_abcdefghijklmnopqrstuvwxyz012\",\"ntfy_expires\":1900000000,\"panel_cookie\":\"AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-ab\",\"panel_cookie_exp\":1800000000,\"portal_url\":\"https://portal.example.invalid\"}");
+        ok(r.ok() && "admin".equals(r.role) && "http://192.168.1.10,http://100.64.0.7".equals(r.values.get("panel_urls")) && "acil,bilgi".equals(r.values.get("ntfy_topics"))
             && r.ntfyToken.startsWith("tk_") && r.ntfyExp == 1900000000L && "".equals(r.values.get("desk_url")), "Kolay.parse yonetici -> tam ayar");
         r = Kolay.parse(200, "{\"v\":1,\"role\":\"ev\",\"panel_urls\":[\"http://100.64.0.7\"],\"panel_cookie\":\"AbCdEfGhIjKlMnOpQrStUvWxYz0123\",\"ntfy_token\":\"tk_abcdefghijklmnopqrstuvwxyz012\",\"ntfy_urls\":[\"http://x\"]}");
         ok(r.ok() && "ev".equals(r.role) && r.ntfyToken == null && r.values.keySet().equals(new java.util.HashSet<>(Arrays.asList("panel_urls"))), "Kolay.parse misafir -> yalniz panel (ntfy alanlari yok sayilir)");
