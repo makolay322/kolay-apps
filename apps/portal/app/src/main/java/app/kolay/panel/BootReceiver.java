@@ -9,7 +9,7 @@ public class BootReceiver extends BroadcastReceiver {
         String a = i.getAction();
         if (Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) {
             NtfyService.start(c);
-            if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) Upd.afterUpdate(c); else UpdJob.schedule(c);
+            if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) LegacyUpd.cleanup(c);
         }
     }
 }

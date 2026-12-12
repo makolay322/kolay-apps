@@ -48,6 +48,7 @@ REPO=$(git config remote.origin.url | sed -E 's#.*github.com[:/]##; s#\.git$##')
 . ./version.properties
 VC="$VERSION_CODE"
 VN="${1:-$VERSION_NAME}"
+LVN=""
 
 if curl -fsSL "https://github.com/$REPO/releases/latest/download/manifest.json" -o "$TMP/latest.json" 2>/dev/null \
    || gh release download --pattern manifest.json --output "$TMP/latest.json" --clobber 2>/dev/null; then
@@ -55,9 +56,10 @@ if curl -fsSL "https://github.com/$REPO/releases/latest/download/manifest.json" 
   LVN=$(sed -n 's/.*"versionName":"\([^"]*\)".*/\1/p' "$TMP/latest.json")
   if [ -n "$LVC" ] && [ "$LVC" -ge "$VC" ]; then
     VC=$(( LVC + 1 ))
-    if [ -z "${1:-}" ] && [ -n "$LVN" ]; then
-      VN="${LVN%.*}.$(( ${LVN##*.} + 1 ))"
-    fi
+  fi
+  if [ -z "${1:-}" ]; then
+    . ./tools/next-name.sh
+    VN=$(next_version_name "$LVN" "$(date -u +%Y.%m)")
   fi
 elif gh release view >/dev/null 2>&1; then
   echo "latest release exists but its manifest.json could not be read" >&2
@@ -81,12 +83,6 @@ openssl dgst -sha256 -verify "$TMP/pub.pem" -signature "$TMP/sig.der" "$APK" >/d
   echo "signature self-check failed" >&2
   exit 1
 }
-PUB=$(openssl ec -in "$KEY" -pubout -outform DER 2>/dev/null | base64 -w0)
-grep -q "$PUB" app/src/main/java/app/kolay/panel/Upd.java || {
-  echo "signing key is not in Upd.UPDATE_PUBLIC_KEYS" >&2
-  exit 1
-}
-
 URL="https://github.com/$REPO/releases/download/v$VN/Portal.apk"
 cat > out/manifest.json <<JSON
 {"versionCode":$VC,"versionName":"$VN","size":$SIZE,"sha256":"$SHA","signature":"$SIG","url":"$URL"}

@@ -77,6 +77,7 @@ public class MainActivity extends Activity {
         Th.load(this);
         if (Th.light) setTheme(R.style.AppThemeLight);
         super.onCreate(b);
+        LegacyUpd.cleanup(this);
         Th.bars(getWindow(), Th.bg);
         themeCookies();
         if (Build.VERSION.SDK_INT >= 28) getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
@@ -248,11 +249,6 @@ public class MainActivity extends Activity {
             || !Net.norm(Store.get(this, Store.DESK_URL)).isEmpty();
     }
 
-    @Override protected void onStart() {
-        super.onStart();
-        Upd.check(this, false);
-    }
-
     @Override protected void onSaveInstanceState(Bundle o) {
         super.onSaveInstanceState(o);
         o.putString("path", pendingPath);
@@ -378,8 +374,6 @@ public class MainActivity extends Activity {
         activePanel = "";
         connect(pendingPath, true);
     }
-
-    void checkUpdate(Runnable onDone) { Upd.check(this, true, onDone); }
 
     void toast(String m) { runOnUiThread(() -> Toast.makeText(this, m, Toast.LENGTH_LONG).show()); }
 
@@ -545,17 +539,12 @@ public class MainActivity extends Activity {
         super.onResume();
         foreground = true;
         if (web != null) web.onResume();
-        Upd.clearNotifs(this);
     }
     @Override protected void onPause() {
         foreground = false;
         if (web != null) web.onPause();
         try { CookieManager.getInstance().flush(); } catch (Exception ignored) {}
         super.onPause();
-    }
-    @Override protected void onStop() {
-        super.onStop();
-        if (!isChangingConfigurations() && Upd.ready(this)) UpdJob.scheduleInstall(this, UpdJob.INSTALL_DELAY_MS);
     }
 
     @Override protected void onDestroy() {

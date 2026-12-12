@@ -1,18 +1,13 @@
 package app.kolay.panel;
 
 import com.sun.net.httpserver.HttpServer;
-import java.io.ByteArrayInputStream;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.net.InetSocketAddress;
 import java.security.KeyPair;
-import java.security.KeyPairGenerator;
-import java.security.Signature;
-import java.security.spec.ECGenParameterSpec;
 import java.util.Arrays;
 import java.util.Base64;
 
-/** Saf-Java birim testleri (sahte haber/ntfy sunucusu ve ECDSA imza testi). Çalıştırma: tests/run.sh */
+/** Saf-Java birim testleri (sahte haber/ntfy sunucusu ve base64 testi). Çalıştırma: tests/run.sh */
 public class PureTest {
     static int fail = 0;
     static void ok(boolean c, String m) { System.out.println((c ? "PASS " : "FAIL ") + m); if (!c) fail++; }
@@ -126,26 +121,8 @@ public class PureTest {
             && !Tm.cookie("sicak", "evilexample.com", shared).contains("domain")
             && !Tm.cookie("sicak", null, shared).contains("domain"), "Tm.cookie");
 
-        KeyPairGenerator kpg = KeyPairGenerator.getInstance("EC");
-        kpg.initialize(new ECGenParameterSpec("secp256r1"));
-        KeyPair kp = kpg.generateKeyPair();
-        byte[] payload = "kolay-portal-test-payload".getBytes("UTF-8");
-        File tmp = File.createTempFile("portal-verify", ".bin");
-        tmp.deleteOnExit();
-        try (FileOutputStream fos = new FileOutputStream(tmp)) { fos.write(payload); }
-        Signature sig = Signature.getInstance("SHA256withECDSA");
-        sig.initSign(kp.getPrivate());
-        sig.update(payload);
-        byte[] derSig = sig.sign();
-        String pubB64 = Base64.getEncoder().encodeToString(kp.getPublic().getEncoded());
-        String sigB64 = Base64.getEncoder().encodeToString(derSig);
-        byte[] decoded = Verify.decodeBase64(sigB64);
-        byte[] tampered = decoded.clone();
-        tampered[tampered.length - 1] ^= 1;
-        ok(Verify.sha256(new ByteArrayInputStream(payload)).length() == 64
-            && Arrays.equals(derSig, decoded)
-            && Verify.signature(tmp, decoded, new String[]{pubB64})
-            && !Verify.signature(tmp, tampered, new String[]{pubB64}), "Verify ECDSA P-256 + SHA-256 + Base64");
+        ok(Arrays.equals("kolay-portal-test?>".getBytes("UTF-8"), Verify.decodeBase64(Base64.getEncoder().encodeToString("kolay-portal-test?>".getBytes("UTF-8"))))
+            && Arrays.equals(new byte[]{(byte) 0xfb, (byte) 0xff}, Verify.decodeBase64("-_8")), "Verify.decodeBase64 (standart + URL-safe)");
 
         kurTests();
 

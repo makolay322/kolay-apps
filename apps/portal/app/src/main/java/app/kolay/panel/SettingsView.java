@@ -38,7 +38,7 @@ final class SettingsView extends LinearLayout {
     private final Map<String, Boolean> cleared = new HashMap<>();
     private final Map<String, Boolean> revealed = new HashMap<>();
     private final Map<String, TextView> toggleBtns = new HashMap<>();
-    private final TextView act, verTv, updBtn;
+    private final TextView act, verTv;
     private final TextView jumpSec, jEv, jBeyin, jHaber, jPortal, jDesk;
     private final HorizontalScrollView jumpRow;
 
@@ -141,10 +141,6 @@ final class SettingsView extends LinearLayout {
         }
         b.addView(th);
 
-        updBtn = Ui.button(a, "Güncellemeyi denetle", false);
-        updBtn.setOnClickListener(v -> checkUpdateUi());
-        LayoutParams ul = new LayoutParams(-1, -2); ul.topMargin = Ui.dp(20);
-        b.addView(updBtn, ul);
         verTv = Ui.tv(a, "", 12, Th.ink3, false);
         verTv.setGravity(Gravity.CENTER);
         verTv.setPadding(0, Ui.dp(14), 0, 0);
@@ -165,20 +161,6 @@ final class SettingsView extends LinearLayout {
         return c;
     }
 
-    private void checkUpdateUi() {
-        updBtn.setEnabled(false);
-        updBtn.setAlpha(0.6f);
-        updBtn.setText("Denetleniyor…");
-        String ver = versionLine();
-        verTv.setText(ver.isEmpty() ? "Güncelleme denetleniyor…" : ver + "\nGüncelleme denetleniyor…");
-        a.checkUpdate(() -> {
-            updBtn.setEnabled(true);
-            updBtn.setAlpha(1f);
-            updBtn.setText("Güncellemeyi denetle");
-            refreshVersion();
-        });
-    }
-
     @SuppressWarnings("deprecation")
     private String versionLine() {
         try {
@@ -191,9 +173,7 @@ final class SettingsView extends LinearLayout {
     }
 
     private void refreshVersion() {
-        String ver = versionLine();
-        String st = Upd.status(a);
-        verTv.setText(st.isEmpty() ? ver : (ver.isEmpty() ? st : ver + "\n" + st));
+        verTv.setText(versionLine());
     }
 
     private void sec(LinearLayout b, String t) {

@@ -16,7 +16,7 @@
 </p>
 
 > **Portal** is a slim, fullscreen Android WebWrapper that opens your entire home server web interface (**"Ev"** (Home), **"Beyin"** (Brain), **"Haber"** (News), **"Medya"** (Media), **"Sistem"** (System)) in a single shell, receives instant push notifications via a background `NtfyService`, and switches to a fallback remote portal when away from home.
-> Addresses and credentials are **not embedded in the app**; they are stored on-device in **Android Keystore (AES-256-GCM)**. It self-updates at launch and in the background via **ECDSA P-256 signed** releases on GitHub Releases.
+> Addresses and credentials are **not embedded in the app**; they are stored on-device in **Android Keystore (AES-256-GCM)**. Updates are delivered only by the separate **Kolay Hub** app from **ECDSA P-256 signed** GitHub Releases; the app has no built-in updater.
 
 <p align="center"><a href="https://github.com/makolay322/Kolay-Portal/releases/latest"><b>⬇ Download Portal.apk</b></a></p>
 
@@ -38,7 +38,7 @@ In Settings, you can choose between **Takımyıldız** (Constellation), **Sıcak
 1. Download and install **`Portal.apk`** from [Releases](https://github.com/makolay322/Kolay-Portal/releases/latest). The app works with your self-hosted panel (`/ev`, `/bildirimler`) and/or `ntfy` server.
 2. On first launch, the **Settings** screen opens; enter your own server addresses, ntfy topics, and any tokens/passwords, then tap **"Kaydet"** (Save):
    - Multiple candidate addresses (e.g., local IP, Tailscale IP, HTTPS) can be comma-separated; the app automatically selects the fastest reachable one at launch and on network changes.
-3. New releases are checked on GitHub Releases at launch (every 5 min) and in the background (every 6 hours), verified cryptographically, and installed via `PackageInstaller`.
+3. Updates come only through **Kolay Hub** (it verifies SHA-256, ECDSA signature, package, versionCode and signing certificate). Version names are `YYYY.MM.NN` (NN = release number within the month, resets monthly).
 
 > [!TIP]
 > All addresses, usernames, passwords, and tokens are stored encrypted solely on your phone using Android Keystore AES-256-GCM. This repository contains **no server addresses, IPs, or secrets**.
@@ -60,16 +60,16 @@ Instead of typing every address and the ntfy credentials by hand, the app accept
 ```
  push to main (code) ──► GitHub Actions (release.yml) ──► Release vX: Portal.apk + manifest.json
                  tests · build · sign ·                       │  (SHA-256 + ECDSA P-256)
-                 ECDSA update signature                       ▼
- Phone: launch / 6h job ──► check manifest.json ──► download & verify ──► install via PackageInstaller
+                 ECDSA manifest signature                     ▼
+ Phone: Kolay Hub ──► reads manifest.json ──► downloads & verifies ──► installs Portal.apk
 ```
 
 ## 🔒 Security
 
 - **Zero embedded configuration:** Server URLs, ntfy topics, cookie domains, and internal WebView host allowlists are derived dynamically from the addresses entered in Settings.
 - **Hardware-backed storage:** Sensitive fields are encrypted with `AndroidKeyStore` (`AES/GCM/NoPadding`, 256-bit); `allowBackup="false"` is enabled.
-- **Verified updates:** Updates are downloaded only over HTTPS from `github.com` / `githubusercontent.com`; nothing is installed without verifying SHA-256, ECDSA P-256 signature, package name, version, and APK certificate.
-- **Permissions and local network HTTP:** The app uses `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE` / `FOREGROUND_SERVICE_SPECIAL_USE`, `RECEIVE_BOOT_COMPLETED`, `REQUEST_INSTALL_PACKAGES` (and `WRITE_EXTERNAL_STORAGE` on Android 9 and below); `usesCleartextTraffic="true"` is enabled solely to reach local LAN/Tailscale HTTP addresses.
+- **Verified updates:** Portal does not update itself; Kolay Hub downloads releases over HTTPS and installs nothing without verifying SHA-256, ECDSA P-256 signature, package name, versionCode, and APK signing certificate.
+- **Permissions and local network HTTP:** The app uses `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE` / `FOREGROUND_SERVICE_SPECIAL_USE`, `RECEIVE_BOOT_COMPLETED` (and `WRITE_EXTERNAL_STORAGE` on Android 9 and below); `usesCleartextTraffic="true"` is enabled solely to reach local LAN/Tailscale HTTP addresses.
 
 ## 🛠 Build and test
 
