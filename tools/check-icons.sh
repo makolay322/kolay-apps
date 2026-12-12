@@ -121,6 +121,19 @@ if [ "$EXTERNAL" = 1 ]; then
     elif cmp -s "$t" "$ELIFBA/$a/play-512.png"; then row "$a" "catalog tile (assets/icons)" ok
     else bad "$a" "catalog tile (assets/icons)" "FAIL differs from Elifba play-512.png"; fi
   done
+  # Antigravity lives in its own repo (archived): launcher, monochrome, background, notification icon.
+  AG="${ANTIGRAVITY_REPO:-$HOME/rc-work/kolay-antigravity}/app/src/main/res"
+  if [ -d "$AG" ]; then
+    for m in "drawable-anydpi-v26/ic_launcher.xml|android/res/mipmap-anydpi-v26/ic_launcher.xml|launcher adaptive" \
+             "drawable/ic_launcher_foreground.xml|android/res/drawable/ic_launcher_foreground.xml|launcher foreground" \
+             "drawable/ic_launcher_monochrome.xml|android/res/drawable/ic_launcher_monochrome.xml|launcher monochrome" \
+             "values/ic_launcher_background.xml|android/res/values/ic_launcher_background.xml|launcher background" \
+             "drawable/ic_stat_notification.xml|android/res/drawable/ic_stat_notification.xml|notification small icon"; do
+      IFS='|' read -r rel src label <<<"$m"
+      if cmp -s "$AG/$rel" "$ELIFBA/antigravity/$src"; then row antigrav "$label" ok; else bad antigrav "$label" "FAIL differs from Elifba $src"; fi
+    done
+    pixok "$ELIFBA/antigravity/play-512.png" 192 "$AG/drawable/ic_launcher.png" && row antigrav "legacy png 192" ok || bad antigrav "legacy png 192" "FAIL pixels differ"
+  fi
   # Web favicons: machine-local list outside the repo (name|file on disk|Elifba file relative to the design-language root).
   WEB_ICONS="${WEB_ICONS:-$ELIFBA/../web-ikonlari.txt}"
   if [ -f "$WEB_ICONS" ]; then
