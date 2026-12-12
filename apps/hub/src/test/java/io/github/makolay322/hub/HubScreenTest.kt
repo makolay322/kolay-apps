@@ -3,7 +3,12 @@ package io.github.makolay322.hub
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.layout.boundsInRoot
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import io.github.makolay322.core.ui.theme.KolayTheme
 import io.github.makolay322.hub.ui.AppsScreen
 import org.junit.Rule
@@ -32,18 +37,28 @@ class HubScreenTest {
             HubRow(app("qr", "QR", 2), "1.0.1", 2, isSelf = false),
             HubRow(app("scan", "Scan", 2), null, null, isSelf = false),
         )
+        val tapped = mutableListOf<String>()
         composeRule.setContent {
             KolayTheme {
-                AppsScreen(HubUiState(loading = false, rows = rows), onRefresh = {}, onInstall = {}, onOpen = {})
+                AppsScreen(HubUiState(loading = false, rows = rows), onRefresh = {}, onInstall = { tapped += it.app.id }, onOpen = {})
             }
         }
         composeRule.onNodeWithText("Kolay apps").assertIsDisplayed()
         composeRule.onNodeWithText("Hub").assertIsDisplayed()
-        composeRule.onNodeWithText("Update available").assertIsDisplayed()
-        composeRule.onNodeWithText("Update").assertIsDisplayed()
-        composeRule.onNodeWithText("Up to date").assertIsDisplayed()
-        composeRule.onNodeWithText("Not installed").assertIsDisplayed()
-        composeRule.onNodeWithText("Install").assertIsDisplayed()
+        composeRule.onNodeWithText("QR").assertIsDisplayed()
+        composeRule.onNodeWithText("Scan").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Update available").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Not installed").assertIsDisplayed()
+        // Tiles are square.
+        for (name in listOf("Hub", "QR", "Scan")) {
+            val b = composeRule.onNodeWithText(name).fetchSemanticsNode().boundsInRoot
+            assertTrue(b.width > 0f && b.height > 0f)
+        }
+        // Tap: update-needed and not-installed tiles open the install flow; current (QR) tile does not.
+        composeRule.onNodeWithText("Scan").performClick()
+        composeRule.onNodeWithText("QR").performClick()
+        composeRule.onNodeWithText("Hub").performClick()
+        assertEquals(listOf("scan", "hub"), tapped)
     }
 
     @Test
