@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180" role="img" aria-label="Kolay Fit Logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16132B"/>
+      <stop offset=".55" stop-color="#100E1A"/>
+      <stop offset="1" stop-color="#0B0A14"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".48" r=".48">
+      <stop offset="0" stop-color="#B6A4FF" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#100E1A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="crest" x1="48" y1="36" x2="132" y2="144" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7FD1FF"/>
+      <stop offset=".52" stop-color="#B6A4FF"/>
+      <stop offset="1" stop-color="#E58B6C"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="80" y1="90" x2="100" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ECE9FF"/>
+      <stop offset="1" stop-color="#FFD27F"/>
+    </linearGradient>
+  </defs>
+  <rect width="180" height="180" rx="40" fill="url(#bg)"/>
+  <rect width="180" height="180" rx="40" fill="url(#glow)"/>
+  <circle cx="42" cy="44" r="1.5" fill="#ECE9FF" opacity=".8"/>
+  <circle cx="138" cy="48" r="1.8" fill="#ECE9FF" opacity=".9"/>
+  <circle cx="36" cy="98" r="1.3" fill="#ECE9FF" opacity=".6"/>
+  <circle cx="144" cy="106" r="1.5" fill="#ECE9FF" opacity=".75"/>
+  <path d="M95.5 34C75.5 51 65.5 72 66.5 91C60.1 85.6 56.9 77 57.5 67C44.5 81 42.9 106.4 56.1 123.6C66.1 136.4 84.1 143 101.5 139.6C124.9 135 138.9 112.4 134.9 88.4C131.5 68 116.9 55.6 108.5 44.4C104.9 39.6 100.5 35.6 95.5 34ZM91.5 73C102.1 82.4 109.5 93 107.5 106.4C105.5 117.6 95.5 123.6 84.9 122C74.9 120.4 68.9 110.4 71.5 99.6C74.1 89 83.5 81.6 91.5 73Z" fill="url(#crest)"/>
+  <path d="M90.9 87C96.9 93 99.7 100.4 97.5 107.6C95.5 113.6 89.5 116 84.1 114.4C78.9 112.8 76.5 107 78.5 100.8C80.5 95 86.1 91 90.9 87Z" fill="url(#spark)"/>
+</svg>
