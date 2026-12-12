@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds, signs, and publishes a Kolay app github-flavor APK + manifest.json as GitHub Releases.
-# Usage: tools/release.sh [qr|scan|prayer|hub]
+# Usage: tools/release.sh [qr|scan|prayer|hub|fit|portal]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -38,8 +38,25 @@ case "$APP" in
     ASSEMBLE_TASK="assembleRelease"
     APK_GLOB="build/outputs/apk/release"
     ;;
+  fit)
+    MODULE=":apps:fit"
+    APP_DIR="apps/fit"
+    APK_NAME="Kolay-Fit.apk"
+    TITLE_PREFIX="Kolay Fit"
+    TAG_PREFIX="fit"
+    ASSEMBLE_TASK="assembleRelease"
+    APK_GLOB="build/outputs/apk/release"
+    ;;
+  portal)
+    # Plain aapt2/javac build (no Gradle): apps/portal/build.sh signs with the shared keystore.
+    MODULE=""
+    APP_DIR="apps/portal"
+    APK_NAME="Kolay-Portal.apk"
+    TITLE_PREFIX="Kolay Portal"
+    TAG_PREFIX="portal"
+    ;;
   *)
-    echo "Unknown app: $APP (expected: qr, scan, prayer, hub)" >&2
+    echo "Unknown app: $APP (expected: qr, scan, prayer, hub, fit, portal)" >&2
     exit 2
     ;;
 esac
@@ -68,6 +85,19 @@ if gh release download "$LATEST_TAG" --pattern manifest.json --output "$TMP/publ
   PUB_VC=$(sed -n 's/.*"versionCode":\([0-9]*\).*/\1/p' "$TMP/published.json")
   if [ -n "$PUB_VC" ] && [ "$VC" -le "$PUB_VC" ]; then
     echo "VERSION_CODE $VC is not above the published $PUB_VC" >&2
+    exit 1
+  fi
+fi
+
+# Apps moved in from their own repos: never go below (or equal to) the last release made there.
+if [ -n "${LEGACY_REPO:-}" ] && gh release download -R "$LEGACY_REPO" --pattern manifest.json --output "$TMP/legacy.json" 2>/dev/null; then
+  LEG_VC=$(sed -n 's/.*"versionCode":\([0-9]*\).*/\1/p' "$TMP/legacy.json")
+  if [ -n "$LEG_VC" ] && [ "$VC" -le "$LEG_VC" ]; then
+    if [ "${VERSION_NAME}" = "${LEGACY_LAST_NAME:-}" ]; then
+      echo "$APP baseline $VN ($VC) was already released from $LEGACY_REPO; run tools/bump-version.sh $APP first. Skipping cleanly."
+      exit 0
+    fi
+    echo "VERSION_CODE $VC is not above $LEGACY_REPO's published $LEG_VC" >&2
     exit 1
   fi
 fi
@@ -123,9 +153,14 @@ if [ "$PUB_DER_B64" != "$EMBEDDED_PUB_B64" ]; then
   exit 1
 fi
 
-./gradlew --no-daemon "${MODULE}:${ASSEMBLE_TASK:-assembleGithubRelease}"
-
-BUILT_APK=$(ls -t "$APP_DIR"/${APK_GLOB:-build/outputs/apk/github/release}/*.apk 2>/dev/null | head -1)
+if [ "$APP" = portal ]; then
+  if [ "$CI_MODE" = true ]; then export KEYSTORE_PASS_FILE="$TMP/ks.pass"; else export KEYSTORE_PASS_FILE="$KEYDIR/pass"; fi
+  OUT_APK="$PWD/$APP_DIR/out/$APK_NAME" "./$APP_DIR/build.sh"
+  BUILT_APK="$APP_DIR/out/$APK_NAME"
+else
+  ./gradlew --no-daemon "${MODULE}:${ASSEMBLE_TASK:-assembleGithubRelease}"
+  BUILT_APK=$(ls -t "$APP_DIR"/${APK_GLOB:-build/outputs/apk/github/release}/*.apk 2>/dev/null | head -1)
+fi
 [ -n "$BUILT_APK" ] || { echo "Built APK not found" >&2; exit 1; }
 
 mkdir -p out

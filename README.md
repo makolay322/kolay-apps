@@ -22,7 +22,7 @@ Requires Android 8.0 (API 26) or newer.
 - Adding an app: [YENI-UYGULAMA.md](YENI-UYGULAMA.md)
 - Shared signing: all apps use one release keystore and one ECDSA update key (CI secrets `KOLAY_KEYSTORE_B64`, `KOLAY_KEYSTORE_PASSWORD`, `KOLAY_KEY_ALIAS`, `KOLAY_UPDATE_KEY_PEM`; keys never live in the repo).
 - Trust note: Hub reads the app catalog (`catalog.json`) from the profile repository `makolay322/makolay322`, which also carries the pinned update keys. Keep 2FA and branch protection on it.
-- Modules: `:core:ui`, `:core:update`, `:apps:qr`, `:apps:scan`, `:apps:prayer`, `:apps:hub`.
+- Modules: `:core:ui`, `:core:update`, `:apps:qr`, `:apps:scan`, `:apps:prayer`, `:apps:hub`, `:apps:fit`. `apps/portal` is a plain aapt2/javac app (no Gradle): `apps/portal/build.sh`, tests `apps/portal/tests/run.sh`.
 - Build: JDK 17, Android SDK (compileSdk 36, minSdk 26), e.g. `./gradlew :apps:hub:assembleGithubRelease`.
 
 ## License

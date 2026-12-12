@@ -2,7 +2,7 @@
 # Sets the next release version of one app in apps/<app>/version.properties.
 # VERSION_NAME = YYYY.MM.NN: NN is this app's release count in the current month (01 after a month change),
 # counted from the remote "<app>-vYYYY.MM.NN" tags. VERSION_CODE always goes up by one and never resets.
-# Usage: tools/bump-version.sh <qr|scan|prayer|hub> [YYYY.MM]   (the month argument is for tests only)
+# Usage: tools/bump-version.sh <qr|scan|prayer|hub|fit|portal> [YYYY.MM]   (the month argument is for tests only)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -14,6 +14,9 @@ PROPS="apps/$APP/version.properties"
 
 . "./$PROPS"
 TAGS=${KOLAY_TAGS-$(git ls-remote --tags --refs origin "refs/tags/${APP}-v${YM}.*" | sed 's#.*refs/tags/##')}
+# Apps moved in from their own repos (fit, portal) carry the last release made there as LEGACY_LAST_NAME,
+# so the first monorepo release continues the numbering (it has no "<app>-v..." tag yet).
+[ -z "${LEGACY_LAST_NAME:-}" ] || TAGS="$TAGS ${APP}-v${LEGACY_LAST_NAME}"
 LAST=0
 for t in $TAGS; do
   nn="${t##*.}"
