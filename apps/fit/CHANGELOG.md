@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.01 — 2026-12-12
+- Uygulama içi güncelleyici kaldırıldı; güncellemeler Kolay Hub üzerinden gelir.
+- Yeni sürüm biçimi: `YYYY.MM.NN`.
+
 ## v1.1.0 — 2026-12-06
 - **Tipografi & Fontlar:** `Sora` (koyu tema başlıkları), `Lora` (Kağıt atlas serif başlıkları) ve `Plus Jakarta Sans` (gövde metinleri, tam Türkçe karakter desteği) uygulama içine gömüldü.
 - **Sakatlık & Hareket Hariç Tutma:** Profil ve kurulumda 6 hassas bölge (`Diz`, `Bel`, `Omuz`, `El Bileği`, `Boyun`, `Ayak Bileği`) seçimi; hareket detayından veya aktif antrenmandan tek dokunuşla `"Yapamıyorum · Değiştir"` ile anlık güvenli alternatif atama ve Ayarlardan geri yükleme.

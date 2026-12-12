@@ -22,11 +22,3 @@
 -keep class app.kolay.fit.notifications.MotivationWorker {
     public <init>(...);
 }
-
-# Keep self-updater broadcast receivers
--keep class app.kolay.fit.update.UpdateReceiver {
-    public <init>(...);
-}
--keep class app.kolay.fit.update.UpdateBootReceiver {
-    public <init>(...);
-}

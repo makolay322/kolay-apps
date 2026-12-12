@@ -219,10 +219,8 @@ data class AppStrings(
     val continuousOption: String,
     val weeksOptionSuffix: String,
     val minutesShort: String,
-    val updatesSection: String,
+    val versionSection: String,
     val installedVersionLabel: String,
-    val checkUpdatesBtn: String,
-    val checkingUpdates: String
 )
 
 fun stringsFor(lang: AppLanguage): AppStrings = when (lang) {
@@ -428,10 +426,8 @@ fun stringsFor(lang: AppLanguage): AppStrings = when (lang) {
         continuousOption = "Sürekli (Adaptif)",
         weeksOptionSuffix = "Hafta",
         minutesShort = "dk",
-        updatesSection = "Uygulama Güncellemesi",
-        installedVersionLabel = "Yüklü sürüm",
-        checkUpdatesBtn = "Güncellemeleri Denetle",
-        checkingUpdates = "Denetleniyor…"
+        versionSection = "Sürüm",
+        installedVersionLabel = "Yüklü sürüm"
     )
 
     AppLanguage.EN -> AppStrings(
@@ -636,10 +632,8 @@ fun stringsFor(lang: AppLanguage): AppStrings = when (lang) {
         continuousOption = "Continuous (Adaptive)",
         weeksOptionSuffix = "Weeks",
         minutesShort = "min",
-        updatesSection = "App Updates",
-        installedVersionLabel = "Installed version",
-        checkUpdatesBtn = "Check for Updates",
-        checkingUpdates = "Checking…"
+        versionSection = "Version",
+        installedVersionLabel = "Installed version"
     )
 }
 
