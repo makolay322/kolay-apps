@@ -1,0 +1,44 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Privacy and secret scan
+        run: |
+          if git ls-files | grep -E '\.(jks|keystore|apk|pem)$'; then
+            echo "::error::binary keystore or apk committed"
+            exit 1
+          fi
+          if git grep -nIE 'BEGIN (EC |RSA )?PRIVATE KEY|AIza[0-9A-Za-z_-]{35}|gemini\.key=|/home/[a-z]|/Users/[a-z]|10\.0\.0\.[0-9]' -- . ':!.github' ':!SECURITY.md' ':!CLAUDE.md' ':!docs'; then
+            echo "::error::possible secret committed"
+            exit 1
+          fi
+
+      - name: Run unit tests
+        run: ./tests/run.sh
+
+      - name: Build APK
+        run: ./build.sh
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Portal-debug-apk
+          path: out/Portal-*.apk
+          if-no-files-found: error
