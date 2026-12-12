@@ -33,6 +33,9 @@ jobs:
       - name: Version bump script self-test
         run: tools/test-bump-version.sh
 
+      - name: Portal unit tests (plain javac)
+        run: apps/portal/tests/run.sh
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
@@ -47,6 +50,7 @@ jobs:
             :apps:scan:testPlayDebugUnitTest \
             :apps:prayer:testGithubDebugUnitTest \
             :apps:hub:testDebugUnitTest \
+            :apps:fit:testDebugUnitTest \
             :apps:qr:lintGithubDebug \
             :apps:qr:lintPlayDebug \
             :apps:scan:lintGithubDebug \
@@ -58,7 +62,8 @@ jobs:
             :apps:scan:assembleGithubRelease \
             :apps:scan:assemblePlayRelease \
             :apps:prayer:assembleGithubRelease \
-            :apps:hub:assembleRelease
+            :apps:hub:assembleRelease \
+            :apps:fit:assembleRelease
 
       - name: Verify play manifests exclude restricted permissions
         run: |
@@ -87,6 +92,9 @@ jobs:
             fi
           done
 
+      - name: Build Portal APK (aapt2/javac, debug-signed)
+        run: apps/portal/build.sh
+
       - name: Upload Release APKs
         uses: actions/upload-artifact@v4
         with:
@@ -96,4 +104,6 @@ jobs:
             apps/scan/build/outputs/apk/*/release/*.apk
             apps/prayer/build/outputs/apk/*/release/*.apk
             apps/hub/build/outputs/apk/release/*.apk
+            apps/fit/build/outputs/apk/release/*.apk
+            apps/portal/out/*.apk
           if-no-files-found: error
