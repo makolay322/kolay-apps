@@ -191,6 +191,7 @@ final class Files {
     static void openWith(Ctx c, FileSource src, FileItem it) { open(c, src, it, null, true); }
 
     private static void open(Ctx c, FileSource src, FileItem it, List<FileItem> siblings, boolean chooser) {
+        if (ApkIndex.matches(it.name)) { packageInfo(c, src, it); return; }
         if (!chooser && PlayerScreen.canPlay(it.name)) { c.nav.push(new PlayerScreen(src, it, siblings)); return; }
         if (!chooser && ImageScreen.canShow(it.name)) { c.nav.push(new ImageScreen(src, it, siblings)); return; }
         if (!chooser && mime(it.name).startsWith("text/")) { c.nav.push(new TextScreen(src, it)); return; }
@@ -203,7 +204,18 @@ final class Files {
         return ShareProvider.uri(it.path);
     }
 
+    private static void packageInfo(Ctx c, FileSource src, FileItem it) {
+        Sheet sheet = new Sheet(c, it.name);
+        sheet.text(Files.size(it.size) + " · " + Files.date(it.modified) + "\n" + it.path);
+        sheet.row("Paylaş", Icon.Kind.SHARE, false, () -> share(c, src, java.util.Collections.singletonList(it)));
+        sheet.show();
+    }
+
     static void openExternal(Ctx c, FileSource src, FileItem it) {
+        if (ApkIndex.matches(it.name) || "application/vnd.android.package-archive".equals(mime(it.name))) {
+            packageInfo(c, src, it);
+            return;
+        }
         Uri u = uri(src, it);
         if (u == null) { toast(c, "Klasörü yeniden aç"); return; }
         Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(u, mime(it.name)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -230,6 +242,9 @@ final class Files {
         Intent i = uris.size() == 1
             ? new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, uris.get(0))
             : new Intent(Intent.ACTION_SEND_MULTIPLE).setType(type).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
+        android.content.ClipData grants = android.content.ClipData.newRawUri("Dosyalar", uris.get(0));
+        for (int k = 1; k < uris.size(); k++) grants.addItem(new android.content.ClipData.Item(uris.get(k)));
+        i.setClipData(grants);
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         try { c.a.startActivity(Intent.createChooser(i, "Paylaş")); }
         catch (ActivityNotFoundException e) { toast(c, "Paylaşacak uygulama yok"); }

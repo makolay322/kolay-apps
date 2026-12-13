@@ -13,6 +13,7 @@ final class Paste {
         List<String> what = new ArrayList<>(Files.clip);
         boolean cut = Files.clipCut;
         FileSource from = Files.clipSrc;
+        RecentFolders.remember(c, dst, dir);
         Files.clip.clear();
         Jobs.run(c, new JobStore.Task(cut ? JobStore.Kind.MOVE : JobStore.Kind.COPY, from, what, dst, dir), after);
     }

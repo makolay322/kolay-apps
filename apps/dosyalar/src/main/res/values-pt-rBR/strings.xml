@@ -1,3 +1,4 @@
 <resources>
     <string name="privacy_summary">Os arquivos são transferidos apenas para os destinos que você escolher. As senhas SMB são criptografadas neste dispositivo.</string>
+    <string name="save_to_files">Salvar em Dosyalar</string>
 </resources>

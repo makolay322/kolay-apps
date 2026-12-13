@@ -149,10 +149,10 @@ public final class SmbSource implements FileSource, Closeable {
         streams.incrementAndGet();
         return new FilterInputStream(f.getInputStream()) {
             private boolean closed;
-            @Override public int read() throws IOException { lastUse = System.currentTimeMillis(); try { return super.read(); } catch (RuntimeException e) { throw wrap(e); } }
+            @Override public int read() throws IOException { lastUse = System.currentTimeMillis(); try { return super.read(); } catch (IOException | RuntimeException e) { throw streamError(e); } }
             @Override public int read(byte[] b, int off, int len) throws IOException {
                 lastUse = System.currentTimeMillis();
-                try { return super.read(b, off, len); } catch (RuntimeException e) { throw wrap(e); }
+                try { return super.read(b, off, len); } catch (IOException | RuntimeException e) { throw streamError(e); }
             }
             @Override public void close() throws IOException {
                 if (closed) return;
@@ -240,10 +240,10 @@ public final class SmbSource implements FileSource, Closeable {
         streams.incrementAndGet();
         return new FilterOutputStream(f.getOutputStream()) {
             private boolean closed;
-            @Override public void write(int b) throws IOException { lastUse = System.currentTimeMillis(); try { out.write(b); } catch (RuntimeException e) { throw wrap(e); } }
+            @Override public void write(int b) throws IOException { lastUse = System.currentTimeMillis(); try { out.write(b); } catch (IOException | RuntimeException e) { throw streamError(e); } }
             @Override public void write(byte[] b, int off, int len) throws IOException {
                 lastUse = System.currentTimeMillis();
-                try { out.write(b, off, len); } catch (RuntimeException e) { throw wrap(e); }
+                try { out.write(b, off, len); } catch (IOException | RuntimeException e) { throw streamError(e); }
             }
             @Override public void close() throws IOException {
                 if (closed) return;
@@ -252,8 +252,8 @@ public final class SmbSource implements FileSource, Closeable {
                     out.close();                      // sends what is still buffered
                     try { f.flush(); }                // SMB2 FLUSH: on the server's disk before a move deletes the source
                     catch (SMBApiException e) { long s = e.getStatusCode(); if (s != 0xC00000BBL && s != 0xC0000010L) throw e; }   // not supported: nothing to flush
-                } catch (RuntimeException e) {
-                    throw wrap(e);
+                } catch (IOException | RuntimeException e) {
+                    throw streamError(e);
                 } finally { quietClose(f); streams.decrementAndGet(); lastUse = System.currentTimeMillis(); }
             }
         };
@@ -395,6 +395,12 @@ public final class SmbSource implements FileSource, Closeable {
     private static boolean fatalCause(Throwable e) {
         for (Throwable t = e; t != null; t = t.getCause()) if (t instanceof Fatal || t instanceof Lan.NotLan) return true;
         return false;
+    }
+
+    private IOException streamError(Throwable e) {
+        IOException err = wrap(e);
+        if (!(err instanceof Status) || ((Status) err).sessionGone()) reset();
+        return err;
     }
 
     /** A connection-level failure as a readable IOException. */

@@ -49,8 +49,8 @@ public final class Sheet {
         ScrollView sv = new ScrollView(c.a);
         sv.setVerticalScrollBarEnabled(false);
         sv.addView(body);
-        sv.setBackground(c.p.dark ? Ui.outlined(c, c.p.surface, c.p.line, 28) : Ui.rounded(c, c.p.surface, 28));
-        Ui.roundOutline(c, sv, 28);
+        sv.setBackground(c.p.dark ? Ui.outlined(c, c.p.surface, c.p.line, 24) : Ui.rounded(c, c.p.surface, 24));
+        Ui.roundOutline(c, sv, 24);
         sv.setClipToOutline(true);
         wrap = new FrameLayout(c.a);
         wrap.setPadding(c.dp(8), 0, c.dp(8), c.dp(8));
@@ -189,6 +189,8 @@ public final class Sheet {
         row.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         Toggle tg = new Toggle(c.a, c.p.track, c.p.primary, c.p.thumb, on);
         tg.onChange(change);
+        tg.setContentDescription(label);
+        row.setOnClickListener(v -> tg.performClick());
         row.addView(tg, new LinearLayout.LayoutParams(c.dp(52), c.dp(32)));
         body.addView(row, Ui.lp(-1, c.dp(50)));
         return row;

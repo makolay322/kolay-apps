@@ -33,6 +33,7 @@ public class SafSourceTest {
                 c.addRow(new Object[]{"dir:7", "Albums", Document.MIME_TYPE_DIR, null, null});
             } else if ("dir:7".equals(parent)) {
                 c.addRow(new Object[]{"id:25", "Song.mp3", "audio/mpeg", 1024L, 10L});
+                c.addRow(new Object[]{"id:27", "Package.Apk", "application/octet-stream", 4096L, 12L});
             } else fail("Unexpected document ID");
             return c;
         }
@@ -54,6 +55,10 @@ public class SafSourceTest {
         assertEquals(1024, song.size);
         assertEquals("id:25", DocumentsContract.getDocumentId(Files.uri(source, song)));
         assertNull(source.stat("/Albums/Missing.mp3"));
+        var packages = ApkIndex.scan(source, java.util.Collections.emptyList(), false, new java.util.concurrent.atomic.AtomicBoolean());
+        assertEquals(1, packages.size());
+        assertEquals("/Albums/Package.Apk", packages.get(0).path);
+        assertEquals("id:27", DocumentsContract.getDocumentId(Files.uri(source, packages.get(0))));
         assertThrows(IOException.class, () -> source.delete("/"));
         provider.revoked = true;
         assertThrows(IOException.class, () -> source.list(dir.path));
