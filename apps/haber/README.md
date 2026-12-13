@@ -1,49 +1,57 @@
-# Haber
+<p align="left">
+  <img src="../../docs/assets/haber.png" width="72" alt="Kolay Haber">
+</p>
 
-Haber, 12 gruptaki 137 herkese açık RSS, RDF ve Atom beslemesini doğrudan
-yayıncılarından alır. İlk kurulumda 11 Türkçe besleme açıktır. Güncelleme mevcut
-seçimleri korur ve yeni eklenen beslemeleri kapalı tutar.
+# Kolay Haber
 
-Kaynaklar sekmesinde kategoriye dokunarak listeyi açabilir, anahtarla tüm grubu
-yönetebilirsin. Sayaç açık besleme sayısını ve toplamı gösterir. En az bir
-besleme açıksa grup anahtarı hepsini kapatır. Arama yayın adı, alan adı ve
-kategoriyle çalışır. Arama sırasında da grup anahtarı bütün gruba uygulanır.
+Direct RSS, RDF, and Atom news reader with on-device deduplication, local caching, and optional Gemini headline summaries.
 
-## Akış nasıl sıralanıyor?
+- **Application ID:** `io.github.makolay322.haber`
+- **Launcher label:** `Haber`
+- **Minimum Android:** Android 8.0 (API 26)
+- **Release channel:** [`haber-latest`](https://github.com/makolay322/kolay-apps/releases/tag/haber-latest)
 
-- Haber cihazda, kaynağın kayıt kimliği ve takip parametrelerinden arındırılmış
-  bağlantısıyla tekilleştirilir. En fazla 48 saat arayla yayımlanan
-  başlıklarda yazım, noktalama ve Türkçe karakter farkları giderilir.
-  En az üç ayrı sözcüklü eş başlıklar veya en az dört sözcüklü, sayıları aynı
-  ve sözcük kümelerinin Jaccard benzerliği en az %68 olan başlıklar birleştirilir.
-  Kaynak sayısı ayrı yayınları gösterir. Ayrıntıda bağlantılar açılabilir.
-- Akışta önce okunmamışlar görünür. Haberin yaşı dakika cinsinden hesaplanır.
-  Çok kısa başlık 90, kısa özet 30, tıklama tuzağı 180, aynı yayının tekrarı
-  45 dakika geriye düşer.
-- Daha önce gösterilen her yayın kartı o yayın için 35, her kategori kartı
-  o kategori için 15 dakika ekler. Bir önceki kartla aynı yayın için 90,
-  aynı kategori için 45 dakika daha eklenir. Yayın başına en fazla 12 kart
-  gösterilir. Arama ve kayıtlılarda sınır uygulanmaz. Kayıtlılar ayrı ayrı
-  ve tarihe göre listelenir.
+## Features
 
-## Veri kullanımı
+- **Direct publisher feeds:** Fetches 137 public RSS, RDF, and Atom feeds across 12 categories directly from publishers — no intermediary server. Eleven Turkish feeds are enabled on fresh install; app updates keep your selections and leave newly added feeds disabled.
+- **Flexible source management:** Toggle entire categories or individual feeds, view enabled/total counts, search by outlet name, domain, or category, and bookmark articles in Saved.
+- **On-device deduplication & ranking:** Deduplicates items by entry ID and tracking-stripped URL, merges near-identical headlines within a 48-hour window (normalized text and ≥68% Jaccard similarity), prioritizes unread stories, downranks clickbait/short titles, and diversifies consecutive outlets and categories.
+- **Data-conscious caching:** Conditional HTTP requests (OkHttp), local Room cache, HTTPS-only thumbnails with a 40 MiB disk cache, Data Saver mode (cached thumbnails only), or thumbnails disabled altogether.
+- **Optional Gemini summaries:** Disabled by default; if you add your own Gemini API key, tap summarize on demand to get a quick summary from public headlines only.
+- **Background refresh & two themes:** Scheduled `WorkManager` refresh notifications and **System** (light/dark) + **Takımyıldız** themes.
 
-Küçük resimler yalnızca beslemedeki HTTPS adreslerinden yüklenir. Bellek ve
-40 MiB disk önbelleği kullanılır. Veri tasarrufu açıkken sadece önbellekteki
-görseller gösterilir. Küçük resimler tamamen kapatılabilir.
+## First use
 
-Gemini başlangıçta kapalıdır. Anahtar eklendikten sonra yalnızca kullanıcı özet
-istediğinde, haber içeriğinden sadece herkese açık başlık Google’a gönderilir.
-Bağlantılar, özet metni, okuma geçmişi ve tercihler gönderilmez.
+1. Install **Kolay Haber** from [Kolay Hub](../hub/README.md).
+2. Open **Haber** to fetch the default feeds, or open the **Sources** tab to pick the categories and publishers you want.
+3. Optionally enable notifications for background updates or configure Data Saver / Gemini API key in **Settings**.
 
-## Kullanılan kütüphaneler
+## Permissions
 
-| İşlev | Kütüphane | Lisans |
-|---|---|---|
-| RSS ve Atom ayrıştırma, HTML temizleme | [jsoup](https://jsoup.org/license) | MIT |
-| Yerel önbellek | [Room](https://developer.android.com/training/data-storage/room) | Apache-2.0 |
-| Koşullu HTTP istekleri | [OkHttp](https://square.github.io/okhttp/) | Apache-2.0 |
-| Küçük resimler | [Coil](https://coil-kt.github.io/coil/) | Apache-2.0 |
+| Permission | Reason |
+|---|---|
+| `INTERNET` | Fetch enabled public RSS/RDF/Atom feeds, HTTPS thumbnails, and optional on-demand Gemini summaries |
+| `POST_NOTIFICATIONS` | Notify when scheduled background refreshes bring new stories |
 
-FreshRSS yalnızca besleme keşfi ve tekilleştirme için fikir kaynağıdır.
-Kodu kullanılmaz.
+## Privacy & data handling
+
+- **Direct-to-publisher fetches:** Feeds are fetched directly from their publishers over HTTPS (`usesCleartextTraffic="false"`), with tracking parameters stripped from article URLs and local storage only (`allowBackup="false"`).
+- **Strict Gemini scope:** Gemini is off by default. When enabled with your own API key and triggered manually, **only public headline text** is sent to Google — never article links, body text, reading history, or preferences.
+- **No tracking:** No accounts, analytics, or remote reader sync.
+
+## Installation & updates
+
+Install and update Kolay Haber through **[Kolay Hub](../hub/README.md)**. Kolay Haber has no built-in updater; Hub verifies SHA-256, ECDSA P-256 signature, package ID, increasing `versionCode`, and APK signing certificate before installing updates (`YYYY.MM.NN`).
+
+## Development
+
+```bash
+./gradlew :apps:haber:testGithubDebugUnitTest
+./gradlew :apps:haber:assembleGithubRelease
+```
+
+Key libraries: `jsoup` (MIT), AndroidX `Room` (Apache-2.0), `OkHttp` (Apache-2.0), `Coil` (Apache-2.0).
+
+## License
+
+Licensed under [GPL-3.0](../../LICENSE). See [NOTICE](../../NOTICE) for third-party attributions.

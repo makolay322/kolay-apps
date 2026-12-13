@@ -1,54 +1,56 @@
-<p align="center">
-  <img src="docs/assets/banner.svg" alt="Kolay Fit Banner" width="100%">
+<p align="left">
+  <img src="../../docs/assets/fit.png" width="72" alt="Kolay Fit">
 </p>
 
 # Kolay Fit
 
-A modern, fully offline Android fitness app offering personalized workout programs, effortless calorie/protein tracking, and Duolingo-style streak motivation (**TR / EN**).
+Offline-first adaptive Android fitness app with custom workouts, progressive overload, calorie/protein, and weight tracking (**TR / EN**).
 
----
-
-## Download & Updates
-
-- Download the latest signed APK (`Kolay-Fit.apk`, phone launcher name: **Fit**) from **[GitHub Releases](https://github.com/makolay322/kolay-apps/releases/tag/fit-latest)**.
-- The app has no built-in updater. Updates are delivered only through the separate **Kolay Hub** app, which reads `manifest.json` from the latest release and verifies SHA-256, ECDSA P-256 signature, package, versionCode and signing certificate.
-- Version format: `YYYY.MM.NN` (NN = Nth release of the month).
-
----
+- **Application ID:** `app.kolay.fit`
+- **Launcher label:** `Fit`
+- **Minimum Android:** Android 8.0 (API 26)
+- **Release channel:** [`fit-latest`](https://github.com/makolay322/kolay-apps/releases/tag/fit-latest)
 
 ## Features
 
-- **Personalized Onboarding:** Choose age, sex, weight, height, activity level, goal, available equipment, focus areas (upper body, lower body, cardio, core, full body, mobility), weekly days, and session/program duration.
-- **77 Exercises & 6 Ready Program Templates:** Exercise library filtered by equipment (bodyweight, dumbbells, resistance bands, pull-up bar, kettlebell, barbell/gym), with form cues and bodyweight alternatives for every exercise. 4 / 8 / 12-week or continuous adaptive plans.
-- **Injury Exclusions & Unilateral Symmetry:** Filter for 6 sensitive areas (`Knee`, `Lower Back`, `Shoulder`, `Wrist`, `Neck`, `Ankle`), one-tap **"Can't do · Swap"** safe alternative assignment mid-workout, unilateral (Left/Right) exercise flow, and **10 / 20 / 30 min** quick cardio/HIIT launcher.
-- **Progressive Overload:** Automatic set, rep, duration, weight, or harder exercise variation recommendations based on post-workout RPE difficulty feedback (one-tap approve for +25 XP, or deload on tiring sessions).
-- **Flexible Calorie, Protein & Weight Tracking:** Quick protein chips (`+5g`..`+30g`) and custom calorie/protein entry without complex food databases, Mifflin-St Jeor BMR/TDEE targets, `7 Days / 30 Days / All` stats, a 35-day activity heatmap, and a weight chart.
-- **Gamification & Motivation:** Daily streak flame, **Streak Freeze** purchasable with XP and earned every 7 days, 3 daily quests + bonus chest, 18 stroke-free modern badges/achievements, celebration animations, and local WorkManager reminder notifications.
-- **3 Switchable Themes:** **Takımyıldız** (Constellation, default dark), **Sıcak gece** (Warm Night), and **Kağıt atlas** (Paper Atlas, light).
+- **Personalized onboarding:** Configure age, sex, weight, height, activity level, goal, available equipment, focus areas, weekly training days, and session/program duration (4, 8, 12 weeks, or continuous).
+- **77 exercises & 6 program templates:** Equipment-filtered exercise library (bodyweight, dumbbells, resistance bands, pull-up bar, kettlebell, barbell/gym) with form cues and bodyweight alternatives.
+- **Injury exclusions & unilateral flow:** Filter six sensitive joints (`Knee`, `Lower Back`, `Shoulder`, `Wrist`, `Neck`, `Ankle`), swap exercises mid-workout with one tap, track unilateral Left/Right sets, and launch 10 / 20 / 30 min quick cardio/HIIT sessions.
+- **Progressive overload:** Automatic set, rep, duration, weight, or progression suggestions from post-workout RPE feedback, with deload handling on tiring sessions.
+- **Calorie, protein & weight tracking:** Quick protein chips (`+5g`..`+30g`), custom calorie/protein logging, Mifflin-St Jeor BMR/TDEE targets, 7-day / 30-day / all-time stats, 35-day activity heatmap, and weight trend chart.
+- **Motivation & reminders:** Daily streak counter, Streak Freeze, daily quests, achievement badges, and local `WorkManager` reminders.
+- **Two themes:** **System** (light/dark) and **Takımyıldız** (night purple), aligned with the shared Kolay UI kit.
 
----
+## First use
 
-## Tech Stack
+1. Install **Kolay Fit** from [Kolay Hub](../hub/README.md).
+2. Complete the short onboarding wizard to build your starting workout plan and daily nutrition targets.
+3. Optionally grant notification permission for daily workout and streak reminders.
 
-- **Language & UI:** Kotlin 2.0, Jetpack Compose (Material 3), Custom Canvas visuals
-- **Data & Persistence:** 100% on-device atomic JSON (`kotlinx.serialization`), `minSdk 26`, `targetSdk 34`
-- **Notifications:** Android `WorkManager` daily workout and evening streak-saver notifications
-- **Distribution:** signed GitHub Releases (`manifest.json` + ECDSA P-256 signature), installed via Kolay Hub
+## Permissions
 
----
+| Permission | Reason |
+|---|---|
+| `POST_NOTIFICATIONS` | Local `WorkManager` daily workout and evening streak-saver reminders |
+| `VIBRATE` | Rest timer and workout haptic cues |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | Declared in manifest; all core workout, nutrition, and profile features operate completely offline |
 
-## Local Build
+## Privacy & data handling
 
-Requires JDK 17 and Android SDK (`compileSdk 34`):
+- **100% on-device storage:** Workouts, body measurements, nutrition logs, and streaks are stored locally in atomic JSON files (`kotlinx.serialization`).
+- **No accounts or cloud sync:** Nothing is sent to external analytics, ad networks, or third-party fitness servers.
+
+## Installation & updates
+
+Install and update Kolay Fit through **[Kolay Hub](../hub/README.md)**. Kolay Fit has no built-in updater; Hub verifies SHA-256, ECDSA P-256 signature, package ID, increasing `versionCode`, and APK signing certificate before installing updates (`YYYY.MM.NN`).
+
+## Development
 
 ```bash
-./gradlew :app:testDebugUnitTest :app:assembleRelease
+./gradlew :apps:fit:testGithubDebugUnitTest
+./gradlew :apps:fit:assembleGithubRelease
 ```
-
-To produce a signed release APK, set `KEYSTORE_PATH`, `KEYSTORE_PASS_FILE`, and `KEY_ALIAS` (or use `./build.sh`; otherwise a debug-signed output is produced).
-
----
 
 ## License
 
-The source code is licensed under [MIT](LICENSE). Embedded fonts (`Sora`, `Lora`, `Plus Jakarta Sans`) are subject to the **SIL Open Font License 1.1**.
+Licensed under [GPL-3.0](../../LICENSE). See [NOTICE](../../NOTICE) for font (`Sora`, `Lora`, `Plus Jakarta Sans` under SIL OFL 1.1) and third-party attributions.

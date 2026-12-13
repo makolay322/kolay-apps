@@ -1,32 +1,21 @@
-# Kolay apps — details
+# Kolay Apps — Module Index
 
-## Kolay QR (`apps:qr`)
-- **Application ID:** `io.github.makolay322.qr`
-- **Launcher label:** `QR`
-- **Features:** CameraX + ZXing QR scanner, torch, pinch & slider zoom, gallery image decoding via system photo picker, safe link inspection with app-link resolution, local-only scan history, QR creation (text/link, Wi-Fi, vCard), Quick Settings tile, 4 themes (Kolay, Wallpaper/Material You on API 31+, Takımyıldız, Kağıt atlas), and 12 languages with per-app language selection.
-- **Flavors:**
-  - `github`: APK published on GitHub Releases and installed/updated by Kolay Hub; no in-app updater and no `INTERNET` permission.
-  - `play`: Google Play distribution; no `INTERNET` permission.
+Technical reference for the eight Android apps in this monorepo. Each app has its own detailed guide under `apps/<id>/README.md`.
 
-## Kolay Scan (`apps:scan`)
-- **Application ID:** `io.github.makolay322.scan`
-- **Launcher label:** `Scan`
-- **Features:**
-  - Camera document scanning with live edge overlay, steady auto-capture, manual shutter, torch, multi-page batch counter, and gallery import via system photo picker.
-  - ID card mode: front + back composed onto a single A4 page.
-  - Page editor: 4-corner perspective crop with magnifier loupe, 90° rotation, 5 filters (Original, Auto, Grayscale, B/W, Shadow removal) with "Apply to all", page reorder/add/delete.
-  - Edge detection switch in Settings: on-device LiteRT segmentation model (FairScan GPL-3.0 model) with silent fallback to the classic pure-Java/Kotlin detector; defaults to OFF on low-RAM / ≤4 GB RAM devices.
-  - On-device OCR (`tesseract4android-openmp`): no traineddata bundled in the APK; all 12 app languages downloaded on user request from pinned `tesseract-ocr/tessdata_fast` with SHA-256 verification; copy/share text and searchable PDF with Unicode `ToUnicode` CMap (Latin, Cyrillic, Arabic, Devanagari, CJK).
-  - Export to PDF or JPEG (Small / Medium / High), share via `FileProvider` and save via MediaStore / SAF (no storage permissions).
-  - Local document library with thumbnails, rename, delete, and search by title or OCR text.
-  - Wi-Fi network scanner (eSCL / AirScan): mDNS discovery (`_uscan._tcp`, `_uscans._tcp`) + manual host, flatbed/ADF/duplex, HTTPS first with per-device TOFU certificate pinning, plain HTTP restricted strictly to private LAN addresses.
-  - PDF tools (`pdfbox-android`): merge PDFs, split/extract selected pages, reorder, rotate, delete, and insert images, with password unlock and clear error handling for broken PDFs.
-- **Flavors:**
-  - `github`: `arm64-v8a` APK published on GitHub Releases and installed/updated by Kolay Hub; no in-app updater (`CAMERA`, `INTERNET`).
-  - `play`: Google Play distribution (`CAMERA`, `INTERNET` for on-demand OCR language download and LAN eSCL scanner; no storage permissions).
+| App | Module | Application ID | Launcher Label | Min Android | Release Tag | Guide |
+|---|---|---|---|---|---|---|
+| **Kolay Hub** | `:apps:hub` | `io.github.makolay322.hub` | `Hub` | Android 8.0 (API 26) | `hub-latest` | [apps/hub/README.md](../apps/hub/README.md) |
+| **Kolay QR** | `:apps:qr` | `io.github.makolay322.qr` | `QR` | Android 8.0 (API 26) | `qr-latest` | [apps/qr/README.md](../apps/qr/README.md) |
+| **Kolay Scan** | `:apps:scan` | `io.github.makolay322.scan` | `Scan` | Android 8.0 (API 26) | `scan-latest` | [apps/scan/README.md](../apps/scan/README.md) |
+| **Kolay Prayer** | `:apps:prayer` | `io.github.makolay322.prayer` | `Prayer` | Android 8.0 (API 26) | `prayer-latest` | [apps/prayer/README.md](../apps/prayer/README.md) |
+| **Kolay Fit** | `:apps:fit` | `app.kolay.fit` | `Fit` | Android 8.0 (API 26) | `fit-latest` | [apps/fit/README.md](../apps/fit/README.md) |
+| **Kolay Portal** | `apps/portal` (aapt2/javac) | `app.kolay.panel` | `Portal` | Android 7.0 (API 24) | `portal-latest` | [apps/portal/README.md](../apps/portal/README.md) |
+| **Kolay Dosyalar** | `:apps:dosyalar` | `io.github.makolay322.dosyalar` | `Dosyalar` | Android 8.0 (API 26) | `files-latest` | [apps/dosyalar/README.md](../apps/dosyalar/README.md) |
+| **Kolay Haber** | `:apps:haber` | `io.github.makolay322.haber` | `Haber` | Android 8.0 (API 26) | `haber-latest` | [apps/haber/README.md](../apps/haber/README.md) |
 
-## Kolay Hub (`apps:hub`)
-- **Application ID:** `io.github.makolay322.hub`
-- **Launcher label:** `Hub`
-- **Features:** Reads the public app catalog (`catalog.json` in the profile repository), shows each Kolay app's installed version next to the latest release, and installs or updates it. Hub downloads the app's own `manifest.json` release, checks the allowed download URL, SHA-256, the pinned ECDSA P-256 signature, package name, versionCode and (for installed apps) the signing certificate, asks for confirmation in a themed sheet, then installs with `PackageInstaller`. Hub updates itself the same way.
-- **Trust note:** the pinned update key of every app comes from the catalog, so the catalog repository (`makolay322/makolay322`) must stay protected: whoever can change `catalog.json` can change which key Hub trusts. Keep 2FA on and branch protection enabled there.
+## Shared Conventions
+
+- **Themes:** Two themes across all eight apps — **System** (follows OS light/dark) and **Takımyıldız** (night purple).
+- **Versioning:** `versionName` uses `YYYY.MM.NN` (monthly sequence); `versionCode` increases strictly monotonically.
+- **Updates:** Delivered exclusively by **Kolay Hub** via `catalog.json` (`makolay322/makolay322`) and per-app signed `manifest.json` releases. No other module includes an in-app updater.
+- **Distribution flavors:** Gradle modules that also target Google Play define `github` and `play` flavors; neither flavor embeds an in-app updater outside Hub.
