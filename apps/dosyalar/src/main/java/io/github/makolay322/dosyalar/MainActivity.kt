@@ -22,7 +22,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Label.use(getString(io.github.makolay322.core.ui.R.string.core_ui_language_tag))
         enableEdgeToEdge()
         val dark = when (appearance.darkMode) {
             DarkModeChoice.DARK -> true

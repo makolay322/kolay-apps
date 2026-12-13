@@ -62,8 +62,8 @@ public class LaunchTest {
             MainActivity activity = controller.get();
             View root = activity.getWindow().getDecorView();
             assertNotNull(find(root, "Zugriff auf deine Dateien"));
-            assertNotNull(find(root, "Ordner auswählen"));
-            assertNull(find(root, "Klasör seç"));
+            assertNotNull(find(root, "Nur Ordner auswählen"));
+            assertNull(find(root, "Yalnızca klasör seç"));
         }
     }
 
