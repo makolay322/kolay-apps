@@ -25,7 +25,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import io.github.makolay322.core.ui.components.*
 import io.github.makolay322.core.ui.icons.KolayIcon
 import io.github.makolay322.core.ui.icons.KolayIconSpec
@@ -47,6 +50,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) { model.refreshWhileVisible() }
+        }
         setContent {
             KolayTheme(appearance.preset, appearance.darkMode) {
                 Surface(Modifier.fillMaxSize(), color = KolayThemeTokens.colors.bg) {

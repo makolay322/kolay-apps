@@ -22,6 +22,8 @@
     <string name="save_hint">ثبّت الخبر لقراءته لاحقًا.</string>
     <string name="errors">مصادر تعذر تحديثها · %1$d</string>
     <string name="never">لم يتم التحقق بعد</string>
+    <string name="offline">لا يوجد اتصال بالإنترنت</string>
+    <string name="timeout">انتهت مهلة الاتصال</string>
     <string name="failed">فشل التحديث · %1$s</string>
     <string name="checked">آخر تحديث · %1$s</string>
     <string name="background">تحديث كل 3 ساعات</string>

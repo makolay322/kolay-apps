@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
 import coil.request.CachePolicy
@@ -102,6 +103,7 @@ internal fun Sources(
     search: String, onSearch: (String) -> Unit, expanded: List<String>, toggle: (String) -> Unit,
 ) {
     val k = KolayThemeTokens.colors
+    val reasons by model.news.refresh.failures.collectAsStateWithLifecycle()
     val query = normalizedTitle(search.trim())
     val groups = remember(feeds) { feeds.groupBy { it.category } }
     val labels = groups.keys.associateWith { categoryLabel(it) }
@@ -168,7 +170,13 @@ internal fun Sources(
                         Column(Modifier.weight(1f)) {
                             Text(source.name, color = k.ink, style = MaterialTheme.typography.bodyLarge)
                             val status = when {
-                                source.failed -> stringResource(R.string.failed, date(source.checked))
+                                source.failed -> listOfNotNull(
+                                    stringResource(R.string.failed, date(source.checked)),
+                                    when (val reason = reasons[source.url]) {
+                                        "Timeout" -> stringResource(R.string.timeout)
+                                        else -> reason
+                                    }
+                                ).joinToString(" · ")
                                 source.checked == 0L -> source.url.substringAfter("://").substringBefore('/').removePrefix("www.")
                                 else -> stringResource(R.string.checked, date(source.checked))
                             }

@@ -54,6 +54,13 @@ internal data class Headline(
     val link: String,
 )
 
+internal val catalogRedirects = mapOf(
+    "https://www.yenicaggazetesi.com/rss" to "https://www.yenicaggazetesi.com/export/rss",
+    "https://bilimvegelecek.com.tr/index.php/feed/" to "https://bilimvegelecek.com.tr/index.php/feed",
+    "https://www.sabah.com.tr/rss/kultur_sanat.xml" to "https://www.sabah.com.tr/rss/kultur-sanat.xml",
+    "https://www.sanattanyansimalar.com/rss.xml" to "https://www.sanattanyansimalar.com/rss",
+)
+
 @Dao
 internal abstract class NewsDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -65,10 +72,26 @@ internal abstract class NewsDao {
     @Query("UPDATE Source SET name = :name, category = :category WHERE url = :url")
     protected abstract suspend fun rename(url: String, name: String, category: String)
 
+    @Query("""
+        UPDATE Source SET url = :target, checked = 0, failed = 0, etag = NULL, modified = NULL
+        WHERE url = :old
+    """)
+    protected abstract suspend fun redirect(old: String, target: String)
+
+    @Query("UPDATE Origin SET source = :target WHERE source = :old")
+    protected abstract suspend fun redirectOrigins(old: String, target: String)
+
     // New catalog entries require opt-in on existing installations.
     @Transaction
     open suspend fun syncCatalog(catalog: List<Source>) {
-        val existing = current().associateBy { it.url }
+        val existing = current().associateBy { it.url }.toMutableMap()
+        for ((old, target) in catalogRedirects) {
+            if (target in existing || catalog.none { it.url == target }) continue
+            val source = existing.remove(old) ?: continue
+            redirect(old, target)
+            redirectOrigins(old, target)
+            existing[target] = source
+        }
         val added = mutableListOf<Source>()
         for (feed in catalog) {
             val old = existing[feed.url]

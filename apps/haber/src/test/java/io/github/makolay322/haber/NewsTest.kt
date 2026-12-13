@@ -88,6 +88,71 @@ class NewsTest {
         assertEquals(1, count.get())
     }
 
+    @Test fun outageDoesNotMarkSourcesAndRecentFailuresAreRetried() = runBlocking {
+        dao.seed(listOf(source))
+        var online = false
+        var attempts = 0
+        val refresh = Refresh(dao, { online }) {
+            attempts++
+            when (attempts) {
+                1 -> {
+                    online = false
+                    throw java.io.IOException()
+                }
+                2 -> throw java.net.UnknownHostException()
+                else -> batch
+            }
+        }
+        refresh.run()
+        assertEquals(0, attempts)
+        online = true
+        refresh.run()
+        assertEquals(source, dao.enabled().single())
+        online = true
+        refresh.run()
+        assertTrue(dao.enabled().single().failed)
+        assertEquals("DNS", refresh.failures.value[source.url])
+        assertEquals(1, refresh.run(staleOnly = true))
+        assertFalse(dao.enabled().single().failed)
+        assertTrue(refresh.failures.value.isEmpty())
+        assertEquals(0, refresh.run(staleOnly = true))
+        assertEquals(3, attempts)
+    }
+
+    @Test fun notModifiedClearsFailureWithoutPruningExistingStory() = runBlocking {
+        dao.seed(listOf(source))
+        dao.accept(source, batch, 11)
+        dao.failed(source.url, System.currentTimeMillis())
+        val client = FeedClient(OkHttpClient.Builder().addInterceptor {
+            it.request().reply(304, "").build()
+        }.build())
+        assertEquals(0, Refresh(dao, fetch = client::fetch).run(staleOnly = true))
+        val updated = dao.enabled().single()
+        assertFalse(updated.failed)
+        assertEquals(batch.etag, updated.etag)
+        assertEquals(entry.title, dao.headlines(false, "", false, "").first().single().title)
+    }
+
+    @Test fun cancellationDoesNotRecordFailureOrKeepLock() = runBlocking {
+        dao.seed(listOf(source))
+        val started = CompletableDeferred<Unit>()
+        var first = true
+        val refresh = Refresh(dao) {
+            if (first) {
+                first = false
+                started.complete(Unit)
+                kotlinx.coroutines.awaitCancellation()
+            }
+            batch
+        }
+        val job = async { refresh.run() }
+        started.await()
+        job.cancel()
+        job.join()
+        assertEquals(source, dao.enabled().single())
+        assertEquals(1, refresh.run())
+    }
+
     @Test fun allSourcesAreIsolatedAndParallelismIsBounded() = runBlocking {
         val feeds = app.assets.open("kaynaklar.opml").use(::catalog)
         assertEquals(11, feeds.count { it.enabled })
@@ -196,6 +261,23 @@ class NewsTest {
         repeat(2) { assertTrue(runCatching { summaries.get(id) }.isFailure) }
         assertEquals(2, count.get())
         assertEquals(entry.excerpt, dao.story(id).first()!!.excerpt)
+    }
+
+    @Test fun permanentRedirectsPreserveSelectionsAndStories() = runBlocking {
+        val feeds = app.assets.open("kaynaklar.opml").use(::catalog)
+        val old = catalogRedirects.keys.mapIndexed { i, url -> source.copy(url = url, enabled = i % 2 == 0) }
+        dao.seed(old)
+        old.forEach { dao.accept(it, batch, 42) }
+        val id = dao.headlines(false, "", false, "").first().single().id
+        dao.favorite(id)
+        dao.read(id, true)
+        repeat(2) { dao.syncCatalog(feeds) }
+        val updated = dao.sources().first()
+        assertEquals(feeds.map { it.copy(enabled = false) }.toSet(), updated.map { it.copy(enabled = false) }.toSet())
+        assertEquals(old.filter { it.enabled }.map { catalogRedirects.getValue(it.url) }.toSet(),
+            dao.enabled().map { it.url }.toSet())
+        assertEquals(4, dao.coverage(listOf(id), true).first().size)
+        assertTrue(dao.headlines(true, "", false, "").first().single().seen)
     }
 
     @Test fun catalogUpgradeKeepsChoicesAndGroupToggleIsIsolated() = runBlocking {

@@ -22,6 +22,8 @@
     <string name="save_hint">Daha sonra okumak için haberi sabitle.</string>
     <string name="errors">Yenilenemeyen kaynak · %1$d</string>
     <string name="never">Henüz kontrol edilmedi</string>
+    <string name="offline">İnternet bağlantısı yok</string>
+    <string name="timeout">Zaman aşımı</string>
     <string name="failed">Yenileme başarısız · %1$s</string>
     <string name="checked">Son yenileme · %1$s</string>
     <string name="background">3 saatte bir yenile</string>

@@ -22,6 +22,8 @@
     <string name="save_hint">Sematkan berita untuk dibaca nanti.</string>
     <string name="errors">Sumber gagal · %1$d</string>
     <string name="never">Belum diperiksa</string>
+    <string name="offline">Tidak ada koneksi internet</string>
+    <string name="timeout">Waktu habis</string>
     <string name="failed">Gagal menyegarkan · %1$s</string>
     <string name="checked">Diperbarui · %1$s</string>
     <string name="background">Segarkan setiap 3 jam</string>

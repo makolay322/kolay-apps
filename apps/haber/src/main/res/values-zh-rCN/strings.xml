@@ -22,6 +22,8 @@
     <string name="save_hint">将新闻加入收藏以便稍后阅读。</string>
     <string name="errors">刷新失败的来源 · %1$d</string>
     <string name="never">尚未检查</string>
+    <string name="offline">无网络连接</string>
+    <string name="timeout">请求超时</string>
     <string name="failed">刷新失败 · %1$s</string>
     <string name="checked">上次更新 · %1$s</string>
     <string name="background">每 3 小时刷新</string>
