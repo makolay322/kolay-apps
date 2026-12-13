@@ -73,7 +73,7 @@ final class Store {
                 all[0] = (byte) iv.length; System.arraycopy(iv, 0, all, 1, iv.length); System.arraycopy(ct, 0, all, 1 + iv.length, ct.length);
                 sp(c).edit().putString("s_" + k, Base64.encodeToString(all, Base64.NO_WRAP)).apply();
             }
-        } catch (Exception e) { throw new IllegalStateException("kaydedilemedi: " + e.getMessage()); }
+        } catch (Exception e) { throw new IllegalStateException(Language.text("could not save: ", "kaydedilemedi: ") + e.getMessage()); }
         cache.remove(k);
     }
 

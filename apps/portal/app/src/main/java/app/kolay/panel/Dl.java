@@ -35,7 +35,7 @@ final class Dl {
         + "URL.createObjectURL=function(o){var u=c.apply(URL,arguments);if(o instanceof Blob)B[u]=o;return u};"
         + "URL.revokeObjectURL=function(u){setTimeout(function(){delete B[u]},60000);return r.apply(URL,arguments)};"
         + "function send(b,n){var f=new FileReader();f.onload=function(){PortalDl.save(f.result,n||'',b.type||'')};"
-        + "f.onerror=function(){PortalDl.fail('okunamadı')};f.readAsDataURL(b)}"
+        + "f.onerror=function(){PortalDl.fail('read')};f.readAsDataURL(b)}"
         + "function grab(a){var h=a.href;if(h&&h.indexOf('blob:')==0&&B[h]&&a.hasAttribute('download')){send(B[h],a.download);return true}return false}"
         + "var k=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(grab(this))return;return k.apply(this,arguments)};"
         + "var d=EventTarget.prototype.dispatchEvent;EventTarget.prototype.dispatchEvent=function(e){"
@@ -43,7 +43,7 @@ final class Dl {
         + "document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[download]');"
         + "if(a&&grab(a))e.preventDefault()},true);"
         + "window.__pdlGet=function(u){var b=B[u];if(b){send(b,'');return}"
-        + "fetch(u).then(function(x){return x.blob()}).then(function(b){send(b,'')}).catch(function(){PortalDl.fail('blob alınamadı')})};"
+        + "fetch(u).then(function(x){return x.blob()}).then(function(b){send(b,'')}).catch(function(){PortalDl.fail('blob')})};"
         + "})()";
 
     class DlBridge {
@@ -54,10 +54,14 @@ final class Dl {
                 if (mime == null || mime.isEmpty()) mime = "application/octet-stream";
                 if (name == null || name.isEmpty()) name = URLUtil.guessFileName(null, null, mime);
                 String saved = saveBytes(clean(name), mime, data);
-                toast("İndirildi: " + saved + " (İndirilenler)");
-            } catch (Exception e) { toast("İndirme başarısız: " + e.getMessage()); }
+                toast(Language.text("Downloaded: ", "İndirildi: ") + saved + Language.text(" (Downloads)", " (İndirilenler)"));
+            } catch (Exception e) { toast(Language.text("Download failed: ", "İndirme başarısız: ") + e.getMessage()); }
         }
-        @JavascriptInterface public void fail(String m) { toast("İndirme başarısız: " + m); }
+        @JavascriptInterface public void fail(String reason) {
+            toast("read".equals(reason)
+                ? Language.text("Cannot read download", "İndirme okunamadı")
+                : Language.text("Cannot fetch download", "İndirme alınamadı"));
+        }
         @JavascriptInterface public void openSettings() {
             if (act instanceof MainActivity) act.runOnUiThread(((MainActivity) act)::openSettingsFromWeb);
         }
@@ -95,7 +99,7 @@ final class Dl {
         if (android.os.Build.VERSION.SDK_INT >= 29) return false;
         if (act.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED) return false;
         act.runOnUiThread(() -> act.requestPermissions(new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE}, 7));
-        toast("Depolama izni verip indirmeyi tekrar deneyin");
+        toast(Language.text("Grant storage access and try again", "Depolama izni verip indirmeyi tekrar deneyin"));
         return true;
     }
 
@@ -106,11 +110,11 @@ final class Dl {
             v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
             v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
             Uri u = act.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
-            if (u == null) throw new Exception("kayıt oluşturulamadı");
+            if (u == null) throw new Exception(Language.text("cannot create entry", "kayıt oluşturulamadı"));
             try (OutputStream o = act.getContentResolver().openOutputStream(u)) { o.write(data); }
             return name;
         }
-        if (needLegacyPerm()) throw new Exception("izin yok");
+        if (needLegacyPerm()) throw new Exception(Language.text("permission denied", "izin yok"));
         File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
         dir.mkdirs();
         File f = new File(dir, name);
@@ -144,8 +148,8 @@ final class Dl {
             r.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name);
             long id = ((DownloadManager) act.getSystemService(Context.DOWNLOAD_SERVICE)).enqueue(r);
             if (id > 0) pending.add(id);
-            toast("İndiriliyor: " + name);
-        } catch (Exception e) { toast("İndirme başlatılamadı: " + e.getMessage()); }
+            toast(Language.text("Downloading: ", "İndiriliyor: ") + name);
+        } catch (Exception e) { toast(Language.text("Cannot start download: ", "İndirme başlatılamadı: ") + e.getMessage()); }
     }
 
 
@@ -164,8 +168,8 @@ final class Dl {
                 if (st != DownloadManager.STATUS_SUCCESSFUL && st != DownloadManager.STATUS_FAILED) return;
                 pending.remove(id);
                 String t = q.getString(title);
-                if (st == DownloadManager.STATUS_SUCCESSFUL) toast("İndirildi: " + t + " (İndirilenler)");
-                else toast("İndirme başarısız: " + t);
+                if (st == DownloadManager.STATUS_SUCCESSFUL) toast(Language.text("Downloaded: ", "İndirildi: ") + t + Language.text(" (Downloads)", " (İndirilenler)"));
+                else toast(Language.text("Download failed: ", "İndirme başarısız: ") + t);
             } catch (Exception ignored) {}
         }
     };

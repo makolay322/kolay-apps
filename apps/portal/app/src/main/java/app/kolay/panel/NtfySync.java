@@ -52,8 +52,8 @@ final class NtfySync {
         nm.cancel(1); // Eski sürümün bağlantı bildirimi.
         if (Build.VERSION.SDK_INT < 26) return;
         nm.deleteNotificationChannel("servis");
-        nm.createNotificationChannel(new NotificationChannel(CH_NORMAL, "Bilgi bildirimleri", NotificationManager.IMPORTANCE_DEFAULT));
-        NotificationChannel k = new NotificationChannel(CH_CRIT, "Acil bildirimler", NotificationManager.IMPORTANCE_HIGH);
+        nm.createNotificationChannel(new NotificationChannel(CH_NORMAL, Language.text("Information notifications", "Bilgi bildirimleri"), NotificationManager.IMPORTANCE_DEFAULT));
+        NotificationChannel k = new NotificationChannel(CH_CRIT, Language.text("Urgent notifications", "Acil bildirimler"), NotificationManager.IMPORTANCE_HIGH);
         k.enableVibration(true); nm.createNotificationChannel(k);
     }
 
@@ -175,7 +175,7 @@ final class NtfySync {
 
     private void notify(NtfyMsg m) {
         boolean crit = m.urgent();
-        String title = m.title != null && !m.title.isEmpty() ? m.title : "Bildirim · " + m.topic;
+        String title = m.title != null && !m.title.isEmpty() ? m.title : Language.text("Notification · ", "Bildirim · ") + m.topic;
         String text = Md.plain(m.message);
         Notification.Builder b = builder(crit ? CH_CRIT : CH_NORMAL).setSmallIcon(R.drawable.ic_stat_notification).setContentTitle(title)
             .setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text.length() > 400 ? text.substring(0, 400) + "…" : text))

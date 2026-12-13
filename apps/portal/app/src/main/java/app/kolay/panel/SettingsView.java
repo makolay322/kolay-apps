@@ -49,15 +49,15 @@ final class SettingsView extends LinearLayout {
         setBackgroundColor(Th.bg);
         setClickable(true);
 
-        LinearLayout hd = Ui.header(a, "Ayarlar");
+        LinearLayout hd = Ui.header(a, Language.text("Settings", "Ayarlar"));
         hd.setPadding(Ui.dp(16), Ui.dp(6), Ui.dp(12), Ui.dp(6));
-        TextView close = Ui.button(a, "Kapat", false);
+        TextView close = Ui.button(a, Language.text("Close", "Kapat"), false);
         close.setPadding(Ui.dp(12), Ui.dp(8), Ui.dp(12), Ui.dp(8));
         close.setSingleLine(true);
         close.setOnClickListener(v -> a.closeSettings());
         hd.addView(close);
 
-        TextView saveTop = Ui.button(a, "Kaydet", true);
+        TextView saveTop = Ui.button(a, Language.text("Save", "Kaydet"), true);
         saveTop.setPadding(Ui.dp(14), Ui.dp(8), Ui.dp(14), Ui.dp(8));
         saveTop.setSingleLine(true);
         LayoutParams stp = new LayoutParams(-2, -2); stp.leftMargin = Ui.dp(8);
@@ -70,7 +70,7 @@ final class SettingsView extends LinearLayout {
         LinearLayout b = new LinearLayout(a); b.setOrientation(VERTICAL);
         b.setPadding(Ui.dp(16), Ui.dp(4), Ui.dp(16), Ui.dp(32));
 
-        jumpSec = Ui.tv(a, "Hızlı geçiş", 13, Th.accentInk, true);
+        jumpSec = Ui.tv(a, Language.text("Quick links", "Hızlı geçiş"), 13, Th.accentInk, true);
         jumpSec.setPadding(0, Ui.dp(16), 0, Ui.dp(6));
         b.addView(jumpSec);
 
@@ -79,28 +79,28 @@ final class SettingsView extends LinearLayout {
         jumpRow.setOverScrollMode(OVER_SCROLL_NEVER);
         LinearLayout jChips = new LinearLayout(a);
         jChips.setOrientation(HORIZONTAL);
-        jEv = jumpChip(jChips, "Ev", () -> { a.closeSettings(); a.openPanelPath("/ev"); }, false);
-        jBeyin = jumpChip(jChips, "Beyin", () -> { a.closeSettings(); a.openPanelPath("/"); }, true);
-        jPortal = jumpChip(jChips, "Aile Portalı", () -> { a.closeSettings(); a.openRemoteUrl(false); }, true);
-        jRequests = jumpChip(jChips, "İstekler", () -> { a.closeSettings(); a.openRequests(); }, true);
+        jEv = jumpChip(jChips, Language.text("Home", "Ev"), () -> { a.closeSettings(); a.openPanelPath("/ev"); }, false);
+        jBeyin = jumpChip(jChips, Language.text("Brain", "Beyin"), () -> { a.closeSettings(); a.openPanelPath("/"); }, true);
+        jPortal = jumpChip(jChips, Language.text("Family Portal", "Aile Portalı"), () -> { a.closeSettings(); a.openRemoteUrl(false); }, true);
+        jRequests = jumpChip(jChips, Language.text("Requests", "İstekler"), () -> { a.closeSettings(); a.openRequests(); }, true);
         jDesk = jumpChip(jChips, "Desk", () -> { a.closeSettings(); a.openRemoteUrl(true); }, true);
         jumpRow.addView(jChips);
         b.addView(jumpRow);
 
-        sec(b, "Bağlantı (etkin)");
+        sec(b, Language.text("Active connection", "Bağlantı (etkin)"));
         act = Ui.tv(a, "", 13, Th.ink2, false); act.setLineSpacing(0, 1.2f);
         act.setBackground(Th.box(Th.surface, 12, Th.line));
         act.setPadding(Ui.dp(12), Ui.dp(10), Ui.dp(12), Ui.dp(10));
         b.addView(act);
-        TextView repick = Ui.button(a, "Bağlantıyı yeniden seç", false);
+        TextView repick = Ui.button(a, Language.text("Select connection again", "Bağlantıyı yeniden seç"), false);
         repick.setOnClickListener(v -> {
             a.reselect();
-            Toast.makeText(a, "Seçiliyor…", Toast.LENGTH_SHORT).show();
+            Toast.makeText(a, Language.text("Selecting…", "Seçiliyor…"), Toast.LENGTH_SHORT).show();
             v.postDelayed(this::refreshActive, 2200);
         });
         LayoutParams rp = new LayoutParams(-1, -2); rp.topMargin = Ui.dp(8);
         b.addView(repick, rp);
-        TextView reset = Ui.button(a, "Bağlantıyı sıfırla / adresi değiştir", false);
+        TextView reset = Ui.button(a, Language.text("Reset connection / change address", "Bağlantıyı sıfırla / adresi değiştir"), false);
         reset.setTextColor(Th.danger);
         reset.setOnClickListener(v -> KolayView.confirmReset(a));
         LayoutParams rsp = new LayoutParams(-1, -2); rsp.topMargin = Ui.dp(8);
@@ -109,26 +109,26 @@ final class SettingsView extends LinearLayout {
         adv = new LinearLayout(a); adv.setOrientation(VERTICAL);
         b.addView(adv, new LayoutParams(-1, -2));
         b = adv;
-        sec(b, "Kurulum kodu");
-        TextView kur = Ui.button(a, "Kurulum kodu gir (yapıştır / QR)", false);
+        sec(b, Language.text("Setup code", "Kurulum kodu"));
+        TextView kur = Ui.button(a, Language.text("Enter setup code (paste / QR)", "Kurulum kodu gir (yapıştır / QR)"), false);
         kur.setOnClickListener(v -> KurUi.show(a, null));
         b.addView(kur, new LayoutParams(-1, -2));
 
-        sec(b, "Adresler");
-        field(b, Store.PANEL_URLS, "Sunucu paneli adres(ler)i — LAN / Tailscale, virgülle", false);
-        field(b, Store.PORTAL_URL, "Aile Portalı — ev dışı uzak erişim adresi (HTTPS)", false);
-        field(b, Store.DESK_URL, "Desk — ikinci uzak kısayol (isteğe bağlı)", false);
+        sec(b, Language.text("Addresses", "Adresler"));
+        field(b, Store.PANEL_URLS, Language.text("Panel addresses — LAN / Tailscale, comma-separated", "Sunucu paneli adres(ler)i — LAN / Tailscale, virgülle"), false);
+        field(b, Store.PORTAL_URL, Language.text("Family Portal — remote address (HTTPS)", "Aile Portalı — ev dışı uzak erişim adresi (HTTPS)"), false);
+        field(b, Store.DESK_URL, Language.text("Desk — second remote shortcut (optional)", "Desk — ikinci uzak kısayol (isteğe bağlı)"), false);
 
-        sec(b, "Arka plan bildirimleri (ntfy)");
-        field(b, Store.NTFY_URLS, "ntfy adres(ler)i — LAN / Tailscale / HTTPS (yedek), virgülle", false);
-        b.addView(Ui.tv(a, "Acil bildirimler yüksek, bilgi bildirimleri normal önceliklidir.", 13, Th.ink3, false));
-        field(b, Store.NTFY_USER, "Kullanıcı (isteğe bağlı)", false);
-        field(b, Store.NTFY_PASS, "Parola (isteğe bağlı)", true);
+        sec(b, Language.text("Background notifications (ntfy)", "Arka plan bildirimleri (ntfy)"));
+        field(b, Store.NTFY_URLS, Language.text("ntfy addresses — LAN / Tailscale / HTTPS (backup), comma-separated", "ntfy adres(ler)i — LAN / Tailscale / HTTPS (yedek), virgülle"), false);
+        b.addView(Ui.tv(a, Language.text("Urgent messages have high priority. Information messages have normal priority.", "Acil bildirimler yüksek, bilgi bildirimleri normal önceliklidir."), 13, Th.ink3, false));
+        field(b, Store.NTFY_USER, Language.text("Username (optional)", "Kullanıcı (isteğe bağlı)"), false);
+        field(b, Store.NTFY_PASS, Language.text("Password (optional)", "Parola (isteğe bağlı)"), true);
         b = (LinearLayout) adv.getParent();
 
-        sec(b, "Tema");
+        sec(b, Language.text("Theme", "Tema"));
         LinearLayout th = new LinearLayout(a);
-        String[][] temalar = {{Tm.SISTEM, "Sistem"}, {Tm.TAKIM, "Takımyıldız"}};
+        String[][] temalar = {{Tm.SISTEM, Language.text("System", "Sistem")}, {Tm.TAKIM, Language.text("Constellation", "Takımyıldız")}};
         for (int i = 0; i < temalar.length; i++) {
             final String id = temalar[i][0];
             boolean sel = id.equals(Th.name);
@@ -139,7 +139,7 @@ final class SettingsView extends LinearLayout {
             t.setSingleLine(true);
             t.setEllipsize(TextUtils.TruncateAt.END);
             t.setSelected(sel);
-            t.setContentDescription("Tema: " + temalar[i][1] + (sel ? ", seçili" : ""));
+            t.setContentDescription(Language.text("Theme: ", "Tema: ") + temalar[i][1] + (sel ? Language.text(", selected", ", seçili") : ""));
             t.setOnClickListener(v -> {
                 if (id.equals(Th.name)) return;
                 stashDraft();
@@ -217,14 +217,14 @@ final class SettingsView extends LinearLayout {
             LinearLayout row = new LinearLayout(a);
             row.setOrientation(HORIZONTAL);
             row.setGravity(Gravity.END);
-            TextView tg = Ui.button(a, "Göster", false);
+            TextView tg = Ui.button(a, Language.text("Show", "Göster"), false);
             tg.setTextSize(12);
             tg.setPadding(Ui.dp(12), Ui.dp(8), Ui.dp(12), Ui.dp(8));
             tg.setOnClickListener(v -> togglePass(key));
             toggleBtns.put(key, tg);
             row.addView(tg);
 
-            TextView cl = Ui.button(a, "Temizle", false);
+            TextView cl = Ui.button(a, Language.text("Clear", "Temizle"), false);
             cl.setTextSize(12);
             cl.setTextColor(Th.danger);
             cl.setPadding(Ui.dp(12), Ui.dp(8), Ui.dp(12), Ui.dp(8));
@@ -245,7 +245,7 @@ final class SettingsView extends LinearLayout {
         e.setInputType(InputType.TYPE_CLASS_TEXT | (show ? InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD : InputType.TYPE_TEXT_VARIATION_PASSWORD));
         e.setTypeface(Typeface.DEFAULT);
         e.setSelection(e.getText().length());
-        tg.setText(show ? "Gizle" : "Göster");
+        tg.setText(show ? Language.text("Hide", "Gizle") : Language.text("Show", "Göster"));
     }
 
     private void togglePass(String key) {
@@ -263,7 +263,7 @@ final class SettingsView extends LinearLayout {
         if (e == null) return;
         cleared.put(key, true);
         e.setText("");
-        e.setHint(Store.isSet(a, key) ? "Kayıtlı değer silinecek (Kaydet'e basın)" : "Temizlendi");
+        e.setHint(Store.isSet(a, key) ? Language.text("Press Save to delete the stored value", "Kayıtlı değer silinecek (Kaydet'e basın)") : Language.text("Cleared", "Temizlendi"));
         applyPassVisual(key, false);
     }
 
@@ -274,7 +274,7 @@ final class SettingsView extends LinearLayout {
             if (Store.NTFY_PASS.equals(key)) {
                 cleared.put(key, false);
                 e.setText("");
-                e.setHint(Store.isSet(a, key) ? "•••••••• (kayıtlı; boş = değiştirme)" : "");
+                e.setHint(Store.isSet(a, key) ? Language.text("•••••••• (saved, leave blank to keep)", "•••••••• (kayıtlı; boş = değiştirme)") : "");
                 applyPassVisual(key, false);
             } else {
                 e.setHint("");
@@ -312,7 +312,7 @@ final class SettingsView extends LinearLayout {
                     boolean cl = Boolean.TRUE.equals(d.cleared.get(key));
                     cleared.put(key, cl);
                     if (cl && e.getText().toString().isEmpty()) {
-                        e.setHint(Store.isSet(a, key) ? "Kayıtlı değer silinecek (Kaydet'e basın)" : "Temizlendi");
+                        e.setHint(Store.isSet(a, key) ? Language.text("Press Save to delete the stored value", "Kayıtlı değer silinecek (Kaydet'e basın)") : Language.text("Cleared", "Temizlendi"));
                     }
                     applyPassVisual(key, Boolean.TRUE.equals(d.revealed.get(key)));
                 }
@@ -343,18 +343,18 @@ final class SettingsView extends LinearLayout {
         long exp = Store.ntfyExp(a);
         if (Store.isSet(a, Store.NTFY_TOKEN) && exp > 0) {
             long days = (exp - System.currentTimeMillis() / 1000) / 86400;
-            tok = "\nBildirim anahtarı: " + (days >= 0 ? days + " gün geçerli (kendiliğinden yenilenir)" : "süresi doldu — bağlantıyı sıfırlayın");
+            tok = Language.text("\nNotification credentials: ", "\nBildirim anahtarı: ") + (days >= 0 ? days + Language.text(" days remaining (auto-renewal)", " gün geçerli (kendiliğinden yenilenir)") : Language.text("expired — reset connection", "süresi doldu — bağlantıyı sıfırlayın"));
         }
-        act.setText((guest ? "Misafir girişi: yalnız ev ekranı\n" : "")
+        act.setText((guest ? Language.text("Guest access: home screen only\n", "Misafir girişi: yalnız ev ekranı\n") : "")
             + "Panel: " + show("panel")
             + (guest ? "" : "\nntfy: " + show("ntfy") + tok)
-            + (a.lanDown ? "\n⚠ Yerel sunucuya ulaşılamıyor" : ""));
+            + (a.lanDown ? Language.text("\n⚠ Local server unreachable", "\n⚠ Yerel sunucuya ulaşılamıyor") : ""));
         refreshVersion();
     }
 
     private String show(String n) {
         String b = Store.active(a, n);
-        return b.isEmpty() ? "bağlı değil / henüz seçilmedi" : Net.label(b) + "  (" + b + ")";
+        return b.isEmpty() ? Language.text("disconnected / not selected yet", "bağlı değil / henüz seçilmedi") : Net.label(b) + "  (" + b + ")";
     }
 
     private void save() {
@@ -370,7 +370,7 @@ final class SettingsView extends LinearLayout {
             }
             Store.migrate(a);
             clearDraft();
-            Toast.makeText(a, "Kaydedildi", Toast.LENGTH_SHORT).show();
+            Toast.makeText(a, Language.text("Saved", "Kaydedildi"), Toast.LENGTH_SHORT).show();
             a.afterSave();
         } catch (Exception ex) {
             Toast.makeText(a, ex.getMessage(), Toast.LENGTH_LONG).show();
