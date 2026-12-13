@@ -35,6 +35,7 @@ import io.github.makolay322.core.ui.theme.DarkModeChoice
 import io.github.makolay322.core.ui.theme.KolayThemeTokens
 import io.github.makolay322.core.ui.theme.ThemePreset
 import io.github.makolay322.prayer.R
+import io.github.makolay322.prayer.cards.greeting
 import io.github.makolay322.prayer.data.AssetData
 import io.github.makolay322.prayer.data.Locator
 import io.github.makolay322.prayer.data.Place
@@ -44,11 +45,12 @@ import io.github.makolay322.prayer.data.SecretStore
 import io.github.makolay322.prayer.domain.Hadith
 import io.github.makolay322.prayer.domain.HadithSelector
 import io.github.makolay322.prayer.domain.NotificationMask
+import io.github.makolay322.prayer.domain.Prayer
 import io.github.makolay322.prayer.notify.Alarms
 import io.github.makolay322.prayer.widget.PrayerWidget
+import java.time.Instant
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.time.Instant
 
 enum class PrayerTab(val id: String) {
     TODAY("today"),
@@ -224,7 +226,15 @@ fun PrayerApp(
                 tab == PrayerTab.HADITH.id -> HadithScreen(hadiths, makeCard)
                 tab == PrayerTab.CARDS.id -> CardsScreen(
                     hadiths = hadiths,
-                    initialOccasion = remember { suggestedOccasion(today, settings) },
+                    greeting = run {
+                        val times = remember(today, settings) { settings.schedule()?.day(today) }
+                        // Without a location there is no solar timetable.
+                        val fajr = times?.get(Prayer.FAJR.ordinal)
+                            ?: today.atTime(6, 0).atZone(settings.zoneId).toInstant().toEpochMilli()
+                        val maghrib = times?.get(Prayer.MAGHRIB.ordinal)
+                            ?: today.atTime(18, 0).atZone(settings.zoneId).toInstant().toEpochMilli()
+                        greeting(today, now, fajr, maghrib, settings.hijriOffset, settings.showKandil)
+                    },
                     pinned = pinned,
                     onUnpin = { pinned = null },
                 )
