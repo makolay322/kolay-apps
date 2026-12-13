@@ -383,7 +383,7 @@ public final class Ui {
             t.setEllipsize(android.text.TextUtils.TruncateAt.END);
             item.addView(t, new LinearLayout.LayoutParams(-2, -2));
             item.setClickable(true);
-            item.setContentDescription(labels[i] + (on ? ", seçili" : ""));
+            item.setContentDescription(labels[i] + (on ? Label.SELECTED_SUFFIX.text() : ""));
             if (on) { item.setBackground(rounded(c, c.p.primary, 12)); roundOutline(c, item, 12); }
             else {
                 final int idx = i;
@@ -399,14 +399,14 @@ public final class Ui {
     public static void flashCopied(Ctx c, TextView btn, Style st) {
         haptic(btn, android.os.Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.VIRTUAL_KEY);
         CharSequence before = btn.getText();
-        if (!"Kopyalandı".contentEquals(before)) btn.setTag(before);
-        btn.setText("Kopyalandı");
+        if (!Label.COPIED_NOTICE.text().contentEquals(before)) btn.setTag(before);
+        btn.setText(Label.COPIED_NOTICE.text());
         style(c, btn, st, Icon.Kind.CHECK);
         btn.animate().scaleX(1.04f).scaleY(1.04f).setDuration(D_FAST).withEndAction(() -> btn.animate().scaleX(1f).scaleY(1f).setDuration(D_MED).setInterpolator(POP).start()).start();
         c.ui.postDelayed(() -> {
-            if (btn.isAttachedToWindow() && "Kopyalandı".contentEquals(btn.getText())) {
+            if (btn.isAttachedToWindow() && Label.COPIED_NOTICE.text().contentEquals(btn.getText())) {
                 Object t = btn.getTag();
-                btn.setText(t instanceof CharSequence ? (CharSequence) t : "Kopyala");
+                btn.setText(t instanceof CharSequence ? (CharSequence) t : Label.COPY.text());
                 style(c, btn, st, Icon.Kind.COPY);
             }
         }, 1600);

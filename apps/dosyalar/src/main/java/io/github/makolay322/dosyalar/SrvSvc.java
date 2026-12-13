@@ -31,7 +31,7 @@ final class SrvSvc {
     static List<String> diskShares(Session s, String host) throws IOException {
         Share sh = s.connectShare("IPC$");
         try {
-            if (!(sh instanceof PipeShare)) throw new IOException("IPC$ yok");
+            if (!(sh instanceof PipeShare)) throw new IOException(Label.IPC_UNAVAILABLE.text());
             try (NamedPipe p = ((PipeShare) sh).open("srvsvc", SMB2ImpersonationLevel.Impersonation, EnumSet.of(AccessMask.MAXIMUM_ALLOWED), null,
                     EnumSet.of(SMB2ShareAccess.FILE_SHARE_READ, SMB2ShareAccess.FILE_SHARE_WRITE), SMB2CreateDisposition.FILE_OPEN, null)) {
                 checkAck(call(p, bind()));
@@ -87,23 +87,23 @@ final class SrvSvc {
         ByteArrayOutputStream body = new ByteArrayOutputStream();
         byte[] buf = first; int len = n;
         for (int frags = 0; frags < 4096; frags++) {
-            if (len < 16) throw new IOException("srvsvc: kısa yanıt");
+            if (len < 16) throw new IOException(Label.SRVSVC_SHORT_RESPONSE.text());
             ByteBuffer h = ByteBuffer.wrap(buf, 0, len).order(ByteOrder.LITTLE_ENDIAN);
             int type = buf[2] & 0xff, flags = buf[3] & 0xff;
             int flen = h.getShort(8) & 0xffff, alen = h.getShort(10) & 0xffff;
-            if (flen > len || flen < 16) throw new IOException("srvsvc: bozuk yanıt");
-            if (type == 3) throw new IOException(String.format("srvsvc hatası 0x%08X", flen >= 28 ? h.getInt(24) : 0));
-            if (type == 13) throw new IOException("srvsvc: bağlanma reddedildi");
+            if (flen > len || flen < 16) throw new IOException(Label.SRVSVC_MALFORMED_RESPONSE.text());
+            if (type == 3) throw new IOException(String.format(Label.SRVSVC_ERROR_0X_08X.text(), flen >= 28 ? h.getInt(24) : 0));
+            if (type == 13) throw new IOException(Label.SRVSVC_CONNECTION_REFUSED.text());
             if (type == 12) { body.write(buf, 16, flen - 16); return body.toByteArray(); }
-            if (type != 2 || flen < 24) throw new IOException("srvsvc: beklenmeyen yanıt");
+            if (type != 2 || flen < 24) throw new IOException(Label.SRVSVC_UNEXPECTED_RESPONSE.text());
             int end = flen - (alen > 0 ? alen + 8 : 0);
-            if (end < 24) throw new IOException("srvsvc: bozuk yanıt");
+            if (end < 24) throw new IOException(Label.SRVSVC_MALFORMED_RESPONSE.text());
             body.write(buf, 24, end - 24);
             if ((flags & 2) != 0) return body.toByteArray();
             buf = new byte[FRAG + 64];
             len = p.read(buf);
         }
-        throw new IOException("srvsvc: yanıt çok uzun");
+        throw new IOException(Label.SRVSVC_RESPONSE_TOO_LONG.text());
     }
 
     // ---------------------------------------------------------------- reply
@@ -111,12 +111,12 @@ final class SrvSvc {
     /** bind_ack body (after the 16-byte header): the first presentation result must be "acceptance". */
     private static void checkAck(byte[] a) throws IOException {
         ByteBuffer b = ByteBuffer.wrap(a).order(ByteOrder.LITTLE_ENDIAN);
-        if (a.length < 10) throw new IOException("srvsvc: kısa yanıt");
+        if (a.length < 10) throw new IOException(Label.SRVSVC_SHORT_RESPONSE.text());
         int sec = b.getShort(8) & 0xffff;
         int at = 10 + sec;
         while ((at + 16) % 4 != 0) at++;   // aligned relative to the PDU start
-        if (a.length < at + 6) throw new IOException("srvsvc: kısa yanıt");
-        if ((a[at] & 0xff) < 1 || b.getShort(at + 4) != 0) throw new IOException("srvsvc: bağlanma reddedildi");
+        if (a.length < at + 6) throw new IOException(Label.SRVSVC_SHORT_RESPONSE.text());
+        if ((a[at] & 0xff) < 1 || b.getShort(at + 4) != 0) throw new IOException(Label.SRVSVC_CONNECTION_REFUSED.text());
     }
 
     static List<String> parse(byte[] stub) throws IOException {
@@ -127,7 +127,7 @@ final class SrvSvc {
         int count = r.u32();
         if (r.u32() == 0) return out;                    // buffer pointer
         int max = r.u32();
-        if (count < 0 || count > max || count > 10000) throw new IOException("srvsvc: bozuk liste");
+        if (count < 0 || count > max || count > 10000) throw new IOException(Label.SRVSVC_MALFORMED_LIST.text());
         int[] name = new int[count], type = new int[count], remark = new int[count];
         for (int i = 0; i < count; i++) { name[i] = r.u32(); type[i] = r.u32(); remark[i] = r.u32(); }
         for (int i = 0; i < count; i++) {
@@ -145,13 +145,13 @@ final class SrvSvc {
 
         int u32() throws IOException {
             while (b.position() % 4 != 0) skip(1);
-            if (b.remaining() < 4) throw new IOException("srvsvc: kısa yanıt");
+            if (b.remaining() < 4) throw new IOException(Label.SRVSVC_SHORT_RESPONSE.text());
             return b.getInt();
         }
 
         String str() throws IOException {
             int max = u32(), off = u32(), actual = u32();
-            if (actual < 0 || off != 0 || actual > max || actual > 4096 || b.remaining() < actual * 2) throw new IOException("srvsvc: bozuk ad");
+            if (actual < 0 || off != 0 || actual > max || actual > 4096 || b.remaining() < actual * 2) throw new IOException(Label.SRVSVC_MALFORMED_NAME.text());
             byte[] s = new byte[actual * 2];
             b.get(s);
             String v = new String(s, StandardCharsets.UTF_16LE);
@@ -160,7 +160,7 @@ final class SrvSvc {
         }
 
         private void skip(int n) throws IOException {
-            if (b.remaining() < n) throw new IOException("srvsvc: kısa yanıt");
+            if (b.remaining() < n) throw new IOException(Label.SRVSVC_SHORT_RESPONSE.text());
             b.position(b.position() + n);
         }
     }

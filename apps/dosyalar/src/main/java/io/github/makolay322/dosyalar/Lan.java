@@ -31,7 +31,7 @@ public final class Lan {
 
     public static final class NotLan extends IOException {
         private static final long serialVersionUID = 1L;
-        NotLan() { super("Bu adres yerel ağda değil"); }
+        NotLan() { super(Label.ADDRESS_OUTSIDE_LOCAL_NETWORK.text()); }
     }
 
     /**

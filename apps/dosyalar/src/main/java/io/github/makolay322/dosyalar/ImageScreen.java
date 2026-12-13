@@ -99,7 +99,7 @@ final class ImageScreen extends Screen {
         top.setBackground(Ui.gradient(c, c.p.scrim, Color.TRANSPARENT, 0, GradientDrawable.Orientation.TOP_BOTTOM));
         LinearLayout row = new LinearLayout(c.a);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.addView(roundButton(Icon.Kind.BACK, "Geri", () -> c.nav.pop()));
+        row.addView(roundButton(Icon.Kind.BACK, Label.BACK.text(), () -> c.nav.pop()));
         LinearLayout names = new LinearLayout(c.a);
         names.setOrientation(LinearLayout.VERTICAL);
         title = Ui.text(c, "", Ui.T_BODY, c.p.onVideo, 600);
@@ -108,14 +108,14 @@ final class ImageScreen extends Screen {
         names.addView(title); names.addView(counter);
         row.addView(names, new LinearLayout.LayoutParams(0, -2, 1f));
         if (items.size() > 1) {
-            row.addView(roundButton(Icon.Kind.BACK, "Önceki", () -> step(-1)));
-            row.addView(roundButton(Icon.Kind.CHEVRON, "Sonraki", () -> step(1)));
+            row.addView(roundButton(Icon.Kind.BACK, Label.PREVIOUS.text(), () -> step(-1)));
+            row.addView(roundButton(Icon.Kind.CHEVRON, Label.NEXT.text(), () -> step(1)));
         }
-        row.addView(roundButton(Icon.Kind.REFRESH, "Sağa döndür", () -> {
+        row.addView(roundButton(Icon.Kind.REFRESH, Label.ROTATE_RIGHT.text(), () -> {
             rotation = (rotation + 90) % 360;
             fit();
         }));
-        row.addView(roundButton(Icon.Kind.LINK, "Birlikte aç", this::openWith));
+        row.addView(roundButton(Icon.Kind.LINK, Label.OPEN_WITH.text(), this::openWith));
         top.addView(row, new FrameLayout.LayoutParams(-1, -2));
         page.addView(top, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
 
@@ -242,14 +242,14 @@ final class ImageScreen extends Screen {
         FileItem it = items.get(index);
         String body;
         switch (why) {
-            case "big": body = "Dosya " + Files.size(it.size) + ". Bu kadar büyük resim açılamıyor. Başka bir uygulamayla açmayı dene."; break;
-            case "net": body = "Dosya okunamadı. Klasör iznini veya ağ bağlantını kontrol edip yeniden dene."; break;
-            default: body = "Telefon bu resim biçimini çözemedi ya da dosya bozuk. Başka bir uygulamayla açmayı dene.";
+            case "big": body = Label.FILE.text() + Files.size(it.size) + Label.IMAGE_TOO_LARGE_TRY_ANOTHER_APP.text(); break;
+            case "net": body = Label.CANNOT_READ_FILE_CHECK_PERMISSIONS_OR.text(); break;
+            default: body = Label.UNSUPPORTED_OR_CORRUPT_IMAGE_TRY_ANOTHER.text();
         }
         Ctx oc = c.p.dark ? c : c.withPalette(Palette.dark(c.a));   // error page stays dark: status bar icons are light
-        LinearLayout st = Ui.state(oc, Icon.Kind.IMAGE, "Resim açılamadı", body, "Birlikte aç", this::openWith);
+        LinearLayout st = Ui.state(oc, Icon.Kind.IMAGE, Label.CANNOT_OPEN_IMAGE.text(), body, Label.OPEN_WITH.text(), this::openWith);
         if (why.equals("net")) {
-            TextView retry = Ui.button(oc, "Tekrar dene", Ui.Style.GHOST, null);
+            TextView retry = Ui.button(oc, Label.RETRY.text(), Ui.Style.GHOST, null);
             retry.setOnClickListener(v -> { Ui.haptic(v, HapticFeedbackConstants.VIRTUAL_KEY); show(index); });
             st.addView(retry, Ui.lp(-2, c.dp(Ui.H_GHOST), 0, c.dp(8), 0, 0));
         }
@@ -270,8 +270,8 @@ final class ImageScreen extends Screen {
         LinearLayout r = new LinearLayout(c.a);
         r.setGravity(Gravity.CENTER);
         r.setPadding(0, 0, 0, c.insets.bottom + c.dp(16));
-        TextView prev = Ui.button(c, "Önceki", Ui.Style.TONAL, null);
-        TextView next = Ui.button(c, "Sonraki", Ui.Style.TONAL, null);
+        TextView prev = Ui.button(c, Label.PREVIOUS.text(), Ui.Style.TONAL, null);
+        TextView next = Ui.button(c, Label.NEXT.text(), Ui.Style.TONAL, null);
         prev.setOnClickListener(v -> step(-1));
         next.setOnClickListener(v -> step(1));
         r.addView(prev, Ui.lp(c.dp(120), c.dp(Ui.H_GHOST), 0, 0, c.dp(Ui.GAP), 0));

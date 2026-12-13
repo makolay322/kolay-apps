@@ -58,7 +58,7 @@ final class MediaTrash {
             PendingIntent request = MediaStore.createTrashRequest(c.a.getContentResolver(), items, trash);
             c.a.startIntentSenderForResult(request.getIntentSender(), trash ? TRASH : RESTORE, null, 0, 0, 0);
         } catch (IntentSender.SendIntentException | RuntimeException e) {
-            Files.toast(c, "Sistem çöp kutusuna erişilemedi");
+            Files.toast(c, Label.SYSTEM_TRASH_UNAVAILABLE.text());
         }
     }
 }

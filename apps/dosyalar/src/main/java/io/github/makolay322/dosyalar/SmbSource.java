@@ -113,7 +113,7 @@ public final class SmbSource implements FileSource, Closeable {
             for (FileIdBothDirectoryInformation f : share(p[0]).list(p[1])) {
                 String n = f.getFileName();
                 if (n.equals(".") || n.equals("..")) continue;
-                if (Ops.badName(n) != null || n.indexOf('\\') >= 0) throw new IOException("Geçersiz dosya adı");
+                if (Ops.badName(n) != null || n.indexOf('\\') >= 0) throw new IOException(Label.INVALID_FILE_NAME.text());
                 boolean d = (f.getFileAttributes() & 0x10) != 0;
                 out.add(new FileItem(FileSource.child(dir, n), d, d ? 0 : f.getEndOfFile(), f.getLastWriteTime().toEpochMillis()));
             }
@@ -184,7 +184,7 @@ public final class SmbSource implements FileSource, Closeable {
                 try {
                     int n = f.read(b, pos + got, off + got, len - got);
                     if (n <= 0) {
-                        if (pos + got < item.size) throw new IOException("Dosya yarıda kesildi");
+                        if (pos + got < item.size) throw new IOException(Label.FILE_TRUNCATED.text());
                         break;
                     }
                     got += n;
@@ -196,7 +196,7 @@ public final class SmbSource implements FileSource, Closeable {
                     reset();
                     FileItem now = stat(item.path);
                     if (now == null || now.size != item.size || now.modified != item.modified)
-                        throw new IOException("Oynatılan dosya değişti");
+                        throw new IOException(Label.MEDIA_FILE_CHANGED.text());
                     f = openHandle(item.path);
                 }
             }
@@ -213,7 +213,7 @@ public final class SmbSource implements FileSource, Closeable {
     /** Opens {@code path} for positioned reads. */
     public RandomRead openRandom(String path) throws IOException {
         FileItem item = stat(path);
-        if (item == null || item.dir) throw new IOException("Dosya bulunamadı");
+        if (item == null || item.dir) throw new IOException(Label.FILE_NOT_FOUND.text());
         return new RandomRead(openHandle(path), item);
     }
 
@@ -273,7 +273,7 @@ public final class SmbSource implements FileSource, Closeable {
 
     @Override public void rename(String from, String to) throws IOException {
         String[] a = file(from), b = file(to);
-        if (!a[0].equalsIgnoreCase(b[0])) throw new IOException("Paylaşımlar arası tek adımda taşınamaz");
+        if (!a[0].equalsIgnoreCase(b[0])) throw new IOException(Label.CANNOT_MOVE_ACROSS_SHARES_IN_ONE.text());
         mutate(() -> {
             try (DiskEntry e = share(a[0]).open(a[1], EnumSet.of(AccessMask.DELETE, AccessMask.FILE_READ_ATTRIBUTES), null,
                     EnumSet.allOf(SMB2ShareAccess.class), SMB2CreateDisposition.FILE_OPEN, null)) {
@@ -294,7 +294,7 @@ public final class SmbSource implements FileSource, Closeable {
         catch (IOException e) { failed = e; }
         for (String s : server.shares) if (!s.trim().isEmpty()) out.add(s.trim());
         if (out.isEmpty() && failed != null) {
-            if (failed instanceof Status) throw new IOException("Paylaşım listesi alınamadı. Sunucuyu düzenleyip paylaşım adını elle ekle.", failed);
+            if (failed instanceof Status) throw new IOException(Label.CANNOT_LIST_SHARES_EDIT_THE_SERVER.text(), failed);
             throw failed;
         }
         return new ArrayList<>(out);
@@ -306,7 +306,7 @@ public final class SmbSource implements FileSource, Closeable {
             Session s = session();
             SMB2Dialect d = s.getConnection().getNegotiatedProtocol().getDialect();
             String v = d.name().replace("SMB_", "").replace('_', '.');
-            return "SMB " + v + (s.isSigningRequired() ? ", imzalı" : "") + (s.shouldEncryptData() ? ", şifreli" : "") + (s.isGuest() ? ", misafir" : "");
+            return "SMB " + v + (s.isSigningRequired() ? Label.SIGNED.text() : "") + (s.shouldEncryptData() ? Label.ENCRYPTED.text() : "") + (s.isGuest() ? Label.GUEST.text() : "");
         });
     }
 
@@ -330,7 +330,7 @@ public final class SmbSource implements FileSource, Closeable {
         DiskShare d = shares.get(name);
         if (d != null && d.isConnected()) return d;
         Share sh = s.connectShare(name);
-        if (!(sh instanceof DiskShare)) { quietClose(sh); throw new IOException("“" + name + "” bir dosya paylaşımı değil"); }
+        if (!(sh instanceof DiskShare)) { quietClose(sh); throw new IOException("“" + name + Label.IS_NOT_A_FILE_SHARE.text()); }
         shares.put(name, (DiskShare) sh);
         return (DiskShare) sh;
     }
@@ -349,11 +349,11 @@ public final class SmbSource implements FileSource, Closeable {
     private InetAddress resolve() throws IOException {
         try { return Lan.resolve(server.host, allowed); }
         catch (Lan.NotLan e) { throw new Fatal(notLan(server.host)); }
-        catch (UnknownHostException e) { throw new Fatal("Sunucu adı çözülemedi: " + server.host); }
+        catch (UnknownHostException e) { throw new Fatal(Label.CANNOT_RESOLVE_SERVER_NAME.text() + server.host); }
     }
 
     static String notLan(String host) {
-        return "Güvenlik: Samba bağlantısı yalnızca yerel ağdaki (özel adresli) ya da Tailscale'deki sunuculara yapılır; “" + host + "” genel bir adres.";
+        return Label.SAMBA_CONNECTIONS_ARE_LIMITED_TO_LOCAL.text() + host + Label.IS_A_PUBLIC_ADDRESS.text();
     }
 
     private interface Op<T> { T run() throws IOException; }
@@ -409,14 +409,14 @@ public final class SmbSource implements FileSource, Closeable {
             if (t instanceof Status) return (Status) t;
             if (t instanceof SMBApiException) return new Status((SMBApiException) t);
             if (t instanceof Fatal) return (Fatal) t;
-            if (t instanceof Lan.NotLan) return new Fatal("Güvenlik: yalnızca yerel ağdaki ya da Tailscale'deki sunuculara bağlanılır.");
-            if (t instanceof SocketTimeoutException || t instanceof java.util.concurrent.TimeoutException) return new IOException("Sunucu yanıt vermiyor (zaman aşımı)", e);
-            if (t instanceof ConnectException || t instanceof NoRouteToHostException) return new IOException("Sunucuya bağlanılamadı (kapalı ya da bu ağda değil)", e);
+            if (t instanceof Lan.NotLan) return new Fatal(Label.ONLY_LOCAL_NETWORK_OR_TAILSCALE_SERVERS.text());
+            if (t instanceof SocketTimeoutException || t instanceof java.util.concurrent.TimeoutException) return new IOException(Label.SERVER_NOT_RESPONDING_TIMEOUT.text(), e);
+            if (t instanceof ConnectException || t instanceof NoRouteToHostException) return new IOException(Label.CANNOT_CONNECT_TO_SERVER_OFFLINE_OR.text(), e);
         }
         String m = String.valueOf(e.getMessage()).toLowerCase(java.util.Locale.ROOT);
         if (m.contains("negotiat") || m.contains("dialect") || m.contains("smbv1") || m.contains("smb1"))
-            return new IOException("Sunucu SMB 2/3 konuşmuyor. Yalnızca eski SMB1 destekliyor olabilir; SMB1 güvensiz olduğu için desteklenmez — sunucuda SMB2 veya üstünü aç.", e);
-        return new IOException("Bağlantı koptu ya da sunucu yanıt vermedi", e);
+            return new IOException(Label.SERVER_LACKS_SMB_2_3_SUPPORT.text(), e);
+        return new IOException(Label.CONNECTION_LOST_OR_SERVER_NOT_RESPONDING.text(), e);
     }
 
     // ---------------------------------------------------------------- paths
@@ -426,7 +426,7 @@ public final class SmbSource implements FileSource, Closeable {
         List<String> segs = new ArrayList<>();
         for (String s : path.split("/")) {
             if (s.isEmpty()) continue;
-            if (Ops.badName(s) != null || s.indexOf(':') >= 0 || s.indexOf('\\') >= 0) throw new IOException("Geçersiz yol");
+            if (Ops.badName(s) != null || s.indexOf(':') >= 0 || s.indexOf('\\') >= 0) throw new IOException(Label.INVALID_PATH.text());
             segs.add(s);
         }
         if (segs.isEmpty()) return new String[]{null, ""};
@@ -436,7 +436,7 @@ public final class SmbSource implements FileSource, Closeable {
     /** Like {@link #split} but for something inside a share (not the server or a share itself). */
     private static String[] file(String path) throws IOException {
         String[] p = split(path);
-        if (p[0] == null || p[1].isEmpty()) throw new IOException("Paylaşımın kendisi değiştirilemez; bir paylaşımın içini aç");
+        if (p[0] == null || p[1].isEmpty()) throw new IOException(Label.OPEN_THE_SHARE_TO_CHANGE_ITS.text());
         return p;
     }
 
@@ -460,24 +460,24 @@ public final class SmbSource implements FileSource, Closeable {
 
         private static String message(long s) {
             switch ((int) s) {
-                case 0xC000006D: return "Kullanıcı adı veya parola yanlış";
-                case 0xC000006E: case 0xC0000072: case 0xC0000234: return "Bu hesapla giriş yapılamıyor (kısıtlı, kapalı ya da kilitli)";
-                case 0xC0000071: return "Hesabın parolasının süresi dolmuş";
-                case 0xC0000022: return "Erişim reddedildi";
-                case 0xC00000CC: return "Paylaşım bulunamadı";
-                case 0xC0000034: case 0xC000003A: case 0xC000000F: return "Bulunamadı";
-                case 0xC0000035: return "Hedef zaten var";
-                case 0xC0000033: case 0xC000003B: return "Geçersiz ad (sunucu \\ : * ? \" < > | gibi karakterleri kabul etmez)";
-                case 0xC0000043: return "Dosya başka bir uygulamada açık";
-                case 0xC0000056: return "Silinmek üzere";
-                case 0xC000007F: case 0xC0000044: return "Sunucuda yer yok";
-                case 0xC0000101: return "Klasör boş değil";
-                case 0xC0000103: return "Bir klasör değil";
-                case 0xC00000BA: return "Bu bir klasör";
-                case 0xC0000121: return "Silinemez (salt okunur)";
-                case 0xC00000A2: return "Paylaşım salt okunur";
-                case 0xC00000BB: return "Sunucu bu işlemi desteklemiyor";
-                default: return String.format("Sunucu hatası 0x%08X", s);
+                case 0xC000006D: return Label.INCORRECT_USERNAME_OR_PASSWORD.text();
+                case 0xC000006E: case 0xC0000072: case 0xC0000234: return Label.ACCOUNT_RESTRICTED_DISABLED_OR_LOCKED.text();
+                case 0xC0000071: return Label.ACCOUNT_PASSWORD_EXPIRED.text();
+                case 0xC0000022: return Label.ACCESS_DENIED.text();
+                case 0xC00000CC: return Label.SHARE_NOT_FOUND.text();
+                case 0xC0000034: case 0xC000003A: case 0xC000000F: return Label.SERVER_NOT_FOUND_ITEM.text();
+                case 0xC0000035: return Label.TARGET_EXISTS.text();
+                case 0xC0000033: case 0xC000003B: return Label.INVALID_NAME_CHECK_SPECIAL_CHARACTERS.text();
+                case 0xC0000043: return Label.FILE_OPEN_IN_ANOTHER_APP.text();
+                case 0xC0000056: return Label.PENDING_DELETION.text();
+                case 0xC000007F: case 0xC0000044: return Label.SERVER_OUT_OF_SPACE.text();
+                case 0xC0000101: return Label.FOLDER_NOT_EMPTY.text();
+                case 0xC0000103: return Label.NOT_A_FOLDER.text();
+                case 0xC00000BA: return Label.THIS_IS_A_FOLDER.text();
+                case 0xC0000121: return Label.CANNOT_DELETE_READ_ONLY.text();
+                case 0xC00000A2: return Label.READ_ONLY_SHARE.text();
+                case 0xC00000BB: return Label.OPERATION_UNSUPPORTED_BY_SERVER.text();
+                default: return String.format(Label.SERVER_ERROR_0X_08X.text(), s);
             }
         }
     }

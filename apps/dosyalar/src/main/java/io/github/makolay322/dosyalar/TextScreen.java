@@ -20,7 +20,7 @@ final class TextScreen extends Screen {
         page.setOrientation(LinearLayout.VERTICAL);
         page.addView(new Header(c, item.name, Files.size(item.size), c.nav::pop).view);
         ScrollView scroll = new ScrollView(c.a);
-        TextView text = Ui.text(c, "Yükleniyor…", 15, c.p.ink, 400);
+        TextView text = Ui.text(c, Label.LOADING.text(), 15, c.p.ink, 400);
         text.setPadding(c.dp(16), 0, c.dp(16), c.dp(24));
         text.setTextIsSelectable(true);
         scroll.addView(text);
@@ -33,7 +33,7 @@ final class TextScreen extends Screen {
                     result.append(buf, 0, n);
                     if (result.length() >= 128 * 1024) { result.append("\n…"); break; }
                 }
-            } catch (IOException | RuntimeException e) { result.append("Belge okunamadı"); }
+            } catch (IOException | RuntimeException e) { result.append(Label.CANNOT_READ_DOCUMENT.text()); }
             c.ui.post(() -> { if (!closed) text.setText(result); });
         });
         return page;

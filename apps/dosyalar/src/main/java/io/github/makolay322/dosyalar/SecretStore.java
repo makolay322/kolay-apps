@@ -37,7 +37,7 @@ final class SecretStore {
             System.arraycopy(c.getIV(), 0, all, 1, c.getIV().length);
             System.arraycopy(ct, 0, all, 1 + c.getIV().length, ct.length);
             p.edit().putString("s_" + name, Base64.encodeToString(all, Base64.NO_WRAP)).apply();
-        } catch (Exception e) { throw new IllegalStateException("Parola kaydedilemedi"); }
+        } catch (Exception e) { throw new IllegalStateException(Label.CANNOT_SAVE_PASSWORD.text()); }
     }
 
     String get(String name) {

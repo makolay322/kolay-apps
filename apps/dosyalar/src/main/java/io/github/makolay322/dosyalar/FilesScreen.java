@@ -25,7 +25,7 @@ final class FilesScreen extends Screen {
     @Override public View create() {
         LinearLayout page = new LinearLayout(c.a);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.addView(new Header(c, "Dosyalar", "Cihaz ve ağ", c.a::finish,
+        page.addView(new Header(c, Label.FILES_TITLE.text(), Label.DEVICE_AND_NETWORK.text(), c.a::finish,
             Ui.iconButton(c, Icon.Kind.SETTINGS, c.a.getString(io.github.makolay322.core.ui.R.string.core_settings_title), () ->
                 c.a.startActivity(new Intent(c.a, SettingsActivity.class)))).view);
         col = new LinearLayout(c.a);
@@ -56,7 +56,7 @@ final class FilesScreen extends Screen {
     private void pickTree() {
         Files.prefs(c.a).edit().putBoolean("requested", true).apply();
         try { c.a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), TREE); }
-        catch (android.content.ActivityNotFoundException e) { Files.toast(c, "Klasör seçici bulunamadı"); build(); }
+        catch (android.content.ActivityNotFoundException e) { Files.toast(c, Label.NO_FOLDER_PICKER_AVAILABLE.text()); build(); }
     }
 
     @Override public void onActivityResult(int request, int result, Intent data) {
@@ -64,7 +64,7 @@ final class FilesScreen extends Screen {
         try {
             int flags = data.getFlags();
             if ((flags & Intent.FLAG_GRANT_READ_URI_PERMISSION) == 0) {
-                Files.toast(c, "Okuma izni alınamadı. Klasörü yeniden seç.");
+                Files.toast(c, Label.CANNOT_READ_SELECT_THE_FOLDER_AGAIN.text());
                 return;
             }
             boolean writable = (flags & Intent.FLAG_GRANT_WRITE_URI_PERMISSION) != 0;
@@ -72,7 +72,7 @@ final class FilesScreen extends Screen {
                 ? Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                 : Intent.FLAG_GRANT_READ_URI_PERMISSION);
             build();
-        } catch (SecurityException e) { Files.toast(c, "Klasör izni kaydedilemedi. Yeniden seç."); }
+        } catch (SecurityException e) { Files.toast(c, Label.CANNOT_SAVE_PERMISSION_SELECT_THE_FOLDER.text()); }
     }
 
     private void build() {
@@ -84,16 +84,16 @@ final class FilesScreen extends Screen {
         pasteBar();
         if (!Files.hasAccess(c.a)) {
             boolean requested = Files.prefs(c.a).getBoolean("requested", false);
-            col.addView(Ui.state(c, Icon.Kind.FOLDER, requested ? "Kısıtlı erişim" : "Dosyalarına erişim",
-                "Cihazdaki klasörleri gezmek, kopyalamak, taşımak ve silmek için depolama izni gerekir. "
-                + "Diğer uygulamaların özel alanları kapalı kalır. Ağ aktarımını sen başlatırsın. "
-                + "İzin vermezsen yalnızca seçtiğin klasörlerle çalışabilirsin."
+            col.addView(Ui.state(c, Icon.Kind.FOLDER, requested ? Label.LIMITED_ACCESS.text() : Label.ACCESS_TO_YOUR_FILES.text(),
+                Label.STORAGE_PERMISSION_IS_REQUIRED_TO_BROWSE.text()
+                + Label.PRIVATE_AREAS_OF_OTHER_APPS_STAY.text()
+                + Label.WITHOUT_PERMISSION_YOU_CAN_ONLY_WORK.text()
                 + (Build.VERSION.SDK_INT >= 30
-                    ? " Android, depolama kökünü ve İndirilenler klasörünün tamamını seçmene izin vermeyebilir."
+                    ? Label.ANDROID_MAY_PREVENT_SELECTION_OF_THE.text()
                     : ""),
-                requested ? "Klasör seç" : (Build.VERSION.SDK_INT >= 30 ? "Tüm dosyalara erişim ver" : "Depolama izni ver"),
+                requested ? Label.CHOOSE_FOLDER.text() : (Build.VERSION.SDK_INT >= 30 ? Label.ALLOW_ACCESS_TO_ALL_FILES.text() : Label.ALLOW_STORAGE_ACCESS.text()),
                 requested ? this::pickTree : () -> Files.requestAccess(c)), Ui.lp(-1, -2));
-            TextView alt = Ui.button(c, requested ? "Depolama iznini aç" : "Yalnızca klasör seç", Ui.Style.TONAL, null);
+            TextView alt = Ui.button(c, requested ? Label.ENABLE_STORAGE_PERMISSION.text() : Label.ONLY_CHOOSE_A_FOLDER.text(), Ui.Style.TONAL, null);
             alt.setOnClickListener(v -> { if (requested) Files.requestAccess(c); else pickTree(); });
             col.addView(alt, Ui.lp(-1, c.dp(48)));
             if (requested) {
@@ -101,14 +101,14 @@ final class FilesScreen extends Screen {
                     if (!grant.isReadPermission() || !android.provider.DocumentsContract.isTreeUri(grant.getUri())) continue;
                     SafSource tree = SafSource.get(c.a, grant.getUri());
                     String title = android.provider.DocumentsContract.getTreeDocumentId(grant.getUri());
-                    LinearLayout row = Ui.navRow(c, Icon.Kind.FOLDER, title, grant.isWritePermission() ? "Okuma ve yazma" : "Salt okunur", 0,
+                    LinearLayout row = Ui.navRow(c, Icon.Kind.FOLDER, title, grant.isWritePermission() ? Label.READ_AND_WRITE.text() : Label.READ_ONLY_LABEL.text(), 0,
                         () -> c.nav.push(new BrowserScreen(tree, "/", title)));
-                    trailing(c, row, Icon.Kind.MORE, "Erişimi kaldır", () -> Sheet.confirm(c, "Erişimi kaldır", title, "Kaldır", false, () -> {
+                    trailing(c, row, Icon.Kind.MORE, Label.REVOKE_ACCESS.text(), () -> Sheet.confirm(c, Label.REVOKE_ACCESS.text(), title, Label.REMOVE.text(), false, () -> {
                         tree.forget(grant.isWritePermission());
                         build();
                     }));
                     col.addView(row, Ui.lp(-1, c.dp(56), 0, c.dp(12), 0, 0));
-                    TextView packages = Ui.button(c, "Bu klasördeki APK'lar", Ui.Style.GHOST, Icon.Kind.APPS);
+                    TextView packages = Ui.button(c, Label.APKS_IN_THIS_FOLDER.text(), Ui.Style.GHOST, Icon.Kind.APPS);
                     packages.setOnClickListener(v -> c.nav.push(BrowserScreen.apks(tree, title)));
                     col.addView(packages, Ui.lp(-1, c.dp(48)));
                 }
@@ -117,10 +117,10 @@ final class FilesScreen extends Screen {
             return;
         }
 
-        col.addView(Ui.label(c, "Depolama"), Ui.lp(-1, -2, c.dp(4), c.dp(4), 0, c.dp(8)));
+        col.addView(Ui.label(c, Label.STORAGE.text()), Ui.lp(-1, -2, c.dp(4), c.dp(4), 0, c.dp(8)));
         for (Files.Volume v : Files.volumes(c.a)) col.addView(volumeCard(v), Ui.lp(-1, -2, 0, 0, 0, c.dp(Ui.GAP)));
 
-        col.addView(Ui.label(c, "Kategoriler"), Ui.lp(-1, -2, c.dp(4), c.dp(12), 0, c.dp(8)));
+        col.addView(Ui.label(c, Label.CATEGORIES.text()), Ui.lp(-1, -2, c.dp(4), c.dp(12), 0, c.dp(8)));
         String img = MediaStore.Files.FileColumns.MEDIA_TYPE + "=" + MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE;
         String vid = MediaStore.Files.FileColumns.MEDIA_TYPE + "=" + MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO;
         String aud = MediaStore.Files.FileColumns.MEDIA_TYPE + "=" + MediaStore.Files.FileColumns.MEDIA_TYPE_AUDIO;
@@ -128,12 +128,12 @@ final class FilesScreen extends Screen {
         for (int i = 0; i < Files.DOC_MIMES.length; i++) docs.append(i == 0 ? "?" : ",?");
         docs.append(")");
         View[] tiles = {
-            tile("Görseller", Icon.Kind.IMAGE, c.p.rose, () -> category("Görseller", img, null)),
-            tile("Videolar", Icon.Kind.PLAY, c.p.red, () -> category("Videolar", vid, null)),
-            tile("Sesler", Icon.Kind.MUSIC, c.p.amber, () -> category("Sesler", aud, null)),
-            tile("Belgeler", Icon.Kind.DOC, c.p.sky, () -> category("Belgeler", docs.toString(), Files.DOC_MIMES)),
-            tile("İndirilenler", Icon.Kind.DOWNLOAD, c.p.green, () -> c.nav.push(new BrowserScreen(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).getPath()))),
-            tile("APK'lar", Icon.Kind.APPS, c.p.teal, () -> c.nav.push(BrowserScreen.apks(LocalSource.INSTANCE, null))),
+            tile(Label.IMAGES.text(), Icon.Kind.IMAGE, c.p.rose, () -> category(Label.IMAGES.text(), img, null)),
+            tile(Label.VIDEOS.text(), Icon.Kind.PLAY, c.p.red, () -> category(Label.VIDEOS.text(), vid, null)),
+            tile(Label.AUDIO.text(), Icon.Kind.MUSIC, c.p.amber, () -> category(Label.AUDIO.text(), aud, null)),
+            tile(Label.DOCUMENTS.text(), Icon.Kind.DOC, c.p.sky, () -> category(Label.DOCUMENTS.text(), docs.toString(), Files.DOC_MIMES)),
+            tile(Label.DOWNLOADS.text(), Icon.Kind.DOWNLOAD, c.p.green, () -> c.nav.push(new BrowserScreen(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).getPath()))),
+            tile(Label.APKS.text(), Icon.Kind.APPS, c.p.teal, () -> c.nav.push(BrowserScreen.apks(LocalSource.INSTANCE, null))),
         };
         for (int i = 0; i < tiles.length; i += 2) {
             LinearLayout row = new LinearLayout(c.a);
@@ -147,11 +147,11 @@ final class FilesScreen extends Screen {
 
         List<String> marks = Files.bookmarks(c.a);
         if (!marks.isEmpty()) {
-            col.addView(Ui.label(c, "Sık kullanılanlar"), Ui.lp(-1, -2, c.dp(4), c.dp(12), 0, c.dp(8)));
+            col.addView(Ui.label(c, Label.FAVORITES.text()), Ui.lp(-1, -2, c.dp(4), c.dp(12), 0, c.dp(8)));
             for (String m : marks) {
-                Runnable open = () -> { if (new File(m).isDirectory()) c.nav.push(new BrowserScreen(m)); else Files.toast(c, "Klasör artık yok"); };
+                Runnable open = () -> { if (new File(m).isDirectory()) c.nav.push(new BrowserScreen(m)); else Files.toast(c, Label.FOLDER_NO_LONGER_EXISTS.text()); };
                 LinearLayout r = Ui.navRow(c, Icon.Kind.STAR, FileSource.name(m), m, 1, open);
-                trailing(c, r, Icon.Kind.MORE, "Sık kullanılan seçenekleri", () -> Sheet.menu(c, FileSource.name(m), new String[]{"Aç", "Kaldır"}, new Icon.Kind[]{Icon.Kind.FOLDER, Icon.Kind.STAR},
+                trailing(c, r, Icon.Kind.MORE, Label.FAVORITE_OPTIONS.text(), () -> Sheet.menu(c, FileSource.name(m), new String[]{Label.OPEN.text(), Label.REMOVE.text()}, new Icon.Kind[]{Icon.Kind.FOLDER, Icon.Kind.STAR},
                     k -> { if (k == 0) open.run(); else { Files.setBookmark(c.a, m, false); build(); } }));
                 col.addView(r, Ui.lp(-1, c.dp(56), 0, 0, 0, c.dp(Ui.GAP)));
             }
@@ -159,21 +159,21 @@ final class FilesScreen extends Screen {
 
         SmbUi.section(c, col, this::build);
 
-        col.addView(Ui.label(c, "Son eklenenler"), Ui.lp(-1, -2, c.dp(4), c.dp(12), 0, c.dp(8)));
+        col.addView(Ui.label(c, Label.RECENTLY_ADDED.text()), Ui.lp(-1, -2, c.dp(4), c.dp(12), 0, c.dp(8)));
         recent = Ui.card(c, c.p.surface, 6);
         col.addView(recent, Ui.lp(-1, -2));
         loadRecent();
 
-        col.addView(Ui.label(c, "Depolama araçları"), Ui.lp(-1, -2, c.dp(4), c.dp(12), 0, c.dp(8)));
-        col.addView(Ui.navRow(c, Icon.Kind.SETTINGS, "Depolama izni", "Erişimi sistem ayarlarından yönet", 0, () -> {
+        col.addView(Ui.label(c, Label.STORAGE_TOOLS.text()), Ui.lp(-1, -2, c.dp(4), c.dp(12), 0, c.dp(8)));
+        col.addView(Ui.navRow(c, Icon.Kind.SETTINGS, Label.STORAGE_PERMISSION.text(), Label.MANAGE_ACCESS_IN_SYSTEM_SETTINGS.text(), 0, () -> {
             if (Build.VERSION.SDK_INT >= 30) Files.requestAccess(c);
             else c.a.startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 android.net.Uri.parse("package:" + c.a.getPackageName())));
         }), Ui.lp(-1, c.dp(56), 0, 0, 0, c.dp(Ui.GAP)));
         String root = Environment.getExternalStorageDirectory().getPath();
-        col.addView(Ui.navRow(c, Icon.Kind.LAYERS, "Büyük dosyalar", "10 MB üzeri dosyalarla yer aç", 0, () -> {
+        col.addView(Ui.navRow(c, Icon.Kind.LAYERS, Label.LARGE_FILES.text(), Label.FREE_UP_SPACE_WITH_FILES_OVER.text(), 0, () -> {
             java.util.concurrent.atomic.AtomicBoolean stop = new java.util.concurrent.atomic.AtomicBoolean();
-            c.nav.push(new BrowserScreen("Büyük dosyalar", ctx -> Files.largest(root, 10L << 20, 100, stop), stop));
+            c.nav.push(new BrowserScreen(Label.LARGE_FILES.text(), ctx -> Files.largest(root, 10L << 20, 100, stop), stop));
         }), Ui.lp(-1, c.dp(56)));
     }
 
@@ -187,7 +187,7 @@ final class FilesScreen extends Screen {
         txt.setOrientation(LinearLayout.VERTICAL);
         txt.addView(Ui.text(c, v.label, 16, c.p.ink, 700));
         long used = v.total - v.free;
-        txt.addView(Ui.text(c, Files.size(used) + " / " + Files.size(v.total) + " kullanılıyor · " + Files.size(v.free) + " boş", 13, c.p.muted, 400), Ui.lp(-2, -2, 0, c.dp(3), 0, 0));
+        txt.addView(Ui.text(c, Files.size(used) + " / " + Files.size(v.total) + Label.USED.text() + Files.size(v.free) + Label.FREE.text(), 13, c.p.muted, 400), Ui.lp(-2, -2, 0, c.dp(3), 0, 0));
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -2, 1);
         tl.setMarginStart(c.dp(12));
         top.addView(txt, tl);
@@ -201,7 +201,7 @@ final class FilesScreen extends Screen {
         fill.setPivotX(0); fill.setScaleX(frac);
         track.addView(fill, new FrameLayout.LayoutParams(-1, -1));
         card.addView(track, Ui.lp(-1, c.dp(8), 0, c.dp(12), 0, 0));
-        card.setContentDescription(v.label + ", " + Files.size(v.free) + " boş");
+        card.setContentDescription(v.label + ", " + Files.size(v.free) + Label.FREE.text());
         card.setOnClickListener(x -> { Ui.haptic(x, HapticFeedbackConstants.VIRTUAL_KEY); c.nav.push(new BrowserScreen(v.path)); });
         Ui.press(card);
         return card;
@@ -239,7 +239,7 @@ final class FilesScreen extends Screen {
             c.ui.post(() -> {
                 if (g != gen) return;
                 if (got.isEmpty()) {
-                    TextView t = Ui.text(c, "Son 30 günde eklenen dosya yok", 14, c.p.muted, 400);
+                    TextView t = Ui.text(c, Label.NO_FILES_ADDED_IN_THE_LAST.text(), 14, c.p.muted, 400);
                     t.setPadding(c.dp(12), c.dp(12), c.dp(12), c.dp(12));
                     box.addView(t);
                     return;
@@ -252,7 +252,7 @@ final class FilesScreen extends Screen {
                     box.addView(row, Ui.lp(-1, c.dp(56)));
                 }
                 if (got.size() > cap) {
-                    TextView more = Ui.button(c, "Tümünü göster (" + got.size() + ")", Ui.Style.GHOST, null);
+                    TextView more = Ui.button(c, Label.SHOW_ALL.text() + got.size() + ")", Ui.Style.GHOST, null);
                     more.setOnClickListener(v -> {
                         for (int i = 0; i < box.getChildCount(); i++) box.getChildAt(i).setVisibility(View.VISIBLE);
                         box.removeView(more);
@@ -293,7 +293,7 @@ final class FilesScreen extends Screen {
         FrameLayout where = new FrameLayout(c.a);
         where.setBackground(Ui.ripple(c, 20));
         where.setClickable(true);
-        where.setContentDescription("Konumu aç");
+        where.setContentDescription(Label.OPEN_LOCATION.text());
         where.addView(Ui.icon(c, Icon.Kind.FOLDER, c.p.muted, 20), new FrameLayout.LayoutParams(c.dp(20), c.dp(20), Gravity.CENTER));
         where.setOnClickListener(v -> c.nav.push(new BrowserScreen(FileSource.parent(it.path))));
         r.addView(where, new LinearLayout.LayoutParams(c.dp(48), c.dp(48)));
@@ -318,11 +318,11 @@ final class FilesScreen extends Screen {
     private void pasteBar() {
         bottom.removeAllViews();
         if (Files.clip.isEmpty()) { bottom.setVisibility(View.GONE); return; }
-        bottom.addView(Ui.text(c, Files.clip.size() + " öğe " + (Files.clipCut ? "taşınacak" : "kopyalanacak"), 13, c.p.muted, 500), Ui.lp(-1, -2, c.dp(4), 0, 0, c.dp(8)));
-        TextView cancel = Ui.button(c, "Vazgeç", Ui.Style.GHOST, null);
+        bottom.addView(Ui.text(c, Files.clip.size() + Label.ITEMS_PENDING.text() + (Files.clipCut ? Label.TO_MOVE.text() : Label.TO_COPY.text()), 13, c.p.muted, 500), Ui.lp(-1, -2, c.dp(4), 0, 0, c.dp(8)));
+        TextView cancel = Ui.button(c, Label.CANCEL.text(), Ui.Style.GHOST, null);
         cancel.setOnClickListener(v -> { Files.clip.clear(); build(); });
-        TextView pick = Ui.button(c, "Hedef seç", Ui.Style.PRIMARY, Icon.Kind.PASTE);
-        pick.setOnClickListener(v -> c.nav.push(new FolderPicker("Hedef klasör", "Yapıştır", LocalSource.INSTANCE, null, (dst, dir) -> Paste.run(c, dst, dir, this::build))));
+        TextView pick = Ui.button(c, Label.CHOOSE_DESTINATION.text(), Ui.Style.PRIMARY, Icon.Kind.PASTE);
+        pick.setOnClickListener(v -> c.nav.push(new FolderPicker(Label.DESTINATION_FOLDER.text(), Label.PASTE.text(), LocalSource.INSTANCE, null, (dst, dir) -> Paste.run(c, dst, dir, this::build))));
         bottom.addView(Ui.pair(c, cancel, pick, Ui.H_GHOST));
         bottom.setVisibility(View.VISIBLE);
     }

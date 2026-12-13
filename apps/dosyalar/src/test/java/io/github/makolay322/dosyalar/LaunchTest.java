@@ -56,6 +56,17 @@ public class LaunchTest {
         }
     }
 
+    @Config(qualifiers = "de-rDE", shadows = DeniedStorage.class)
+    @Test public void germanResourcesAndBrowserAgree() {
+        try (var controller = Robolectric.buildActivity(MainActivity.class).setup()) {
+            MainActivity activity = controller.get();
+            View root = activity.getWindow().getDecorView();
+            assertNotNull(find(root, "Zugriff auf deine Dateien"));
+            assertNotNull(find(root, "Ordner auswählen"));
+            assertNull(find(root, "Klasör seç"));
+        }
+    }
+
     @Test public void mediaTypesOpenInsideBrowser() {
         var mime = shadowOf(android.webkit.MimeTypeMap.getSingleton());
         mime.addExtensionMimeTypeMapping("mp4", "video/mp4");

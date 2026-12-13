@@ -58,7 +58,7 @@ public final class TransferService extends Service {
         super.onCreate();
         instance = this;
         NotificationManager nm = getSystemService(NotificationManager.class);
-        if (nm != null) nm.createNotificationChannel(new NotificationChannel(CH, "Dosya işlemleri", NotificationManager.IMPORTANCE_LOW));
+        if (nm != null) nm.createNotificationChannel(new NotificationChannel(CH, Label.FILE_OPERATIONS.text(), NotificationManager.IMPORTANCE_LOW));
         PowerManager pm = getSystemService(PowerManager.class);
         if (pm != null) { wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "kolay:files"); wake.acquire(6 * 3600_000L); }
         WifiManager wm = getApplicationContext().getSystemService(WifiManager.class);
@@ -97,7 +97,7 @@ public final class TransferService extends Service {
             .setProgress(100, Math.max(0, pct), pct < 0);
         if (open != null) b.setContentIntent(PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         PendingIntent cancel = PendingIntent.getService(this, 1, new Intent(this, TransferService.class).setAction(CANCEL), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        b.addAction(new Notification.Action.Builder(null, "İptal", cancel).build());
+        b.addAction(new Notification.Action.Builder(null, Label.CANCEL_TASK.text(), cancel).build());
         return b.build();
     }
 

@@ -139,13 +139,13 @@ public final class Sheet {
     public static void confirm(Ctx c, String title, String msg, String ok, boolean danger, Runnable r) {
         Sheet s = new Sheet(c, title);
         if (msg != null) s.text(msg);
-        s.actions("Vazgeç", ok, danger, () -> { s.dismiss(); r.run(); });
+        s.actions(Label.CANCEL.text(), ok, danger, () -> { s.dismiss(); r.run(); });
         s.show();
     }
 
     /** A text field; {@code r} gets the trimmed text and returns an error to show, or null to close. */
     public static void input(Ctx c, String title, String initial, String ok, java.util.function.Function<String, String> r) {
-        input(c, title, "Ad", initial, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, ok, r);
+        input(c, title, Label.NAME.text(), initial, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, ok, r);
     }
 
     /** Text field sheet with an explicit hint and input type (e.g. a page number). */
@@ -165,7 +165,7 @@ public final class Sheet {
         };
         boolean multi = (type & InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0;
         if (!multi) e.setOnEditorActionListener((v, id, ev) -> { go.run(); return true; });
-        s.actions("Vazgeç", ok, false, go);
+        s.actions(Label.CANCEL.text(), ok, false, go);
         if (s.d.getWindow() != null) s.d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE | WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
         s.show();
         e.requestFocus();
@@ -174,7 +174,7 @@ public final class Sheet {
     public static void info(Ctx c, String title, String msg) {
         Sheet s = new Sheet(c, title);
         s.text(msg);
-        TextView ok = Ui.button(c, "Tamam", Ui.Style.TONAL, null);
+        TextView ok = Ui.button(c, Label.OK.text(), Ui.Style.TONAL, null);
         ok.setOnClickListener(v -> s.dismiss());
         s.body.addView(ok, Ui.lp(-1, c.dp(Ui.H_GHOST), 0, c.dp(4), 0, 0));
         s.show();
