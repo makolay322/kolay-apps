@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -46,13 +44,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.makolay322.core.ui.components.KolayBottomSheet
 import io.github.makolay322.core.ui.components.KolayEmptyState
+import io.github.makolay322.core.ui.components.KolayListRow
 import io.github.makolay322.core.ui.components.KolayPrimaryButton
 import io.github.makolay322.core.ui.components.KolaySheetContent
 import io.github.makolay322.core.ui.components.KolayStatusTag
 import io.github.makolay322.core.ui.components.KolayTextField
 import io.github.makolay322.core.ui.components.KolayTonalButton
 import io.github.makolay322.core.ui.icons.KolayIcon
-import io.github.makolay322.core.ui.icons.KolayIconSpec
 import io.github.makolay322.core.ui.icons.KolayIcons
 import io.github.makolay322.core.ui.theme.KolayThemeTokens
 import io.github.makolay322.scan.R
@@ -74,6 +72,7 @@ fun DocumentsScreen(
     modifier: Modifier = Modifier,
 ) {
     val k = KolayThemeTokens.colors
+    var showActions by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var renameTarget by remember { mutableStateOf<SavedDocument?>(null) }
     var renameText by remember { mutableStateOf("") }
@@ -92,13 +91,24 @@ fun DocumentsScreen(
             modifier = Modifier.fillMaxSize(),
         ) {
             Spacer(Modifier.height(16.dp))
-            Text(
-                text = stringResource(R.string.docs_title),
-                style = MaterialTheme.typography.headlineSmall,
-                color = k.ink,
-                modifier = Modifier.padding(horizontal = 20.dp),
-            )
-            Spacer(Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.docs_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = k.ink,
+                    modifier = Modifier.weight(1f),
+                )
+                Box(
+                    Modifier.size(48.dp).clip(CircleShape).clickable { showActions = true },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    KolayIcon(KolayIcons.Menu, stringResource(R.string.docs_actions), size = 24.dp, tint = k.ink)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
 
             OutlinedTextField(
                 value = query,
@@ -145,36 +155,6 @@ fun DocumentsScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            LazyRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp),
-            ) {
-                item {
-                    QuickActionPill(
-                        label = stringResource(R.string.action_id_card),
-                        icon = KolayIcons.IdCard,
-                        onClick = { onStartScan(true) },
-                    )
-                }
-                item {
-                    QuickActionPill(
-                        label = stringResource(R.string.action_import_gallery),
-                        icon = KolayIcons.Gallery,
-                        onClick = onImportGallery,
-                    )
-                }
-                item {
-                    QuickActionPill(
-                        label = stringResource(R.string.action_wifi_scanner),
-                        icon = KolayIcons.Scanner,
-                        onClick = onOpenWifiScanner,
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(12.dp))
-
             if (filtered.isEmpty()) {
                 Box(
                     modifier = Modifier
@@ -187,8 +167,6 @@ fun DocumentsScreen(
                             icon = KolayIcons.Document,
                             title = stringResource(R.string.docs_empty_title),
                             message = stringResource(R.string.docs_empty_body),
-                            actionLabel = stringResource(R.string.action_scan),
-                            onAction = { onStartScan(false) },
                         )
                     } else {
                         KolayEmptyState(
@@ -222,13 +200,33 @@ fun DocumentsScreen(
 
         // Camera-first single primary action button (bottom end)
         KolayPrimaryButton(
-            text = stringResource(R.string.action_scan),
+            text = stringResource(R.string.scan_document),
             icon = KolayIcons.Camera,
             onClick = { onStartScan(false) },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = 16.dp, bottom = 16.dp),
         )
+    }
+
+    if (showActions) {
+        KolayBottomSheet(onDismiss = { showActions = false }) {
+            KolayListRow(
+                title = stringResource(R.string.action_import_gallery),
+                leadingIcon = KolayIcons.Gallery,
+                onClick = { showActions = false; onImportGallery() },
+            )
+            KolayListRow(
+                title = stringResource(R.string.action_id_card),
+                leadingIcon = KolayIcons.IdCard,
+                onClick = { showActions = false; onStartScan(true) },
+            )
+            KolayListRow(
+                title = stringResource(R.string.action_wifi_scanner),
+                leadingIcon = KolayIcons.Scanner,
+                onClick = { showActions = false; onOpenWifiScanner() },
+            )
+        }
     }
 
     val renaming = renameTarget
@@ -286,35 +284,6 @@ fun DocumentsScreen(
                 onDismiss = { deleteTarget = null },
             )
         }
-    }
-}
-
-@Composable
-private fun QuickActionPill(
-    label: String,
-    icon: KolayIconSpec,
-    onClick: () -> Unit,
-) {
-    val k = KolayThemeTokens.colors
-    Row(
-        modifier = Modifier
-            .defaultMinSize(minHeight = 42.dp)
-            .clip(CircleShape)
-            .background(k.surface)
-            .border(1.dp, k.line, CircleShape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        KolayIcon(spec = icon, contentDescription = null, size = 18.dp, tint = k.primary, accentActive = true)
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = k.ink,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 
