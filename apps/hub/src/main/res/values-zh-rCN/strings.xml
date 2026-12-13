@@ -28,8 +28,10 @@
     <string name="hub_msg_handed_off">已交给 Android 安装程序</string>
     <string name="hub_msg_up_to_date">已是最新</string>
     <string name="hub_msg_error">失败：%1$s</string>
-    <string name="hub_privacy_text">Kolay Hub 只读取 GitHub 上的公开应用列表和发布文件。不发送个人数据，没有广告、分析或账号，只保存缓存的列表。</string>
+    <string name="hub_privacy_text">Hub 读取 GitHub 公开目录和发布文件。目录、更新队列和偏好设置保存在设备上。无广告或分析。</string>
     <string name="hub_licenses_text">Kolay Hub — GNU 通用公共许可证 v3.0 (GPL-3.0)。应用名称和图标不在许可范围内。\n\n第三方开源库：\n• AndroidX (Core, AppCompat, Activity, Lifecycle, Compose) — Apache License 2.0\n• Kotlin Standard Library, Coroutines, Serialization — Apache License 2.0\n• Sora 字体 — SIL Open Font License 1.1</string>
-    <string name="hub_auto_update_title">自动更新 Hub</string>
-    <string name="hub_auto_update_desc">在后台检查 Hub 的新版本，安装前会先征求你的确认。</string>
+    <string name="hub_auto_update_title">每天检查更新</string>
+    <string name="hub_auto_update_desc">检查包括 Hub 在内的已安装应用，有更新时发送一条通知。</string>
+    <string name="hub_updates_available">有可用更新</string>
+    <string name="hub_installed">已安装 %1$s</string>
 </resources>

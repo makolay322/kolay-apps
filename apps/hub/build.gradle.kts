@@ -102,6 +102,7 @@ android {
 dependencies {
     implementation(project(":core:ui"))
     implementation(project(":core:update"))
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)

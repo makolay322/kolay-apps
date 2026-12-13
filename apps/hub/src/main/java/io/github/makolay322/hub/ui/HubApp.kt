@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.draw.clip
@@ -26,8 +27,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -40,7 +39,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,7 +49,6 @@ import io.github.makolay322.core.ui.components.KolayBottomBar
 import io.github.makolay322.core.ui.components.KolayBottomSheet
 import io.github.makolay322.core.ui.components.KolayEmptyState
 import io.github.makolay322.core.ui.components.KolayNavItem
-import io.github.makolay322.core.ui.components.KolayPrimaryButton
 import io.github.makolay322.core.ui.components.KolaySheetContent
 import io.github.makolay322.core.ui.components.KolaySwitchRow
 import io.github.makolay322.core.ui.components.KolayTonalButton
@@ -66,7 +63,6 @@ import io.github.makolay322.hub.AppStatus
 import io.github.makolay322.hub.CatalogApp
 import io.github.makolay322.hub.IconCache
 import io.github.makolay322.hub.BuildConfig
-import io.github.makolay322.hub.HubMessage
 import io.github.makolay322.hub.HubRow
 import io.github.makolay322.hub.HubUiState
 import io.github.makolay322.hub.R
@@ -158,14 +154,8 @@ fun HubApp(
         }
     }
 
-    val msg = state.message
-    val text = when (msg) {
-        null -> null
-        HubMessage.HandedOff -> stringResource(R.string.hub_msg_handed_off)
-        HubMessage.UpToDate -> stringResource(R.string.hub_msg_up_to_date)
-        is HubMessage.Error -> stringResource(R.string.hub_msg_error, msg.detail)
-    }
-    LaunchedEffect(msg) {
+    val text = state.message
+    LaunchedEffect(text) {
         if (text != null) {
             Toast.makeText(activity, text, Toast.LENGTH_LONG).show()
             onMessageShown()
@@ -173,13 +163,16 @@ fun HubApp(
     }
 }
 
+internal fun installPermissionIntent(activity: Activity) =
+    Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}"))
+
 /** Sends the user to the "install unknown apps" switch for Hub when needed; returns true if ready. */
 private fun ensureInstallPermission(activity: Activity): Boolean {
     if (activity.packageManager.canRequestPackageInstalls()) return true
     Toast.makeText(activity, activity.getString(R.string.hub_allow_unknown), Toast.LENGTH_LONG).show()
-    activity.startActivity(
-        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")),
-    )
+    runCatching {
+        activity.startActivity(installPermissionIntent(activity))
+    }
     return false
 }
 
@@ -192,10 +185,7 @@ fun AppsScreen(
     modifier: Modifier = Modifier,
 ) {
     val k = KolayThemeTokens.colors
-    val sparse = state.rows.size <= 6
-    // Keep room for scaled labels without forcing a single column on a 360 dp phone.
-    val labelWidth = 84.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
-    val minCell = if (sparse) maxOf(112.dp, labelWidth) else labelWidth
+    val minCell = 300.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
     Column(modifier.fillMaxSize().background(k.bg)) {
         Row(
             Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 8.dp),
@@ -233,7 +223,6 @@ fun AppsScreen(
                 items(state.rows, key = { it.app.packageName }) { row ->
                     AppTile(
                         row = row,
-                        iconSize = if (sparse) 48.dp else 40.dp,
                         working = state.workingPackage == row.app.packageName,
                         anyWorking = state.workingPackage != null,
                         onInstall = { onInstall(row) },
@@ -245,15 +234,10 @@ fun AppsScreen(
     }
 }
 
-/**
- * Square tile: icon + short name, with a tiny corner glyph for the update state.
- * Tap = install / update (confirm sheet) or open when current; long press = open when installed.
- */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AppTile(
     row: HubRow,
-    iconSize: Dp,
     working: Boolean,
     anyWorking: Boolean,
     onInstall: () -> Unit,
@@ -266,56 +250,58 @@ private fun AppTile(
     val shape = RoundedCornerShape(20.dp)
     val tap: () -> Unit = {
         when {
-            !row.compatible || anyWorking -> Unit
+            !row.compatible || (anyWorking && needsInstall) -> Unit
             needsInstall -> onInstall()
             canOpen -> onOpen()
         }
     }
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-            .aspectRatio(1f)
-            .clip(shape)
-            .background(k.surface)
+    val action = when {
+        !row.compatible -> stringResource(R.string.hub_needs_android, row.app.minSdkLabel())
+        working -> stringResource(R.string.hub_working)
+        !installed -> stringResource(R.string.hub_install)
+        needsInstall -> stringResource(R.string.hub_update)
+        canOpen -> stringResource(R.string.hub_open)
+        else -> stringResource(R.string.hub_status_current)
+    }
+    Row(
+        Modifier.fillMaxWidth().clip(shape).background(k.surface)
             .combinedClickable(
+                enabled = row.compatible && (canOpen || (needsInstall && !anyWorking)),
                 onClick = tap,
-                onLongClick = { if (row.compatible && canOpen) onOpen() },
+                onLongClick = { if (canOpen) onOpen() },
+                onLongClickLabel = if (canOpen) stringResource(R.string.hub_open) else null,
             )
-            .padding(6.dp),
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(
-            Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            AppIcon(row.app, size = iconSize, dim = !row.compatible)
+        AppIcon(row.app, size = 48.dp, dim = !row.compatible)
+        Column(Modifier.weight(1f)) {
             Text(
-                row.app.name.removePrefix("Kolay").trim().ifEmpty { row.app.name },
-                style = MaterialTheme.typography.labelLarge,
-                color = if (row.compatible) k.ink else k.ink3,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 4.dp),
+                row.app.name.removePrefix("Kolay").trimStart(' ', '-').ifEmpty { row.app.name },
+                style = MaterialTheme.typography.titleMedium, color = k.ink,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                row.app.description.ifBlank { row.app.name }.replace('\n', ' '),
+                style = MaterialTheme.typography.bodySmall, color = k.ink2,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                if (installed) stringResource(R.string.hub_installed_ver, row.installedName ?: row.installedCode.toString())
+                else stringResource(R.string.hub_status_not_installed),
+                style = MaterialTheme.typography.labelSmall, color = k.ink3,
             )
         }
-        val badge = when {
-            !row.compatible -> null
-            working -> KolayIcons.Download to k.ink2
-            row.status == AppStatus.UPDATE_AVAILABLE -> KolayIcons.Refresh to k.warn
-            row.status == AppStatus.NOT_INSTALLED -> KolayIcons.Download to k.ink3
-            else -> null
-        }
-        if (badge != null) {
-            KolayIcon(
-                spec = badge.first,
-                contentDescription = stringResource(
-                    if (row.status == AppStatus.UPDATE_AVAILABLE) R.string.hub_status_update else R.string.hub_status_not_installed,
-                ),
-                tint = badge.second,
-                size = 14.dp,
-                modifier = Modifier.align(Alignment.TopEnd),
-            )
+        Column(Modifier.widthIn(max = 100.dp), horizontalAlignment = Alignment.End) {
+            if (needsInstall) {
+                KolayIcon(
+                    spec = if (installed) KolayIcons.Refresh else KolayIcons.Download,
+                    contentDescription = if (installed) stringResource(R.string.hub_status_update) else null,
+                    tint = if (installed) k.warn else k.ink3, size = 18.dp,
+                )
+            }
+            Text(action, style = MaterialTheme.typography.labelLarge, color = if (working || !row.compatible) k.ink3 else k.ink)
         }
     }
 }

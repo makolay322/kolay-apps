@@ -48,14 +48,16 @@ object RemoteInstaller {
     }
 
     /** Blocking (call off the main thread). Returns null when the installed version is already current. */
-    fun prepare(c: Context, target: RemoteTarget): PreparedInstall? {
+    fun prepare(c: Context, target: RemoteTarget, expectedCode: Long, updateOnly: Boolean): PreparedInstall? {
         val ctx = c.applicationContext
         val raw = AppUpdater.fetch(target.manifestUrl, target.userAgent, 64 shl 10)
         val mf = UpdateVerifier.parseAndValidateManifest(
             rawJson = String(raw, Charsets.UTF_8),
             allowedDownloadPrefix = allowedPrefix(target.repoBase),
         )
+        if (mf.versionCode != expectedCode) throw SecurityException(ctx.getString(R.string.upd_err_vc))
         val installed = installedVersionCode(ctx, target.packageName)
+        if (updateOnly && installed == null) return null
         if (installed != null && !UpdateVerifier.isUpdateNewer(mf.versionCode, installed)) return null
 
         val dir = File(ctx.cacheDir, "remote").apply { mkdirs() }
@@ -70,7 +72,7 @@ object RemoteInstaller {
             if (!UpdateVerifier.verifySignature(apk, sig, listOf(target.publicKeyB64))) {
                 throw SecurityException(ctx.getString(R.string.upd_err_sig))
             }
-            AppUpdater.checkArchiveFor(ctx, apk, target.packageName, mf.versionCode, requireInstalledCertMatch = false)
+            AppUpdater.checkArchiveFor(ctx, apk, target.packageName, mf.versionCode, requireInstalledCertMatch = updateOnly || installed != null)
         } catch (e: Throwable) {
             apk.delete()
             throw e
@@ -79,10 +81,10 @@ object RemoteInstaller {
     }
 
     /** Hands the verified APK to PackageInstaller; the system asks the user to confirm. */
-    fun commit(c: Context, prepared: PreparedInstall) {
+    fun commit(c: Context, prepared: PreparedInstall, beforeCommit: (Int) -> Unit) {
         val ctx = c.applicationContext
         try {
-            AppUpdater.commitInstall(ctx, prepared.target.packageName, prepared.apk, "${prepared.target.packageName}.apk")
+            AppUpdater.commitInstall(ctx, prepared.target.packageName, prepared.apk, "${prepared.target.packageName}.apk", beforeCommit)
         } finally {
             prepared.apk.delete()
         }

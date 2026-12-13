@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- Lets Hub see which Kolay apps are installed without QUERY_ALL_PACKAGES. -->
     <queries>
         <intent>
@@ -11,6 +13,7 @@
     </queries>
 
     <application
+        android:name=".HubApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"

@@ -138,11 +138,11 @@ class CatalogTest {
     }
 
     @Test
-    fun autoUpdateChecksAtMostEverySixHours() {
+    fun autoUpdateChecksAfterOneDay() {
         val h = 60L * 60 * 1000
         assertTrue(AutoUpdatePolicy.due(10 * h, 0))
-        assertFalse(AutoUpdatePolicy.due(10 * h, 5 * h))
-        assertTrue(AutoUpdatePolicy.due(11 * h, 5 * h))
+        assertFalse(AutoUpdatePolicy.due(28 * h, 5 * h))
+        assertTrue(AutoUpdatePolicy.due(29 * h, 5 * h))
         assertTrue(AutoUpdatePolicy.due(1 * h, 5 * h)) // clock moved backwards
     }
 }

@@ -22,17 +22,15 @@ import java.net.URL
 object AppUpdater {
     const val ACTION_RESULT = "io.github.makolay322.core.update.INSTALL_RESULT"
 
-    @Volatile
-    var foreground: Boolean = false
-
     /** Streams [apk] into a PackageInstaller session for [packageName]; the result goes to [UpdateReceiver]. */
-    fun commitInstall(c: Context, packageName: String, apk: File, sessionFileName: String) {
+    fun commitInstall(
+        c: Context,
+        packageName: String,
+        apk: File,
+        sessionFileName: String,
+        beforeCommit: (Int) -> Unit,
+    ) {
         val pi = c.packageManager.packageInstaller
-        for (si in pi.mySessions) {
-            if (!si.isActive) {
-                runCatching { pi.abandonSession(si.sessionId) }
-            }
-        }
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(packageName)
             setSize(apk.length())
@@ -59,6 +57,7 @@ object AppUpdater {
                     .setPackage(c.packageName)
                 val flags = PendingIntent.FLAG_UPDATE_CURRENT or
                     (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0)
+                beforeCommit(sessionId)
                 session.commit(PendingIntent.getBroadcast(c, sessionId, cb, flags).intentSender)
             }
         } catch (e: Exception) {
@@ -97,6 +96,10 @@ object AppUpdater {
         } catch (_: PackageManager.NameNotFoundException) {
             if (requireInstalledCertMatch) throw SecurityException(c.getString(R.string.upd_err_cert))
             return
+        }
+        val currentVc = if (modern) mine.longVersionCode else mine.versionCode.toLong()
+        if (!UpdateVerifier.isUpdateNewer(archivedVc, currentVc)) {
+            throw SecurityException(c.getString(R.string.upd_err_vc))
         }
         // A rotated APK (v3 proof-of-rotation) lists the installed cert in its signing history.
         val archSigners = (
