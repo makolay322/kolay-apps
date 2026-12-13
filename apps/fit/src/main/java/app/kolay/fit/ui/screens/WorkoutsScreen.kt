@@ -50,6 +50,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.makolay322.core.ui.icons.KolayIcon
+import io.github.makolay322.core.ui.icons.KolayIcons
 import app.kolay.fit.data.ExerciseCatalog
 import app.kolay.fit.domain.ProgramGenerator
 import app.kolay.fit.model.AppState
@@ -263,7 +265,7 @@ private fun ProgramTabContent(
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(colors.buttonRadius)
                         ) {
-                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                            KolayIcon(KolayIcons.Refresh, contentDescription = null, size = 18.dp, tint = colors.accent)
                             Spacer(Modifier.width(4.dp))
                             Text(s.regeneratePlan, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
@@ -392,7 +394,7 @@ private fun ExercisesLibraryTab(
             value = query,
             onValueChange = { query = it },
             placeholder = { Text(s.searchExercisesPlaceholder) },
-            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+            leadingIcon = { KolayIcon(KolayIcons.Search, contentDescription = null, size = 18.dp, tint = colors.ink3) },
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()

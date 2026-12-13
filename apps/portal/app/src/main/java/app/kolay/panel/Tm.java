@@ -10,7 +10,7 @@ import java.util.Set;
 /** Tema adı, WebView çerezi ve host/domain eşleştirme yardımcıları (saf Java). */
 final class Tm {
     private Tm() {}
-    static final String SICAK = "sicak", ATLAS = "atlas", TAKIM = "takimyildiz";
+    static final String SISTEM = "sistem", TAKIM = "takimyildiz";
 
     private static final Set<String> MULTI_TENANT_2 = new HashSet<>(Arrays.asList(
         "ts.net", "github.io", "herokuapp.com", "appspot.com", "blogspot.com",
@@ -24,11 +24,10 @@ final class Tm {
         "auth.", "sso.", "login.", "id.", "iam.", "keycloak.", "authentik.", "authelia.", "oauth.", "oidc."
     };
 
-    /** Kayıtlı değeri çevirir: eski "portal" -> sicak, eski "gece" ve kayıtsız -> takimyildiz. */
+    /** Kayıtlı değeri çevirir: açıkça seçilmiş "takimyildiz" korunur; eski sicak/atlas/kolay/wallpaper/portal ve kayıtsız -> sistem. */
     static String norm(String raw) {
-        if (SICAK.equals(raw) || "portal".equals(raw)) return SICAK;
-        if (ATLAS.equals(raw)) return ATLAS;
-        return TAKIM;
+        if (TAKIM.equals(raw)) return TAKIM;
+        return SISTEM;
     }
 
     static boolean isIpOrLocal(String host) {
@@ -137,7 +136,7 @@ final class Tm {
     }
 
     static String cookie(String theme, String host, String sharedDomain) {
-        String c = "tema=" + theme + "; path=/; max-age=31536000; SameSite=Lax";
+        String c = "tema=" + norm(theme) + "; path=/; max-age=31536000; SameSite=Lax";
         if (sharedDomain != null && !sharedDomain.isEmpty() && host != null) {
             String h = host.toLowerCase(Locale.US);
             String d = sharedDomain.toLowerCase(Locale.US);

@@ -94,8 +94,13 @@ final class Store {
     }
     static boolean ntfyReady(Context c) { return !urls(c, NTFY_URLS).isEmpty(); }
 
-    static String theme(Context c) { return Tm.norm(plain(c).getString("theme", null)); }
-    static void setTheme(Context c, String t) { plain(c).edit().putString("theme", t).apply(); }
+    static String theme(Context c) {
+        String raw = plain(c).getString("theme", null);
+        String norm = Tm.norm(raw);
+        if (raw != null && !raw.equals(norm)) plain(c).edit().putString("theme", norm).apply();
+        return norm;
+    }
+    static void setTheme(Context c, String t) { plain(c).edit().putString("theme", Tm.norm(t)).apply(); }
     static SharedPreferences prefs(Context c) { return plain(c); }
 
     /** Sunucunun verdiği rol: "admin", "ev" (misafir) ya da "" (eski / elle kurulum = tam ayarlar). */

@@ -100,7 +100,7 @@ class NewsWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
             context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(context, "news")
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.ic_stat_notification)
             .setContentTitle(title)
             .setContentText(context.getString(R.string.new_count, count))
             .setContentIntent(intent)

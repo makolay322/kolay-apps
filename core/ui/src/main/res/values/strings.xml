@@ -4,11 +4,8 @@
     <string name="core_settings_appearance">Appearance</string>
     <string name="core_settings_theme">Theme</string>
     <string name="core_settings_mode">Color mode</string>
-    <string name="core_theme_kolay">Kolay</string>
-    <string name="core_theme_sicak_gece" translatable="false">Sıcak gece</string>
-    <string name="core_theme_wallpaper">Wallpaper</string>
+    <string name="core_theme_default">Default</string>
     <string name="core_theme_takimyildiz">Takımyıldız</string>
-    <string name="core_theme_kagit_atlas">Kağıt atlas</string>
     <string name="core_mode_system">System</string>
     <string name="core_mode_light">Light</string>
     <string name="core_mode_dark">Dark</string>

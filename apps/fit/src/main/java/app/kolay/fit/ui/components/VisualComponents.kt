@@ -22,11 +22,15 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -111,27 +115,23 @@ fun ThemeBackdrop(
                         )
                     }
                 }
-                AppThemeMode.SICAK -> {
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(Color(0x16D97757), Color.Transparent),
-                            center = Offset(size.width * 0.5f, size.height * 0.22f),
-                            radius = size.width * 0.9f
+                AppThemeMode.SYSTEM -> {
+                    if (colors.isDark) {
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(Color(0x16D97757), Color.Transparent),
+                                center = Offset(size.width * 0.5f, size.height * 0.22f),
+                                radius = size.width * 0.9f
+                            )
                         )
-                    )
-                }
-                AppThemeMode.ATLAS -> {
-                    val step = 28.dp.toPx()
-                    val gridColor = Color(0x0B3C2819)
-                    var x = 0f
-                    while (x < size.width) {
-                        drawLine(gridColor, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1f)
-                        x += step
-                    }
-                    var y = 0f
-                    while (y < size.height) {
-                        drawLine(gridColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
-                        y += step
+                    } else {
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(Color(0x0FB9532F), Color.Transparent),
+                                center = Offset(size.width * 0.5f, size.height * 0.20f),
+                                radius = size.width * 0.9f
+                            )
+                        )
                     }
                 }
             }
@@ -655,25 +655,26 @@ fun ThemeSelectorRow(
     val colors = LocalFitColors.current
     val s = LocalStrings.current
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         AppThemeMode.entries.forEach { mode ->
             val selected = mode == current
             val swatchBg = when (mode) {
+                AppThemeMode.SYSTEM -> if (colors.isDark) Color(0xFF221D19) else Color(0xFFF6F1E8)
                 AppThemeMode.TAKIMYILDIZ -> Color(0xFF1C1930)
-                AppThemeMode.SICAK -> Color(0xFF221D19)
-                AppThemeMode.ATLAS -> Color(0xFFF6F1E8)
             }
             val swatchAccent = when (mode) {
+                AppThemeMode.SYSTEM -> if (colors.isDark) Color(0xFFD97757) else Color(0xFFA8481F)
                 AppThemeMode.TAKIMYILDIZ -> Color(0xFFB6A4FF)
-                AppThemeMode.SICAK -> Color(0xFFD97757)
-                AppThemeMode.ATLAS -> Color(0xFFA8481F)
             }
             val shape = RoundedCornerShape(colors.buttonRadius)
             Row(
                 modifier = Modifier
                     .weight(1f)
+                    .heightIn(min = 48.dp)
                     .clip(shape)
                     .background(if (selected) colors.accentSoft else colors.well)
                     .border(
@@ -681,8 +682,8 @@ fun ThemeSelectorRow(
                         color = if (selected) colors.accent else colors.line,
                         shape = shape
                     )
-                    .clickable { onSelect(mode) }
-                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                    .selectable(selected = selected, role = Role.RadioButton) { onSelect(mode) }
+                    .padding(horizontal = 10.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {

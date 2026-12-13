@@ -43,6 +43,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import io.github.makolay322.core.ui.icons.KolayIcon
+import io.github.makolay322.core.ui.icons.KolayIcons
 import app.kolay.fit.domain.NutritionTargets
 import app.kolay.fit.domain.StatsCalculator
 import app.kolay.fit.model.AppState
@@ -295,9 +297,10 @@ fun NutritionScreen(
                         Text(meta, style = MaterialTheme.typography.bodySmall, color = colors.ink2)
                     }
                     IconButton(onClick = { onDeleteEntry(entry.id) }) {
-                        Icon(
-                            imageVector = Icons.Rounded.DeleteOutline,
-                            contentDescription = null,
+                        KolayIcon(
+                            spec = KolayIcons.Delete,
+                            contentDescription = s.cdDeleteEntry,
+                            size = 20.dp,
                             tint = colors.ink3
                         )
                     }
@@ -362,7 +365,7 @@ fun NutritionScreen(
                 ) {
                     Text(s.dailyNeedsTitle, style = MaterialTheme.typography.titleMedium, color = colors.ink)
                     TextButton(onClick = { showEditTargets = true }) {
-                        Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
+                        KolayIcon(KolayIcons.Edit, contentDescription = null, size = 16.dp, tint = colors.accent)
                         Spacer(Modifier.width(4.dp))
                         Text(s.editTargetsBtn)
                     }

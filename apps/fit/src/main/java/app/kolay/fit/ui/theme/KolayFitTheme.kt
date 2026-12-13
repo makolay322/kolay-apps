@@ -1,5 +1,6 @@
 package app.kolay.fit.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -31,11 +32,6 @@ val JakartaFontFamily = FontFamily(
     Font(R.font.jakarta_medium, FontWeight.Medium),
     Font(R.font.jakarta_semibold, FontWeight.SemiBold),
     Font(R.font.jakarta_bold, FontWeight.Bold)
-)
-
-val LoraFontFamily = FontFamily(
-    Font(R.font.lora_semibold, FontWeight.SemiBold),
-    Font(R.font.lora_bold, FontWeight.Bold)
 )
 
 @Immutable
@@ -95,8 +91,8 @@ private val TakimyildizColors = KolayFitColors(
     buttonRadius = 12.dp
 )
 
-private val SicakColors = KolayFitColors(
-    mode = AppThemeMode.SICAK,
+private val ClaudeDarkColors = KolayFitColors(
+    mode = AppThemeMode.SYSTEM,
     isDark = true,
     bg = Color(0xFF191512),
     bgDeep = Color(0xFF14110E),
@@ -123,8 +119,8 @@ private val SicakColors = KolayFitColors(
     buttonRadius = 12.dp
 )
 
-private val AtlasColors = KolayFitColors(
-    mode = AppThemeMode.ATLAS,
+private val ClaudeLightColors = KolayFitColors(
+    mode = AppThemeMode.SYSTEM,
     isDark = false,
     bg = Color(0xFFF6F1E8),
     bgDeep = Color(0xFFEFE8DC),
@@ -147,16 +143,15 @@ private val AtlasColors = KolayFitColors(
     info = Color(0xFF245F8A),
     flameStart = Color(0xFFD97757),
     flameEnd = Color(0xFFA8481F),
-    cardRadius = 8.dp,
-    buttonRadius = 8.dp
+    cardRadius = 16.dp,
+    buttonRadius = 12.dp
 )
 
-val LocalFitColors = staticCompositionLocalOf { TakimyildizColors }
+val LocalFitColors = staticCompositionLocalOf { ClaudeLightColors }
 
-fun colorsForTheme(mode: AppThemeMode): KolayFitColors = when (mode) {
+fun colorsForTheme(mode: AppThemeMode, isSystemDark: Boolean): KolayFitColors = when (mode) {
+    AppThemeMode.SYSTEM -> if (isSystemDark) ClaudeDarkColors else ClaudeLightColors
     AppThemeMode.TAKIMYILDIZ -> TakimyildizColors
-    AppThemeMode.SICAK -> SicakColors
-    AppThemeMode.ATLAS -> AtlasColors
 }
 
 @Composable
@@ -164,8 +159,8 @@ fun KolayFitTheme(
     themeMode: AppThemeMode,
     content: @Composable () -> Unit
 ) {
-    val fitColors = colorsForTheme(themeMode)
-    val headFamily = if (themeMode == AppThemeMode.ATLAS) LoraFontFamily else SoraFontFamily
+    val fitColors = colorsForTheme(themeMode, isSystemInDarkTheme())
+    val headFamily = SoraFontFamily
     val bodyFamily = JakartaFontFamily
 
     val m3Scheme = if (fitColors.isDark) {

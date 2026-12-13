@@ -58,7 +58,6 @@ class SettingsScreenTest {
         val scale = mutableFloatStateOf(1f)
         val density = compose.density.density
         val preferences = ThemePreferences(compose.activity)
-        preferences.setPreset(ThemePreset.WALLPAPER)
         compose.setContent {
             val appearance by preferences.state.collectAsState()
             CompositionLocalProvider(LocalDensity provides Density(density, scale.floatValue)) {
@@ -71,19 +70,29 @@ class SettingsScreenTest {
                 }
             }
         }
-        compose.onNodeWithText("Duvar kâğıdı").assertIsSelected()
-        val themes = listOf("Takımyıldız" to "takimyildiz", "Sıcak gece" to "kolay", "Kağıt atlas" to "atlas")
+        // Fresh install defaults to system Claude palette, not purple.
+        compose.onNodeWithText("Varsayılan").assertIsSelected()
+        compose.onNodeWithText("Duvar kâğıdı").assertDoesNotExist()
+        compose.onNodeWithText("Sıcak gece").assertDoesNotExist()
+        compose.onNodeWithText("Kağıt atlas").assertDoesNotExist()
+
+        val themes = listOf("Varsayılan" to ThemePreset.SYSTEM.key, "Takımyıldız" to ThemePreset.TAKIMYILDIZ.key)
         for ((name, key) in themes) {
             compose.onNodeWithText(name).performClick().assertIsSelected()
             assertEquals(key, ThemePreferences(compose.activity).state.value.preset.key)
         }
+
+        val variants = listOf(
+            Triple("Varsayılan", DarkModeChoice.LIGHT, "system-light"),
+            Triple("Varsayılan", DarkModeChoice.DARK, "system-dark"),
+            Triple("Takımyıldız", DarkModeChoice.DARK, "purple-dark"),
+        )
         for (percent in listOf(100, 150)) {
             compose.runOnIdle { scale.floatValue = percent / 100f }
-            for (mode in listOf(DarkModeChoice.LIGHT, DarkModeChoice.DARK)) {
+            for ((themeLabel, mode, tag) in variants) {
                 compose.onNodeWithText(if (mode == DarkModeChoice.LIGHT) "Açık" else "Koyu")
                     .performClick().assertIsSelected()
-                val theme = if (mode == DarkModeChoice.LIGHT) "Kağıt atlas" else "Sıcak gece"
-                compose.onNodeWithText(theme).performClick().assertIsSelected()
+                compose.onNodeWithText(themeLabel).performClick().assertIsSelected()
                 val chips = themes.map { (name, _) ->
                     compose.onNodeWithText(name).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
                 }
@@ -96,7 +105,7 @@ class SettingsScreenTest {
                 val bitmap = captureActivityBitmap()
                 assertEquals(width * density, bitmap.width.toFloat(), 1f)
                 assertTrue(bitmap.height > 0)
-                val file = File("build/reports/settings/$width-$percent-${mode.key}.png")
+                val file = File("build/reports/settings/$width-$percent-$tag.png")
                 file.parentFile!!.mkdirs()
                 file.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
 
@@ -111,7 +120,7 @@ class SettingsScreenTest {
                         val layout = layouts.single()
                         val label = layout.layoutInput.text.text
                         assertFalse("$label vertical overflow", layout.didOverflowHeight)
-                        if (label in setOf("Takımyıldız", "Sistem", "Açık", "Koyu")) {
+                        if (label in setOf("Varsayılan", "Takımyıldız", "Sistem", "Açık", "Koyu")) {
                             assertEquals("$label should not wrap mid-word", 1, layout.lineCount)
                         }
                         for (line in 0 until layout.lineCount) {

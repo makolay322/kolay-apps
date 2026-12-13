@@ -98,7 +98,7 @@ class ScanScreenshotTest {
             val dir = if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
             CompositionLocalProvider(LocalLayoutDirection provides dir) {
                 KolayTheme(
-                    preset = ThemePreset.KOLAY,
+                    preset = ThemePreset.SYSTEM,
                     darkMode = if (dark) DarkModeChoice.DARK else DarkModeChoice.LIGHT,
                 ) {
                     if (selectedTab != null) {
@@ -306,7 +306,7 @@ class ScanScreenshotTest {
         capture(name, dark = dark, rtl = rtl, selectedTab = ScanTab.SETTINGS) {
             ScanSettingsScreen(
                 appearance = AppearanceSettings(
-                    preset = ThemePreset.KOLAY,
+                    preset = ThemePreset.SYSTEM,
                     darkMode = if (dark) DarkModeChoice.DARK else DarkModeChoice.LIGHT,
                 ),
                 onSelectPreset = {},

@@ -128,25 +128,26 @@ final class SettingsView extends LinearLayout {
 
         sec(b, "Tema");
         LinearLayout th = new LinearLayout(a);
-        String[][] temalar = {{Tm.SICAK, "Sıcak gece"}, {Tm.ATLAS, "Kağıt atlas"}, {Tm.TAKIM, "Takımyıldız"}};
+        String[][] temalar = {{Tm.SISTEM, "Sistem"}, {Tm.TAKIM, "Takımyıldız"}};
         for (int i = 0; i < temalar.length; i++) {
             final String id = temalar[i][0];
             boolean sel = id.equals(Th.name);
             TextView t = Ui.chip(a, temalar[i][1], sel);
-            t.setTextSize(12);
-            t.setPadding(Ui.dp(6), Ui.dp(10), Ui.dp(6), Ui.dp(10));
-            t.setMinHeight(Ui.dp(44));
+            t.setTextSize(13);
+            t.setPadding(Ui.dp(8), Ui.dp(10), Ui.dp(8), Ui.dp(10));
+            t.setMinHeight(Ui.dp(48));
             t.setSingleLine(true);
             t.setEllipsize(TextUtils.TruncateAt.END);
             t.setSelected(sel);
+            t.setContentDescription("Tema: " + temalar[i][1] + (sel ? ", seçili" : ""));
             t.setOnClickListener(v -> {
                 if (id.equals(Th.name)) return;
                 stashDraft();
                 Store.setTheme(a, id);
                 a.recreate();
             });
-            LayoutParams tp = new LayoutParams(0, Ui.dp(44), 1);
-            if (i > 0) tp.leftMargin = Ui.dp(6);
+            LayoutParams tp = new LayoutParams(0, Ui.dp(48), 1);
+            if (i > 0) tp.leftMargin = Ui.dp(8);
             th.addView(t, tp);
         }
         b.addView(th);

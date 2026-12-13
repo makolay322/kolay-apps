@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 data class AppearanceSettings(
-    val preset: ThemePreset = ThemePreset.KOLAY,
+    val preset: ThemePreset = ThemePreset.SYSTEM,
     val darkMode: DarkModeChoice = DarkModeChoice.SYSTEM,
 )
 
@@ -15,10 +15,17 @@ class ThemePreferences(context: Context) {
     private val _state = MutableStateFlow(read())
     val state: StateFlow<AppearanceSettings> = _state.asStateFlow()
 
-    private fun read(): AppearanceSettings = AppearanceSettings(
-        preset = ThemePreset.fromKey(prefs.getString(KEY_PRESET, ThemePreset.KOLAY.key)),
-        darkMode = DarkModeChoice.fromKey(prefs.getString(KEY_DARK_MODE, DarkModeChoice.SYSTEM.key)),
-    )
+    private fun read(): AppearanceSettings {
+        val rawPreset = prefs.getString(KEY_PRESET, null)
+        val preset = ThemePreset.fromKey(rawPreset)
+        if (rawPreset != null && rawPreset != preset.key) {
+            prefs.edit().putString(KEY_PRESET, preset.key).apply()
+        }
+        return AppearanceSettings(
+            preset = preset,
+            darkMode = DarkModeChoice.fromKey(prefs.getString(KEY_DARK_MODE, DarkModeChoice.SYSTEM.key)),
+        )
+    }
 
     fun setPreset(preset: ThemePreset) {
         prefs.edit().putString(KEY_PRESET, preset.key).apply()

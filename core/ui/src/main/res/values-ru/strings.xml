@@ -4,10 +4,8 @@
     <string name="core_settings_appearance">Оформление</string>
     <string name="core_settings_theme">Тема</string>
     <string name="core_settings_mode">Цветовой режим</string>
-    <string name="core_theme_kolay">Kolay</string>
-    <string name="core_theme_wallpaper">Обои</string>
+    <string name="core_theme_default">Обычная</string>
     <string name="core_theme_takimyildiz">Takımyıldız</string>
-    <string name="core_theme_kagit_atlas">Kağıt atlas</string>
     <string name="core_mode_system">Система</string>
     <string name="core_mode_light">Светлая</string>
     <string name="core_mode_dark">Тёмная</string>

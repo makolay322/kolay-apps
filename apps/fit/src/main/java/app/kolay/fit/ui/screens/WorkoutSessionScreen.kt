@@ -56,6 +56,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.makolay322.core.ui.icons.KolayIcon
+import io.github.makolay322.core.ui.icons.KolayIcons
 import app.kolay.fit.data.ExerciseCatalog
 import app.kolay.fit.model.Equipment
 import app.kolay.fit.model.InjuryZone
@@ -124,7 +126,7 @@ fun WorkoutSessionScreen(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             IconButton(onClick = { showExitConfirm = true }) {
-                Icon(Icons.Rounded.Close, contentDescription = s.exitWorkoutBtn, tint = colors.ink)
+                KolayIcon(KolayIcons.Close, contentDescription = s.exitWorkoutBtn, size = 22.dp, tint = colors.ink)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
@@ -275,7 +277,7 @@ fun WorkoutSessionScreen(
                             Text(s.weightOptionalKg, style = MaterialTheme.typography.titleMedium, color = colors.ink)
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconButton(onClick = { onAdjustWeight(effectiveId, -2.5f) }) {
-                                    Icon(Icons.Rounded.Remove, contentDescription = null, tint = colors.ink)
+                                    Icon(Icons.Rounded.Remove, contentDescription = s.cdDecreaseWeight, tint = colors.ink)
                                 }
                                 Text(
                                     text = "${currentWeight ?: 0f} kg",
@@ -283,7 +285,7 @@ fun WorkoutSessionScreen(
                                     color = colors.accent
                                 )
                                 IconButton(onClick = { onAdjustWeight(effectiveId, 2.5f) }) {
-                                    Icon(Icons.Rounded.Add, contentDescription = null, tint = colors.ink)
+                                    KolayIcon(KolayIcons.Add, contentDescription = s.cdIncreaseWeight, size = 20.dp, tint = colors.ink)
                                 }
                             }
                         }
@@ -323,7 +325,7 @@ fun WorkoutSessionScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.Timer, contentDescription = null, tint = phaseColor)
+                                KolayIcon(KolayIcons.Clock, contentDescription = null, size = 22.dp, tint = phaseColor)
                                 Spacer(Modifier.width(8.dp))
                                 Text(
                                     text = formatMmSs(session.exerciseTimerRemainingSec),
@@ -336,7 +338,7 @@ fun WorkoutSessionScreen(
                                     onClick = onResetExerciseTimer,
                                     shape = RoundedCornerShape(colors.buttonRadius)
                                 ) {
-                                    Icon(Icons.Rounded.Refresh, contentDescription = s.resetTimer, modifier = Modifier.size(18.dp))
+                                    KolayIcon(KolayIcons.Refresh, contentDescription = s.resetTimer, size = 18.dp, tint = colors.accent)
                                 }
                                 Button(
                                     onClick = onToggleExerciseTimer,
@@ -472,7 +474,7 @@ fun WorkoutSessionScreen(
                     modifier = Modifier.weight(1f).height(50.dp),
                     shape = RoundedCornerShape(colors.buttonRadius)
                 ) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
+                    KolayIcon(KolayIcons.Back, contentDescription = null, size = 18.dp, tint = colors.accent)
                     Spacer(Modifier.width(4.dp))
                     Text(s.prevExercise)
                 }
@@ -495,7 +497,7 @@ fun WorkoutSessionScreen(
                 )
                 if (!isLast) {
                     Spacer(Modifier.width(6.dp))
-                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null)
+                    KolayIcon(KolayIcons.Forward, contentDescription = null, size = 18.dp, tint = colors.onAccent)
                 }
             }
         }
@@ -547,7 +549,7 @@ private fun SetCheckTile(
     ) {
         if (done) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(18.dp))
+                KolayIcon(KolayIcons.Check, contentDescription = null, size = 18.dp, tint = colors.onAccent)
                 Text(label, style = MaterialTheme.typography.labelLarge.tabular(), color = colors.onAccent, fontWeight = FontWeight.Bold)
             }
         } else {

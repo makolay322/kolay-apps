@@ -9,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -115,8 +116,10 @@ class MainActivity : ComponentActivity() {
             val postSummary by viewModel.postSummary.collectAsStateWithLifecycle()
             val badgePopup by viewModel.badgePopup.collectAsStateWithLifecycle()
 
-            LaunchedEffect(state.theme) {
-                val style = if (state.theme == AppThemeMode.ATLAS) {
+            val isSystemDark = isSystemInDarkTheme()
+            val isDark = state.theme == AppThemeMode.TAKIMYILDIZ || isSystemDark
+            LaunchedEffect(isDark) {
+                val style = if (!isDark) {
                     SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
                 } else {
                     SystemBarStyle.dark(AndroidColor.TRANSPARENT)

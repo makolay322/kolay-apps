@@ -23,9 +23,13 @@ data class AppStrings(
     val navWorkouts: String,
     val navNutrition: String,
     val navProgress: String,
+    val themeNameSystem: String,
     val themeNameTakimyildiz: String,
-    val themeNameSicak: String,
-    val themeNameAtlas: String,
+    val cdDecreaseHour: String,
+    val cdIncreaseHour: String,
+    val cdDeleteEntry: String,
+    val cdDecreaseWeight: String,
+    val cdIncreaseWeight: String,
     val languageLabel: String,
     val onboardWelcomeTitle: String,
     val onboardWelcomeSubtitle: String,
@@ -230,9 +234,13 @@ fun stringsFor(lang: AppLanguage): AppStrings = when (lang) {
         navWorkouts = "Antrenman",
         navNutrition = "Beslenme",
         navProgress = "Gelişim",
+        themeNameSystem = "Sistem",
         themeNameTakimyildiz = "Takımyıldız",
-        themeNameSicak = "Sıcak gece",
-        themeNameAtlas = "Kağıt atlas",
+        cdDecreaseHour = "Saati azalt",
+        cdIncreaseHour = "Saati artır",
+        cdDeleteEntry = "Kaydı sil",
+        cdDecreaseWeight = "Ağırlığı azalt",
+        cdIncreaseWeight = "Ağırlığı artır",
         languageLabel = "Dil / Language",
         onboardWelcomeTitle = "Sana Özel Akıllı Plan",
         onboardWelcomeSubtitle = "Yaşın, bedenin, ekipmanların, hassas bölgelerin ve tempona göre şekillenen antrenman & sade kalori takibi.",
@@ -436,9 +444,13 @@ fun stringsFor(lang: AppLanguage): AppStrings = when (lang) {
         navWorkouts = "Workouts",
         navNutrition = "Nutrition",
         navProgress = "Progress",
-        themeNameTakimyildiz = "Constellation",
-        themeNameSicak = "Warm Night",
-        themeNameAtlas = "Paper Atlas",
+        themeNameSystem = "System",
+        themeNameTakimyildiz = "Takımyıldız",
+        cdDecreaseHour = "Decrease hour",
+        cdIncreaseHour = "Increase hour",
+        cdDeleteEntry = "Delete entry",
+        cdDecreaseWeight = "Decrease weight",
+        cdIncreaseWeight = "Increase weight",
         languageLabel = "Language / Dil",
         onboardWelcomeTitle = "Your Adaptive Fitness Plan",
         onboardWelcomeSubtitle = "Workouts tailored to your age, body, equipment, injury limits, and schedule — plus flexible calorie & protein tracking.",
@@ -718,7 +730,6 @@ fun RpeFeedback.label(lang: AppLanguage): String = when (this) {
 }
 
 fun AppThemeMode.label(s: AppStrings): String = when (this) {
+    AppThemeMode.SYSTEM -> s.themeNameSystem
     AppThemeMode.TAKIMYILDIZ -> s.themeNameTakimyildiz
-    AppThemeMode.SICAK -> s.themeNameSicak
-    AppThemeMode.ATLAS -> s.themeNameAtlas
 }

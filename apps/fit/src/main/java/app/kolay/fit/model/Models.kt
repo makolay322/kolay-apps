@@ -1,6 +1,12 @@
 package app.kolay.fit.model
 
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 @Serializable
 enum class AppLanguage {
@@ -8,11 +14,29 @@ enum class AppLanguage {
     EN
 }
 
-@Serializable
+object AppThemeModeSerializer : KSerializer<AppThemeMode> {
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("AppThemeMode", PrimitiveKind.STRING)
+
+    override fun serialize(encoder: Encoder, value: AppThemeMode) {
+        encoder.encodeString(value.name)
+    }
+
+    override fun deserialize(decoder: Decoder): AppThemeMode =
+        AppThemeMode.fromRaw(decoder.decodeString())
+}
+
+@Serializable(with = AppThemeModeSerializer::class)
 enum class AppThemeMode {
-    TAKIMYILDIZ,
-    SICAK,
-    ATLAS
+    SYSTEM,
+    TAKIMYILDIZ;
+
+    companion object {
+        fun fromRaw(raw: String?): AppThemeMode = when (raw?.trim()?.uppercase()) {
+            "TAKIMYILDIZ" -> TAKIMYILDIZ
+            else -> SYSTEM
+        }
+    }
 }
 
 @Serializable
@@ -295,7 +319,7 @@ data class AppState(
     val calorieEntries: List<CalorieEntry> = emptyList(),
     val gamification: GamificationState = GamificationState(),
     val language: AppLanguage = AppLanguage.TR,
-    val theme: AppThemeMode = AppThemeMode.TAKIMYILDIZ,
+    val theme: AppThemeMode = AppThemeMode.SYSTEM,
     val weightHistory: List<WeightEntry> = emptyList()
 )
 

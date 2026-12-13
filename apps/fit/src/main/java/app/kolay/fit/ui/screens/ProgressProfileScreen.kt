@@ -55,11 +55,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import io.github.makolay322.core.ui.icons.KolayIcon
+import io.github.makolay322.core.ui.icons.KolayIcons
 import app.kolay.fit.data.ExerciseCatalog
 import app.kolay.fit.domain.GamificationEngine
 import app.kolay.fit.domain.StatsCalculator
@@ -540,19 +544,25 @@ fun ProgressProfileScreen(
                                 ) {
                                     Text(s.reminderTimeLabel, style = MaterialTheme.typography.bodyMedium, color = colors.ink2)
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        IconButton(onClick = {
-                                            val nextH = (profile.reminderHour + 23) % 24
-                                            onUpdateReminders(true, nextH, profile.reminderMinute, profile.eveningStreakNudgeEnabled)
-                                        }) { Text("−", style = MaterialTheme.typography.titleLarge, color = colors.ink) }
+                                        IconButton(
+                                            onClick = {
+                                                val nextH = (profile.reminderHour + 23) % 24
+                                                onUpdateReminders(true, nextH, profile.reminderMinute, profile.eveningStreakNudgeEnabled)
+                                            },
+                                            modifier = Modifier.semantics { contentDescription = s.cdDecreaseHour }
+                                        ) { Text("−", style = MaterialTheme.typography.titleLarge, color = colors.ink) }
                                         Text(
                                             text = "%02d:%02d".format(profile.reminderHour, profile.reminderMinute),
                                             style = MaterialTheme.typography.titleMedium.tabular(),
                                             color = colors.accent
                                         )
-                                        IconButton(onClick = {
-                                            val nextH = (profile.reminderHour + 1) % 24
-                                            onUpdateReminders(true, nextH, profile.reminderMinute, profile.eveningStreakNudgeEnabled)
-                                        }) { Text("+", style = MaterialTheme.typography.titleLarge, color = colors.ink) }
+                                        IconButton(
+                                            onClick = {
+                                                val nextH = (profile.reminderHour + 1) % 24
+                                                onUpdateReminders(true, nextH, profile.reminderMinute, profile.eveningStreakNudgeEnabled)
+                                            },
+                                            modifier = Modifier.semantics { contentDescription = s.cdIncreaseHour }
+                                        ) { Text("+", style = MaterialTheme.typography.titleLarge, color = colors.ink) }
                                     }
                                 }
                             }
@@ -584,7 +594,7 @@ fun ProgressProfileScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(colors.buttonRadius)
                             ) {
-                                Icon(Icons.Rounded.NotificationsActive, contentDescription = null, modifier = Modifier.size(18.dp))
+                                KolayIcon(KolayIcons.Bell, contentDescription = null, size = 18.dp, tint = colors.accent)
                                 Spacer(Modifier.width(6.dp))
                                 Text(s.sendTestNotifBtn)
                             }
@@ -648,7 +658,7 @@ fun ProgressProfileScreen(
                                         ) {
                                             Text(ex.name.text(lang), style = MaterialTheme.typography.bodyMedium, color = colors.ink, modifier = Modifier.weight(1f))
                                             TextButton(onClick = { onToggleExcludeExercise(ex.id) }) {
-                                                Icon(Icons.Rounded.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
+                                                KolayIcon(KolayIcons.Refresh, contentDescription = null, size = 16.dp, tint = colors.ok)
                                                 Spacer(Modifier.width(4.dp))
                                                 Text(s.restoreExerciseBtn, color = colors.ok)
                                             }
@@ -697,7 +707,7 @@ fun ProgressProfileScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(colors.buttonRadius)
                                 ) {
-                                    Icon(Icons.Rounded.DeleteForever, contentDescription = null, tint = colors.danger, modifier = Modifier.size(18.dp))
+                                    KolayIcon(KolayIcons.Delete, contentDescription = null, size = 18.dp, tint = colors.danger)
                                     Spacer(Modifier.width(6.dp))
                                     Text(s.resetAllBtn, color = colors.danger)
                                 }
