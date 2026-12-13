@@ -35,5 +35,19 @@
     <string name="api_key">Gemini API कुंजी</string>
     <string name="enable">सहेजें और चालू करें</string>
     <string name="key_error">बदलाव सुरक्षित रूप से सहेजा नहीं जा सका।</string>
-    <string name="privacy_summary">Haber चुने हुए सार्वजनिक स्रोतों से जुड़ता है। पढ़ने का इतिहास डिवाइस पर रहता है। Gemini डिफ़ॉल्ट रूप से बंद है। कुंजी डिवाइस पर एन्क्रिप्ट होती है। केवल सारांश माँगने पर सार्वजनिक शीर्षक और अंश आपकी कुंजी के साथ सीधे Google को भेजे जाते हैं। Google को आपका IP पता दिखता है।</string>
+    <string name="agenda">सुर्खियाँ</string>
+    <string name="economy">अर्थव्यवस्था</string>
+    <string name="sport">खेल</string>
+    <string name="science">विज्ञान</string>
+    <string name="health">स्वास्थ्य</string>
+    <string name="culture">कला और संस्कृति</string>
+    <string name="world">दुनिया</string>
+    <string name="local">स्थानीय</string>
+    <string name="search_sources">स्रोत या श्रेणी खोजें</string>
+    <string name="no_sources">कोई स्रोत नहीं मिला</string>
+    <string name="source_count">%1$d स्रोत</string>
+    <string name="thumbnails">थंबनेल दिखाएँ</string>
+    <string name="data_saver">डेटा की बचत</string>
+    <string name="cache_only">केवल कैश की गई तस्वीरें दिखाएँ</string>
+    <string name="privacy_summary">Haber चुने हुए सार्वजनिक स्रोतों और तस्वीरें चालू होने पर उनके प्रदाताओं से जुड़ता है। पढ़ने का इतिहास डिवाइस पर रहता है। Gemini डिफ़ॉल्ट रूप से बंद है। कुंजी डिवाइस पर एन्क्रिप्ट होती है। केवल सारांश माँगने पर सार्वजनिक शीर्षक आपकी कुंजी के साथ सीधे Google को भेजा जाता है। Google को आपका IP पता दिखता है।</string>
 </resources>

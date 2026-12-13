@@ -10,6 +10,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -51,7 +56,7 @@ class SettingsActivity : AppCompatActivity() {
                     onSelectLanguage = AppLanguageManager::setLanguage,
                     versionLabel = BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")",
                     privacySummary = stringResource(R.string.privacy_summary),
-                    licensesText = "GPL-3.0 · AndroidX, Compose, OkHttp (Apache-2.0) · jsoup (MIT)",
+                    licensesText = "GPL-3.0 · AndroidX, Compose, Coil, OkHttp (Apache-2.0) · jsoup (MIT)",
                     modifier = Modifier.safeDrawingPadding(),
                     extraAppSection = { ReaderSettings(news) },
                 )
@@ -73,16 +78,26 @@ class SettingsActivity : AppCompatActivity() {
         }
         val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { notify(it) }
         KolaySectionTitle(stringResource(R.string.app_name))
-        KolaySwitchRow(stringResource(R.string.background), background, {
-            background = it
-            if (!it) notify(false)
-            news.schedule(it)
-        })
-        if (background) {
-            KolaySwitchRow(stringResource(R.string.notifications), notifications, {
-                if (it && Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                else notify(it)
-            })
+        val images by news.images.collectAsState()
+        val saver by news.dataSaver.collectAsState()
+        Surface(shape = MaterialTheme.shapes.medium, color = KolayThemeTokens.colors.surface) {
+            Column {
+                Option(R.string.thumbnails, images) { news.imageOptions(it, saver) }
+                if (images) {
+                    Option(R.string.data_saver, saver, R.string.cache_only) { news.imageOptions(images, it) }
+                }
+                Option(R.string.background, background) {
+                    background = it
+                    if (!it) notify(false)
+                    news.schedule(it)
+                }
+                if (background) {
+                    Option(R.string.notifications, notifications) {
+                        if (it && Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        else notify(it)
+                    }
+                }
+            }
         }
         var configured by remember { mutableStateOf(news.key.configured) }
         var show by remember { mutableStateOf(false) }
@@ -96,6 +111,22 @@ class SettingsActivity : AppCompatActivity() {
             configured = news.key.configured
             show = false
         }
+    }
+}
+
+@Composable
+private fun Option(label: Int, checked: Boolean, hint: Int? = null, toggle: (Boolean) -> Unit) {
+    val k = KolayThemeTokens.colors
+    Row(
+        Modifier.fillMaxWidth().toggleable(checked, role = Role.Switch, onValueChange = toggle)
+            .heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(label), style = MaterialTheme.typography.bodyLarge, color = k.ink)
+            if (hint != null) Text(stringResource(hint), style = MaterialTheme.typography.bodySmall, color = k.ink3)
+        }
+        CompactSwitch(checked)
     }
 }
 
