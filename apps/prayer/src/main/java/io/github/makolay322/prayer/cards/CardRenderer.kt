@@ -180,7 +180,7 @@ object CardRenderer {
             .setAlignment(Layout.Alignment.ALIGN_CENTER)
             .setTextDirection(TextDirectionHeuristics.FIRSTSTRONG_LTR)
             .setLineSpacing(0f, spacing)
-            .setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED)
+            .setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED)
             .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
             .setIncludePad(true)
             .build()
