@@ -134,4 +134,6 @@
     <plurals name="page_count">
         <item quantity="other">%1$dページ</item>
     </plurals>
+    <string name="scan_document">書類をスキャン</string>
+    <string name="docs_actions">その他の操作</string>
 </resources>

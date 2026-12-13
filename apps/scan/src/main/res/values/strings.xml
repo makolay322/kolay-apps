@@ -135,4 +135,6 @@
         <item quantity="one">%1$d page</item>
         <item quantity="other">%1$d pages</item>
     </plurals>
+    <string name="scan_document">Scan document</string>
+    <string name="docs_actions">More actions</string>
 </resources>

@@ -137,4 +137,6 @@
         <item quantity="many">%1$d страниц</item>
         <item quantity="other">%1$d стр.</item>
     </plurals>
+    <string name="scan_document">Сканировать документ</string>
+    <string name="docs_actions">Другие действия</string>
 </resources>

@@ -17,6 +17,10 @@ import androidx.compose.ui.graphics.Color as ComposeColor
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
 import com.github.takahirom.roborazzi.RoborazziOptions
@@ -135,7 +139,18 @@ class ScanScreenshotTest {
     }
 
     @Test
-    fun documentsLight() = renderDocs("docs_light", dark = false)
+    fun documentsLight() {
+        var idMode: Boolean? = null
+        renderDocs("docs_light", dark = false, onStartScan = { idMode = it })
+        val activity = composeRule.activity
+        val idCard = activity.getString(R.string.action_id_card)
+        composeRule.onNodeWithText(idCard).assertDoesNotExist()
+        composeRule.onNodeWithText(activity.getString(R.string.scan_document)).performClick()
+        org.junit.Assert.assertEquals(false, idMode)
+        composeRule.onNodeWithContentDescription(activity.getString(R.string.docs_actions)).performClick()
+        composeRule.onNodeWithText(idCard).assertIsDisplayed().performClick()
+        org.junit.Assert.assertEquals(true, idMode)
+    }
 
     @Test
     fun documentsDark() = renderDocs("docs_dark", dark = true)
@@ -144,7 +159,7 @@ class ScanScreenshotTest {
     @Config(sdk = [34], qualifiers = "ar-ldrtl-w360dp-h780dp-xhdpi")
     fun documentsArabicRtl() = renderDocs("docs_ar_rtl", dark = false, rtl = true)
 
-    private fun renderDocs(name: String, dark: Boolean, rtl: Boolean = false) {
+    private fun renderDocs(name: String, dark: Boolean, rtl: Boolean = false, onStartScan: (Boolean) -> Unit = {}) {
         val docs = listOf(
             SavedDocument(
                 id = "1",
@@ -170,7 +185,7 @@ class ScanScreenshotTest {
             DocumentsScreen(
                 documents = docs,
                 thumbProvider = { null },
-                onStartScan = {},
+                onStartScan = onStartScan,
                 onImportGallery = {},
                 onOpenWifiScanner = {},
                 onOpenDocument = {},

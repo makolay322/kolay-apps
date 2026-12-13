@@ -139,4 +139,6 @@
         <item quantity="many">%1$d صفحة</item>
         <item quantity="other">%1$d صفحة</item>
     </plurals>
+    <string name="scan_document">مسح مستند</string>
+    <string name="docs_actions">إجراءات أخرى</string>
 </resources>

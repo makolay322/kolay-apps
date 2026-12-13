@@ -135,4 +135,6 @@
         <item quantity="one">%1$d sayfa</item>
         <item quantity="other">%1$d sayfa</item>
     </plurals>
+    <string name="scan_document">Belge tara</string>
+    <string name="docs_actions">Diğer işlemler</string>
 </resources>

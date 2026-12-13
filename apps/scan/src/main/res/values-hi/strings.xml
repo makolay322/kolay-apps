@@ -135,4 +135,6 @@
         <item quantity="one">%1$d पृष्ठ</item>
         <item quantity="other">%1$d पृष्ठ</item>
     </plurals>
+    <string name="scan_document">दस्तावेज़ स्कैन करें</string>
+    <string name="docs_actions">अन्य कार्रवाइयाँ</string>
 </resources>
