@@ -35,5 +35,19 @@
     <string name="api_key">Chave da API do Gemini</string>
     <string name="enable">Salvar e ativar</string>
     <string name="key_error">Não foi possível salvar a alteração com segurança.</string>
-    <string name="privacy_summary">Haber acessa as fontes públicas selecionadas. O histórico de leitura fica no dispositivo. O Gemini vem desativado. Sua chave é criptografada no dispositivo. Só ao pedir um resumo, o título e o trecho públicos são enviados com sua chave diretamente ao Google. O Google vê seu endereço IP.</string>
+    <string name="agenda">Destaques</string>
+    <string name="economy">Economia</string>
+    <string name="sport">Esportes</string>
+    <string name="science">Ciência</string>
+    <string name="health">Saúde</string>
+    <string name="culture">Arte e cultura</string>
+    <string name="world">Mundo</string>
+    <string name="local">Local</string>
+    <string name="search_sources">Buscar fontes ou categorias</string>
+    <string name="no_sources">Nenhuma fonte encontrada</string>
+    <string name="source_count">%1$d fontes</string>
+    <string name="thumbnails">Mostrar miniaturas</string>
+    <string name="data_saver">Economia de dados</string>
+    <string name="cache_only">Mostrar apenas imagens em cache</string>
+    <string name="privacy_summary">Haber acessa as fontes públicas selecionadas e, se as imagens estiverem ativadas, seus provedores. O histórico de leitura fica no dispositivo. O Gemini vem desativado. Sua chave é criptografada no dispositivo. Só ao pedir um resumo, o título público é enviado com sua chave diretamente ao Google. O Google vê seu endereço IP.</string>
 </resources>

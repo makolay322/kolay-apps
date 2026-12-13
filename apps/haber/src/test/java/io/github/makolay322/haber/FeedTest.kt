@@ -94,4 +94,30 @@ class FeedTest {
         }.build())
         assertTrue(runCatching { invalid.fetch(source) }.exceptionOrNull() is IllegalArgumentException)
     }
+
+    @Test fun thumbnailPriorityAndUnsafeOrMissingImages() {
+        fun image(xml: String) = parse("<feed><entry><title>T</title><link href='/a'/>$xml</entry></feed>").single().image
+        assertEquals("https://example.org/s.jpg", image("""
+            <media:content type="image/jpeg" url="/big.jpg"/>
+            <media:thumbnail url="/s.jpg"/>
+        """))
+        assertEquals("https://example.org/a.jpg", image("<enclosure type='image/jpeg' url='/a.jpg'/>"))
+        assertEquals("https://example.org/b.jpg", image("<summary><![CDATA[<img src='/b.jpg'>]]></summary>"))
+        assertEquals("https://example.org/c.jpg", image("<image>https://example.org/c.jpg</image>"))
+        assertNull(image("<media:content type='video/mp4' url='/movie.mp4'/>"))
+        assertNull(image("<media:thumbnail url='http://example.org/a.jpg'/>"))
+        assertNull(image("<enclosure type='image/jpeg' url='https://user@example.org/a.jpg'/>"))
+        assertNull(image("<summary><![CDATA[<img width='1' src='/pixel'>]]></summary>"))
+        assertNull(image(""))
+    }
+
+    @Test fun canonicalNormalizesDefaultPortQueryOrderAndNamedZones() {
+        val article = parse("""
+            <rss><channel><item><title>A</title>
+            <link>http://www.example.org/item/?z=1&amp;fbclid=2&amp;a=X#part</link>
+            <pubDate>Sun, 13 Dec 2026 03:11:27 EST</pubDate></item></channel></rss>
+        """).single()
+        assertEquals("https://example.org/item?a=X&z=1", article.canonical)
+        assertEquals(Instant.parse("2026-12-13T08:11:27Z").toEpochMilli(), article.published)
+    }
 }

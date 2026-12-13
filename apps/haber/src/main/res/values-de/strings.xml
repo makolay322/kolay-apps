@@ -35,5 +35,19 @@
     <string name="api_key">Gemini-API-Schlüssel</string>
     <string name="enable">Speichern und aktivieren</string>
     <string name="key_error">Änderung konnte nicht sicher gespeichert werden.</string>
-    <string name="privacy_summary">Haber ruft ausgewählte öffentliche Quellen ab. Der Leseverlauf bleibt auf dem Gerät. Gemini ist standardmäßig aus. Dein Schlüssel wird lokal verschlüsselt. Nur auf Anfrage werden öffentliche Überschrift und Kurztext mit deinem Schlüssel direkt an Google gesendet. Google sieht deine IP-Adresse.</string>
+    <string name="agenda">Schlagzeilen</string>
+    <string name="economy">Wirtschaft</string>
+    <string name="sport">Sport</string>
+    <string name="science">Wissenschaft</string>
+    <string name="health">Gesundheit</string>
+    <string name="culture">Kunst und Kultur</string>
+    <string name="world">Welt</string>
+    <string name="local">Lokales</string>
+    <string name="search_sources">Quellen oder Kategorien suchen</string>
+    <string name="no_sources">Keine passenden Quellen</string>
+    <string name="source_count">Quellen · %1$d</string>
+    <string name="thumbnails">Vorschaubilder anzeigen</string>
+    <string name="data_saver">Daten sparen</string>
+    <string name="cache_only">Nur Bilder aus dem Cache anzeigen</string>
+    <string name="privacy_summary">Haber ruft ausgewählte öffentliche Quellen und bei aktivierten Bildern auch Bildanbieter auf. Der Leseverlauf bleibt auf dem Gerät. Gemini ist standardmäßig aus. Dein Schlüssel wird lokal verschlüsselt. Nur auf Anfrage wird die öffentliche Überschrift mit deinem Schlüssel direkt an Google gesendet. Google sieht deine IP-Adresse.</string>
 </resources>

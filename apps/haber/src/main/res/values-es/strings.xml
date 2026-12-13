@@ -35,5 +35,19 @@
     <string name="api_key">Clave de API de Gemini</string>
     <string name="enable">Guardar y activar</string>
     <string name="key_error">No se pudo guardar el cambio de forma segura.</string>
-    <string name="privacy_summary">Haber consulta las fuentes públicas seleccionadas. El historial de lectura permanece en el dispositivo. Gemini está desactivado por defecto. Tu clave se cifra en el dispositivo. Solo si pides un resumen se envían el titular y el extracto públicos con tu clave directamente a Google. Google ve tu dirección IP.</string>
+    <string name="agenda">Actualidad</string>
+    <string name="economy">Economía</string>
+    <string name="sport">Deportes</string>
+    <string name="science">Ciencia</string>
+    <string name="health">Salud</string>
+    <string name="culture">Arte y cultura</string>
+    <string name="world">Mundo</string>
+    <string name="local">Local</string>
+    <string name="search_sources">Buscar fuentes o categorías</string>
+    <string name="no_sources">Sin coincidencias</string>
+    <string name="source_count">%1$d fuentes</string>
+    <string name="thumbnails">Mostrar miniaturas</string>
+    <string name="data_saver">Ahorro de datos</string>
+    <string name="cache_only">Solo imágenes en caché</string>
+    <string name="privacy_summary">Haber consulta las fuentes públicas seleccionadas y, si activas las imágenes, sus proveedores. El historial de lectura permanece en el dispositivo. Gemini está desactivado por defecto. Tu clave se cifra en el dispositivo. Solo si pides un resumen se envía el titular público con tu clave directamente a Google. Google ve tu dirección IP.</string>
 </resources>

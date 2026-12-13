@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.work.Configuration
 import androidx.work.NetworkType
 import androidx.work.WorkManager
+import coil.request.CachePolicy
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -89,9 +90,8 @@ class NewsTest {
 
     @Test fun allSourcesAreIsolatedAndParallelismIsBounded() = runBlocking {
         val feeds = app.assets.open("kaynaklar.opml").use(::catalog)
-        assertEquals(58, feeds.size)
-        assertEquals(5, feeds.map { it.category }.distinct().size)
-        dao.seed(feeds)
+        assertEquals(11, feeds.count { it.enabled })
+        dao.seed(feeds.map { it.copy(enabled = true) })
         val active = AtomicInteger()
         val maximum = AtomicInteger()
         val refresh = Refresh(dao) {
@@ -145,9 +145,9 @@ class NewsTest {
         Unit
     }
 
-    @Test fun summaryRequiresOptInAndSendsOnlyPublicTextOnce() = runBlocking {
+    @Test fun summaryRequiresOptInAndSendsOnlyPublicTitleOnce() = runBlocking {
         dao.seed(listOf(source))
-        val article = entry.copy(excerpt = "Özet https://example.org/private example.org")
+        val article = entry.copy(title = "İçerik example.org", excerpt = "Özet https://example.org/private example.org")
         dao.accept(source, batch.copy(entries = listOf(article)), 11)
         val id = dao.headlines(false, "", false, "").first().single().id
         dao.favorite(id)
@@ -174,9 +174,9 @@ class NewsTest {
         val payload = JSONObject(bodies.single()).getJSONArray("contents").getJSONObject(0)
             .getJSONArray("parts").getJSONObject(0).getString("text")
         val fields = JSONObject(payload)
-        assertEquals(2, fields.length())
+        assertEquals(1, fields.length())
         assertEquals("İçerik", fields.getString("title"))
-        assertEquals("Özet", fields.getString("summary"))
+        assertFalse(bodies.single().contains("Özet"))
         assertFalse(bodies.single().contains("example.org"))
         enabled = false
         assertNull(summaries.get(id))
@@ -196,5 +196,112 @@ class NewsTest {
         repeat(2) { assertTrue(runCatching { summaries.get(id) }.isFailure) }
         assertEquals(2, count.get())
         assertEquals(entry.excerpt, dao.story(id).first()!!.excerpt)
+    }
+
+    @Test fun catalogUpgradeKeepsChoicesAndGroupToggleIsIsolated() = runBlocking {
+        val renamed = source.copy(name = "Haber", category = "Gündem")
+        val added = source.copy(url = "https://example.org/c", name = "Yeni", category = "Gündem")
+        val other = source.copy(url = "https://example.org/b", category = "Spor")
+        dao.seed(listOf(source.copy(enabled = false, etag = "v1"), other))
+        val catalog = listOf(renamed, added, other)
+        dao.syncCatalog(catalog)
+        assertEquals(listOf(other), dao.enabled())
+        assertEquals(renamed.copy(enabled = false, etag = "v1"), dao.sources().first().first())
+        dao.selectGroup("Gündem", true)
+        assertEquals(3, dao.enabled().size)
+        dao.select(added.url, false)
+        dao.syncCatalog(catalog)
+        assertEquals(2, dao.enabled().size)
+        dao.selectGroup("Gündem", false)
+        assertEquals(listOf(other), dao.enabled())
+    }
+
+    @Test fun sharedLinksAndSimilarTitlesKeepEveryPublisherAndReadTogether() = runBlocking {
+        val second = source.copy(url = "https://example.org/b", name = "B")
+        val third = source.copy(url = "https://example.org/c", name = "C")
+        dao.seed(listOf(source, second, third))
+        val original = entry.copy(title = "Bugün yeni demir yolu hattı hizmete açıldı")
+        val image = "https://example.org/item.jpg"
+        dao.accept(source, batch.copy(entries = listOf(original)), 20)
+        dao.accept(second, batch.copy(entries = listOf(original.copy(image = image))), 20)
+        val similar = original.copy(title = original.title + " törenle", link = third.url, canonical = third.url)
+        dao.accept(third, batch.copy(entries = listOf(similar)), 20)
+        val rows = dao.headlines(false, "", false, "")
+        val group = cluster(rows.first()).single()
+        val ids = group.members.map { it.id }
+        assertEquals(2, ids.size)
+        assertEquals(setOf(source.name, second.name, third.name), group.publishers.toSet())
+        assertEquals(3, dao.coverage(ids, false).first().size)
+        assertEquals(image, group.image)
+        dao.readGroup(ids, true)
+        assertTrue(rows.first().all { it.seen })
+        dao.select(second.url, false)
+        assertEquals(2, cluster(rows.first()).single().publishers.size)
+    }
+
+    @Test fun versionOneUpgradeKeepsStateAndBackfillsImageOnRepeatedGuid() = runBlocking {
+        db.close()
+        val name = UUID.randomUUID().toString()
+        app.openOrCreateDatabase(name, 0, null).use { old ->
+            old.execSQL("CREATE TABLE Source (url TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, enabled INTEGER NOT NULL, checked INTEGER NOT NULL, failed INTEGER NOT NULL, etag TEXT, modified TEXT)")
+            old.execSQL("CREATE TABLE Story (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, canonical TEXT NOT NULL, link TEXT NOT NULL, title TEXT NOT NULL, excerpt TEXT NOT NULL, published INTEGER NOT NULL, seen INTEGER NOT NULL, saved INTEGER NOT NULL, keywords TEXT NOT NULL)")
+            old.execSQL("CREATE UNIQUE INDEX index_Story_canonical ON Story(canonical)")
+            old.execSQL("CREATE TABLE Origin (source TEXT NOT NULL, identity TEXT NOT NULL, story INTEGER NOT NULL, PRIMARY KEY(source,identity))")
+            old.execSQL("CREATE INDEX index_Origin_story ON Origin(story)")
+            old.execSQL("CREATE TABLE Summary (digest TEXT NOT NULL PRIMARY KEY, text TEXT NOT NULL)")
+            old.execSQL("INSERT INTO Source VALUES (?, 'example.org', 'A', 0, 10, 0, 'old', NULL)", arrayOf(source.url))
+            old.execSQL("INSERT INTO Story VALUES (1, 'canonical', ?, 'Başlık', 'Özet', 10, 1, 1, 'başlık')", arrayOf(entry.link))
+            old.execSQL("INSERT INTO Origin VALUES (?, 'id:item', 1)", arrayOf(source.url))
+            old.version = 1
+        }
+        db = Room.databaseBuilder(app, NewsDatabase::class.java, name)
+            .addMigrations(NewsDatabase.FROM_1).build()
+        dao = db.news()
+        val row = requireNotNull(dao.story(1).first())
+        assertTrue(row.seen && row.saved)
+        assertNull(row.image)
+        assertTrue(dao.enabled().isEmpty())
+        assertEquals("old", dao.sources().first().single().etag)
+        val image = "https://example.org/thumbnail.jpg"
+        assertEquals(0, dao.accept(source, batch.copy(entries = listOf(entry.copy(image = image))), 20))
+        assertEquals(row.copy(image = image), dao.story(1).first())
+        assertEquals(1L, dao.headlines(true, "", false, "").first().single().id)
+        db.close()
+        app.deleteDatabase(name)
+        Unit
+    }
+
+    @Test fun groupDisabledDuringRefreshSkipsRemainingRequests() = runBlocking {
+        val feeds = List(8) { source.copy(url = "https://example.org/$it") }
+        dao.seed(feeds)
+        val ready = CompletableDeferred<Unit>()
+        val resume = CompletableDeferred<Unit>()
+        val count = AtomicInteger()
+        val refresh = Refresh(dao) {
+            if (count.incrementAndGet() == 4) ready.complete(Unit)
+            resume.await()
+            batch
+        }
+        val job = async { refresh.run() }
+        ready.await()
+        dao.selectGroup(source.category, false)
+        resume.complete(Unit)
+        job.await()
+        assertEquals(4, count.get())
+    }
+
+    @Test fun dataSaverKeepsCacheAndDisablesImageNetwork() {
+        val news = (app as HaberApplication).news
+        assertTrue(news.images.value)
+        assertFalse(news.dataSaver.value)
+        news.imageOptions(false, true)
+        assertFalse(news.options.getBoolean("images", true))
+        assertTrue(news.options.getBoolean("dataSaver", false))
+        val request = thumbnailRequest(app, "https://example.org/image", news.dataSaver.value)
+        assertEquals(CachePolicy.DISABLED, request.networkCachePolicy)
+        assertTrue(request.diskCachePolicy.readEnabled)
+        assertTrue(request.memoryCachePolicy.readEnabled)
+        news.imageOptions(true, false)
+        assertEquals(CachePolicy.ENABLED, thumbnailRequest(app, source.url, false).networkCachePolicy)
     }
 }

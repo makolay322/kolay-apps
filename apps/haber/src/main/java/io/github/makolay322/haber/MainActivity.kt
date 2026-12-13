@@ -8,11 +8,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -25,9 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -68,7 +63,7 @@ class MainActivity : AppCompatActivity() {
 }
 
 @Composable
-private fun Action(icon: KolayIconSpec, label: Int, active: Boolean = false, click: () -> Unit) {
+internal fun Action(icon: KolayIconSpec, label: Int, active: Boolean = false, click: () -> Unit) {
     IconButton(onClick = click) {
         val k = KolayThemeTokens.colors
         KolayIcon(icon, stringResource(label), size = 24.dp, tint = if (active) k.accentInk else k.primary, accentActive = active)
@@ -84,7 +79,11 @@ private fun Reader(model: NewsViewModel, settings: () -> Unit) {
     val headlines by model.headlines.collectAsStateWithLifecycle()
     var sources by rememberSaveable { mutableStateOf(false) }
     var searching by rememberSaveable { mutableStateOf(false) }
-    var selected by rememberSaveable { mutableStateOf<Long?>(null) }
+    var selected by rememberSaveable { mutableStateOf<LongArray?>(null) }
+    var sourceQuery by rememberSaveable { mutableStateOf("") }
+    var expanded by rememberSaveable { mutableStateOf(listOf<String>()) }
+    val images by model.news.images.collectAsStateWithLifecycle()
+    val dataSaver by model.news.dataSaver.collectAsStateWithLifecycle()
     val feedState = rememberLazyListState()
     val savedState = rememberLazyListState()
     val sourcesState = rememberLazyListState()
@@ -98,6 +97,7 @@ private fun Reader(model: NewsViewModel, settings: () -> Unit) {
     BackHandler(selected != null || sources || searching || filters.favorites) {
         when {
             selected != null -> selected = null
+            sources && sourceQuery.isNotEmpty() -> sourceQuery = ""
             sources -> sources = false
             searching -> closeSearch()
             else -> model.filter(filters.copy(favorites = false))
@@ -106,11 +106,11 @@ private fun Reader(model: NewsViewModel, settings: () -> Unit) {
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         val id = selected
         if (id != null) {
-            Details(model, id) { selected = null }
+            Details(model, id, filters.favorites) { selected = null }
             return@Column
         }
         Row(
-            Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp).heightIn(min = 60.dp),
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp).heightIn(min = 56.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val label = when (tab) {
@@ -135,7 +135,10 @@ private fun Reader(model: NewsViewModel, settings: () -> Unit) {
         }
         Box(Modifier.weight(1f)) {
             if (sources) {
-                Sources(model, feeds, sourcesState)
+                Sources(
+                    model, feeds, sourcesState, sourceQuery, { sourceQuery = it }, expanded,
+                    { expanded = if (it in expanded) expanded - it else expanded + it },
+                )
             } else {
                 Column {
                     fun change(value: Filters) {
@@ -157,7 +160,8 @@ private fun Reader(model: NewsViewModel, settings: () -> Unit) {
                             { Text(stringResource(R.string.unread)) }, shape = CircleShape,
                             leadingIcon = if (filters.unread) {{ KolayIcon(KolayIcons.Check, null) }} else null,
                         )
-                        for (category in listOf("") + feeds.map { it.category }.distinct()) {
+                        val visible = feeds.filter { it.enabled || filters.favorites || it.category == filters.category }
+                        for (category in listOf("") + visible.map { it.category }.distinct()) {
                             FilterChip(
                                 category == filters.category, { change(filters.copy(category = category)) },
                                 { Text(categoryLabel(category)) }, shape = CircleShape,
@@ -201,29 +205,19 @@ private fun Reader(model: NewsViewModel, settings: () -> Unit) {
                         }
                         else -> LazyColumn(
                             state = list,
-                            contentPadding = PaddingValues(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            items(rows, key = { it.id }) { row ->
-                                KolayCard(Modifier.clickable {
-                                    selected = row.id
-                                    model.read(row.id, true)
-                                }, PaddingValues(start = 16.dp, end = 4.dp, bottom = 16.dp)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(
-                                            row.publisher.removePrefix("www.") + " · " + date(row.published),
-                                            Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = k.ink3,
-                                        )
-                                        SaveAction(row.saved) { model.favorite(row.id) }
-                                    }
-                                    Text(
-                                        row.title, Modifier.padding(end = 12.dp), if (row.seen) k.ink2 else k.ink,
-                                        style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = if (row.seen) FontWeight.Normal else FontWeight.Bold,
-                                        maxLines = 4, overflow = TextOverflow.Ellipsis,
-                                    )
-                                    if (row.seen) Text(stringResource(R.string.seen), color = k.ink3, style = MaterialTheme.typography.bodySmall)
-                                }
+                            items(rows, key = { it.main.id }) { group ->
+                                StoryRow(
+                                    group, images, dataSaver,
+                                    open = {
+                                        val ids = group.members.map { it.id }.toLongArray()
+                                        selected = ids
+                                        model.read(ids, true)
+                                    },
+                                    save = { model.favorite(group.savedId ?: group.main.id) },
+                                )
                             }
                         }
                     }
@@ -251,13 +245,21 @@ private fun SaveAction(saved: Boolean, click: () -> Unit) {
 }
 
 @Composable
-private fun date(time: Long): String = remember(time) {
+internal fun date(time: Long): String = remember(time) {
     DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(time))
 }
 
 @Composable
-private fun categoryLabel(category: String): String = when (category) {
+internal fun categoryLabel(category: String): String = when (category) {
     "" -> stringResource(R.string.all)
+    "Gündem" -> stringResource(R.string.agenda)
+    "Ekonomi" -> stringResource(R.string.economy)
+    "Spor" -> stringResource(R.string.sport)
+    "Bilim" -> stringResource(R.string.science)
+    "Sağlık" -> stringResource(R.string.health)
+    "Kültür-sanat" -> stringResource(R.string.culture)
+    "Dünya" -> stringResource(R.string.world)
+    "Yerel" -> stringResource(R.string.local)
     "Yapay Zeka" -> stringResource(R.string.ai)
     "Teknoloji" -> stringResource(R.string.tech)
     "Oyun" -> stringResource(R.string.games)
@@ -265,33 +267,11 @@ private fun categoryLabel(category: String): String = when (category) {
 }
 
 @Composable
-private fun Sources(model: NewsViewModel, feeds: List<Source>, state: LazyListState) {
-    val k = KolayThemeTokens.colors
-    LazyColumn(state = state, contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        feeds.groupBy { it.category }.forEach { (category, group) ->
-            item(category) { KolaySectionTitle(categoryLabel(category)) }
-            items(group, key = { it.url }) { source ->
-                KolayCard(Modifier.toggleable(source.enabled, role = Role.Switch) { model.select(source, it) }) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        Text(source.name, Modifier.weight(1f), color = k.ink, style = MaterialTheme.typography.titleMedium)
-                        Switch(source.enabled, onCheckedChange = null)
-                    }
-                    Text(source.url.substringAfter(source.name), style = MaterialTheme.typography.bodyMedium, color = k.ink2)
-                    Spacer(Modifier.height(8.dp))
-                    val status = when {
-                        source.checked == 0L -> stringResource(R.string.never)
-                        source.failed -> stringResource(R.string.failed, date(source.checked))
-                        else -> stringResource(R.string.checked, date(source.checked))
-                    }
-                    Text(status, style = MaterialTheme.typography.bodyMedium, color = if (source.failed) k.warn else k.ink3)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Details(model: NewsViewModel, id: Long, back: () -> Unit) {
+private fun Details(model: NewsViewModel, ids: LongArray, saved: Boolean, back: () -> Unit) {
+    val id = ids.first()
+    val coverage by remember(ids) {
+        model.news.dao.coverage(ids.take(900), saved)
+    }.collectAsStateWithLifecycle(emptyList())
     val k = KolayThemeTokens.colors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -303,7 +283,7 @@ private fun Details(model: NewsViewModel, id: Long, back: () -> Unit) {
         Action(KolayIcons.Back, R.string.back, click = back)
         Spacer(Modifier.weight(1f))
         story?.let { row ->
-            TextButton(onClick = { model.read(id, !row.seen) }) {
+            TextButton(onClick = { model.read(ids, !row.seen) }) {
                 Text(stringResource(if (row.seen) R.string.mark_unread else R.string.mark_seen))
             }
             SaveAction(row.saved) { model.favorite(id) }
@@ -318,13 +298,26 @@ private fun Details(model: NewsViewModel, id: Long, back: () -> Unit) {
         Text(link.host.orEmpty() + " · " + date(row.published), color = k.accentInk)
         Text(row.title, style = MaterialTheme.typography.headlineMedium, color = k.ink)
         if (row.excerpt.isNotBlank()) Text(row.excerpt, style = MaterialTheme.typography.bodyLarge, color = k.ink2)
-        KolayPrimaryButton(stringResource(R.string.open), {
+        fun open(url: String) {
             try {
-                context.startActivity(Intent(Intent.ACTION_VIEW, link).addCategory(Intent.CATEGORY_BROWSABLE))
+                context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addCategory(Intent.CATEGORY_BROWSABLE))
             } catch (_: Exception) {
                 Toast.makeText(context, CoreR.string.core_bug_no_browser, Toast.LENGTH_SHORT).show()
             }
-        }, icon = KolayIcons.Link)
+        }
+        KolayPrimaryButton(stringResource(R.string.open), { open(row.link) }, icon = KolayIcons.Link)
+        if (coverage.size > 1) {
+            Column {
+                KolaySectionTitle(stringResource(R.string.sources))
+                coverage.distinctBy { it.name }.forEach { source ->
+                    TextButton(onClick = { open(source.link) }) {
+                        KolayIcon(KolayIcons.Link, null, tint = k.primary)
+                        Spacer(Modifier.width(8.dp))
+                        Text(source.name)
+                    }
+                }
+            }
+        }
         if (model.news.key.configured) {
             if (summary == null) {
                 KolayTonalButton(stringResource(R.string.summarize), {

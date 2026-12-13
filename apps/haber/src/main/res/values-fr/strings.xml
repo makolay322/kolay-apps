@@ -35,5 +35,19 @@
     <string name="api_key">Clé API Gemini</string>
     <string name="enable">Enregistrer et activer</string>
     <string name="key_error">Impossible d’enregistrer la modification de façon sécurisée.</string>
-    <string name="privacy_summary">Haber consulte les sources publiques choisies. L’historique de lecture reste sur l’appareil. Gemini est désactivé par défaut. Votre clé est chiffrée sur l’appareil. Seule une demande de résumé envoie le titre et l’extrait publics avec votre clé directement à Google. Google voit votre adresse IP.</string>
+    <string name="agenda">À la une</string>
+    <string name="economy">Économie</string>
+    <string name="sport">Sport</string>
+    <string name="science">Sciences</string>
+    <string name="health">Santé</string>
+    <string name="culture">Arts et culture</string>
+    <string name="world">Monde</string>
+    <string name="local">Local</string>
+    <string name="search_sources">Rechercher une source ou une catégorie</string>
+    <string name="no_sources">Aucune source trouvée</string>
+    <string name="source_count">%1$d sources</string>
+    <string name="thumbnails">Afficher les miniatures</string>
+    <string name="data_saver">Économiser les données</string>
+    <string name="cache_only">Afficher uniquement les images en cache</string>
+    <string name="privacy_summary">Haber consulte les sources publiques choisies et, si les images sont activées, leurs hébergeurs. L’historique de lecture reste sur l’appareil. Gemini est désactivé par défaut. Votre clé est chiffrée sur l’appareil. Uniquement sur demande de résumé, seul le titre public est envoyé avec votre clé directement à Google. Google voit votre adresse IP.</string>
 </resources>
