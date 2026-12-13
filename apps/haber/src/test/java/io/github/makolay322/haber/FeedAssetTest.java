@@ -47,7 +47,7 @@ public class FeedAssetTest {
             }
         }
         assertEquals(5, groups);
-        assertEquals(60, feeds.size());
+        assertEquals(58, feeds.size());
     }
 
     @Test public void homeAndSettingsLaunch() {

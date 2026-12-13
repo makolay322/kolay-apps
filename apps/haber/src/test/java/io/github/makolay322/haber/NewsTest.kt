@@ -89,7 +89,7 @@ class NewsTest {
 
     @Test fun allSourcesAreIsolatedAndParallelismIsBounded() = runBlocking {
         val feeds = app.assets.open("kaynaklar.opml").use(::catalog)
-        assertEquals(60, feeds.size)
+        assertEquals(58, feeds.size)
         assertEquals(5, feeds.map { it.category }.distinct().size)
         dao.seed(feeds)
         val active = AtomicInteger()
@@ -106,7 +106,7 @@ class NewsTest {
         val result = dao.sources().first()
         assertTrue(result.all { it.checked > 0 })
         assertEquals(1, result.count { it.failed })
-        assertEquals(59, result.count { it.etag == "version" })
+        assertEquals(feeds.size - 1, result.count { it.etag == "version" })
         assertEquals(1, dao.headlines(false, "", false, "").first().size)
     }
 
