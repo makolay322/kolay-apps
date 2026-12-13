@@ -42,7 +42,7 @@ final class ImageScreen extends Screen {
     private final FileSource src;
     private final List<FileItem> items;
     private final boolean remote;
-    private int index;
+    private int index, rotation;
     private volatile int generation;
     private volatile boolean closed;
     private boolean barsOn = true;
@@ -107,6 +107,14 @@ final class ImageScreen extends Screen {
         counter = Ui.text(c, "", Ui.T_SUB, alpha(c.p.onVideo, 0xCC), 500);
         names.addView(title); names.addView(counter);
         row.addView(names, new LinearLayout.LayoutParams(0, -2, 1f));
+        if (items.size() > 1) {
+            row.addView(roundButton(Icon.Kind.BACK, "Önceki", () -> step(-1)));
+            row.addView(roundButton(Icon.Kind.CHEVRON, "Sonraki", () -> step(1)));
+        }
+        row.addView(roundButton(Icon.Kind.REFRESH, "Sağa döndür", () -> {
+            rotation = (rotation + 90) % 360;
+            fit();
+        }));
         row.addView(roundButton(Icon.Kind.LINK, "Birlikte aç", this::openWith));
         top.addView(row, new FrameLayout.LayoutParams(-1, -2));
         page.addView(top, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
@@ -136,6 +144,7 @@ final class ImageScreen extends Screen {
     }
 
     @Override public void onDestroy() {
+        if (!barsOn) systemBars(true);
         closed = true;
         generation++;
         stopAnimation();
@@ -146,6 +155,7 @@ final class ImageScreen extends Screen {
 
     private void show(int i) {
         index = i;
+        rotation = 0;
         FileItem it = items.get(i);
         title.setText(it.name);
         counter.setText(items.size() > 1 ? (i + 1) + " / " + items.size() : Files.size(it.size));
@@ -244,13 +254,14 @@ final class ImageScreen extends Screen {
             st.addView(retry, Ui.lp(-2, c.dp(Ui.H_GHOST), 0, c.dp(8), 0, 0));
         }
         errorLayer = new FrameLayout(c.a);
-        errorLayer.setBackgroundColor(0xFF100E1A);
+        errorLayer.setBackgroundColor(c.p.video);
         errorLayer.addView(st, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
         errorLayer.setPadding(c.insets.left, c.insets.top, c.insets.right, c.insets.bottom);
         // Above the picture, below the top bar (Back, Birlikte aç). It swallows touches, so paging uses buttons here.
         errorLayer.setClickable(true);
         if (items.size() > 1) errorLayer.addView(pager(), new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
         page.addView(errorLayer, page.indexOfChild(top));
+        systemBars(true);
         top.animate().cancel(); top.setAlpha(1f); top.setVisibility(View.VISIBLE); barsOn = true;
     }
 
@@ -284,7 +295,13 @@ final class ImageScreen extends Screen {
     private void fit() {
         int W = img.getWidth(), H = img.getHeight();
         if (W == 0 || H == 0 || dw <= 0 || dh <= 0) return;
-        base.setRectToRect(new RectF(0, 0, dw, dh), new RectF(0, 0, W, H), Matrix.ScaleToFit.CENTER);
+        float rotatedWidth = rotation % 180 == 0 ? dw : dh;
+        float rotatedHeight = rotation % 180 == 0 ? dh : dw;
+        float fit = Math.min(W / rotatedWidth, H / rotatedHeight);
+        base.setTranslate(-dw / 2f, -dh / 2f);
+        base.postRotate(rotation);
+        base.postScale(fit, fit);
+        base.postTranslate(W / 2f, H / 2f);
         m.set(base);
         scale = 1f;
         img.setImageMatrix(m);
@@ -310,8 +327,17 @@ final class ImageScreen extends Screen {
         if (scale <= 1.001f) { m.set(base); scale = 1f; img.setImageMatrix(m); } else clamp();
     }
 
+    private void systemBars(boolean show) {
+        androidx.core.view.WindowInsetsControllerCompat controller =
+            androidx.core.view.WindowCompat.getInsetsController(c.a.getWindow(), page);
+        int bars = androidx.core.view.WindowInsetsCompat.Type.systemBars();
+        if (show) controller.show(bars);
+        else controller.hide(bars);
+    }
+
     private void toggleBars() {
         barsOn = !barsOn;
+        systemBars(barsOn);
         top.animate().alpha(barsOn ? 1f : 0f).setDuration(Ui.D_FAST)
             .withStartAction(() -> { if (barsOn) top.setVisibility(View.VISIBLE); })
             .withEndAction(() -> { if (!barsOn) top.setVisibility(View.GONE); }).start();

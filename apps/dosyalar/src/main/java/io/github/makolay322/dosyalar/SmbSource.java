@@ -103,7 +103,9 @@ public final class SmbSource implements FileSource, Closeable {
         String[] p = split(dir);
         if (p[0] == null) {
             List<FileItem> out = new ArrayList<>();
-            for (String s : shareNames()) out.add(new FileItem("/" + s, true, 0, 0));
+            for (String s : shareNames()) {
+                if (Ops.badName(s) == null && s.indexOf('\\') < 0) out.add(new FileItem("/" + s, true, 0, 0));
+            }
             return out;
         }
         return call(() -> {
@@ -111,6 +113,7 @@ public final class SmbSource implements FileSource, Closeable {
             for (FileIdBothDirectoryInformation f : share(p[0]).list(p[1])) {
                 String n = f.getFileName();
                 if (n.equals(".") || n.equals("..")) continue;
+                if (Ops.badName(n) != null || n.indexOf('\\') >= 0) throw new IOException("Geçersiz dosya adı");
                 boolean d = (f.getFileAttributes() & 0x10) != 0;
                 out.add(new FileItem(FileSource.child(dir, n), d, d ? 0 : f.getEndOfFile(), f.getLastWriteTime().toEpochMillis()));
             }
@@ -142,9 +145,7 @@ public final class SmbSource implements FileSource, Closeable {
     }
 
     @Override public InputStream openRead(String path) throws IOException {
-        String[] p = file(path);
-        File f = call(() -> share(p[0]).openFile(p[1], EnumSet.of(AccessMask.GENERIC_READ), null,
-            EnumSet.of(SMB2ShareAccess.FILE_SHARE_READ), SMB2CreateDisposition.FILE_OPEN, EnumSet.of(SMB2CreateOptions.FILE_NON_DIRECTORY_FILE)));
+        File f = openHandle(path);
         streams.incrementAndGet();
         return new FilterInputStream(f.getInputStream()) {
             private boolean closed;
@@ -164,22 +165,41 @@ public final class SmbSource implements FileSource, Closeable {
 
     /** A read-only handle with positioned reads (for streaming playback); callers must {@link RandomRead#close()} it. */
     public final class RandomRead implements Closeable {
-        private final File f;
+        private File f;
+        private final FileItem item;
         private boolean closed;
-        private RandomRead(File f) { this.f = f; streams.incrementAndGet(); }
+        private RandomRead(File f, FileItem item) {
+            this.f = f;
+            this.item = item;
+            streams.incrementAndGet();
+        }
 
         /** Reads up to {@code len} bytes at {@code pos}; returns the count (0 at or past the end of the file). */
         public synchronized int read(long pos, byte[] b, int off, int len) throws IOException {
             if (closed) throw new IOException("closed");
             int got = 0;
-            try {
-                while (got < len) {
-                    lastUse = System.currentTimeMillis();
+            boolean retried = false;
+            while (got < len) {
+                lastUse = System.currentTimeMillis();
+                try {
                     int n = f.read(b, pos + got, off + got, len - got);
-                    if (n <= 0) break;
+                    if (n <= 0) {
+                        if (pos + got < item.size) throw new IOException("Dosya yarıda kesildi");
+                        break;
+                    }
                     got += n;
+                } catch (RuntimeException e) {
+                    IOException error = wrap(e);
+                    if (retried || (error instanceof Status && !((Status) error).sessionGone())) throw error;
+                    retried = true;
+                    quietClose(f);
+                    reset();
+                    FileItem now = stat(item.path);
+                    if (now == null || now.size != item.size || now.modified != item.modified)
+                        throw new IOException("Oynatılan dosya değişti");
+                    f = openHandle(item.path);
                 }
-            } catch (RuntimeException e) { throw wrap(e); }
+            }
             return got;
         }
 
@@ -192,16 +212,31 @@ public final class SmbSource implements FileSource, Closeable {
 
     /** Opens {@code path} for positioned reads. */
     public RandomRead openRandom(String path) throws IOException {
+        FileItem item = stat(path);
+        if (item == null || item.dir) throw new IOException("Dosya bulunamadı");
+        return new RandomRead(openHandle(path), item);
+    }
+
+    private File openHandle(String path) throws IOException {
         String[] p = file(path);
-        File f = call(() -> share(p[0]).openFile(p[1], EnumSet.of(AccessMask.GENERIC_READ), null,
+        return call(() -> share(p[0]).openFile(p[1], EnumSet.of(AccessMask.GENERIC_READ), null,
             EnumSet.of(SMB2ShareAccess.FILE_SHARE_READ), SMB2CreateDisposition.FILE_OPEN, EnumSet.of(SMB2CreateOptions.FILE_NON_DIRECTORY_FILE)));
-        return new RandomRead(f);
+    }
+
+    @Override public long available(String dir) throws IOException {
+        String name = split(dir)[0];
+        if (name == null) return -1;
+        try { return call(() -> share(name).getShareInformation().getCallerFreeSpace()); }
+        catch (Status e) {
+            if (e.code == 0xC00000BBL || e.code == 0xC0000022L || e.code == 0xC0000010L) return -1;
+            throw e;
+        }
     }
 
     @Override public OutputStream openWrite(String path) throws IOException {
         String[] p = file(path);
-        File f = call(() -> share(p[0]).openFile(p[1], EnumSet.of(AccessMask.GENERIC_WRITE, AccessMask.GENERIC_READ), null,
-            EnumSet.of(SMB2ShareAccess.FILE_SHARE_READ), SMB2CreateDisposition.FILE_OVERWRITE_IF, EnumSet.of(SMB2CreateOptions.FILE_NON_DIRECTORY_FILE)));
+        File f = mutate(() -> share(p[0]).openFile(p[1], EnumSet.of(AccessMask.GENERIC_WRITE, AccessMask.GENERIC_READ), null,
+            EnumSet.of(SMB2ShareAccess.FILE_SHARE_READ), SMB2CreateDisposition.FILE_CREATE, EnumSet.of(SMB2CreateOptions.FILE_NON_DIRECTORY_FILE)));
         streams.incrementAndGet();
         return new FilterOutputStream(f.getOutputStream()) {
             private boolean closed;
@@ -226,20 +261,20 @@ public final class SmbSource implements FileSource, Closeable {
 
     @Override public void mkdir(String path) throws IOException {
         String[] p = file(path);
-        call(() -> { share(p[0]).mkdir(p[1]); return null; });
+        mutate(() -> { share(p[0]).mkdir(p[1]); return null; });
     }
 
     @Override public void delete(String path) throws IOException {
         String[] p = file(path);
         FileItem it = stat(path);
         if (it == null) return;
-        call(() -> { if (it.dir) share(p[0]).rmdir(p[1], false); else share(p[0]).rm(p[1]); return null; });
+        mutate(() -> { if (it.dir) share(p[0]).rmdir(p[1], false); else share(p[0]).rm(p[1]); return null; });
     }
 
     @Override public void rename(String from, String to) throws IOException {
         String[] a = file(from), b = file(to);
         if (!a[0].equalsIgnoreCase(b[0])) throw new IOException("Paylaşımlar arası tek adımda taşınamaz");
-        call(() -> {
+        mutate(() -> {
             try (DiskEntry e = share(a[0]).open(a[1], EnumSet.of(AccessMask.DELETE, AccessMask.FILE_READ_ATTRIBUTES), null,
                     EnumSet.allOf(SMB2ShareAccess.class), SMB2CreateDisposition.FILE_OPEN, null)) {
                 e.rename(b[1], false);   // fails if the target exists
@@ -255,7 +290,7 @@ public final class SmbSource implements FileSource, Closeable {
         Set<String> out = new LinkedHashSet<>();
         IOException failed = null;
         try { out.addAll(call(() -> SrvSvc.diskShares(session(), server.host))); }
-        catch (Status e) { if (e.code == 0xC000006DL || e.code == 0xC0000022L) throw e; failed = e; }   // wrong password / no access: say so
+        catch (Status e) { if (e.code == 0xC000006DL || (e.code == 0xC0000022L && server.shares.isEmpty())) throw e; failed = e; }   // wrong password / no access: say so
         catch (IOException e) { failed = e; }
         for (String s : server.shares) if (!s.trim().isEmpty()) out.add(s.trim());
         if (out.isEmpty() && failed != null) {
@@ -323,8 +358,15 @@ public final class SmbSource implements FileSource, Closeable {
 
     private interface Op<T> { T run() throws IOException; }
 
+    // A lost response can mean a successful mutation. Never repeat a delete or rename blindly.
+    private <T> T mutate(Op<T> op) throws IOException {
+        return call(op, false);
+    }
+
     /** Runs {@code op}; a broken connection is re-opened and the call repeated once. Every error leaves as a Turkish IOException. */
-    private <T> T call(Op<T> op) throws IOException {
+    private <T> T call(Op<T> op) throws IOException { return call(op, true); }
+
+    private <T> T call(Op<T> op, boolean retry) throws IOException {
         for (int attempt = 0; ; attempt++) {
             try {
                 T t = op.run();
@@ -332,8 +374,9 @@ public final class SmbSource implements FileSource, Closeable {
                 return t;
             } catch (SMBApiException e) {
                 Status st = new Status(e);
-                if (!st.sessionGone() || attempt > 0) throw st;
+                if (!st.sessionGone()) throw st;
                 reset();
+                if (!retry || attempt > 0) throw st;
             } catch (Fatal e) {
                 throw e;
             } catch (IOException e) {
@@ -341,10 +384,10 @@ public final class SmbSource implements FileSource, Closeable {
                     || e instanceof java.io.InterruptedIOException || e instanceof java.io.EOFException;
                 if (!net) throw e;                    // our own messages (e.g. "not a file share", srvsvc) pass through as they are
                 reset();
-                if (attempt > 0 || fatalCause(e)) throw wrap(e);
+                if (!retry || attempt > 0 || fatalCause(e)) throw wrap(e);
             } catch (RuntimeException e) {
                 reset();
-                if (attempt > 0 || fatalCause(e)) throw wrap(e);
+                if (!retry || attempt > 0 || fatalCause(e)) throw wrap(e);
             }
         }
     }
@@ -377,7 +420,7 @@ public final class SmbSource implements FileSource, Closeable {
         List<String> segs = new ArrayList<>();
         for (String s : path.split("/")) {
             if (s.isEmpty()) continue;
-            if (s.equals(".") || s.equals("..") || s.indexOf('\\') >= 0) throw new IOException("Geçersiz yol");
+            if (Ops.badName(s) != null || s.indexOf(':') >= 0 || s.indexOf('\\') >= 0) throw new IOException("Geçersiz yol");
             segs.add(s);
         }
         if (segs.isEmpty()) return new String[]{null, ""};

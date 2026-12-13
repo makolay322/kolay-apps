@@ -63,4 +63,27 @@ public class LaunchTest {
         assertTrue(ImageScreen.canShow("sample.jpg"));
         assertFalse(ImageScreen.canShow("sample.svg"));
     }
+
+    @Test public void remoteMediaUsesOpaqueReadOnlyLinksWithoutCredentials() throws Exception {
+        String secret = java.util.UUID.randomUUID().toString();
+        var saved = new SmbSource.Server("id", "Media", "media.invalid", 445, "user", secret, "", false, null);
+        try (SmbSource smb = new SmbSource(saved, address -> false)) {
+            FileItem movie = new FileItem("/share/album/sample.mp4", false, 4096L, 0);
+            android.net.Uri uri = Files.uri(smb, movie);
+            assertEquals("content", uri.getScheme());
+            assertEquals(ShareProvider.AUTHORITY, uri.getAuthority());
+            assertEquals(movie.name, uri.getLastPathSegment());
+            assertFalse(uri.toString().contains(secret));
+            assertFalse(uri.toString().contains(saved.host));
+            assertFalse(uri.toString().contains("album"));
+            assertNotEquals(uri, Files.uri(smb, movie));
+            var provider = new ShareProvider();
+            assertThrows(java.io.FileNotFoundException.class, () -> provider.openFile(uri, "w"));
+            try (var row = provider.query(uri, null, null, null, null)) {
+                assertTrue(row.moveToFirst());
+                assertEquals(movie.name, row.getString(0));
+                assertEquals(movie.size, row.getLong(1));
+            }
+        }
+    }
 }
