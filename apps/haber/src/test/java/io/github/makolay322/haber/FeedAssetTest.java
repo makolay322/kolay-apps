@@ -1,6 +1,7 @@
 package io.github.makolay322.haber;
 
 import android.app.Application;
+import android.net.ConnectivityManager;
 import java.io.InputStream;
 import java.net.URI;
 import java.util.HashSet;
@@ -11,6 +12,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
@@ -49,6 +51,10 @@ public class FeedAssetTest {
     }
 
     @Test public void homeAndSettingsLaunch() {
+        Application app = RuntimeEnvironment.getApplication();
+        var connectivity = Shadows.shadowOf(app.getSystemService(ConnectivityManager.class));
+        connectivity.setActiveNetworkInfo(null);
+        connectivity.clearAllNetworks();
         try (var home = Robolectric.buildActivity(MainActivity.class).setup();
              var settings = Robolectric.buildActivity(SettingsActivity.class).setup()) {
             assertEquals("Haber", home.get().getString(R.string.app_name));
