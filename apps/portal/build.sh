@@ -51,7 +51,7 @@ mkdir "$WORK/cls" "$WORK/gen"
 javac -encoding UTF-8 -source 8 -target 8 -Xlint:deprecation -Xlint:-options -cp "$JAR" -d "$WORK"/cls \
   $(find app/src "$WORK"/gen -name '*.java')
 
-[ -f "$WORK"/cls/app/kolay/panel/MainActivity.class ] && [ -f "$WORK"/cls/app/kolay/panel/NtfyService.class ] || {
+[ -f "$WORK"/cls/app/kolay/panel/MainActivity.class ] && [ -f "$WORK"/cls/app/kolay/panel/NtfyJob.class ] || {
   echo "Compilation error: expected class files missing" >&2
   exit 1
 }

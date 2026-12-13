@@ -48,7 +48,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 
-/** Tam ekran WebWrapper kabuğu: tüm sekmeler Panel web arayüzünde (:80); arka plan ntfy push ve ev dışı yedek Portal korunur. */
+/** Tam ekran WebWrapper kabuğu: tüm sekmeler Panel web arayüzünde (:80); ntfy eşitlemesi ve ev dışı yedek Portal korunur. */
 public class MainActivity extends Activity {
     static final int REQ_FILE = 41;
 
@@ -73,7 +73,8 @@ public class MainActivity extends Activity {
     Dl dl;
     View customView; WebChromeClient.CustomViewCallback customCb;
     ValueCallback<Uri[]> fileCb;
-    ConnectivityManager.NetworkCallback netCb; boolean netFirst = true;
+    ConnectivityManager.NetworkCallback netCb; boolean visible;
+    private Network lastNetwork;
 
     @Override protected void onCreate(Bundle b) {
         Th.load(this);
@@ -85,7 +86,15 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 28) getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         dl = new Dl(this);
         IntentFilter df = new IntentFilter(android.app.DownloadManager.ACTION_DOWNLOAD_COMPLETE);
-        if (Build.VERSION.SDK_INT >= 33) registerReceiver(dl.dlDone, df, Context.RECEIVER_NOT_EXPORTED); else registerReceiver(dl.dlDone, df);
+        // DownloadManager başka bir UID ile yayın yapar. Dl yalnız kendi indirme kimliklerini kabul eder.
+        String sender = "android.permission.SEND_DOWNLOAD_COMPLETED_INTENTS";
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(dl.dlDone, df, sender, null, Context.RECEIVER_EXPORTED);
+        } else {
+            // API 24–32'de dışa açma bayrakları yok. Gönderici izni ve indirme kimliği doğrulanır.
+            //noinspection UnspecifiedRegisterReceiverFlag
+            registerReceiver(dl.dlDone, df, sender, null);
+        }
 
         root = new FrameLayout(this);
         root.setBackgroundColor(Th.bg);
@@ -136,10 +145,9 @@ public class MainActivity extends Activity {
 
         setContentView(root);
 
-        NtfyService.channels(this);
+        NtfySync.channels(this);
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 11);
-        NtfyService.start(this);
 
         String p = getIntent().getStringExtra("path");
         if (p == null && b != null) p = b.getString("path");
@@ -290,8 +298,6 @@ public class MainActivity extends Activity {
         else immersive(true);
     }
 
-    @Override public void onRequestPermissionsResult(int rc, String[] p, int[] r) { NtfyService.start(this); }
-
     private void showError(String msg) {
         runOnUiThread(() -> {
             prog.setVisibility(View.GONE);
@@ -409,7 +415,8 @@ public class MainActivity extends Activity {
     void afterSave() {
         if (kolay != null) kolay.setVisibility(View.GONE);
         themeCookies();
-        NtfyService.poke(this);
+        NtfyJob.schedule(this, !visible);
+        if (visible) NtfySync.start(this);
         closeSettings();
         activePanel = "";
         connect(pendingPath, true);
@@ -478,8 +485,21 @@ public class MainActivity extends Activity {
     private void watchNetwork() {
         netCb = new ConnectivityManager.NetworkCallback() {
             @Override public void onAvailable(Network n) {
-                connect(pendingPath, false);
-                if (netFirst) netFirst = false; else NtfyService.poke(MainActivity.this);
+                runOnUiThread(() -> {
+                    if (isDestroyed()) return;
+                    connect(pendingPath, false);
+                    if (n.equals(lastNetwork)) return;
+                    lastNetwork = n;
+                    if (visible) NtfySync.start(MainActivity.this);
+                    else NtfyJob.schedule(MainActivity.this, true);
+                });
+            }
+            @Override public void onLost(Network n) {
+                runOnUiThread(() -> {
+                    if (isDestroyed() || !n.equals(lastNetwork)) return;
+                    lastNetwork = null;
+                    NtfyJob.schedule(MainActivity.this, true);
+                });
             }
         };
         try { getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(netCb); } catch (Exception ignored) {}
@@ -579,6 +599,21 @@ public class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(on
             ? View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
             : Th.barFlags());
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        visible = true;
+        ConnectivityManager cm = getSystemService(ConnectivityManager.class);
+        lastNetwork = cm != null ? cm.getActiveNetwork() : null;
+        NtfyJob.schedule(this, lastNetwork == null);
+        NtfySync.start(this);
+    }
+
+    @Override protected void onStop() {
+        visible = false;
+        NtfySync.stop();
+        super.onStop();
     }
 
     @Override protected void onResume() {
