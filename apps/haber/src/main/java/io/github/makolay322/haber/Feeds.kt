@@ -6,7 +6,7 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import org.jsoup.parser.Parser
 import java.io.InputStream
-import java.time.Instant
+import java.time.OffsetDateTime
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -49,13 +49,14 @@ private fun canonical(url: HttpUrl): String {
 
 private val dateFormats = listOf(
     DateTimeFormatter.RFC_1123_DATE_TIME,
+    DateTimeFormatter.ofPattern("EEE, d MMM yyyy HH:mm:ss X", Locale.US),
     DateTimeFormatter.ofPattern("EEE, d MMM yyyy HH:mm:ss z", Locale.US),
     DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssZ", Locale.US),
 )
 
 private fun published(text: String): Long? {
     if (text.isEmpty()) return null
-    runCatching { Instant.parse(text).toEpochMilli() }.getOrNull()?.let { return it }
+    runCatching { OffsetDateTime.parse(text).toInstant().toEpochMilli() }.getOrNull()?.let { return it }
     return dateFormats.firstNotNullOfOrNull {
         runCatching { ZonedDateTime.parse(text, it).toInstant().toEpochMilli() }.getOrNull()
     }
@@ -95,8 +96,15 @@ private fun thumbnail(item: Element, description: Element, base: HttpUrl): Strin
         }
         imageUrl(raw)?.let { return it }
     }
-    return description.select("img[src]").firstNotNullOfOrNull {
+    fun embedded(html: Element) = html.select("img[src]").firstNotNullOfOrNull {
         if (usable(it)) imageUrl(it.attr("src")) else null
+    }
+    embedded(description)?.let { return it }
+    // A short summary can precede a separate HTML body containing the only image.
+    return item.children().firstNotNullOfOrNull { node ->
+        if (node.tagName().lowercase() !in listOf("content", "content:encoded")) return@firstNotNullOfOrNull null
+        val html = node.text().take(12_000)
+        if (html.contains("<img", ignoreCase = true)) embedded(Jsoup.parseBodyFragment(html)) else null
     }
 }
 

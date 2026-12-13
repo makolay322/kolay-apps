@@ -22,6 +22,8 @@
     <string name="save_hint">बाद में पढ़ने के लिए समाचार पिन करें।</string>
     <string name="errors">असफल स्रोत · %1$d</string>
     <string name="never">अभी जाँच नहीं हुई</string>
+    <string name="offline">इंटरनेट कनेक्शन नहीं है</string>
+    <string name="timeout">समय समाप्त</string>
     <string name="failed">रीफ़्रेश विफल · %1$s</string>
     <string name="checked">अपडेट हुआ · %1$s</string>
     <string name="background">हर 3 घंटे में रीफ़्रेश करें</string>

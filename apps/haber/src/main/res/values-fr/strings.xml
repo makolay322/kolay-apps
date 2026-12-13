@@ -22,6 +22,8 @@
     <string name="save_hint">Épinglez un article pour le lire plus tard.</string>
     <string name="errors">Sources en erreur · %1$d</string>
     <string name="never">Pas encore vérifiée</string>
+    <string name="offline">Aucune connexion Internet</string>
+    <string name="timeout">Délai dépassé</string>
     <string name="failed">Échec de la mise à jour · %1$s</string>
     <string name="checked">Mise à jour · %1$s</string>
     <string name="background">Actualiser toutes les 3 heures</string>

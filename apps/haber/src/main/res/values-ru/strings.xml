@@ -22,6 +22,8 @@
     <string name="save_hint">Закрепите статью, чтобы прочитать её позже.</string>
     <string name="errors">Источники с ошибками · %1$d</string>
     <string name="never">Ещё не проверено</string>
+    <string name="offline">Нет подключения к интернету</string>
+    <string name="timeout">Время ожидания истекло</string>
     <string name="failed">Ошибка обновления · %1$s</string>
     <string name="checked">Обновлено · %1$s</string>
     <string name="background">Обновлять каждые 3 часа</string>
