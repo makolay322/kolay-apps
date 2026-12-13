@@ -1,5 +1,6 @@
 package io.github.makolay322.core.ui.settings
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -7,21 +8,25 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,23 +34,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import android.widget.Toast
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.makolay322.core.ui.R
 import io.github.makolay322.core.ui.components.KolayBottomSheet
-import io.github.makolay322.core.ui.components.KolayCard
-import io.github.makolay322.core.ui.components.KolayListRow
 import io.github.makolay322.core.ui.components.KolaySectionTitle
-import io.github.makolay322.core.ui.components.KolaySegmentedControl
 import io.github.makolay322.core.ui.i18n.AppLanguageManager
 import io.github.makolay322.core.ui.icons.KolayIcon
+import io.github.makolay322.core.ui.icons.KolayIconSpec
 import io.github.makolay322.core.ui.icons.KolayIcons
 import io.github.makolay322.core.ui.theme.AppearanceSettings
 import io.github.makolay322.core.ui.theme.DarkModeChoice
@@ -73,7 +78,6 @@ fun SettingsScaffold(
     val context = LocalContext.current
     val noBrowser = stringResource(R.string.core_bug_no_browser)
 
-    val availableThemes = remember { ThemePreset.available() }
     val systemLangLabel = stringResource(R.string.core_lang_system)
 
     Column(
@@ -81,127 +85,89 @@ fun SettingsScaffold(
             .fillMaxSize()
             .background(k.bg)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
             text = stringResource(R.string.core_settings_title),
             style = MaterialTheme.typography.headlineSmall,
             color = k.ink,
-            modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
+            modifier = Modifier.padding(start = 4.dp, bottom = 2.dp),
         )
 
-        KolaySectionTitle(stringResource(R.string.core_settings_appearance))
+        ThemePicker(appearance.preset, onSelectPreset)
 
-        KolayCard(padding = PaddingValues(14.dp)) {
-            Text(
-                text = stringResource(R.string.core_settings_theme),
-                style = MaterialTheme.typography.labelMedium,
-                color = k.ink2,
-                modifier = Modifier.padding(bottom = 10.dp),
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                availableThemes.forEach { preset ->
-                    val selected = appearance.preset == preset
-                    val swatchColor = when (preset) {
-                        ThemePreset.KOLAY -> if (k.isDark) KolayPalettes.KolayDark.primary else KolayPalettes.KolayLight.primary
-                        ThemePreset.WALLPAPER -> k.primary
-                        ThemePreset.TAKIMYILDIZ -> if (k.isDark) KolayPalettes.TakimyildizDark.primary else KolayPalettes.TakimyildizLight.primary
-                        ThemePreset.KAGIT_ATLAS -> if (k.isDark) KolayPalettes.KagitAtlasDark.primary else KolayPalettes.KagitAtlasLight.primary
-                    }
-                    val accentDot = when (preset) {
-                        ThemePreset.KOLAY -> if (k.isDark) KolayPalettes.KolayDark.accent else KolayPalettes.KolayLight.accent
-                        ThemePreset.WALLPAPER -> k.accent
-                        ThemePreset.TAKIMYILDIZ -> if (k.isDark) KolayPalettes.TakimyildizDark.accent else KolayPalettes.TakimyildizLight.accent
-                        ThemePreset.KAGIT_ATLAS -> if (k.isDark) KolayPalettes.KagitAtlasDark.ink2 else KolayPalettes.KagitAtlasLight.bg
-                    }
-                    ThemeOptionRow(
-                        label = themePresetLabel(preset),
-                        primaryDot = swatchColor,
-                        accentDot = accentDot,
-                        selected = selected,
-                        onClick = { onSelectPreset(preset) },
-                    )
+        Text(
+            text = stringResource(R.string.core_settings_mode),
+            style = MaterialTheme.typography.labelMedium,
+            color = k.ink2,
+            modifier = Modifier.padding(start = 4.dp, top = 2.dp),
+        )
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            DarkModeChoice.entries.forEach { mode ->
+                val label = when (mode) {
+                    DarkModeChoice.SYSTEM -> R.string.core_mode_system
+                    DarkModeChoice.LIGHT -> R.string.core_mode_light
+                    DarkModeChoice.DARK -> R.string.core_mode_dark
                 }
+                ChoiceChip(
+                    modifier = Modifier.weight(1f),
+                    label = stringResource(label),
+                    selected = appearance.darkMode == mode,
+                    onClick = { onSelectDarkMode(mode) },
+                )
             }
-            Spacer(Modifier.height(14.dp))
-            Text(
-                text = stringResource(R.string.core_settings_mode),
-                style = MaterialTheme.typography.labelMedium,
-                color = k.ink2,
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
-            val modes = listOf(DarkModeChoice.SYSTEM, DarkModeChoice.LIGHT, DarkModeChoice.DARK)
-            val modeLabels = listOf(
-                stringResource(R.string.core_mode_system),
-                stringResource(R.string.core_mode_light),
-                stringResource(R.string.core_mode_dark),
-            )
-            KolaySegmentedControl(
-                options = modeLabels,
-                selectedIndex = modes.indexOf(appearance.darkMode).coerceAtLeast(0),
-                onSelect = { onSelectDarkMode(modes[it]) },
-            )
         }
 
-        KolayListRow(
+        Spacer(Modifier.height(2.dp))
+        SettingsRow(
             title = stringResource(R.string.core_settings_language),
-            subtitle = AppLanguageManager.displayLabel(currentLanguageTag, systemLangLabel),
-            leadingIcon = KolayIcons.Language,
-            leadingAccent = true,
-            trailing = {
-                KolayIcon(spec = KolayIcons.Forward, contentDescription = null, size = 18.dp, tint = k.ink3)
-            },
+            icon = KolayIcons.Language,
+            value = AppLanguageManager.displayLabel(currentLanguageTag, systemLangLabel),
             onClick = { showLanguageSheet = true },
+            standalone = true,
         )
-
-        if (extraAppSection != null) {
-            extraAppSection()
-        }
+        extraAppSection?.invoke(this)
 
         KolaySectionTitle(stringResource(R.string.core_settings_about))
-
-        KolayListRow(
-            title = stringResource(R.string.core_settings_privacy),
-            subtitle = stringResource(R.string.core_settings_privacy_sub),
-            leadingIcon = KolayIcons.Lock,
-            trailing = {
-                KolayIcon(spec = KolayIcons.Forward, contentDescription = null, size = 18.dp, tint = k.ink3)
-            },
-            onClick = { showPrivacySheet = true },
-        )
-
-        KolayListRow(
-            title = stringResource(R.string.core_settings_licenses),
-            subtitle = stringResource(R.string.core_settings_licenses_sub),
-            leadingIcon = KolayIcons.Info,
-            trailing = {
-                KolayIcon(spec = KolayIcons.Forward, contentDescription = null, size = 18.dp, tint = k.ink3)
-            },
-            onClick = { showLicensesSheet = true },
-        )
-
-        KolayListRow(
-            title = stringResource(R.string.core_settings_report_bug),
-            subtitle = stringResource(R.string.core_settings_report_bug_sub),
-            leadingIcon = KolayIcons.Mail,
-            trailing = {
-                KolayIcon(spec = KolayIcons.Forward, contentDescription = null, size = 18.dp, tint = k.ink3)
-            },
-            onClick = {
-                if (!BugReport.open(context)) {
-                    Toast.makeText(context, noBrowser, Toast.LENGTH_LONG).show()
-                }
-            },
-        )
-
-        KolayListRow(
-            title = stringResource(R.string.core_settings_version),
-            subtitle = versionLabel,
-            leadingIcon = KolayIcons.Check,
-        )
-
-        Spacer(Modifier.height(12.dp))
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium)
+                .background(k.surface)
+                .border(1.dp, k.line, MaterialTheme.shapes.medium),
+        ) {
+            SettingsRow(
+                title = stringResource(R.string.core_settings_privacy),
+                icon = KolayIcons.Lock,
+                onClick = { showPrivacySheet = true },
+            )
+            HorizontalDivider(Modifier.padding(start = 44.dp), color = k.line)
+            SettingsRow(
+                title = stringResource(R.string.core_settings_licenses),
+                icon = KolayIcons.Info,
+                onClick = { showLicensesSheet = true },
+            )
+            HorizontalDivider(Modifier.padding(start = 44.dp), color = k.line)
+            SettingsRow(
+                title = stringResource(R.string.core_settings_report_bug),
+                icon = KolayIcons.Mail,
+                onClick = {
+                    if (!BugReport.open(context)) {
+                        Toast.makeText(context, noBrowser, Toast.LENGTH_LONG).show()
+                    }
+                },
+            )
+            HorizontalDivider(Modifier.padding(start = 44.dp), color = k.line)
+            SettingsRow(
+                title = stringResource(R.string.core_settings_version),
+                icon = KolayIcons.Check,
+                value = versionLabel,
+            )
+        }
     }
 
     if (showLanguageSheet) {
@@ -210,11 +176,11 @@ fun SettingsScaffold(
                 text = stringResource(R.string.core_settings_language),
                 style = MaterialTheme.typography.titleLarge,
                 color = k.ink,
-                modifier = Modifier.padding(bottom = 12.dp),
+                modifier = Modifier.padding(bottom = 8.dp),
             )
             LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.fillMaxWidth().selectableGroup(),
             ) {
                 item {
                     LanguagePickRow(
@@ -246,10 +212,11 @@ fun SettingsScaffold(
                 text = stringResource(R.string.core_settings_privacy),
                 style = MaterialTheme.typography.titleLarge,
                 color = k.ink,
-                modifier = Modifier.padding(bottom = 10.dp),
+                modifier = Modifier.padding(bottom = 8.dp),
             )
             Text(
                 text = privacySummary,
+                modifier = Modifier.verticalScroll(rememberScrollState()),
                 style = MaterialTheme.typography.bodyLarge,
                 color = k.ink2,
             )
@@ -262,7 +229,7 @@ fun SettingsScaffold(
                 text = stringResource(R.string.core_settings_licenses),
                 style = MaterialTheme.typography.titleLarge,
                 color = k.ink,
-                modifier = Modifier.padding(bottom = 10.dp),
+                modifier = Modifier.padding(bottom = 8.dp),
             )
             Text(
                 text = licensesText,
@@ -275,48 +242,164 @@ fun SettingsScaffold(
 }
 
 @Composable
-private fun themePresetLabel(preset: ThemePreset): String = when (preset) {
-    ThemePreset.KOLAY -> stringResource(R.string.core_theme_kolay)
-    ThemePreset.WALLPAPER -> stringResource(R.string.core_theme_wallpaper)
-    ThemePreset.TAKIMYILDIZ -> stringResource(R.string.core_theme_takimyildiz)
-    ThemePreset.KAGIT_ATLAS -> stringResource(R.string.core_theme_kagit_atlas)
+private fun ThemePicker(selected: ThemePreset, onSelect: (ThemePreset) -> Unit) {
+    val k = KolayThemeTokens.colors
+    val context = LocalContext.current
+    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            KolaySectionTitle(stringResource(R.string.core_settings_appearance), Modifier.weight(1f))
+            if (ThemePreset.WALLPAPER in ThemePreset.available()) {
+                val active = selected == ThemePreset.WALLPAPER
+                Row(
+                    Modifier
+                        .heightIn(min = 48.dp)
+                        .clip(CircleShape)
+                        .then(
+                            if (active) {
+                                Modifier
+                                    .background(k.primarySoft)
+                                    .border(1.dp, k.primary, CircleShape)
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .selectable(active, role = Role.RadioButton) { onSelect(ThemePreset.WALLPAPER) }
+                        .padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    if (active) KolayIcon(KolayIcons.Check, null, size = 14.dp, tint = k.primary)
+                    Text(
+                        stringResource(R.string.core_theme_wallpaper),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (active) k.onPrimarySoft else k.primary,
+                    )
+                }
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            // The warm palette keeps the original "kolay" preference and colors.
+            val themes = listOf(
+                ThemePreset.TAKIMYILDIZ to R.string.core_theme_takimyildiz,
+                ThemePreset.KOLAY to R.string.core_theme_sicak_gece,
+                ThemePreset.KAGIT_ATLAS to R.string.core_theme_kagit_atlas,
+            )
+            themes.forEach { (preset, name) ->
+                val palette = KolayPalettes.resolve(preset, k.isDark, context)
+                ChoiceChip(
+                    modifier = Modifier.weight(1f),
+                    label = stringResource(name),
+                    selected = selected == preset,
+                    onClick = { onSelect(preset) },
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.size(11.dp).clip(CircleShape).background(palette.bg).border(1.dp, k.line, CircleShape))
+                        Box(Modifier.size(11.dp).clip(CircleShape).background(palette.primary).border(0.5.dp, k.line, CircleShape))
+                        Box(Modifier.size(11.dp).clip(CircleShape).background(palette.accent).border(0.5.dp, k.line, CircleShape))
+                        if (selected == preset) {
+                            KolayIcon(KolayIcons.Check, null, size = 12.dp, tint = k.primary)
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
-private fun ThemeOptionRow(
+private fun ChoiceChip(
     label: String,
-    primaryDot: Color,
-    accentDot: Color,
     selected: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    swatch: (@Composable () -> Unit)? = null,
 ) {
     val k = KolayThemeTokens.colors
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = 48.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(if (selected) k.primarySoft else k.surface2)
-            .border(1.dp, if (selected) k.primary else k.line, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    val shape = MaterialTheme.shapes.medium
+    val largeFont = LocalDensity.current.fontScale > 1.25f
+    val textStyle = if (largeFont) {
+        MaterialTheme.typography.labelSmall.copy(
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            letterSpacing = (-0.25).sp,
+        )
+    } else {
+        MaterialTheme.typography.labelMedium.copy(
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+        )
+    }
+    Column(
+        modifier
+            .heightIn(min = 48.dp)
+            .fillMaxHeight()
+            .clip(shape)
+            .background(if (selected) k.primarySoft else k.surface)
+            .border(1.dp, if (selected) k.primary else k.line, shape)
+            .selectable(selected, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(
+            4.dp,
+            if (swatch != null) Alignment.Top else Alignment.CenterVertically,
+        ),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Box(Modifier.size(16.dp).clip(CircleShape).background(primaryDot).border(1.dp, k.line, CircleShape))
-            Box(Modifier.size(16.dp).clip(CircleShape).background(accentDot).border(1.dp, k.line, CircleShape))
-        }
+        swatch?.invoke()
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyLarge.copy(
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            ),
+            style = textStyle,
+            textAlign = TextAlign.Center,
             color = if (selected) k.onPrimarySoft else k.ink,
-            modifier = Modifier.weight(1f),
         )
-        if (selected) {
-            KolayIcon(spec = KolayIcons.Check, contentDescription = null, size = 18.dp, tint = k.primary)
+    }
+}
+
+@Composable
+private fun SettingsRow(
+    title: String,
+    icon: KolayIconSpec,
+    value: String? = null,
+    onClick: (() -> Unit)? = null,
+    standalone: Boolean = false,
+) {
+    val k = KolayThemeTokens.colors
+    val shape = MaterialTheme.shapes.medium
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .then(
+                if (standalone) {
+                    Modifier
+                        .clip(shape)
+                        .background(k.surface)
+                        .border(1.dp, k.line, shape)
+                } else {
+                    Modifier
+                },
+            )
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        KolayIcon(icon, null, size = 20.dp, tint = k.primary)
+        FlowRow(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(title, Modifier.padding(end = 6.dp), style = MaterialTheme.typography.labelLarge, color = k.ink)
+            if (value != null) {
+                Text(value, style = MaterialTheme.typography.bodyMedium, color = k.ink2)
+            }
+        }
+        if (onClick != null) {
+            KolayIcon(KolayIcons.Forward, null, size = 16.dp, tint = k.ink3)
         }
     }
 }
@@ -331,11 +414,11 @@ private fun LanguagePickRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = 48.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .heightIn(min = 48.dp)
+            .clip(MaterialTheme.shapes.medium)
             .background(if (selected) k.primarySoft else k.surface2)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .selectable(selected, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

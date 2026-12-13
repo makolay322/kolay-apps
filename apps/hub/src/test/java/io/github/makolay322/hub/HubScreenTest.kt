@@ -2,6 +2,7 @@ package io.github.makolay322.hub
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -79,7 +80,17 @@ class HubScreenTest {
     fun narrowGrid() = checkGrid(320, 3, 2, count = 7)
 
     @Test
+    fun sixAppsUseLargerTiles() = checkGrid(360, 2, 2, count = 6)
+
+    @Test
+    fun sevenAppsUseCompactTiles() = checkGrid(360, 3, 2, count = 7)
+
+    @Test
     fun phoneGrid() = checkGrid(360, 3, 2, count = 8)
+
+    @Test
+    @Config(qualifiers = "en-rUS-w412dp-h1000dp-xhdpi")
+    fun widePhoneSparseGrid() = checkGrid(412, 3, 2, count = 6)
 
     @Test
     @Config(qualifiers = "en-rUS-w412dp-h1000dp-xhdpi")
@@ -108,6 +119,10 @@ class HubScreenTest {
         }
         for ((fontScale, columns) in listOf(1f to normal, 1.5f to large)) {
             composeRule.runOnIdle { scale.value = fontScale }
+            val icon = composeRule.onAllNodesWithTag("appIcon", useUnmergedTree = true)[0]
+                .fetchSemanticsNode().boundsInRoot
+            assertEquals((if (count <= 6) 48 else 40) * density, icon.width, 1f)
+            assertEquals(icon.width, icon.height, 1f)
             val tiles = names.take(columns + 1).map {
                 composeRule.onNodeWithText(it).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
             }
