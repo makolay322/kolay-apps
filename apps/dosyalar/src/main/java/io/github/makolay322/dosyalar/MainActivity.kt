@@ -17,6 +17,7 @@ import io.github.makolay322.core.ui.theme.ThemePreferences
 
 class MainActivity : AppCompatActivity() {
     private lateinit var nav: Nav
+    private lateinit var context: Ctx
     private val appearance by lazy { ThemePreferences(this).state.value }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,12 +31,31 @@ class MainActivity : AppCompatActivity() {
         }
         val palette = Palette(ViewColors(KolayPalettes.resolve(appearance.preset, dark, this)))
         val root = FrameLayout(this).apply { setBackgroundColor(palette.bg) }
-        nav = Nav(Ctx(this, palette), root)
+        context = Ctx(this, palette)
+        nav = Nav(context, root)
         setContentView(root)
         nav.push(FilesScreen())
+        if (savedInstanceState == null || savedInstanceState.getBoolean("pickingShare")) receive(intent)
         onBackPressedDispatcher.addCallback(this) {
             if (nav.top()?.onBack() != true && !nav.pop()) finish()
         }
+    }
+
+    private fun receive(incoming: Intent?) {
+        if (incoming?.flags?.and(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
+            IncomingShare.receive(context, incoming)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        receive(intent)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("pickingShare", (nav.top() as? FolderPicker)?.isSharePicker == true)
+        super.onSaveInstanceState(outState)
     }
 
     override fun onResume() {

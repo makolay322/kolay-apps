@@ -1,3 +1,4 @@
 <resources>
     <string name="privacy_summary">फ़ाइलें सिर्फ़ आपकी चुनी हुई जगहों पर भेजी जाती हैं। SMB पासवर्ड इसी डिवाइस पर एन्क्रिप्ट किए जाते हैं।</string>
+    <string name="save_to_files">Dosyalar में सेव करें</string>
 </resources>

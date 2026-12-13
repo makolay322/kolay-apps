@@ -107,17 +107,20 @@ final class FilesScreen extends Screen {
                         tree.forget(grant.isWritePermission());
                         build();
                     }));
-                    col.addView(row, Ui.lp(-1, c.dp(68), 0, c.dp(12), 0, 0));
+                    col.addView(row, Ui.lp(-1, c.dp(56), 0, c.dp(12), 0, 0));
+                    TextView packages = Ui.button(c, "Bu klasördeki APK'lar", Ui.Style.GHOST, Icon.Kind.APPS);
+                    packages.setOnClickListener(v -> c.nav.push(BrowserScreen.apks(tree, title)));
+                    col.addView(packages, Ui.lp(-1, c.dp(48)));
                 }
-                SmbUi.section(c, col, this::build);
             }
+            SmbUi.section(c, col, this::build);
             return;
         }
 
-        col.addView(Ui.label(c, "DEPOLAMA"), Ui.lp(-1, -2, c.dp(4), c.dp(4), 0, c.dp(8)));
+        col.addView(Ui.label(c, "Depolama"), Ui.lp(-1, -2, c.dp(4), c.dp(4), 0, c.dp(8)));
         for (Files.Volume v : Files.volumes(c.a)) col.addView(volumeCard(v), Ui.lp(-1, -2, 0, 0, 0, c.dp(Ui.GAP)));
 
-        col.addView(Ui.label(c, "KATEGORİLER"), Ui.lp(-1, -2, c.dp(4), c.dp(14), 0, c.dp(8)));
+        col.addView(Ui.label(c, "Kategoriler"), Ui.lp(-1, -2, c.dp(4), c.dp(12), 0, c.dp(8)));
         String img = MediaStore.Files.FileColumns.MEDIA_TYPE + "=" + MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE;
         String vid = MediaStore.Files.FileColumns.MEDIA_TYPE + "=" + MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO;
         String aud = MediaStore.Files.FileColumns.MEDIA_TYPE + "=" + MediaStore.Files.FileColumns.MEDIA_TYPE_AUDIO;
@@ -130,11 +133,11 @@ final class FilesScreen extends Screen {
             tile("Sesler", Icon.Kind.MUSIC, c.p.amber, () -> category("Sesler", aud, null)),
             tile("Belgeler", Icon.Kind.DOC, c.p.sky, () -> category("Belgeler", docs.toString(), Files.DOC_MIMES)),
             tile("İndirilenler", Icon.Kind.DOWNLOAD, c.p.green, () -> c.nav.push(new BrowserScreen(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).getPath()))),
-            tile("APK'lar", Icon.Kind.APPS, c.p.teal, () -> category("APK", MediaStore.MediaColumns.MIME_TYPE + "=?", new String[]{"application/vnd.android.package-archive"})),
+            tile("APK'lar", Icon.Kind.APPS, c.p.teal, () -> c.nav.push(BrowserScreen.apks(LocalSource.INSTANCE, null))),
         };
-        for (int i = 0; i < tiles.length; i += 3) {
+        for (int i = 0; i < tiles.length; i += 2) {
             LinearLayout row = new LinearLayout(c.a);
-            for (int j = i; j < i + 3; j++) {
+            for (int j = i; j < i + 2; j++) {
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
                 if (j > i) lp.setMarginStart(c.dp(Ui.GAP));
                 row.addView(tiles[j], lp);
@@ -144,34 +147,34 @@ final class FilesScreen extends Screen {
 
         List<String> marks = Files.bookmarks(c.a);
         if (!marks.isEmpty()) {
-            col.addView(Ui.label(c, "YER İMLERİ"), Ui.lp(-1, -2, c.dp(4), c.dp(14), 0, c.dp(8)));
+            col.addView(Ui.label(c, "Sık kullanılanlar"), Ui.lp(-1, -2, c.dp(4), c.dp(12), 0, c.dp(8)));
             for (String m : marks) {
                 Runnable open = () -> { if (new File(m).isDirectory()) c.nav.push(new BrowserScreen(m)); else Files.toast(c, "Klasör artık yok"); };
                 LinearLayout r = Ui.navRow(c, Icon.Kind.STAR, FileSource.name(m), m, 1, open);
-                trailing(c, r, Icon.Kind.MORE, "Yer imi seçenekleri", () -> Sheet.menu(c, FileSource.name(m), new String[]{"Aç", "Kaldır"}, new Icon.Kind[]{Icon.Kind.FOLDER, Icon.Kind.STAR},
+                trailing(c, r, Icon.Kind.MORE, "Sık kullanılan seçenekleri", () -> Sheet.menu(c, FileSource.name(m), new String[]{"Aç", "Kaldır"}, new Icon.Kind[]{Icon.Kind.FOLDER, Icon.Kind.STAR},
                     k -> { if (k == 0) open.run(); else { Files.setBookmark(c.a, m, false); build(); } }));
-                col.addView(r, Ui.lp(-1, c.dp(68), 0, 0, 0, c.dp(Ui.GAP)));
+                col.addView(r, Ui.lp(-1, c.dp(56), 0, 0, 0, c.dp(Ui.GAP)));
             }
         }
 
         SmbUi.section(c, col, this::build);
 
-        col.addView(Ui.label(c, "SON EKLENENLER"), Ui.lp(-1, -2, c.dp(4), c.dp(14), 0, c.dp(8)));
+        col.addView(Ui.label(c, "Son eklenenler"), Ui.lp(-1, -2, c.dp(4), c.dp(12), 0, c.dp(8)));
         recent = Ui.card(c, c.p.surface, 6);
         col.addView(recent, Ui.lp(-1, -2));
         loadRecent();
 
-        col.addView(Ui.label(c, "DEPOLAMA ARAÇLARI"), Ui.lp(-1, -2, c.dp(4), c.dp(14), 0, c.dp(8)));
+        col.addView(Ui.label(c, "Depolama araçları"), Ui.lp(-1, -2, c.dp(4), c.dp(12), 0, c.dp(8)));
         col.addView(Ui.navRow(c, Icon.Kind.SETTINGS, "Depolama izni", "Erişimi sistem ayarlarından yönet", 0, () -> {
             if (Build.VERSION.SDK_INT >= 30) Files.requestAccess(c);
             else c.a.startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 android.net.Uri.parse("package:" + c.a.getPackageName())));
-        }), Ui.lp(-1, c.dp(68), 0, 0, 0, c.dp(Ui.GAP)));
+        }), Ui.lp(-1, c.dp(56), 0, 0, 0, c.dp(Ui.GAP)));
         String root = Environment.getExternalStorageDirectory().getPath();
         col.addView(Ui.navRow(c, Icon.Kind.LAYERS, "Büyük dosyalar", "10 MB üzeri dosyalarla yer aç", 0, () -> {
             java.util.concurrent.atomic.AtomicBoolean stop = new java.util.concurrent.atomic.AtomicBoolean();
             c.nav.push(new BrowserScreen("Büyük dosyalar", ctx -> Files.largest(root, 10L << 20, 100, stop), stop));
-        }), Ui.lp(-1, c.dp(68)));
+        }), Ui.lp(-1, c.dp(56)));
     }
 
     private View volumeCard(Files.Volume v) {
@@ -186,7 +189,7 @@ final class FilesScreen extends Screen {
         long used = v.total - v.free;
         txt.addView(Ui.text(c, Files.size(used) + " / " + Files.size(v.total) + " kullanılıyor · " + Files.size(v.free) + " boş", 13, c.p.muted, 400), Ui.lp(-2, -2, 0, c.dp(3), 0, 0));
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -2, 1);
-        tl.setMarginStart(c.dp(14));
+        tl.setMarginStart(c.dp(12));
         top.addView(txt, tl);
         top.addView(Ui.icon(c, Icon.Kind.CHEVRON, c.p.muted, 18), new LinearLayout.LayoutParams(c.dp(18), c.dp(18)));
         card.addView(top);
@@ -197,7 +200,7 @@ final class FilesScreen extends Screen {
         fill.setBackground(Ui.rounded(c, frac > 0.9f ? c.p.danger : c.p.primary, 4));
         fill.setPivotX(0); fill.setScaleX(frac);
         track.addView(fill, new FrameLayout.LayoutParams(-1, -1));
-        card.addView(track, Ui.lp(-1, c.dp(8), 0, c.dp(14), 0, 0));
+        card.addView(track, Ui.lp(-1, c.dp(8), 0, c.dp(12), 0, 0));
         card.setContentDescription(v.label + ", " + Files.size(v.free) + " boş");
         card.setOnClickListener(x -> { Ui.haptic(x, HapticFeedbackConstants.VIRTUAL_KEY); c.nav.push(new BrowserScreen(v.path)); });
         Ui.press(card);
@@ -206,15 +209,15 @@ final class FilesScreen extends Screen {
 
     private View tile(String title, Icon.Kind icon, Palette.Tone tone, Runnable open) {
         LinearLayout t = new LinearLayout(c.a);
-        t.setOrientation(LinearLayout.VERTICAL);
-        t.setGravity(Gravity.CENTER_HORIZONTAL);
-        t.setPadding(c.dp(8), c.dp(14), c.dp(8), c.dp(12));
-        Ui.surface(c, t, c.p.surface, 20);
+        t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setMinimumHeight(c.dp(56));
+        t.setPadding(c.dp(8), c.dp(4), c.dp(8), c.dp(4));
+        Ui.surface(c, t, c.p.surface, 16);
         t.setClickable(true);
-        t.addView(Ui.toneTile(c, icon, tone, 44, 22, Ui.R_TILE), new LinearLayout.LayoutParams(c.dp(44), c.dp(44)));
+        t.addView(Ui.toneTile(c, icon, tone, 36, 20, 12), new LinearLayout.LayoutParams(c.dp(36), c.dp(36)));
         TextView name = Ui.text(c, title, 13, c.p.ink, 600);
         name.setSingleLine(true); name.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        t.addView(name, Ui.lp(-2, -2, 0, c.dp(8), 0, 0));
+        t.addView(name, Ui.lp(-2, -2, c.dp(8), 0, 0, 0));
         t.setContentDescription(title);
         t.setOnClickListener(v -> { Ui.haptic(v, HapticFeedbackConstants.VIRTUAL_KEY); open.run(); });
         Ui.press(t);
@@ -318,13 +321,8 @@ final class FilesScreen extends Screen {
         bottom.addView(Ui.text(c, Files.clip.size() + " öğe " + (Files.clipCut ? "taşınacak" : "kopyalanacak"), 13, c.p.muted, 500), Ui.lp(-1, -2, c.dp(4), 0, 0, c.dp(8)));
         TextView cancel = Ui.button(c, "Vazgeç", Ui.Style.GHOST, null);
         cancel.setOnClickListener(v -> { Files.clip.clear(); build(); });
-        if (!Files.hasAccess(c.a)) {
-            bottom.addView(cancel, Ui.lp(-1, c.dp(Ui.H_GHOST)));
-            bottom.setVisibility(View.VISIBLE);
-            return;
-        }
-        TextView pick = Ui.button(c, "Hedef klasör seç", Ui.Style.PRIMARY, Icon.Kind.PASTE);
-        pick.setOnClickListener(v -> c.nav.push(new FolderPicker("Yapıştırılacak klasör", "Buraya yapıştır", LocalSource.INSTANCE, null, (dst, dir) -> Paste.run(c, dst, dir, this::build))));
+        TextView pick = Ui.button(c, "Hedef seç", Ui.Style.PRIMARY, Icon.Kind.PASTE);
+        pick.setOnClickListener(v -> c.nav.push(new FolderPicker("Hedef klasör", "Yapıştır", LocalSource.INSTANCE, null, (dst, dir) -> Paste.run(c, dst, dir, this::build))));
         bottom.addView(Ui.pair(c, cancel, pick, Ui.H_GHOST));
         bottom.setVisibility(View.VISIBLE);
     }
