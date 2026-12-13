@@ -144,4 +144,24 @@ public class JobStoreTest {
             }
         }
     }
+
+    @Test public void sharedTextStaysOutOfTheJournalAndExpiresAfterProcessDeath() throws Exception {
+        var app = RuntimeEnvironment.getApplication();
+        String content = UUID.randomUUID().toString();
+        var items = IncomingShare.parse(app.getContentResolver(),
+            new android.content.Intent(android.content.Intent.ACTION_SEND).putExtra(android.content.Intent.EXTRA_TEXT, content));
+        try (JobStore store = new JobStore(app)) {
+            var task = JobStore.Task.incoming(items, LocalSource.INSTANCE, "/target");
+            assertFalse(task.expired());
+            store.add(task);
+            try (var row = store.getReadableDatabase().rawQuery("SELECT * FROM pending", null)) {
+                assertTrue(row.moveToFirst());
+                for (int i = 0; i < row.getColumnCount(); i++)
+                    if (!row.isNull(i)) assertFalse(row.getString(i).contains(content));
+            }
+        }
+        try (JobStore store = new JobStore(app)) {
+            assertTrue(store.pending().get(0).expired());
+        }
+    }
 }

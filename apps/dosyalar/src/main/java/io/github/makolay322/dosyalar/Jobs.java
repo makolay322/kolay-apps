@@ -134,6 +134,13 @@ public final class Jobs {
         if (!PAUSED.isEmpty()) sh.text("Yarım kalan işlemler tamamlanan öğelerden sonra devam eder. Başlamadan önce kaynak ve hedefi kontrol et.");
         for (JobStore.Task t : PAUSED) {
             sh.text(t.kind.title + "\n" + t.description(c));
+            if (t.expired()) {
+                sh.text("Paylaşım süresi doldu. Geçici kopyayı temizledikten sonra kalan öğeleri yeniden paylaş.");
+                sh.row("Geçici kaydı temizle", Icon.Kind.REFRESH, false, () -> {
+                    if (PAUSED.remove(t)) enqueue(new Job(c, t, () -> {}));
+                });
+                continue;
+            }
             boolean deletes = t.kind == JobStore.Kind.DELETE;
             sh.row("Yeniden dene", Icon.Kind.REFRESH, false, () ->
                 Sheet.confirm(c, deletes ? "Kalıcı silme sürdürülsün mü?" : "İşlem sürdürülsün mü?",
@@ -194,6 +201,15 @@ public final class Jobs {
             sh.body.addView(track, Ui.lp(-1, cc.dp(8), 0, 0, 0, cc.dp(8)));
             pct = Ui.text(cc, "", 13, cc.p.muted, 400);
             sh.body.addView(pct, Ui.lp(-1, -2, 0, 0, 0, cc.dp(10)));
+            if (android.os.Build.VERSION.SDK_INT >= 33 && cc.a.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                TextView notify = Ui.button(cc, "İlerleme bildirimini aç", Ui.Style.GHOST, null);
+                notify.setOnClickListener(v -> {
+                    notify.setVisibility(View.GONE);
+                    cc.a.requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 4111);
+                });
+                sh.body.addView(notify, Ui.lp(-1, cc.dp(Ui.H_GHOST)));
+            }
             TextView bg = Ui.button(cc, "Arka planda sürdür", Ui.Style.GHOST, null);
             bg.setOnClickListener(v -> hideSheet());
             sh.body.addView(bg, Ui.lp(-1, cc.dp(Ui.H_GHOST), 0, 0, 0, cc.dp(8)));
@@ -218,7 +234,7 @@ public final class Jobs {
                 if (last[0] != null && name != null) name.setText((String) last[0]);
                 done = last[1] == null ? 0 : (Long) last[1]; total = last[2] == null ? 0 : (Long) last[2];
                 if (fill != null) fill.setScaleX(total > 0 ? Math.min(1f, done / (float) total) : 0);
-                if (pct != null) pct.setText(total <= 0 ? "" : task.kind == JobStore.Kind.DELETE
+                if (pct != null) pct.setText(total <= 0 ? (done > 0 ? Files.size(done) : "") : task.kind == JobStore.Kind.DELETE
                     ? done + " / " + total : Files.size(done) + " / " + Files.size(total));
                 TransferService.progress((String) last[0], done, total);
             }
@@ -229,7 +245,7 @@ public final class Jobs {
             cur = this;
             showSheet(c);
             // Longer jobs continue with the screen off / app in the background (foreground service with its own İptal).
-            c.ui.postDelayed(() -> { if (!finished) TransferService.begin(c.a, title, () -> c.ui.post(() -> { if (!finished) cancelIt(); })); }, 1000);
+            TransferService.begin(c.a, title, () -> c.ui.post(() -> { if (!finished) cancelIt(); }));
             Ops.Progress p = new Ops.Progress() {
                 long lastPost;
                 final int startAt = task.offset;
@@ -256,9 +272,10 @@ public final class Jobs {
                 @Override public boolean cancelled() { return cancel.get(); }
             };
             Ops.Resolver r = new Ops.Resolver() {
-                Ops.Conflict all;
+                Ops.Conflict files, directories;
                 @Override public Ops.Conflict resolve(FileItem ex, FileItem in) {
-                    if (all != null) return all;
+                    Ops.Conflict all = ex.dir ? directories : files;
+                    if (ex.dir == in.dir && all != null) return all;
                     Ops.Conflict[] pick = {null};
                     boolean[] remember = {false};
                     CountDownLatch l = new CountDownLatch(1);
@@ -279,7 +296,9 @@ public final class Jobs {
                         cancel.set(true);
                         return Ops.Conflict.SKIP;
                     }
-                    if (remember[0]) all = k;
+                    if (remember[0] && ex.dir == in.dir) {
+                        if (ex.dir) directories = k; else files = k;
+                    }
                     return k;
                 }
             };
@@ -305,7 +324,8 @@ public final class Jobs {
         void finish(Ops.Result fr) {
             finished = true;
             if (conflict != null && conflict.d.isShowing()) conflict.dismiss();
-            if ((!fr.errors.isEmpty() || task.backup != null) && task.offset < task.paths.size()) PAUSED.add(task);
+            boolean paused = (!fr.errors.isEmpty() || task.backup != null) && task.offset < task.paths.size();
+            if (paused) PAUSED.add(task);
             task.rescan(c.a.getApplicationContext());
             Job next = QUEUE.poll();
             cur = null;
@@ -316,8 +336,24 @@ public final class Jobs {
                     StringBuilder b = new StringBuilder();
                     for (int i = 0; i < fr.errors.size() && i < 15; i++) b.append("• ").append(fr.errors.get(i)).append('\n');
                     if (fr.errors.size() > 15) b.append("… ve ").append(fr.errors.size() - 15).append(" hata daha");
-                    Sheet.info(c, fr.done > 0 ? fr.done + " öğe " + verb + ", bazıları yapılamadı" : "İşlem yapılamadı", b.toString().trim());
-                } else if (fr.cancelled) Files.toast(c, "İptal edildi" + (fr.done > 0 ? " (" + fr.done + " öğe " + verb + ")" : ""));
+                    String heading = fr.done > 0 ? fr.done + " öğe " + verb + ", bazıları yapılamadı" : "İşlem yapılamadı";
+                    if (paused && !task.expired()) {
+                        Sheet sh = new Sheet(c, heading);
+                        sh.text(b.toString().trim());
+                        boolean deletes = task.kind == JobStore.Kind.DELETE;
+                        sh.row("Yeniden dene", Icon.Kind.REFRESH, false, () -> {
+                            Runnable resume = () -> { if (PAUSED.remove(task)) enqueue(new Job(c, task, after)); };
+                            if (deletes) Sheet.confirm(c, "Kalıcı silme sürdürülsün mü?",
+                                task.description(c) + "\nBu işlem geri alınamaz.", "Sil", true, resume);
+                            else resume.run();
+                        });
+                        TextView ok = Ui.button(c, "Tamam", Ui.Style.TONAL, null);
+                        ok.setOnClickListener(v -> sh.dismiss());
+                        sh.body.addView(ok, Ui.lp(-1, c.dp(Ui.H_GHOST), 0, c.dp(4), 0, 0));
+                        sh.show();
+                    } else Sheet.info(c, heading, b.toString().trim());
+                } else if (task.expired()) Files.toast(c, "Geçici kayıt temizlendi. Kalan öğeleri yeniden paylaş.");
+                else if (fr.cancelled) Files.toast(c, "İptal edildi" + (fr.done > 0 ? " (" + fr.done + " öğe " + verb + ")" : ""));
                 else Files.toast(c, fr.done + " öğe " + verb + (fr.skipped > 0 ? ", " + fr.skipped + " atlandı" : ""));
                 if (!fr.cancelled && fr.errors.isEmpty()) after.run();
             }
@@ -331,13 +367,13 @@ public final class Jobs {
     private static Sheet ask(Ctx c, FileItem ex, FileItem in, Answer a) {
         Sheet s = new Sheet(c, "“" + ex.name + "” zaten var");
         boolean[] answered = {false}, all = {false};
-        s.text(ex.dir ? "Hedefte aynı adlı bir klasör var. Birleştirirsen içindeki aynı adlı dosyalar için ayrıca sorulur."
+        s.text(ex.dir != in.dir ? "Aynı adda farklı türde bir öğe var." : ex.dir ? "Hedefte aynı adlı bir klasör var. Birleştirirsen içindeki aynı adlı dosyalar için ayrıca sorulur."
             : "Hedefteki: " + Files.size(ex.size) + ", " + Files.date(ex.modified) + "\nGelen: " + Files.size(in.size) + ", " + Files.date(in.modified));
-        s.toggle("Hepsine uygula", false, v -> all[0] = v);
+        if (ex.dir == in.dir) s.toggle(ex.dir ? "Tüm klasörlere uygula" : "Tüm dosyalara uygula", false, v -> all[0] = v);
         Ops.Conflict[] ks = {Ops.Conflict.REPLACE, Ops.Conflict.SKIP, Ops.Conflict.KEEP_BOTH};
         String[] ls = {ex.dir ? "Birleştir" : "Değiştir", "Atla", "İkisini de tut"};
         Icon.Kind[] is = {Icon.Kind.REFRESH, Icon.Kind.CHEVRON, Icon.Kind.COPY};
-        for (int i = 0; i < ks.length; i++) {
+        for (int i = ex.dir == in.dir ? 0 : 1; i < ks.length; i++) {
             Ops.Conflict k = ks[i];
             s.row(ls[i], is[i], false, () -> { answered[0] = true; a.pick(k, all[0]); });
         }

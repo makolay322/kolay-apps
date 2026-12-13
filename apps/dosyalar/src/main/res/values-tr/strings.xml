@@ -1,3 +1,4 @@
 <resources>
     <string name="privacy_summary">Dosyaları yalnızca senin seçtiğin konumlara aktarır. SMB parolaları cihazda şifrelenir.</string>
+    <string name="save_to_files">Dosyalar’a kaydet</string>
 </resources>

@@ -15,7 +15,7 @@ import org.json.JSONException;
 /** Pending work only. Never serialize a connection, activity, password or exception. */
 final class JobStore extends SQLiteOpenHelper {
     enum Kind {
-        COPY("Kopyalanıyor", "kopyalandı"), MOVE("Taşınıyor", "taşındı"),
+        IMPORT("Kaydediliyor", "kaydedildi"), COPY("Kopyalanıyor", "kopyalandı"), MOVE("Taşınıyor", "taşındı"),
         DELETE("Siliniyor", "silindi"), ZIP("Sıkıştırılıyor", "sıkıştırıldı"),
         UNZIP("Çıkartılıyor", "çıkartıldı");
 
@@ -28,7 +28,19 @@ final class JobStore extends SQLiteOpenHelper {
         final Kind kind;
         final String from, to, target;
         final List<String> paths;
+        // Android grants are temporary. Keep the payload and all sender URIs out of SQLite.
+        private List<Ops.Incoming> incoming;
         int offset;
+
+        static Task incoming(List<Ops.Incoming> batch, FileSource to, String target) {
+            List<String> entries = new ArrayList<>();
+            for (int i = 1; i <= batch.size(); i++) entries.add("Öğe " + i);
+            Task task = new Task(Kind.IMPORT, "share", entries, key(to), target);
+            task.incoming = new ArrayList<>(batch);
+            return task;
+        }
+
+        boolean expired() { return kind == Kind.IMPORT && incoming == null; }
         String original, backup, stage;
 
         Task(Kind kind, FileSource from, List<String> paths, FileSource to, String target) {
@@ -57,7 +69,8 @@ final class JobStore extends SQLiteOpenHelper {
             return label(c, from) + " · " + detail;
         }
 
-        private static String label(Ctx c, String key) {
+        static String label(Ctx c, String key) {
+            if (key.equals("share")) return "Android paylaşımı";
             if (key.equals("local")) return "Cihaz";
             if (key.startsWith("tree:")) return android.provider.DocumentsContract.getTreeDocumentId(Uri.parse(key.substring(5)));
             return SmbServers.label(c, key.substring(4));
@@ -66,6 +79,13 @@ final class JobStore extends SQLiteOpenHelper {
         Ops.Result execute(Ctx c, Ops.Progress progress, Ops.Resolver resolver) throws IOException {
             FileSource dst = resolve(c, to);
             recover(dst, progress);
+            if (expired()) {
+                Ops.Result expired = new Ops.Result();
+                expired.cancelled = true;
+                return expired;
+            }
+            if (kind == Kind.IMPORT)
+                return Ops.importStreams(incoming.subList(offset, incoming.size()), dst, target, resolver, progress);
             FileSource src = to.equals(from) ? dst : resolve(c, from);
             List<String> remaining = paths.subList(offset, paths.size());
             switch (kind) {
@@ -114,13 +134,13 @@ final class JobStore extends SQLiteOpenHelper {
         }
     }
 
-    private static String key(FileSource source) {
+    static String key(FileSource source) {
         if (source instanceof LocalSource) return "local";
         if (source instanceof SafSource) return "tree:" + ((SafSource) source).tree();
         return "smb:" + ((SmbSource) source).server.id;
     }
 
-    private static FileSource resolve(Ctx c, String key) throws IOException {
+    static FileSource resolve(Ctx c, String key) throws IOException {
         if (key.equals("local") && Files.hasAccess(c.a)) return LocalSource.INSTANCE;
         if (key.startsWith("tree:")) {
             Uri tree = Uri.parse(key.substring(5));

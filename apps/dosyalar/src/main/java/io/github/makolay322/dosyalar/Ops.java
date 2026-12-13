@@ -225,7 +225,7 @@ public final class Ops {
                 FileItem result = dst.stat(target);
                 if (result == null || result.dir || result.size != size) throw new IOException("Hedef doğrulanamadı");
                 verifyContent(dst, target, digest);
-                verifyContent(src, input.path, digest);
+                if (src != null) verifyContent(src, input.path, digest);
                 check();
             }
         } catch (IOException e) {
@@ -283,8 +283,11 @@ public final class Ops {
             for (Incoming i : in) {
                 o.check();
                 if (o.importOne(i, dst, dstDir, r)) o.res.done++;
+                if (!o.res.errors.isEmpty()) break;
+                p.completed(++o.processed);
             }
         } catch (Cancelled e) { o.res.cancelled = true; }
+        catch (IOException e) { o.res.errors.add("Kayıt güncellenemedi"); }
         return o.res;
     }
 
@@ -294,35 +297,43 @@ public final class Ops {
         long declared = in.size();
         try {
             String target = FileSource.child(dstDir, name);
+            if (dst.isLink(target)) throw new IOException("Hedef bir bağlantı");
             FileItem ex = dst.stat(target);
             boolean replace = false;
             if (ex != null) {
                 Conflict c = r.resolve(ex, new FileItem(target, false, Math.max(0, declared), System.currentTimeMillis()));
+                check();
                 if (c == Conflict.SKIP) { res.skipped++; done += Math.max(0, declared); pr.update(name, done, total); return false; }
                 if (c == Conflict.KEEP_BOTH) { name = uniqueName(dst, dstDir, name); target = FileSource.child(dstDir, name); }
                 else if (ex.dir) throw new IOException("aynı adda bir klasör var");
                 else replace = true;
             }
-            String tmp = FileSource.child(dstDir, uniqueName(dst, dstDir, "." + name + PART));
-            long n;
-            try (InputStream is = in.open(); OutputStream out = dst.openWrite(tmp)) {
-                n = pump(is, out, name);
-            } catch (IOException e) {
-                quietDelete(dst, tmp);
-                throw e;
+            long free = dst.available(dstDir);
+            if (free >= 0 && declared > free) throw new IOException("Hedefte yeterli alan yok");
+            String tmp = temporary(dstDir, PART);
+            boolean created = false;
+            try {
+                long n;
+                MessageDigest hash = sha256();
+                try (InputStream is = new DigestInputStream(in.open(), hash); OutputStream out = dst.openWrite(tmp)) {
+                    created = true;
+                    pr.staging(tmp);
+                    n = pump(is, out, name);
+                }
+                check();
+                FileItem w = dst.stat(tmp);
+                if (w == null || w.dir || w.size != n || (declared >= 0 && declared != n))
+                    throw new IOException("Kopya doğrulanamadı (boyut farklı)");
+                commit(dst, tmp, target, replace, replace ? hash.digest() : null, n, null, null);
+                created = false;
+                return true;
+            } finally {
+                if (created) quietDelete(dst, tmp);
             }
-            FileItem w = dst.stat(tmp);
-            if (w == null || w.size != n || (declared >= 0 && declared != n)) {
-                quietDelete(dst, tmp);
-                throw new IOException("kopya doğrulanamadı (boyut farklı)");
-            }
-            try { commit(dst, tmp, target, replace, null, n, null, null); }
-            catch (IOException e) { quietDelete(dst, tmp); throw e; }
-            return true;
         } catch (Cancelled e) {
             throw e;
         } catch (IOException e) {
-            res.errors.add(name + ": " + e.getMessage());
+            res.errors.add(name + ": Kaydedilemedi. Paylaşım iznini, bağlantıyı ve boş alanı kontrol et.");
             return false;
         }
     }
@@ -331,6 +342,7 @@ public final class Ops {
     public static String cleanName(String raw) {
         if (raw == null) return null;
         String s = raw.substring(Math.max(raw.lastIndexOf('/'), raw.lastIndexOf('\\')) + 1);
+        if (s.length() > 1024) return null;
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < s.length(); i++) {
             char ch = s.charAt(i);

@@ -15,7 +15,7 @@ import android.os.PowerManager;
 /**
  * Keeps a long file operation ({@link Jobs}) alive with the screen off or the app in the background: a foreground service
  * (type dataSync) with a progress notification and an "İptal" action, plus a partial wake lock and a Wi-Fi lock while it runs.
- * It does no work itself; the job runs on the Jobs thread. Started only when a job lasts longer than a moment. The service
+ * It does no work itself; the job runs on the Jobs thread. Started while the initiating activity is still visible. The service
  * always enters the foreground before it stops, so a job that ends early cannot trip Android's start-foreground deadline.
  */
 public final class TransferService extends Service {
@@ -62,7 +62,10 @@ public final class TransferService extends Service {
         PowerManager pm = getSystemService(PowerManager.class);
         if (pm != null) { wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "kolay:files"); wake.acquire(6 * 3600_000L); }
         WifiManager wm = getApplicationContext().getSystemService(WifiManager.class);
-        if (wm != null) { wifi = wifiLock(wm); wifi.setReferenceCounted(false); wifi.acquire(); }
+        if (wm != null) {
+            try { wifi = wifiLock(wm); wifi.setReferenceCounted(false); wifi.acquire(); }
+            catch (RuntimeException ignored) { wifi = null; }
+        }
     }
 
     @SuppressWarnings("deprecation")   // FULL_HIGH_PERF: still the lock that keeps Wi-Fi awake with the screen off
