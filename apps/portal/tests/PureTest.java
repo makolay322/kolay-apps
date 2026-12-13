@@ -137,6 +137,9 @@ public class PureTest {
     }
 
     public static void main(String[] a) throws Exception {
+        java.util.Locale.setDefault(java.util.Locale.ENGLISH);
+        ok(Kolay.parse(404, "").error.contains("No Panel server"), "English error");
+        java.util.Locale.setDefault(java.util.Locale.forLanguageTag("tr"));
         Object o = Json.parse("{\"a\":[1,2.5,\"x\\u00e7\\n\",null,true],\"b\":{}}");
         ok(Json.arr(Json.obj(o).get("a")).size() == 5 && "xç\n".equals(Json.arr(Json.obj(o).get("a")).get(2)), "Json temel + unicode kacisi");
         try { Json.parse("{bad"); ok(false, "Json hatali girdi"); } catch (RuntimeException e) { ok(true, "Json hatali girdi reddedilir"); }

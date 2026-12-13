@@ -7,5 +7,5 @@ fi
 D=$(mktemp -d)
 trap 'find "$D" -depth -delete' EXIT
 P=app/src/main/java/app/kolay/panel
-javac -encoding UTF-8 -d "$D" "$P/Json.java" "$P/Net.java" "$P/NtfyMsg.java" "$P/NtfyInbox.java" "$P/Tm.java" "$P/Verify.java" "$P/Kur.java" "$P/Kolay.java" tests/PureTest.java
+javac -encoding UTF-8 -d "$D" "$P/Language.java" "$P/Json.java" "$P/Net.java" "$P/NtfyMsg.java" "$P/NtfyInbox.java" "$P/Tm.java" "$P/Verify.java" "$P/Kur.java" "$P/Kolay.java" tests/PureTest.java
 java -cp "$D" app.kolay.panel.PureTest

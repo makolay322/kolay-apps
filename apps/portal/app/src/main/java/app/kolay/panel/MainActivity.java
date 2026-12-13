@@ -123,7 +123,7 @@ public class MainActivity extends Activity {
         remoteFab.setColorFilter(Th.ink);
         int fp = Ui.dp(10);
         remoteFab.setPadding(fp, fp, fp, fp);
-        remoteFab.setContentDescription("Ayarlar");
+        remoteFab.setContentDescription(Language.text("Settings", "Ayarlar"));
         remoteFab.setBackground(Th.ripple(Th.alpha(Th.accent, 48), Th.box(Th.alpha(Th.surface, 230), 22, Th.line)));
         remoteFab.setElevation(Ui.dp(4));
         remoteFab.setOnClickListener(v -> openSettings());
@@ -198,19 +198,19 @@ public class MainActivity extends Activity {
         errMsg.setGravity(Gravity.CENTER);
         box.addView(errMsg);
 
-        TextView retry = Ui.button(this, "Yeniden dene", true);
+        TextView retry = Ui.button(this, Language.text("Retry", "Yeniden dene"), true);
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2);
         rl.topMargin = Ui.dp(24);
         retry.setOnClickListener(v -> connect(pendingPath, true));
         box.addView(retry, rl);
 
-        errPortalBtn = Ui.button(this, "Aile Portalı'nı aç", false);
+        errPortalBtn = Ui.button(this, Language.text("Open Family Portal", "Aile Portalı'nı aç"), false);
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-1, -2);
         pl.topMargin = Ui.dp(10);
         errPortalBtn.setOnClickListener(v -> openRemoteUrl(false));
         box.addView(errPortalBtn, pl);
 
-        TextView cfg = Ui.button(this, "Ayarlar", false);
+        TextView cfg = Ui.button(this, Language.text("Settings", "Ayarlar"), false);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, -2);
         cl.topMargin = Ui.dp(10);
         cfg.setOnClickListener(v -> openSettings());
@@ -336,7 +336,7 @@ public class MainActivity extends Activity {
         String d = Net.norm(Store.get(this, Store.DESK_URL));
         String u = toDesk ? (d.isEmpty() ? p : d) : (p.isEmpty() ? d : p);
         if (u.isEmpty()) {
-            showError("Aile Portalı adresi henüz ayarlanmadı\n\nAyarlar'dan Aile Portalı adresini girin.");
+            showError(Language.text("Family Portal address missing\n\nEnter the Family Portal address in Settings.", "Aile Portalı adresi henüz ayarlanmadı\n\nAyarlar'dan Aile Portalı adresini girin."));
             return;
         }
         loadWebUrl(u + "/", true);
@@ -461,7 +461,7 @@ public class MainActivity extends Activity {
                             String rest = lastUrl.substring(prev.length());
                             loadWebUrl(p + (rest.startsWith("/") ? rest : pendingPath), false);
                         } else if (wasDown && remoteMode) {
-                            Toast.makeText(this, "Ev ağına bağlanıldı (Ayarlar'dan Panel'e geçebilirsiniz)", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, Language.text("Connected to home network. Switch to Panel in Settings.", "Ev ağına bağlanıldı (Ayarlar'dan Panel'e geçebilirsiniz)"), Toast.LENGTH_SHORT).show();
                         }
                     } else if (hasRemote()) {
                         if (loadTarget || errShowing || !remoteMode) {
@@ -469,8 +469,8 @@ public class MainActivity extends Activity {
                         }
                     } else if (loadTarget || errShowing || TextUtils.isEmpty(lastUrl)) {
                         String msg = panelUrls.isEmpty()
-                            ? "Sunucu paneli adresi henüz ayarlanmadı\n\nAyarlar'dan Panel (veya Aile Portalı) adresini girin."
-                            : "Sunucuya şu an ulaşılamıyor\n\nAğ gelince veya yenileyince yeniden denenir.\n\n" + String.join("\n", panelUrls);
+                            ? Language.text("Panel address missing\n\nEnter a Panel or Family Portal address in Settings.", "Sunucu paneli adresi henüz ayarlanmadı\n\nAyarlar'dan Panel (veya Aile Portalı) adresini girin.")
+                            : Language.text("Server currently unreachable\n\nRetrying when the network returns or you refresh.\n\n", "Sunucuya şu an ulaşılamıyor\n\nAğ gelince veya yenileyince yeniden denenir.\n\n") + String.join("\n", panelUrls);
                         showError(msg);
                     }
                     if (down) root.postDelayed(() -> connect(pendingPath, false), 15000);
@@ -539,13 +539,13 @@ public class MainActivity extends Activity {
             i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
         }
         try {
-            startActivityForResult(Intent.createChooser(i, "Dosya seç"), REQ_FILE);
+            startActivityForResult(Intent.createChooser(i, Language.text("Choose file", "Dosya seç")), REQ_FILE);
         } catch (Exception e) {
             if (fileCb != null) {
                 try { fileCb.onReceiveValue(null); } catch (Exception ignored) {}
                 fileCb = null;
             }
-            toast("Dosya seçici açılamadı");
+            toast(Language.text("Cannot open file picker", "Dosya seçici açılamadı"));
         }
     }
 
@@ -689,7 +689,7 @@ public class MainActivity extends Activity {
                     connect(path, true);
                     return;
                 }
-                showError("Bağlantı kurulamadı\n" + e.getDescription());
+                showError(Language.text("Connection failed\n", "Bağlantı kurulamadı\n") + e.getDescription());
             }
         }
         @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {

@@ -49,11 +49,11 @@ final class KolayView extends FrameLayout {
         logo.setImageResource(R.drawable.ic_launcher);
         col.addView(logo, new LinearLayout.LayoutParams(Ui.dp(72), Ui.dp(72)));
 
-        TextView title = Ui.tv(a, "Panele bağlan", 24, Th.ink, true);
+        TextView title = Ui.tv(a, Language.text("Connect to Panel", "Panele bağlan"), 24, Th.ink, true);
         title.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2); tl.topMargin = Ui.dp(16);
         col.addView(title, tl);
-        TextView sub = Ui.tv(a, "Sunucu adresini ve parolanı bir kez gir. Gerisini sunucu ayarlar.", 14, Th.ink2, false);
+        TextView sub = Ui.tv(a, Language.text("Enter the server address and password once. The server handles setup.", "Sunucu adresini ve parolanı bir kez gir. Gerisini sunucu ayarlar."), 14, Th.ink2, false);
         sub.setGravity(Gravity.CENTER);
         sub.setLineSpacing(0, 1.2f);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, -2); sl.topMargin = Ui.dp(6); sl.bottomMargin = Ui.dp(24);
@@ -64,20 +64,20 @@ final class KolayView extends FrameLayout {
         card.setPadding(Ui.dp(18), Ui.dp(16), Ui.dp(18), Ui.dp(18));
         card.setBackground(Th.box(Th.surface, Th.light ? 12 : 20, Th.line));
 
-        card.addView(Ui.tv(a, "Sunucu adresi", 13, Th.ink2, true));
+        card.addView(Ui.tv(a, Language.text("Server address", "Sunucu adresi"), 13, Th.ink2, true));
         addr = input(a, false);
-        addr.setHint("örn. 192.168.1.10");
+        addr.setHint(Language.text("Server address", "Sunucu adresi"));
         addr.setImeOptions(EditorInfo.IME_ACTION_NEXT);
         card.addView(addr, lp(6, 14));
 
-        card.addView(Ui.tv(a, "Parola", 13, Th.ink2, true));
+        card.addView(Ui.tv(a, Language.text("Password", "Parola"), 13, Th.ink2, true));
         pass = input(a, true);
         pass.setImeOptions(EditorInfo.IME_ACTION_DONE);
         pass.setOnEditorActionListener((v, id, ev) -> { if (id == EditorInfo.IME_ACTION_DONE) { connect(); return true; } return false; });
         card.addView(pass, lp(6, 4));
         LinearLayout pr = new LinearLayout(a);
         pr.setGravity(Gravity.END);
-        showBtn = Ui.button(a, "Göster", false);
+        showBtn = Ui.button(a, Language.text("Show", "Göster"), false);
         showBtn.setTextSize(12);
         showBtn.setPadding(Ui.dp(12), Ui.dp(6), Ui.dp(12), Ui.dp(6));
         showBtn.setOnClickListener(v -> togglePass());
@@ -88,15 +88,15 @@ final class KolayView extends FrameLayout {
         status.setLineSpacing(0, 1.2f);
         card.addView(status, lp(4, 4));
 
-        go = Ui.button(a, "Bağlan", true);
+        go = Ui.button(a, Language.text("Connect", "Bağlan"), true);
         go.setOnClickListener(v -> connect());
         card.addView(go, lp(10, 0));
         col.addView(card, new LinearLayout.LayoutParams(-1, -2));
 
-        TextView kod = Ui.button(a, "Kurulum kodu / QR", false);
+        TextView kod = Ui.button(a, Language.text("Setup code / QR", "Kurulum kodu / QR"), false);
         kod.setOnClickListener(v -> KurUi.show(a, null));
         col.addView(kod, lp(16, 0));
-        TextView qh = Ui.tv(a, "QR'ı telefonun kamerasıyla okutun; uygulama kendiliğinden bağlanır.", 12, Th.ink3, false);
+        TextView qh = Ui.tv(a, Language.text("Scan the QR code with your phone camera to connect automatically.", "QR'ı telefonun kamerasıyla okutun; uygulama kendiliğinden bağlanır."), 12, Th.ink3, false);
         qh.setGravity(Gravity.CENTER);
         col.addView(qh, lp(8, 0));
 
@@ -127,7 +127,7 @@ final class KolayView extends FrameLayout {
         pass.setInputType(InputType.TYPE_CLASS_TEXT | (passShown ? InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD : InputType.TYPE_TEXT_VARIATION_PASSWORD));
         pass.setTypeface(Typeface.DEFAULT);
         pass.setSelection(pass.getText().length());
-        showBtn.setText(passShown ? "Gizle" : "Göster");
+        showBtn.setText(passShown ? Language.text("Hide", "Gizle") : Language.text("Show", "Göster"));
     }
 
     /** prefillAddress: QR / adres-kodu ya da son girilen adres (boş = dokunma). */
@@ -155,11 +155,11 @@ final class KolayView extends FrameLayout {
     private void connect() {
         if (busy) return;
         final String ad = addr.getText().toString().trim(), pw = pass.getText().toString();
-        if (Kolay.candidates(ad).isEmpty()) { err("Sunucu adresini girin (örn. 192.168.1.10)."); return; }
-        if (pw.isEmpty()) { err("Parolayı girin."); return; }
-        if (!online()) { err("Ağ bağlantısı yok. Wi-Fi'ye ya da mobil veriye bağlanın."); return; }
+        if (Kolay.candidates(ad).isEmpty()) { err(Language.text("Enter a server address.", "Sunucu adresini girin.")); return; }
+        if (pw.isEmpty()) { err(Language.text("Enter your password.", "Parolayı girin.")); return; }
+        if (!online()) { err(Language.text("No network. Connect to Wi-Fi or mobile data.", "Ağ bağlantısı yok. Wi-Fi'ye ya da mobil veriye bağlanın.")); return; }
         busy = true;
-        go.setText("Bağlanıyor…");
+        go.setText(Language.text("Connecting…", "Bağlanıyor…"));
         go.setAlpha(0.6f);
         status.setText("");
         final String device = (Build.MANUFACTURER + " " + Build.MODEL).trim();
@@ -176,20 +176,20 @@ final class KolayView extends FrameLayout {
                     if (!old.isEmpty() && !old.equals(r.ntfyToken)) revokeAsync(oldNtfy, old);
                     saved = true;
                 } catch (RuntimeException ex) {
-                    fail = "Kaydedilemedi: " + ex.getMessage();
+                    fail = Language.text("Could not save: ", "Kaydedilemedi: ") + ex.getMessage();
                 }
             }
             final boolean ok = saved;
             final String msg = fail;
             a.runOnUiThread(() -> {
                 busy = false;
-                go.setText("Bağlan");
+                go.setText(Language.text("Connect", "Bağlan"));
                 go.setAlpha(1f);
-                if (!ok) { err(msg == null ? "Bağlantı kurulamadı." : msg); return; }
+                if (!ok) { err(msg == null ? Language.text("Connection failed.", "Bağlantı kurulamadı.") : msg); return; }
                 pass.setText("");
                 setVisibility(GONE);
                 SettingsView.clearDraft();
-                Toast.makeText(a, "ev".equals(r.role) ? "Bağlandı (ev ekranı)" : "Bağlandı", Toast.LENGTH_SHORT).show();
+                Toast.makeText(a, "ev".equals(r.role) ? Language.text("Connected (home screen)", "Bağlandı (ev ekranı)") : Language.text("Connected", "Bağlandı"), Toast.LENGTH_SHORT).show();
                 if (r.warning != null && !r.warning.isEmpty()) Toast.makeText(a, r.warning, Toast.LENGTH_LONG).show();
                 a.settings.reloadFromStore();
                 a.afterSave();
@@ -227,9 +227,9 @@ final class KolayView extends FrameLayout {
 
     /** Ayarlar > "Bağlantıyı sıfırla / adresi değiştir": temalı onay → her şeyi sil → bu ekran. */
     static void confirmReset(final MainActivity a) {
-        sheet(a, "Bağlantı sıfırlansın mı?",
-            "Sunucu adresi, bildirim anahtarı ve oturum bu telefondan silinir. Sonra adres ve parolayla yeniden bağlanırsınız.",
-            "Sıfırla", () -> {
+        sheet(a, Language.text("Reset connection?", "Bağlantı sıfırlansın mı?"),
+            Language.text("This removes the server address, notification credentials and session from this phone. Reconnect with the address and password.", "Sunucu adresi, bildirim anahtarı ve oturum bu telefondan silinir. Sonra adres ve parolayla yeniden bağlanırsınız."),
+            Language.text("Reset", "Sıfırla"), () -> {
                 List<String> nt = Store.urls(a, Store.NTFY_URLS);
                 revokeAsync(nt, Store.get(a, Store.NTFY_TOKEN));
                 String last = Store.lastAddress(a);
@@ -257,7 +257,7 @@ final class KolayView extends FrameLayout {
         m.setLineSpacing(0, 1.2f);
         card.addView(m, lp(8, 0));
         LinearLayout row = new LinearLayout(a);
-        TextView no = Ui.button(a, "Vazgeç", false);
+        TextView no = Ui.button(a, Language.text("Cancel", "Vazgeç"), false);
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(0, -2, 1f); nl.rightMargin = Ui.dp(10);
         row.addView(no, nl);
         TextView yes = Ui.button(a, okText, true);

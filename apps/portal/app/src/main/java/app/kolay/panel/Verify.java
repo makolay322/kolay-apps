@@ -20,7 +20,7 @@ final class Verify {
             else if (c == '+' || c == '-') val = 62;
             else if (c == '/' || c == '_') val = 63;
             else if (c == '=' || c <= ' ') continue;
-            else throw new IllegalArgumentException("Geçersiz base64 karakteri");
+            else throw new IllegalArgumentException(Language.text("Invalid base64 character", "Geçersiz base64 karakteri"));
             buf = (buf << 6) | val;
             bits += 6;
             if (bits >= 8) {

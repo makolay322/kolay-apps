@@ -58,14 +58,14 @@ final class Ui {
 
     static String ago(long ts) {
         long d = System.currentTimeMillis() / 1000 - ts;
-        if (d < 60) return "şimdi";
-        if (d < 3600) return (d / 60) + " dk";
-        if (d < 86400) return (d / 3600) + " sa";
-        if (d < 7 * 86400) return (d / 86400) + " gün";
-        return new java.text.SimpleDateFormat("d MMM", new java.util.Locale("tr")).format(new java.util.Date(ts * 1000));
+        if (d < 60) return Language.text("now", "şimdi");
+        if (d < 3600) return (d / 60) + Language.text(" min", " dk");
+        if (d < 86400) return (d / 3600) + Language.text(" h", " sa");
+        if (d < 7 * 86400) return (d / 86400) + Language.text(" d", " gün");
+        return new java.text.SimpleDateFormat("d MMM", Language.locale()).format(new java.util.Date(ts * 1000));
     }
     static String clock(long ts) {
-        return new java.text.SimpleDateFormat("d MMM HH:mm", new java.util.Locale("tr")).format(new java.util.Date(ts * 1000));
+        return new java.text.SimpleDateFormat("d MMM HH:mm", Language.locale()).format(new java.util.Date(ts * 1000));
     }
 
     /** Üst çubuk: başlık + (isteğe bağlı) sağ düğmeler + altta 1dp çizgi. */

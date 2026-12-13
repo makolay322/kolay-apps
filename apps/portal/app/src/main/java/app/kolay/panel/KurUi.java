@@ -34,8 +34,8 @@ final class KurUi {
         card.setPadding(Ui.dp(22), Ui.dp(20), Ui.dp(22), Ui.dp(20));
         card.setBackground(Th.box(Th.surface, Th.light ? 12 : 20, Th.line));
 
-        card.addView(Ui.tv(a, "Kurulum kodu", 19, Th.ink, true));
-        TextView hint = Ui.tv(a, "Sunucuda üretilen kodu yapıştırın ya da QR'ı telefon kamerasıyla okutun. Tüm adresler ve ntfy bilgileri tek adımda doldurulur.", 13, Th.ink2, false);
+        card.addView(Ui.tv(a, Language.text("Setup code", "Kurulum kodu"), 19, Th.ink, true));
+        TextView hint = Ui.tv(a, Language.text("Paste the server-generated code or scan the QR code with your phone camera to fill in addresses and ntfy settings.", "Sunucuda üretilen kodu yapıştırın ya da QR'ı telefon kamerasıyla okutun. Tüm adresler ve ntfy bilgileri tek adımda doldurulur."), 13, Th.ink2, false);
         hint.setLineSpacing(0, 1.2f);
         LinearLayout.LayoutParams hLp = new LinearLayout.LayoutParams(-1, -2); hLp.topMargin = Ui.dp(8);
         card.addView(hint, hLp);
@@ -57,17 +57,17 @@ final class KurUi {
         LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(-1, -2); sLp.topMargin = Ui.dp(10);
         card.addView(status, sLp);
 
-        TextView paste = Ui.button(a, "Panodan yapıştır", false);
+        TextView paste = Ui.button(a, Language.text("Paste from clipboard", "Panodan yapıştır"), false);
         LinearLayout.LayoutParams pLp = new LinearLayout.LayoutParams(-1, -2); pLp.topMargin = Ui.dp(12);
         card.addView(paste, pLp);
 
         LinearLayout row = new LinearLayout(a);
         row.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(-1, -2); rLp.topMargin = Ui.dp(10);
-        TextView cancel = Ui.button(a, "Vazgeç", false);
+        TextView cancel = Ui.button(a, Language.text("Cancel", "Vazgeç"), false);
         LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -2, 1f); cLp.rightMargin = Ui.dp(10);
         row.addView(cancel, cLp);
-        final TextView ok = Ui.button(a, "Denetle", true);
+        final TextView ok = Ui.button(a, Language.text("Check", "Denetle"), true);
         row.addView(ok, new LinearLayout.LayoutParams(0, -2, 1f));
         card.addView(row, rLp);
 
@@ -77,26 +77,26 @@ final class KurUi {
                 parsed[0] = Kur.parse(in.getText().toString());
                 status.setTextColor(Th.ink2);
                 boolean adr = Kolay.addressOnly(parsed[0]);
-                status.setText(adr ? "Sunucu adresi: " + parsed[0].get("panel_urls").replace(",", ", ") + "\nSonraki adımda parolanızı girersiniz."
-                    : "Kaydedilecek:\n" + Kur.summary(parsed[0]));
-                ok.setText(adr ? "Devam" : "Kaydet");
+                status.setText(adr ? Language.text("Server address: ", "Sunucu adresi: ") + parsed[0].get("panel_urls").replace(",", ", ") + Language.text("\nEnter your password in the next step.", "\nSonraki adımda parolanızı girersiniz.")
+                    : Language.text("To be saved:\n", "Kaydedilecek:\n") + Kur.summary(parsed[0]));
+                ok.setText(adr ? Language.text("Continue", "Devam") : Language.text("Save", "Kaydet"));
             } catch (IllegalArgumentException e) {
                 parsed[0] = null;
                 status.setTextColor(Th.danger);
                 status.setText(e.getMessage());
-                ok.setText("Denetle");
+                ok.setText(Language.text("Check", "Denetle"));
             }
         };
         in.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int af) {}
             @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
             @Override public void afterTextChanged(android.text.Editable s) {
-                if (parsed[0] != null) { parsed[0] = null; ok.setText("Denetle"); status.setText(""); }
+                if (parsed[0] != null) { parsed[0] = null; ok.setText(Language.text("Check", "Denetle")); status.setText(""); }
             }
         });
         paste.setOnClickListener(v -> {
             String t = clip(a);
-            if (t.isEmpty()) { status.setTextColor(Th.danger); status.setText("Panoda metin yok"); return; }
+            if (t.isEmpty()) { status.setTextColor(Th.danger); status.setText(Language.text("No text on clipboard", "Panoda metin yok")); return; }
             in.setText(t);
             check.run();
         });
@@ -112,12 +112,12 @@ final class KurUi {
                 for (Map.Entry<String, String> e : parsed[0].entrySet()) Store.set(a, e.getKey(), e.getValue());
             } catch (RuntimeException ex) {
                 status.setTextColor(Th.danger);
-                status.setText("Kaydedilemedi: " + ex.getMessage());
+                status.setText(Language.text("Could not save: ", "Kaydedilemedi: ") + ex.getMessage());
                 return;
             }
             d.dismiss();
             SettingsView.clearDraft();
-            Toast.makeText(a, "Kurulum kodu uygulandı", Toast.LENGTH_SHORT).show();
+            Toast.makeText(a, Language.text("Setup code applied", "Kurulum kodu uygulandı"), Toast.LENGTH_SHORT).show();
             a.settings.reloadFromStore();
             a.afterSave();
         });

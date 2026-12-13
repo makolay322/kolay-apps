@@ -62,7 +62,7 @@ final class Net {
         if (l.startsWith("https://")) return "HTTPS";
         if (l.contains("//100.")) return "Tailscale";
         if (l.contains("//10.") || l.contains("//192.168.") || l.contains("//172.")) return "LAN";
-        return "özel";
+        return Language.text("private", "özel");
     }
 
     static Resp req(String method, String url, String auth, String body, int timeoutMs) throws Exception {

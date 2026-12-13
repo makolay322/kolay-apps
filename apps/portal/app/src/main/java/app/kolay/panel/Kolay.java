@@ -155,37 +155,37 @@ final class Kolay {
                 }
                 return r;
             }
-            r.error = "Sunucudan beklenmeyen yanıt geldi.";
+            r.error = Language.text("Unexpected server response.", "Sunucudan beklenmeyen yanıt geldi.");
             return r;
         }
         String kod = Json.str(m, "kod");
-        if (code == 401) r.error = srv != null && srv.startsWith("Parola") ? srv : "Parola yanlış.";
-        else if (code == 429) r.error = srv != null ? srv : "Çok fazla deneme. Biraz bekleyip yeniden deneyin.";
-        else if (code == 403 && "ag".equals(kod)) r.error = "Bağlantı yalnız ev ağından veya Tailscale açıkken kurulabilir.";
-        else if (code == 404 || (code == 200 && m == null)) r.error = "Bu adreste Panel sunucusu bulunamadı.";
-        else r.error = "Sunucu hatası (" + code + "). Biraz sonra yeniden deneyin.";
+        if (code == 401) r.error = Language.turkish() && srv != null && srv.startsWith("Parola") ? srv : Language.text("Incorrect password.", "Parola yanlış.");
+        else if (code == 429) r.error = srv != null ? srv : Language.text("Too many attempts. Try again later.", "Çok fazla deneme. Biraz bekleyip yeniden deneyin.");
+        else if (code == 403 && "ag".equals(kod)) r.error = Language.text("Connect to your home network or enable Tailscale.", "Bağlantı yalnız ev ağından veya Tailscale açıkken kurulabilir.");
+        else if (code == 404 || (code == 200 && m == null)) r.error = Language.text("No Panel server at this address.", "Bu adreste Panel sunucusu bulunamadı.");
+        else r.error = Language.text("Server error (", "Sunucu hatası (") + code + Language.text("). Try again later.", "). Biraz sonra yeniden deneyin.");
         return r;
     }
 
     private static String nz(String s) { return s == null ? "" : s; }
 
     static String netError(Exception e) {
-        if (e instanceof UnknownHostException) return "Sunucu bulunamadı. Adresi denetleyin.";
+        if (e instanceof UnknownHostException) return Language.text("Server not found. Check the address.", "Sunucu bulunamadı. Adresi denetleyin.");
         if (e instanceof SocketTimeoutException || e instanceof ConnectException || e instanceof NoRouteToHostException)
-            return "Sunucuya ulaşılamadı. Ev ağında ya da Tailscale açık mısınız? Adres doğru mu?";
-        return "Bağlantı kurulamadı. Ağ bağlantınızı denetleyin.";
+            return Language.text("Server unreachable. Check the address and connect to your home network or Tailscale.", "Sunucuya ulaşılamadı. Ev ağında ya da Tailscale açık mısınız? Adres doğru mu?");
+        return Language.text("Connection failed. Check your network.", "Bağlantı kurulamadı. Ağ bağlantınızı denetleyin.");
     }
 
     /** Adayları sırayla dener (ilk yanıt veren sunucunun cevabı geçerli). */
     static Result login(String addressInput, String password, String device, Resolver dns, int timeoutMs) {
         List<String> cands = candidates(addressInput);
         Result r = new Result();
-        if (cands.isEmpty()) { r.error = "Sunucu adresini girin (örn. 192.168.1.10)."; return r; }
-        if (password == null || password.isEmpty()) { r.error = "Parolayı girin."; return r; }
+        if (cands.isEmpty()) { r.error = Language.text("Enter a server address.", "Sunucu adresini girin."); return r; }
+        if (password == null || password.isEmpty()) { r.error = Language.text("Enter your password.", "Parolayı girin."); return r; }
         String lastNet = null;
         for (String base : cands) {
             if (!safeUrl(base, dns)) {
-                lastNet = "Parola yalnız ev ağı / Tailscale adresine ya da HTTPS'e gönderilir. Bu adres internette görünüyor.";
+                lastNet = Language.text("Passwords can only be sent over HTTPS, your home network or Tailscale. This address appears to be public.", "Parola yalnız ev ağı / Tailscale adresine ya da HTTPS'e gönderilir. Bu adres internette görünüyor.");
                 continue;
             }
             try {
