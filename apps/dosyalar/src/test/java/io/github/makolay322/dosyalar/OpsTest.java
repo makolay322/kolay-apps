@@ -115,4 +115,124 @@ public class OpsTest {
         assertNull(Ops.safeEntry("../out"));
         assertNull(Ops.safeEntry("folder\\..\\out"));
     }
+
+    @Test public void unknownProviderAliasCannotDeleteItsOwnTarget() throws Exception {
+        File input = temp.newFile("sample");
+        Files.write(input.toPath(), new byte[]{1, 2});
+        Ops.Result result = Ops.transfer(local, Collections.singletonList(input.getPath()), new ForwardingSource(),
+            temp.getRoot().getPath(), true, (a, b) -> Ops.Conflict.REPLACE, new Progress());
+        assertFalse(result.errors.isEmpty());
+        assertArrayEquals(new byte[]{1, 2}, Files.readAllBytes(input.toPath()));
+        assertEquals(1, temp.getRoot().list().length);
+    }
+
+    @Test public void sameSizeCorruptionDoesNotRemoveSourceOrOldTarget() throws Exception {
+        File input = temp.newFile("item");
+        Files.write(input.toPath(), new byte[]{1, 2, 3});
+        File output = temp.newFolder();
+        File target = new File(output, input.getName());
+        Files.write(target.toPath(), new byte[]{4});
+        FileSource corrupt = new ForwardingSource() {
+            @Override public java.io.InputStream openRead(String path) {
+                return new java.io.ByteArrayInputStream(new byte[]{3, 2, 1});
+            }
+        };
+        Ops.Result result = Ops.transfer(local, Collections.singletonList(input.getPath()), corrupt,
+            output.getPath(), true, (a, b) -> Ops.Conflict.REPLACE, new Progress());
+        assertFalse(result.errors.isEmpty());
+        assertArrayEquals(new byte[]{1, 2, 3}, Files.readAllBytes(input.toPath()));
+        assertArrayEquals(new byte[]{4}, Files.readAllBytes(target.toPath()));
+        assertEquals(1, output.list().length);
+    }
+
+    @Test public void timeoutDuringReplaceRollsBackAndStopsTheBatch() throws Exception {
+        File input = temp.newFile("first");
+        File second = temp.newFile("second");
+        File output = temp.newFolder();
+        File target = new File(output, input.getName());
+        Files.write(target.toPath(), new byte[]{9});
+        FileSource unstable = new ForwardingSource() {
+            @Override public void rename(String from, String to) throws java.io.IOException {
+                if (from.endsWith(Ops.PART)) throw new java.net.SocketTimeoutException();
+                super.rename(from, to);
+            }
+        };
+        Ops.Result result = Ops.transfer(local, java.util.Arrays.asList(input.getPath(), second.getPath()), unstable,
+            output.getPath(), true, (a, b) -> Ops.Conflict.REPLACE, new Progress());
+        assertFalse(result.errors.isEmpty());
+        assertTrue(input.exists() && second.exists());
+        assertArrayEquals(new byte[]{9}, Files.readAllBytes(target.toPath()));
+        assertEquals(1, output.list().length);
+        assertTrue(SmbSource.wrap(new java.net.SocketTimeoutException()).getMessage().contains("zaman aşımı"));
+    }
+
+    @Test public void searchCanStopAndDoesNotFollowLinks() throws Exception {
+        File root = temp.newFolder();
+        File folder = new File(root, "sub");
+        assertTrue(folder.mkdir());
+        assertTrue(new File(root, ".İmage").createNewFile());
+        assertTrue(new File(folder, "İmage").createNewFile());
+        Files.createSymbolicLink(new File(folder, "cycle").toPath(), root.toPath());
+        java.util.List<FileItem> hits = new java.util.ArrayList<>();
+        Ops.search(local, root.getPath(), "image", true, false, hits::add, () -> false);
+        assertEquals(1, hits.size());
+        hits.clear();
+        Ops.search(local, root.getPath(), "image", true, true, hits::add, () -> !hits.isEmpty());
+        assertEquals(1, hits.size());
+    }
+
+    @Test public void corruptionDuringFinalRenameRollsBackBeforeDeletingSource() throws Exception {
+        File input = temp.newFile("sample");
+        Files.write(input.toPath(), new byte[]{1, 2});
+        File output = temp.newFolder();
+        File target = new File(output, input.getName());
+        Files.write(target.toPath(), new byte[]{8});
+        FileSource unstable = new ForwardingSource() {
+            @Override public void rename(String from, String to) throws java.io.IOException {
+                super.rename(from, to);
+                if (from.endsWith(Ops.PART)) Files.write(target.toPath(), new byte[]{2, 1});
+            }
+        };
+        Ops.Result result = Ops.transfer(local, Collections.singletonList(input.getPath()), unstable,
+            output.getPath(), true, (a, b) -> Ops.Conflict.REPLACE, new Progress());
+        assertFalse(result.errors.isEmpty());
+        assertArrayEquals(new byte[]{1, 2}, Files.readAllBytes(input.toPath()));
+        assertArrayEquals(new byte[]{8}, Files.readAllBytes(target.toPath()));
+        assertEquals(1, output.list().length);
+    }
+
+    @Test public void fullDestinationAndDroppedStreamKeepSourceAndStopBatch() throws Exception {
+        File input = temp.newFile("source");
+        Files.write(input.toPath(), new byte[600000]);
+        File output = temp.newFolder();
+        FileSource full = new ForwardingSource() {
+            @Override public long available(String dir) { return 100; }
+        };
+        FileSource dropped = new ForwardingSource() {
+            @Override public java.io.OutputStream openWrite(String path) throws java.io.IOException {
+                return new java.io.FilterOutputStream(super.openWrite(path)) {
+                    @Override public void write(byte[] b, int off, int len) throws java.io.IOException {
+                        out.write(b, off, len / 2);
+                        throw new java.net.SocketTimeoutException();
+                    }
+                };
+            }
+        };
+        for (FileSource provider : java.util.Arrays.asList(full, dropped)) {
+            Ops.Result result = Ops.transfer(local, Collections.singletonList(input.getPath()), provider,
+                output.getPath(), true, (a, b) -> Ops.Conflict.REPLACE, new Progress());
+            assertFalse(result.errors.isEmpty());
+            assertEquals(600000L, input.length());
+            assertEquals(0, output.list().length);
+        }
+    }
+
+    @Test public void listingReportsFirstPageAndHonorsCancellation() throws Exception {
+        File root = temp.newFolder();
+        for (int i = 0; i < 110; i++) assertTrue(new File(root, "item" + i).createNewFile());
+        java.util.List<FileItem> page = new java.util.ArrayList<>();
+        assertEquals(110, local.list(root.getPath(), page::addAll, () -> false).size());
+        assertEquals(96, page.size());
+        assertThrows(Ops.Cancelled.class, () -> local.list(root.getPath(), null, () -> true));
+    }
 }

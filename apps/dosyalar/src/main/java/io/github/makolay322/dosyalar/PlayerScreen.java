@@ -241,7 +241,7 @@ final class PlayerScreen extends Screen {
         speedBtn.setContentDescription("Oynatma hızı");
         speedBtn.setOnClickListener(v -> { Ui.haptic(v, HapticFeedbackConstants.VIRTUAL_KEY); chooseSpeed(); });
         top.addView(speedBtn, new LinearLayout.LayoutParams(-2, c.dp(48)));
-        if (!audio) top.addView(roundButton(Icon.Kind.ASPECT, "Görüntü oranı", 48, this::cycleAspect));
+        if (!audio) top.addView(roundButton(Icon.Kind.ASPECT, "Görüntü oranı ve döndürme", 48, this::displayOptions));
         controls.addView(top, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
 
         LinearLayout mid = new LinearLayout(c.a);
@@ -534,7 +534,7 @@ final class PlayerScreen extends Screen {
         alt.setOnClickListener(v -> { Ui.haptic(v, HapticFeedbackConstants.VIRTUAL_KEY); (network ? with : retry).run(); });
         if (network || remote) st.addView(alt, Ui.lp(-2, c.dp(Ui.H_GHOST), 0, c.dp(8), 0, 0));
         errorLayer = new FrameLayout(c.a);
-        errorLayer.setBackgroundColor(0xFF100E1A);
+        errorLayer.setBackgroundColor(c.p.video);
         errorLayer.setClickable(true);
         errorLayer.addView(st, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
         View back = Ui.iconButton(c, Icon.Kind.BACK, "Geri", this::exit);
@@ -674,6 +674,18 @@ final class PlayerScreen extends Screen {
         lockOnly.setVisibility(View.VISIBLE);
         c.ui.removeCallbacks(hideLock);
         c.ui.postDelayed(hideLock, HIDE_MS);
+    }
+
+    private void displayOptions() {
+        Sheet.menu(c, "Görüntü", new String[]{"Görüntü oranını değiştir", "Ekranı döndür"},
+            new Icon.Kind[]{Icon.Kind.ASPECT, Icon.Kind.REFRESH}, choice -> {
+                if (choice == 0) cycleAspect();
+                else {
+                    oriented = true;
+                    c.a.setRequestedOrientation(page.getWidth() > page.getHeight()
+                        ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT : ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                }
+            });
     }
 
     private void cycleAspect() {

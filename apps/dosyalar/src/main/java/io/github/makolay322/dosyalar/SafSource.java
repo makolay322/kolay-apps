@@ -35,6 +35,14 @@ final class SafSource implements FileSource {
         documents.put("/", DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree)));
     }
 
+    Uri tree() { return tree; }
+
+    boolean writable() {
+        for (android.content.UriPermission grant : resolver.getPersistedUriPermissions())
+            if (tree.equals(grant.getUri())) return grant.isWritePermission();
+        return false;
+    }
+
     void forget(boolean write) {
         try {
             resolver.releasePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION
@@ -57,13 +65,21 @@ final class SafSource implements FileSource {
         return result;
     }
 
-    @Override public List<FileItem> list(String dir) throws IOException {
+    @Override public List<FileItem> list(String dir) throws IOException { return list(dir, null, () -> false); }
+
+    @Override public List<FileItem> list(String dir, java.util.function.Consumer<List<FileItem>> first,
+            java.util.function.BooleanSupplier stop) throws IOException {
         Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getDocumentId(require(dir)));
         List<FileItem> items = new ArrayList<>();
         Map<String, Uri> found = new HashMap<>();
         try (Cursor rows = resolver.query(children, COLUMNS, null, null, null)) {
             if (rows == null) throw new IOException("Klasör okunamadı");
             while (rows.moveToNext()) {
+                if (stop.getAsBoolean()) throw new Ops.Cancelled();
+                if (first != null && items.size() == 96) {
+                    documents.putAll(found);
+                    first.accept(new ArrayList<>(items));
+                }
                 String name = rows.getString(1);
                 if (Ops.badName(name) != null) throw new IOException("Geçersiz dosya adı");
                 String path = FileSource.child(dir, name);
@@ -115,7 +131,7 @@ final class SafSource implements FileSource {
 
     @Override public OutputStream openWrite(String path) throws IOException {
         try {
-            Uri target = stat(path) == null ? create(path, Files.mime(path)) : require(path);
+            Uri target = create(path, Files.mime(path));
             OutputStream out = resolver.openOutputStream(target, "wt");
             if (out == null) throw new IOException("Belge yazılamadı");
             return out;

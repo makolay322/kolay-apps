@@ -1,12 +1,15 @@
 package io.github.makolay322.dosyalar;
 
 import java.io.FilterInputStream;
+import java.security.DigestInputStream;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.UUID;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.zip.ZipEntry;
@@ -28,6 +31,9 @@ public final class Ops {
     public interface Progress {
         void update(String name, long done, long total);
         boolean cancelled();
+        default void staging(String path) throws IOException {}
+        default void replacing(String original, String backup) throws IOException {}
+        default void completed(int count) throws IOException {}
     }
 
     public static final class Result {
@@ -44,6 +50,7 @@ public final class Ops {
     private final Progress pr;
     private final Result res = new Result();
     private long done, total;
+    private int processed;
 
     private Ops(Progress pr) { this.pr = pr; }
 
@@ -55,13 +62,16 @@ public final class Ops {
         try {
             for (String s : paths) o.total += measure(src, s, p::cancelled)[0];
             for (String s : paths) {
+                o.check();
                 FileItem it = src.stat(s);
-                if (it == null) { o.res.errors.add(FileSource.name(s) + ": bulunamadı"); continue; }
+                if (it == null) { o.res.errors.add(FileSource.name(s) + ": bulunamadı"); break; }
                 if (it.dir && containsTarget(src, it.path, dst, dstDir)) {
                     o.res.errors.add(it.name + ": klasör kendi içine kopyalanamaz");
-                    continue;
+                    break;
                 }
                 if (o.transferOne(src, it, dst, dstDir, move, r, 0)) o.res.done++;
+                if (!o.res.errors.isEmpty()) break;
+                p.completed(++o.processed);
             }
         } catch (Cancelled e) { o.res.cancelled = true; }
         catch (IOException e) { o.res.errors.add(String.valueOf(e.getMessage())); }
@@ -81,7 +91,9 @@ public final class Ops {
         try {
             if (depth > MAX_DEPTH) throw new IOException("klasör çok derin");
             check();
+            if (badName(it.name) != null) throw new IOException("Geçersiz ad");
             String target = FileSource.child(dstDir, it.name);
+            if (dst.isLink(target)) throw new IOException("Hedef bir bağlantı");
             FileItem ex = dst.stat(target);
             boolean merge = false, replace = false;
             if (ex != null) {
@@ -90,6 +102,7 @@ public final class Ops {
                     target = FileSource.child(dstDir, uniqueName(dst, dstDir, it.name));
                 } else {
                     Conflict c = r.resolve(ex, it);
+                    check();
                     if (c == Conflict.SKIP) { res.skipped++; skip(src, it); return false; }
                     if (c == Conflict.KEEP_BOTH) target = FileSource.child(dstDir, uniqueName(dst, dstDir, it.name));
                     else if (ex.dir != it.dir) throw new IOException("aynı adda farklı türde bir öğe var");
@@ -100,18 +113,30 @@ public final class Ops {
             if (move && src == dst && !merge && !replace) {
                 long bytes = it.dir ? measure(src, it.path, pr::cancelled)[0] : it.size;
                 try { src.rename(it.path, target); done += bytes; pr.update(it.name, done, total); return true; }
-                catch (IOException ignored) { }                       // e.g. another volume: copy, verify, then delete
+                catch (IOException e) {
+                    // A server may have applied the rename before the connection dropped.
+                    if (src.stat(it.path) == null || dst.stat(target) != null) throw e;
+                }
             }
             if (it.dir) {
-                if (move && src.isLink(it.path)) throw new IOException("Klasör bağlantısı başka depolamaya taşınamaz");
+                if (src.isLink(it.path)) throw new IOException("Klasör bağlantısı başka depolamaya taşınamaz");
                 if (!merge) dst.mkdir(target);
                 boolean ok = true;
-                for (FileItem ch : src.list(it.path)) ok &= transferOne(src, ch, dst, target, move, r, depth + 1);
-                if (move && ok) { check(); src.delete(it.path); }
+                for (FileItem ch : src.list(it.path)) {
+                    ok &= transferOne(src, ch, dst, target, move, r, depth + 1);
+                    if (!res.errors.isEmpty()) return false;
+                }
+                if (move && ok) {
+                    check();
+                    FileItem folder = dst.stat(target);
+                    if (folder == null || !folder.dir || !src.list(it.path).isEmpty())
+                        throw new IOException("Klasör değişti, silinmedi");
+                    src.delete(it.path);
+                }
                 return ok;
             }
             if (move && it.size < 0) throw new IOException("Boyutu bilinmeyen belgeyi önce kopyala");
-            copyFile(src, it, dst, target, replace);
+            copyFile(src, it, dst, target, replace, move);
             if (move) {
                 check();
                 if (!unchanged(it, src.stat(it.path))) throw new IOException("Kaynak değişti, silinmedi");
@@ -126,25 +151,52 @@ public final class Ops {
         }
     }
 
-    private void copyFile(FileSource src, FileItem it, FileSource dst, String target, boolean replace) throws IOException {
+    static String temporary(String dir, String suffix) {
+        return FileSource.child(dir, ".kolay-" + UUID.randomUUID() + suffix);
+    }
+
+    private static MessageDigest sha256() {
+        try { return MessageDigest.getInstance("SHA-256"); }
+        catch (NoSuchAlgorithmException e) { throw new AssertionError(e); }
+    }
+
+    private void verifyContent(FileSource source, String path, byte[] expected) throws IOException {
+        MessageDigest hash = sha256();
+        try (InputStream in = source.openRead(path)) {
+            byte[] buf = new byte[256 * 1024];
+            for (int n; (n = in.read(buf)) != -1; ) {
+                check();
+                hash.update(buf, 0, n);
+            }
+        }
+        if (!MessageDigest.isEqual(expected, hash.digest())) throw new IOException("İçerik doğrulanamadı");
+    }
+
+    private void copyFile(FileSource src, FileItem it, FileSource dst, String target, boolean replace, boolean move) throws IOException {
         String dir = FileSource.parent(target);
-        String tmp = FileSource.child(dir, uniqueName(dst, dir, "." + it.name + PART));
+        long free = dst.available(dir);
+        if (free >= 0 && it.size > free) throw new IOException("Hedefte yeterli alan yok");
+        String tmp = temporary(dir, PART);
+        boolean created = false;
         try {
             long n;
-            try (InputStream in = src.openRead(it.path); OutputStream out = dst.openWrite(tmp)) {
+            MessageDigest hash = sha256();
+            try (InputStream in = new DigestInputStream(src.openRead(it.path), hash); OutputStream out = dst.openWrite(tmp)) {
+                created = true;
+                pr.staging(tmp);
                 n = pump(in, out, it.name);
             }
             check();
             FileItem written = dst.stat(tmp);
             if (written == null || written.size != n || (it.size >= 0 && it.size != n)
-                    || !unchanged(it, src.stat(it.path))) {
-                throw new IOException("Kopya doğrulanamadı");
-            }
+                    || !unchanged(it, src.stat(it.path))) throw new IOException("Kopya doğrulanamadı");
+            byte[] digest = hash.digest();
+            if (move || replace) pr.update("Doğrulanıyor · " + it.name, done, total);
             check();
-            commit(dst, tmp, target, replace);
-        } catch (IOException e) {
-            quietDelete(dst, tmp);
-            throw e;
+            commit(dst, tmp, target, replace, move || replace ? digest : null, n, src, it);
+            created = false;
+        } finally {
+            if (created) quietDelete(dst, tmp);
         }
     }
 
@@ -153,17 +205,42 @@ public final class Ops {
     }
 
     /** Moves the verified temporary file into place; a replaced file is kept aside until the new one is there. */
-    private static void commit(FileSource dst, String tmp, String target, boolean replace) throws IOException {
-        String dir = FileSource.parent(target);
-        if (!replace) {
-            try { dst.rename(tmp, target); } catch (IOException e) { quietDelete(dst, tmp); throw e; }
-            return;
+    private void commit(FileSource dst, String tmp, String target, boolean replace, byte[] digest, long size,
+                        FileSource src, FileItem input) throws IOException {
+        String old = null;
+        if (replace) {
+            old = temporary(FileSource.parent(target), OLD);
+            pr.replacing(target, old);
+            dst.rename(target, old);
         }
-        String old = FileSource.child(dir, uniqueName(dst, dir, "." + FileSource.name(target) + OLD));
-        dst.rename(target, old);
-        try { dst.rename(tmp, target); }
-        catch (IOException e) { dst.rename(old, target); quietDelete(dst, tmp); throw e; }   // put the original back
-        quietDelete(dst, old);
+        boolean published = false;
+        try {
+            // Different server names or providers can expose the same file. Moving the old
+            // destination aside must not have moved the input with it.
+            if (replace && src != null && !unchanged(input, src.stat(input.path)))
+                throw new IOException("Kaynak değişti veya hedefle aynı");
+            dst.rename(tmp, target);
+            published = true;
+            if (digest != null) {
+                FileItem result = dst.stat(target);
+                if (result == null || result.dir || result.size != size) throw new IOException("Hedef doğrulanamadı");
+                verifyContent(dst, target, digest);
+                verifyContent(src, input.path, digest);
+                check();
+            }
+        } catch (IOException e) {
+            // A failed rename may actually have succeeded on the server. Never overwrite an ambiguous target.
+            if (published) dst.rename(target, tmp);
+            if (old != null) {
+                dst.rename(old, target);
+                pr.replacing(null, null);
+            }
+            throw e;
+        }
+        if (old != null) {
+            dst.delete(old);
+            pr.replacing(null, null);
+        }
     }
 
     private long pump(InputStream in, OutputStream out, String name) throws IOException {
@@ -239,7 +316,8 @@ public final class Ops {
                 quietDelete(dst, tmp);
                 throw new IOException("kopya doğrulanamadı (boyut farklı)");
             }
-            commit(dst, tmp, target, replace);
+            try { commit(dst, tmp, target, replace, null, n, null, null); }
+            catch (IOException e) { quietDelete(dst, tmp); throw e; }
             return true;
         } catch (Cancelled e) {
             throw e;
@@ -277,12 +355,13 @@ public final class Ops {
     public static Result delete(FileSource s, List<String> paths, Progress p) {
         Ops o = new Ops(p);
         try {
-            for (String path : paths) { long[] m = measure(s, path, p::cancelled, false); o.total += m[1] + m[2]; }
+            for (String path : paths) { long[] m = measure(s, path, p::cancelled); o.total += m[1] + m[2]; }
             for (String path : paths) {
                 FileItem it = s.stat(path);
                 if (it == null && s.isLink(path)) { it = new FileItem(path, false, 0, 0); o.total++; }   // broken link: stat() follows it and finds nothing
-                if (it == null) continue;
-                if (o.deleteTree(s, it, 0)) o.res.done++;
+                if (it == null) { o.res.errors.add("Öğe bulunamadı"); break; }
+                if (!o.deleteTree(s, it, 0)) break;
+                p.completed(++o.res.done);
             }
         } catch (Cancelled e) { o.res.cancelled = true; }
         catch (IOException e) { o.res.errors.add(String.valueOf(e.getMessage())); }
@@ -293,12 +372,13 @@ public final class Ops {
         check();
         try {
             if (depth > MAX_DEPTH) throw new IOException("klasör çok derin");
-            boolean ok = true;
-            if (it.dir && !s.isLink(it.path)) for (FileItem ch : s.list(it.path)) ok &= deleteTree(s, ch, depth + 1);   // a link to a folder: only the link goes
-            if (ok) s.delete(it.path);
+            if (it.dir && !s.isLink(it.path)) for (FileItem ch : s.list(it.path)) if (!deleteTree(s, ch, depth + 1)) return false;   // a link to a folder: only the link goes
+            check();
+            s.delete(it.path);
             pr.update(it.name, ++done, total);
-            return ok;
-        } catch (IOException e) {
+            return true;
+        } catch (Cancelled e) { throw e; }
+        catch (IOException e) {
             res.errors.add(it.name + ": " + e.getMessage());
             return false;
         }
@@ -312,25 +392,35 @@ public final class Ops {
         String dir = FileSource.parent(zipPath);
         String tmp = null;
         try {
-            for (String path : paths) o.total += measure(s, path, p::cancelled)[0];
-            tmp = FileSource.child(dir, uniqueName(s, dir, "." + FileSource.name(zipPath) + PART));
+            for (String path : paths) {
+                if (FileSource.within(zipPath, path)) throw new IOException("Arşiv kaynak klasörün içinde olamaz");
+                o.total += measure(s, path, p::cancelled)[0];
+            }
+            tmp = temporary(dir, PART);
+            o.check();
             try (ZipOutputStream z = new ZipOutputStream(s.openWrite(tmp))) {
+                p.staging(tmp);
                 for (String path : paths) {
                     FileItem it = s.stat(path);
-                    if (it != null) { o.zipOne(s, it, "", z, 0); o.res.done++; }
+                    if (it == null) throw new IOException("Kaynak bulunamadı");
+                    o.zipOne(s, it, "", z, 0);
+                    o.res.done++;
                 }
             }
+            o.check();
             s.rename(tmp, zipPath);
             tmp = null;
         } catch (Cancelled e) { o.res.cancelled = true; }
         catch (IOException e) { o.res.errors.add(String.valueOf(e.getMessage())); }
-        if (tmp != null) quietDelete(s, tmp);
+        finally { if (tmp != null) { quietDelete(s, tmp); o.res.done = 0; } }
         return o.res;
     }
 
     private void zipOne(FileSource s, FileItem it, String prefix, ZipOutputStream z, int depth) throws IOException {
         if (depth > MAX_DEPTH) throw new IOException("klasör çok derin");
+        check();
         String name = prefix + it.name;
+        if (s.isLink(it.path) || !name.equals(safeEntry(name))) throw new IOException("Arşive eklenemeyen yol");
         if (it.dir) {
             ZipEntry e = new ZipEntry(name + "/");
             e.setTime(it.modified);
@@ -341,112 +431,183 @@ public final class Ops {
         ZipEntry e = new ZipEntry(name);
         e.setTime(it.modified);
         z.putNextEntry(e);
-        try (InputStream in = s.openRead(it.path)) { pump(in, z, it.name); }
+        try (InputStream in = s.openRead(it.path)) {
+            long length = pump(in, z, it.name);
+            if ((it.size >= 0 && length != it.size) || !unchanged(it, s.stat(it.path)))
+                throw new IOException("Arşivlenirken kaynak değişti");
+        }
         z.closeEntry();
     }
 
-    /** Extracts {@code zipPath} into {@code destDir}, which must not exist yet. Entries that would land outside it are refused. */
+    static final int MAX_ENTRIES = 10_000;
+    static final long MAX_EXPANDED = 4L << 30, RESERVE = 16L << 20;
+
+    /** Stream a bounded preview, without creating files or trusting the header sizes. */
+    static String preview(FileSource s, String path, BooleanSupplier stop) throws IOException {
+        StringBuilder text = new StringBuilder();
+        byte[] buf = new byte[64 * 1024];
+        long read = 0;
+        int count = 0;
+        try (ZipInputStream zip = new ZipInputStream(new java.io.BufferedInputStream(s.openRead(path)))) {
+            for (ZipEntry e; (e = zip.getNextEntry()) != null; ) {
+                if (stop.getAsBoolean()) throw new Cancelled();
+                if (safeEntry(e.getName()) == null) throw new IOException("Arşivde geçersiz yol var");
+                text.append(e.getName()).append('\n');
+                if (++count == 200) return text + "… Önizleme sınırına ulaşıldı.";
+                for (int n; (n = zip.read(buf)) != -1; ) {
+                    if (stop.getAsBoolean()) throw new Cancelled();
+                    read += n;
+                    if (read > (32L << 20)) return text + "… Önizleme sınırına ulaşıldı.";
+                }
+            }
+        }
+        if (count == 0) throw new IOException("Arşiv boş veya bozuk");
+        return text.toString();
+    }
+
+    /** Publish only after every entry, including its CRC, has been read successfully. */
     public static Result unzip(FileSource s, String zipPath, String destDir, Progress p) {
         Ops o = new Ops(p);
+        String parent = FileSource.parent(destDir);
+        String stage = temporary(parent, PART);
+        List<String> created = new ArrayList<>();
         try {
+            o.check();
             FileItem zf = s.stat(zipPath);
-            if (zf == null) throw new IOException("arşiv bulunamadı");
+            if (zf == null) throw new IOException("Arşiv bulunamadı");
+            if (badName(FileSource.name(destDir)) != null || s.stat(destDir) != null || s.isLink(destDir))
+                throw new IOException("Hedef adı kullanılamıyor");
             o.total = zf.size;
-            s.mkdir(destDir);
+            long free = s.available(parent);
+            long limit = free < 0 ? MAX_EXPANDED : Math.min(MAX_EXPANDED, Math.max(0, free - RESERVE));
+            long expanded = 0;
+            int entries = 0;
+            s.mkdir(stage);
+            created.add(stage);
+            p.staging(stage);
+            byte[] buf = new byte[128 * 1024];
             long[] read = {0};
-            try (ZipInputStream z = new ZipInputStream(new FilterInputStream(s.openRead(zipPath)) {
-                @Override public int read(byte[] b, int off, int len) throws IOException { int k = super.read(b, off, len); if (k > 0) read[0] += k; return k; }
-                @Override public int read() throws IOException { int k = super.read(); if (k >= 0) read[0]++; return k; }
-            })) {
+            try (ZipInputStream z = new ZipInputStream(new java.io.BufferedInputStream(new FilterInputStream(s.openRead(zipPath)) {
+                @Override public int read(byte[] b, int off, int len) throws IOException {
+                    int n = super.read(b, off, len);
+                    if (n > 0) read[0] += n;
+                    return n;
+                }
+            }))) {
                 for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
                     o.check();
+                    if (++entries > MAX_ENTRIES) throw new IOException("Arşivde çok fazla öğe var");
                     String rel = safeEntry(e.getName());
-                    if (rel == null) { o.res.errors.add(e.getName() + ": güvensiz yol, atlandı"); continue; }
-                    String target = FileSource.child(destDir, rel);
-                    if (!FileSource.within(target, destDir)) { o.res.errors.add(e.getName() + ": güvensiz yol, atlandı"); continue; }
-                    if (e.isDirectory()) { mkdirs(s, destDir, rel); continue; }
-                    String dir = FileSource.parent(target);
-                    mkdirs(s, destDir, dir.length() > destDir.length() ? dir.substring(destDir.length() + 1) : "");
-                    if (s.stat(target) != null) target = FileSource.child(dir, uniqueName(s, dir, FileSource.name(target)));   // duplicate entry
-                    String tmp = FileSource.child(dir, uniqueName(s, dir, "." + FileSource.name(target) + PART));
-                    try (OutputStream out = s.openWrite(tmp)) {
-                        byte[] buf = new byte[256 * 1024];
-                        for (int k; (k = z.read(buf)) > 0; ) {
+                    if (rel == null || s.isLink(stage)) throw new IOException("Arşivde geçersiz yol var");
+                    String target = FileSource.child(stage, rel);
+                    if (e.isDirectory()) {
+                        mkdirs(s, stage, rel, created);
+                        if (z.read() != -1) throw new IOException("Geçersiz klasör kaydı");
+                        continue;
+                    }
+                    int slash = rel.lastIndexOf('/');
+                    if (slash >= 0) mkdirs(s, stage, rel.substring(0, slash), created);
+                    if (s.isLink(target) || s.stat(target) != null) throw new IOException("Yinelenen arşiv yolu");
+                    long start = expanded;
+                    try (OutputStream out = s.openWrite(target)) {
+                        created.add(target);
+                        for (int k; (k = z.read(buf)) != -1; ) {
                             o.check();
+                            expanded += k;
+                            if (expanded > limit) throw new IOException("Alan yetersiz veya 4 GB açma sınırı aşıldı");
                             out.write(buf, 0, k);
-                            o.done = read[0];
-                            p.update(FileSource.name(target), o.done, o.total);
+                            p.update(FileSource.name(target), read[0], o.total);
                         }
-                    } catch (IOException ex) { quietDelete(s, tmp); throw ex; }
-                    s.rename(tmp, target);
+                    }
+                    FileItem w = s.stat(target);
+                    if (w == null || w.size != expanded - start) throw new IOException("Dosya doğrulanamadı");
                     o.res.done++;
                 }
             }
+            if (entries == 0) throw new IOException("Arşiv boş veya bozuk");
+            o.check();
+            s.rename(stage, destDir);
+            created.clear();
         } catch (Cancelled e) { o.res.cancelled = true; }
         catch (IOException e) { o.res.errors.add(String.valueOf(e.getMessage())); }
+        catch (RuntimeException e) { o.res.errors.add("Arşiv okunamadı"); }
+        finally {
+            if (!created.isEmpty()) o.res.done = 0;
+            for (int i = created.size() - 1; i >= 0; i--) quietDelete(s, created.get(i));
+        }
         return o.res;
     }
 
-    /** Zip-slip guard: the entry name as a clean relative path, or null if it tries to leave the target folder. */
     public static String safeEntry(String name) {
-        if (name == null) return null;
+        if (name == null || name.length() > 1024 || name.startsWith("/") || name.startsWith("\\")) return null;
         StringBuilder b = new StringBuilder();
+        int depth = 0;
         for (String seg : name.replace('\\', '/').split("/")) {
             if (seg.isEmpty() || seg.equals(".")) continue;
-            if (seg.equals("..") || seg.indexOf('\0') >= 0) return null;
+            if (++depth > MAX_DEPTH || badName(seg) != null || seg.contains(":")
+                    || seg.endsWith(".") || seg.endsWith(" ")) return null;
             if (b.length() > 0) b.append('/');
             b.append(seg);
         }
         return b.length() == 0 ? null : b.toString();
     }
 
-    private static void mkdirs(FileSource s, String base, String rel) throws IOException {
+    private static void mkdirs(FileSource s, String base, String rel, List<String> created) throws IOException {
         String cur = base;
         for (String seg : rel.split("/")) {
-            if (seg.isEmpty()) continue;
             cur = FileSource.child(cur, seg);
+            if (s.isLink(cur)) throw new IOException("Hedefte bağlantı var");
             FileItem it = s.stat(cur);
-            if (it == null) s.mkdir(cur);
-            else if (!it.dir) throw new IOException(seg + ": aynı adda bir dosya var");
+            if (it == null) {
+                if (created.size() >= MAX_ENTRIES) throw new IOException("Arşivde çok fazla öğe var");
+                s.mkdir(cur);
+                created.add(cur);
+            } else if (!it.dir) throw new IOException("Aynı adda bir dosya var");
         }
     }
 
     // ---------------------------------------------------------------- helpers
 
     /** {bytes, files, folders} under {@code path} (the path itself included). */
-    public static long[] measure(FileSource s, String path, BooleanSupplier cancelled) throws Cancelled { return measure(s, path, cancelled, true); }
-
-    /** {@code follow}: false counts a link to a folder as one entry (delete), so link loops cannot blow up the walk. */
-    private static long[] measure(FileSource s, String path, BooleanSupplier cancelled, boolean follow) throws Cancelled {
+    public static long[] measure(FileSource s, String path, BooleanSupplier cancelled) throws Cancelled {
+        if (cancelled.getAsBoolean()) throw new Cancelled();
         long[] m = new long[3];
         try {
             FileItem it = s.stat(path);
-            if (it != null) measure(s, it, cancelled, m, 0, follow);
+            if (it != null) measure(s, it, cancelled, m, 0);
         } catch (Cancelled e) { throw e; } catch (IOException ignored) { }
         return m;
     }
 
-    private static void measure(FileSource s, FileItem it, BooleanSupplier cancelled, long[] m, int depth, boolean follow) throws Cancelled {
+    private static void measure(FileSource s, FileItem it, BooleanSupplier cancelled, long[] m, int depth) throws Cancelled {
         if (cancelled.getAsBoolean()) throw new Cancelled();
-        if (!it.dir) { m[0] += it.size; m[1]++; return; }
+        if (!it.dir) { m[0] += Math.max(0, it.size); m[1]++; return; }
         m[2]++;
-        if (depth > MAX_DEPTH || (!follow && s.isLink(it.path))) return;
-        try { for (FileItem ch : s.list(it.path)) measure(s, ch, cancelled, m, depth + 1, follow); } catch (Cancelled e) { throw e; } catch (IOException ignored) { }
+        if (depth > MAX_DEPTH || s.isLink(it.path)) return;
+        try { for (FileItem ch : s.list(it.path, null, cancelled)) measure(s, ch, cancelled, m, depth + 1); }
+        catch (Cancelled e) { throw e; } catch (IOException ignored) { }
     }
 
     /** Names in {@code dir} (subfolders too if {@code recursive}) containing {@code query}, case-insensitive; reports each hit. */
     public static void search(FileSource s, String dir, String query, boolean recursive, boolean hidden, Consumer<FileItem> hit, BooleanSupplier cancelled) {
-        search(s, dir, query.toLowerCase(Locale.ROOT), recursive, hidden, hit, cancelled, 0);
+        search(s, dir, query, recursive, hidden, hit, cancelled, 0);
+    }
+
+    static boolean matches(String name, String query) {
+        for (int i = 0; i <= name.length() - query.length(); i++)
+            if (name.regionMatches(true, i, query, 0, query.length())) return true;
+        return false;
     }
 
     private static void search(FileSource s, String dir, String q, boolean rec, boolean hidden, Consumer<FileItem> hit, BooleanSupplier cancelled, int depth) {
         List<FileItem> kids;
-        try { kids = s.list(dir); } catch (IOException e) { return; }
+        if (cancelled.getAsBoolean()) return;
+        try { kids = s.list(dir, null, cancelled); } catch (IOException e) { return; }
         for (FileItem it : kids) {
             if (cancelled.getAsBoolean()) return;
             if (!hidden && it.hidden()) continue;
-            if (it.name.toLowerCase(Locale.ROOT).contains(q)) hit.accept(it);
-            if (rec && it.dir && depth < MAX_DEPTH) search(s, it.path, q, true, hidden, hit, cancelled, depth + 1);
+            if (matches(it.name, q)) hit.accept(it);
+            if (rec && it.dir && depth < MAX_DEPTH && !s.isLink(it.path)) search(s, it.path, q, true, hidden, hit, cancelled, depth + 1);
         }
     }
 
