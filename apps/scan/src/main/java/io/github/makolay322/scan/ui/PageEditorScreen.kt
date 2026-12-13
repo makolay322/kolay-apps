@@ -103,6 +103,7 @@ enum class EditorTool { PREVIEW, CROP, FILTER }
 
 @Composable
 fun PageEditorScreen(
+    onDesk: ((String, String) -> Unit)?,
     initialTitle: String,
     pages: List<EditorPage>,
     aiEdgeEnabled: Boolean,
@@ -123,6 +124,7 @@ fun PageEditorScreen(
     var showRenameSheet by remember { mutableStateOf(false) }
     var showExportSheet by remember { mutableStateOf(false) }
     var showOcrResultSheet by remember { mutableStateOf(false) }
+    var deskDownload by remember { mutableStateOf(false) }
     var showOcrLangSuggestSheet by remember { mutableStateOf(false) }
     var showOcrManagerSheet by remember { mutableStateOf(false) }
 
@@ -199,7 +201,7 @@ fun PageEditorScreen(
         onPagesChanged(next)
     }
 
-    fun runOcrAllPages(langCodes: List<String>) {
+    fun runOcrAllPages(langCodes: List<String>, forDesk: Boolean = false) {
         if (ocrRunning || pages.isEmpty()) return
         scope.launch {
             ocrRunning = true
@@ -224,7 +226,9 @@ fun PageEditorScreen(
             }
             ocrRunning = false
             ocrProgressText = ""
-            if (result.isSuccess) {
+            if (result.isSuccess && forDesk) {
+                onDesk?.invoke(title, updatedPages.joinToString("\n\n") { it.ocrText })
+            } else if (result.isSuccess) {
                 ocrResultsByPageId = recognized
                 onPagesChanged(updatedPages)
                 onSaveToLibrary(title, updatedPages)
@@ -304,7 +308,16 @@ fun PageEditorScreen(
             onPagesChanged(pages.map { it.copy(filter = f) })
             Toast.makeText(context, context.getString(R.string.editor_filter_applied_all), Toast.LENGTH_SHORT).show()
         },
+        onTapDesk = if (onDesk == null || ocrRunning || pages.isEmpty()) null else ({
+            if (tessManager.isInstalled("deu")) {
+                runOcrAllPages(listOf("deu"), forDesk = true)
+            } else {
+                deskDownload = true
+                showOcrLangSuggestSheet = true
+            }
+        }),
         onTapOcr = {
+            deskDownload = false
             val installed = tessManager.installedCodes()
             if (installed.isEmpty()) {
                 showOcrLangSuggestSheet = true
@@ -352,7 +365,7 @@ fun PageEditorScreen(
     }
 
     if (showOcrLangSuggestSheet) {
-        val suggested = remember { OcrLanguage.suggestForLocale() }
+        val suggested = if (deskDownload) requireNotNull(OcrLanguage.byCode("deu")) else OcrLanguage.suggestForLocale()
         var downloading by remember { mutableStateOf(false) }
         var progress by remember { mutableStateOf(0f) }
         var errMsg by remember { mutableStateOf<String?>(null) }
@@ -366,7 +379,7 @@ fun PageEditorScreen(
             Spacer(Modifier.height(8.dp))
             Text(
                 text = stringResource(
-                    R.string.ocr_first_body,
+                    if (deskDownload) R.string.desk_pack else R.string.ocr_first_body,
                     suggested.nativeName,
                     String.format(java.util.Locale.ROOT, "%.1f MB", suggested.sizeBytes / (1024f * 1024f)),
                 ),
@@ -409,7 +422,7 @@ fun PageEditorScreen(
                             downloading = false
                             if (dl.isSuccess) {
                                 showOcrLangSuggestSheet = false
-                                runOcrAllPages(listOf(suggested.code))
+                                runOcrAllPages(listOf(suggested.code), forDesk = deskDownload)
                             } else {
                                 errMsg = dl.exceptionOrNull()?.message ?: context.getString(R.string.ocr_download_failed)
                             }
@@ -649,6 +662,7 @@ fun PageEditorContent(
     onTapOcr: () -> Unit,
     onTapExport: () -> Unit,
     modifier: Modifier = Modifier,
+    onTapDesk: (() -> Unit)? = null,
 ) {
     val k = KolayThemeTokens.colors
     val currentPage = pages.getOrNull(selectedIndex)
@@ -801,6 +815,13 @@ fun PageEditorContent(
                     )
                 }
             }
+        }
+
+        if (onTapDesk != null && activeTool == EditorTool.PREVIEW) {
+            KolayTonalButton(
+                stringResource(R.string.desk_send), onTapDesk,
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+            )
         }
 
         // Page reorder / add / delete strip

@@ -120,7 +120,7 @@
     <string name="pdf_unlock">Déverrouiller</string>
     <string name="pdf_wrong_password">Mot de passe PDF incorrect</string>
     <string name="scan_licenses_text">Kolay Scan — GNU GPL-3.0\nApp name and icon are excluded from GPL-3.0.\n\n• FairScan segmentation model — GNU GPL-3.0 (github.com/pynicolas/fairscan-segmentation-model)\n• LiteRT — Apache License 2.0\n• Tesseract4Android &amp; tessdata_fast — Apache License 2.0\n• PdfBox-Android — Apache License 2.0\n• AndroidX, Jetpack Compose, CameraX — Apache License 2.0\n• Sora Font — SIL OFL 1.1</string>
-    <string name="scan_privacy_text">Kolay Scan fonctionne entièrement sur votre appareil. Vos documents restent locaux sauf si vous les partagez. Sans publicité, compte ni suivi.</string>
+    <string name="scan_privacy_text">La numérisation et l’OCR sont locales. Le réseau sert aux langues, aux scanners Wi-Fi et à Desk (facultatif). À la connexion, le mot de passe est transmis au serveur HTTPS indiqué sans être enregistré. Après confirmation, Desk reçoit uniquement le titre, le texte et le nom de l’application. Les images restent sur l’appareil.</string>
     <string name="settings_ai_edge_sub">Utiliser le modèle neuronal sur l\'appareil pour détecter la page</string>
     <string name="settings_ai_edge_sub_weak">Désactivé par défaut avec 4 Go de RAM ou moins</string>
     <string name="settings_ai_edge_title">Détection des bords par IA</string>
@@ -138,4 +138,20 @@
     </plurals>
     <string name="scan_document">Numériser un document</string>
     <string name="docs_actions">Autres actions</string>
+    <string name="desk_login">Se connecter à Desk</string>
+    <string name="desk_logout">Se déconnecter</string>
+    <string name="desk_send">Envoyer à Desk</string>
+    <string name="desk_server">Adresse du serveur</string>
+    <string name="desk_title">Titre de la note</string>
+    <string name="desk_pack">Télécharger %1$s (%2$s) pour la reconnaissance locale avant l’envoi à Desk ?</string>
+    <string name="desk_limit">Limitez le texte à 100 000 caractères et le titre à 300 ou envoyez en plusieurs parties.</string>
+    <string name="desk_url_error">Saisissez une adresse HTTPS valide.</string>
+    <string name="desk_wrong">Mot de passe incorrect.</string>
+    <string name="desk_banned">Accès bloqué pendant 24 heures.</string>
+    <string name="desk_expired">Reconnectez-vous pour continuer.</string>
+    <string name="desk_rate">Trop de requêtes. Réessayez plus tard.</string>
+    <string name="desk_full">Limite de notes atteinte.</string>
+    <string name="desk_invalid">Vérifiez le titre et le texte.</string>
+    <string name="desk_failed">Résultat incertain. Vérifiez Desk avant de réessayer.</string>
+    <string name="desk_sent">Note envoyée</string>
 </resources>

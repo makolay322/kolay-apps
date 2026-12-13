@@ -26,19 +26,22 @@ Document scanner with on-device OCR, PDF tools, and local Wi-Fi scanner (eSCL / 
 1. Install **Kolay Scan** from [Kolay Hub](../hub/README.md).
 2. Grant camera permission to scan documents, or pick images/PDFs via Android's system picker.
 3. To use OCR, open **Settings** and download only the language packs you need.
+4. Optionally select **Sign in to Desk** in Settings and enter your HTTPS server and password. If you omit the scheme, Scan adds HTTPS. Open a new scan or a saved document and choose **Send to Desk**. Scan runs German OCR on all pages and offers to download the German pack if needed. Review and edit the title and text, then confirm. Shorten or manually split text longer than 100,000 characters. Titles can contain up to 300 characters.
 
 ## Permissions
 
 | Permission | Reason |
 |---|---|
 | `CAMERA` | Capture document pages with live edge detection |
-| `INTERNET` | Download optional SHA-256-verified OCR language packs and connect to local LAN eSCL/AirScan Wi-Fi scanners |
+| `INTERNET` | Download optional SHA-256-verified OCR language packs, connect to local eSCL/AirScan Wi-Fi scanners and use Desk over HTTPS |
 
 No storage permissions are requested; exports use MediaStore, SAF, and `FileProvider`.
 
 ## Privacy & data handling
 
-- **On-device processing:** Scanning, cropping, OCR, PDF editing, and library indexing all run locally on your phone; documents are never uploaded to external servers.
+- **On-device processing:** Scanning, cropping, OCR, PDF editing, and library indexing all run locally on your phone.
+- **Optional Desk access:** Scan sends your password to the server you enter at sign-in. It stores only the server address and session cookie, encrypted with Android Keystore and excluded from cloud backup and device transfer. Signing out clears the local session.
+- **Sending a note:** After confirmation, Scan sends the edited text, title and app name to Desk. Page images and PDFs stay on the device. If a network error leaves the result uncertain, check Desk before resending. The draft stays in the open dialog.
 - **Local-only scanner traffic:** Plain HTTP eSCL connections are restricted to private LAN addresses; HTTPS scanners use per-device TOFU certificate pinning.
 - **Verified language packs:** Optional Tesseract traineddata files are fetched only when requested and verified by SHA-256.
 

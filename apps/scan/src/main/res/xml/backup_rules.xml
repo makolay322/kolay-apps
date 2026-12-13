@@ -2,5 +2,6 @@
 <full-backup-content>
     <exclude domain="file" path="scan_docs/" />
     <exclude domain="file" path="tesseract/" />
+    <exclude domain="sharedpref" path="desk_session.xml" />
     <exclude domain="sharedpref" path="netscan_pins.xml" />
 </full-backup-content>

@@ -37,6 +37,8 @@ fun ScanSettingsScreen(
     installedOcrCount: Int,
     installedOcrBytes: Long,
     modifier: Modifier = Modifier,
+    deskAddress: String? = null,
+    onDesk: (() -> Unit)? = null,
 ) {
     val k = KolayThemeTokens.colors
     var showOcrSheet by remember { mutableStateOf(false) }
@@ -64,6 +66,14 @@ fun ScanSettingsScreen(
         modifier = modifier,
         extraAppSection = {
             KolaySectionTitle(stringResource(R.string.settings_scanner_section))
+            if (onDesk != null) {
+                KolayListRow(
+                    title = stringResource(if (deskAddress == null) R.string.desk_login else R.string.desk_logout),
+                    subtitle = deskAddress,
+                    leadingIcon = KolayIcons.Document,
+                    onClick = onDesk,
+                )
+            }
 
             KolaySwitchRow(
                 title = stringResource(R.string.settings_ai_edge_title),

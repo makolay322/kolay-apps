@@ -120,7 +120,7 @@
     <string name="pdf_unlock">ロック解除</string>
     <string name="pdf_wrong_password">PDFパスワードが正しくありません</string>
     <string name="scan_licenses_text">Kolay Scan — GNU GPL-3.0\nApp name and icon are excluded from GPL-3.0.\n\n• FairScan segmentation model — GNU GPL-3.0 (github.com/pynicolas/fairscan-segmentation-model)\n• LiteRT — Apache License 2.0\n• Tesseract4Android &amp; tessdata_fast — Apache License 2.0\n• PdfBox-Android — Apache License 2.0\n• AndroidX, Jetpack Compose, CameraX — Apache License 2.0\n• Sora Font — SIL OFL 1.1</string>
-    <string name="scan_privacy_text">Kolay Scanは完全に端末内で動作します。書類やOCRテキストは共有しない限り端末外へ送信されません。広告・アカウント・追跡はありません。</string>
+    <string name="scan_privacy_text">スキャンと文字認識は端末上で行います。言語のダウンロード、Wi-Fi スキャナー、任意の Desk 接続にネットワークを使用します。ログイン時にパスワードは入力した HTTPS サーバーに送信され、保存されません。確認後、タイトル、本文、アプリ名のみが Desk に送信されます。画像は端末に残ります。</string>
     <string name="settings_ai_edge_sub">端末内のニューラルモデルでページを検出</string>
     <string name="settings_ai_edge_sub_weak">RAM 4GB以下の端末では初期設定オフ（クラシック検出を使用）</string>
     <string name="settings_ai_edge_title">AIエッジ検出</string>
@@ -136,4 +136,20 @@
     </plurals>
     <string name="scan_document">書類をスキャン</string>
     <string name="docs_actions">その他の操作</string>
+    <string name="desk_login">Desk にログイン</string>
+    <string name="desk_logout">ログアウト</string>
+    <string name="desk_send">Desk に送信</string>
+    <string name="desk_server">サーバーアドレス</string>
+    <string name="desk_title">ノートのタイトル</string>
+    <string name="desk_pack">Desk への送信前に端末で文字を認識するため、%1$s（%2$s）をダウンロードしますか？</string>
+    <string name="desk_limit">本文は10万文字以内、タイトルは300文字以内にするか、分割して送信してください。</string>
+    <string name="desk_url_error">有効な HTTPS アドレスを入力してください。</string>
+    <string name="desk_wrong">パスワードが違います。</string>
+    <string name="desk_banned">アクセスが24時間ブロックされました。</string>
+    <string name="desk_expired">再度ログインしてください。</string>
+    <string name="desk_rate">リクエストが多すぎます。後でもう一度お試しください。</string>
+    <string name="desk_full">ノート数の上限に達しました。</string>
+    <string name="desk_invalid">タイトルと本文を確認してください。</string>
+    <string name="desk_failed">結果を確認できません。再試行の前に Desk を確認してください。</string>
+    <string name="desk_sent">ノートを送信しました</string>
 </resources>

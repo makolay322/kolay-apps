@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.CAMERA" />
-    <!-- Needed in both flavors: on-demand OCR language download (tessdata_fast) and local Wi-Fi eSCL scanner. -->
+    <!-- Needed in both flavors: on-demand OCR language download (tessdata_fast), local Wi-Fi eSCL scanner and optional Desk access. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <uses-feature

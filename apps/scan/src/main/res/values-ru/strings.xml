@@ -120,7 +120,7 @@
     <string name="pdf_unlock">Открыть</string>
     <string name="pdf_wrong_password">Неверный пароль PDF</string>
     <string name="scan_licenses_text">Kolay Scan — GNU GPL-3.0\nApp name and icon are excluded from GPL-3.0.\n\n• FairScan segmentation model — GNU GPL-3.0 (github.com/pynicolas/fairscan-segmentation-model)\n• LiteRT — Apache License 2.0\n• Tesseract4Android &amp; tessdata_fast — Apache License 2.0\n• PdfBox-Android — Apache License 2.0\n• AndroidX, Jetpack Compose, CameraX — Apache License 2.0\n• Sora Font — SIL OFL 1.1</string>
-    <string name="scan_privacy_text">Kolay Scan работает полностью на устройстве. Документы и текст OCR хранятся локально. Без рекламы, аккаунтов и отслеживания.</string>
+    <string name="scan_privacy_text">Сканирование и распознавание выполняются на устройстве. Сеть используется для загрузки языков, сканеров Wi-Fi и подключения к Desk по желанию. При входе пароль передаётся на указанный HTTPS-сервер и не сохраняется. После подтверждения в Desk отправляются только заголовок, текст и название приложения. Изображения остаются на устройстве.</string>
     <string name="settings_ai_edge_sub">Использовать локальную нейросеть для поиска страницы</string>
     <string name="settings_ai_edge_sub_weak">По умолчанию выкл. на устройствах с ≤4 ГБ ОЗУ</string>
     <string name="settings_ai_edge_title">ИИ-поиск границ</string>
@@ -139,4 +139,20 @@
     </plurals>
     <string name="scan_document">Сканировать документ</string>
     <string name="docs_actions">Другие действия</string>
+    <string name="desk_login">Войти в Desk</string>
+    <string name="desk_logout">Выйти</string>
+    <string name="desk_send">Отправить в Desk</string>
+    <string name="desk_server">Адрес сервера</string>
+    <string name="desk_title">Заголовок заметки</string>
+    <string name="desk_pack">Скачать %1$s (%2$s) для распознавания на устройстве перед отправкой в Desk?</string>
+    <string name="desk_limit">Сократите текст до 100 000 символов и заголовок до 300 или отправьте по частям.</string>
+    <string name="desk_url_error">Введите действительный HTTPS-адрес.</string>
+    <string name="desk_wrong">Неверный пароль.</string>
+    <string name="desk_banned">Доступ заблокирован на 24 часа.</string>
+    <string name="desk_expired">Войдите снова.</string>
+    <string name="desk_rate">Слишком много запросов. Повторите позже.</string>
+    <string name="desk_full">Достигнут лимит заметок.</string>
+    <string name="desk_invalid">Проверьте заголовок и текст.</string>
+    <string name="desk_failed">Результат неизвестен. Проверьте Desk перед повторной попыткой.</string>
+    <string name="desk_sent">Заметка отправлена</string>
 </resources>
