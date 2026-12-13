@@ -36,5 +36,19 @@
     <string name="api_key">Gemini API key</string>
     <string name="enable">Save and enable</string>
     <string name="key_error">Could not store changes securely.</string>
-    <string name="privacy_summary">Haber contacts selected public feeds. Reading history stays on this device. Gemini is off by default. Your key is encrypted on this device. Only when you request a summary are the public headline and snippet sent directly to Google with your key. Google sees your connection IP.</string>
+    <string name="agenda">Top stories</string>
+    <string name="economy">Business</string>
+    <string name="sport">Sports</string>
+    <string name="science">Science</string>
+    <string name="health">Health</string>
+    <string name="culture">Arts and culture</string>
+    <string name="world">World</string>
+    <string name="local">Local</string>
+    <string name="search_sources">Search sources or categories</string>
+    <string name="no_sources">No matching sources</string>
+    <string name="source_count">%1$d sources</string>
+    <string name="thumbnails">Show thumbnails</string>
+    <string name="data_saver">Data saver</string>
+    <string name="cache_only">Only show cached images</string>
+    <string name="privacy_summary">Haber contacts selected public feeds and, when enabled, image providers. Reading history stays on this device. Gemini is off by default. Your key is encrypted on this device. Only when you request a summary is the public headline sent directly to Google with your key. Google sees your connection IP.</string>
 </resources>

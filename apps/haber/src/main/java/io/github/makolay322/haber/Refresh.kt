@@ -85,6 +85,8 @@ internal class Refresh(
             val count = feeds.map { source ->
                 async {
                     permits.withPermit {
+                        // A group can be switched off while these feeds wait in the queue.
+                        if (!dao.isEnabled(source.url)) return@withPermit 0
                         val batch = try {
                             fetch(source)
                         } catch (e: CancellationException) {

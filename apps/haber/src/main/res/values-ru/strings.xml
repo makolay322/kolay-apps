@@ -35,5 +35,19 @@
     <string name="api_key">Ключ API Gemini</string>
     <string name="enable">Сохранить и включить</string>
     <string name="key_error">Не удалось безопасно сохранить изменения.</string>
-    <string name="privacy_summary">Haber обращается к выбранным открытым источникам. История чтения остаётся на устройстве. Gemini по умолчанию выключен. Ключ шифруется на устройстве. Только по запросу на пересказ открытые заголовок и аннотация отправляются с ключом напрямую в Google. Google видит ваш IP-адрес.</string>
+    <string name="agenda">Главное</string>
+    <string name="economy">Экономика</string>
+    <string name="sport">Спорт</string>
+    <string name="science">Наука</string>
+    <string name="health">Здоровье</string>
+    <string name="culture">Искусство и культура</string>
+    <string name="world">Мир</string>
+    <string name="local">Регионы</string>
+    <string name="search_sources">Поиск источников и категорий</string>
+    <string name="no_sources">Источники не найдены</string>
+    <string name="source_count">Источников · %1$d</string>
+    <string name="thumbnails">Показывать миниатюры</string>
+    <string name="data_saver">Экономия трафика</string>
+    <string name="cache_only">Только изображения из кеша</string>
+    <string name="privacy_summary">Haber обращается к выбранным открытым источникам и при включённых изображениях к их поставщикам. История чтения остаётся на устройстве. Gemini по умолчанию выключен. Ключ шифруется на устройстве. Только по запросу на пересказ открытый заголовок с ключом отправляется напрямую в Google. Google видит ваш IP-адрес.</string>
 </resources>
