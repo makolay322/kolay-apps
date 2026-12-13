@@ -42,7 +42,7 @@ class MotivationWorker(
             return Result.success()
         }
 
-        ReminderScheduler.ensureChannels(applicationContext)
+        ReminderScheduler.ensureChannels(applicationContext, lang)
 
         val (channelId, title, body, notifId) = if (mode == MODE_EVENING) {
             val t = if (lang == AppLanguage.TR) {

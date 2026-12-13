@@ -113,7 +113,7 @@ class KolayFitViewModel(application: Application) : AndroidViewModel(application
 
     init {
         startSessionTicker()
-        ReminderScheduler.syncSchedule(getApplication(), _state.value.profile)
+        ReminderScheduler.syncSchedule(getApplication(), _state.value.profile, _state.value.language)
     }
 
     private fun loadInitialState(): AppState {
@@ -228,6 +228,7 @@ class KolayFitViewModel(application: Application) : AndroidViewModel(application
 
     fun setLanguage(lang: AppLanguage) {
         persist(_state.value.copy(language = lang))
+        ReminderScheduler.ensureChannels(getApplication(), lang)
     }
 
     fun setTheme(mode: AppThemeMode) {
@@ -247,7 +248,7 @@ class KolayFitViewModel(application: Application) : AndroidViewModel(application
             weightHistory = listOf(WeightEntry(today, finalized.weightKg))
         )
         persist(updated)
-        ReminderScheduler.syncSchedule(getApplication(), finalized)
+        ReminderScheduler.syncSchedule(getApplication(), finalized, _state.value.language)
     }
 
     fun updateProfileAndProgram(profile: UserProfile, regenerateProgram: Boolean) {
@@ -270,7 +271,7 @@ class KolayFitViewModel(application: Application) : AndroidViewModel(application
                 weightHistory = nextWeights
             )
         )
-        ReminderScheduler.syncSchedule(getApplication(), finalized)
+        ReminderScheduler.syncSchedule(getApplication(), finalized, _state.value.language)
     }
 
     fun updateInjuries(injuries: Set<InjuryZone>) {
@@ -351,7 +352,7 @@ class KolayFitViewModel(application: Application) : AndroidViewModel(application
             eveningStreakNudgeEnabled = eveningStreakNudge
         )
         persist(_state.value.copy(profile = updatedProfile))
-        ReminderScheduler.syncSchedule(getApplication(), updatedProfile)
+        ReminderScheduler.syncSchedule(getApplication(), updatedProfile, _state.value.language)
     }
 
     fun sendTestNotification(): Boolean {
@@ -905,7 +906,7 @@ class KolayFitViewModel(application: Application) : AndroidViewModel(application
         _postSummary.value = null
         _badgePopup.value = emptyList()
         persist(blank)
-        ReminderScheduler.syncSchedule(getApplication(), blank.profile)
+        ReminderScheduler.syncSchedule(getApplication(), blank.profile, _state.value.language)
     }
 
     // ==================== INTERNAL HELPERS ====================

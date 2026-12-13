@@ -11,7 +11,11 @@ import kotlinx.serialization.encoding.Encoder
 @Serializable
 enum class AppLanguage {
     TR,
-    EN
+    EN;
+
+    companion object {
+        fun forDevice(locale: java.util.Locale) = if (locale.language == "tr") TR else EN
+    }
 }
 
 object AppThemeModeSerializer : KSerializer<AppThemeMode> {

@@ -21,32 +21,33 @@ object ReminderScheduler {
     private const val WORK_DAILY = "kolay_fit_daily_reminder"
     private const val WORK_EVENING = "kolay_fit_evening_streak"
 
-    fun ensureChannels(context: Context) {
+    fun ensureChannels(context: Context, lang: AppLanguage) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
 
+        val tr = lang == AppLanguage.TR
         val reminderChannel = NotificationChannel(
             CHANNEL_REMINDERS,
-            "Workout Reminders",
+            if (tr) "Antrenman hatırlatmaları" else "Workout Reminders",
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "Daily scheduled workout motivation notifications"
+            description = if (tr) "Günlük antrenman hatırlatmaları" else "Daily scheduled workout motivation notifications"
         }
 
         val streakChannel = NotificationChannel(
             CHANNEL_STREAK,
-            "Streak Rescue Alerts",
+            if (tr) "Seri hatırlatmaları" else "Streak Rescue Alerts",
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Evening reminders when your active streak is still incomplete"
+            description = if (tr) "Serini sürdürmek için akşam hatırlatmaları" else "Evening reminders when your active streak is still incomplete"
         }
 
         manager.createNotificationChannel(reminderChannel)
         manager.createNotificationChannel(streakChannel)
     }
 
-    fun syncSchedule(context: Context, profile: UserProfile) {
-        ensureChannels(context)
+    fun syncSchedule(context: Context, profile: UserProfile, lang: AppLanguage) {
+        ensureChannels(context, lang)
         val wm = WorkManager.getInstance(context)
 
         if (profile.onboardingCompleted && profile.reminderEnabled) {
@@ -73,7 +74,7 @@ object ReminderScheduler {
     }
 
     fun sendTestNotification(context: Context, lang: AppLanguage, streak: Int): Boolean {
-        ensureChannels(context)
+        ensureChannels(context, lang)
         val title = if (lang == AppLanguage.TR) {
             "Kolay Fit · Seri Ateşi Yanıyor!"
         } else {

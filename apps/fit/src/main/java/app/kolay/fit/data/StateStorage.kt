@@ -1,6 +1,7 @@
 package app.kolay.fit.data
 
 import android.content.Context
+import app.kolay.fit.model.AppLanguage
 import app.kolay.fit.model.AppState
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -23,7 +24,9 @@ object StateStorage {
         synchronized(lock) {
             val mainFile = File(context.filesDir, FILE_NAME)
             val bakFile = File(context.filesDir, BAK_NAME)
-            return decodeFile(mainFile) ?: decodeFile(bakFile) ?: AppState()
+            return decodeFile(mainFile) ?: decodeFile(bakFile) ?: AppState(
+                language = AppLanguage.forDevice(context.resources.configuration.locales[0]),
+            )
         }
     }
 
