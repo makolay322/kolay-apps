@@ -18,7 +18,8 @@ final class TextScreen extends Screen {
     @Override public View create() {
         LinearLayout page = new LinearLayout(c.a);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.addView(new Header(c, item.name, Files.size(item.size), c.nav::pop).view);
+        page.addView(new Header(c, item.name, Files.size(item.size), c.nav::pop,
+            Ui.iconButton(c, Icon.Kind.LINK, Label.OPEN_WITH.text(), () -> Files.openWith(c, source, item))).view);
         ScrollView scroll = new ScrollView(c.a);
         TextView text = Ui.text(c, Label.LOADING.text(), 15, c.p.ink, 400);
         text.setPadding(c.dp(16), 0, c.dp(16), c.dp(24));

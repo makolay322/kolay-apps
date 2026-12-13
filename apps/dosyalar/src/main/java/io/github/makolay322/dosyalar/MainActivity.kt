@@ -96,7 +96,7 @@ class SettingsActivity : AppSettingsActivity() {
     override val languageTags = setOf("en", "tr", "de")
     override val version = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
     override val privacy get() = getString(R.string.privacy_summary)
-    override val licenses = "GPL-3.0 · Android Toolkit (MIT) · AndroidX, Media3, SMBJ, asn-one (Apache-2.0) · Bouncy Castle, MBassador, SLF4J (MIT)"
+    override val licenses = "GPL-3.0 · Android Toolkit (MIT) · AndroidX, Media3, SMBJ, asn-one (Apache-2.0) · junrar (UnRAR) · Bouncy Castle, MBassador, SLF4J (MIT)"
 }
 
 internal class ViewColors(colors: KolayColors) {

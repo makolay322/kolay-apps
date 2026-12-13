@@ -10,6 +10,7 @@ enum Label {
     TYPE("Type", "Typ", "Tür"),
     LARGE_FILES("Large files", "Große Dateien", "Büyük dosyalar"),
     LOADING("Loading…", "Wird geladen…", "Yükleniyor…"),
+    INSTALL_PERMISSION("Allow installs from this source in Settings.", "Installation aus dieser Quelle in den Einstellungen erlauben.", "Ayarlarda bu kaynaktan yüklemeye izin ver."),
     APKS("APKs", "APKs", "APK'lar"),
     SELECT_ALL("Select all", "Alle auswählen", "Tümünü seç"),
     STOP("Stop", "Stopp", "Durdur"),
