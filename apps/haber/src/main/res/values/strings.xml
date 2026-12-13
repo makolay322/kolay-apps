@@ -1,4 +1,40 @@
 <resources>
     <string name="app_name" translatable="false">Haber</string>
-    <string name="privacy_summary">This version contains only public feed addresses. It makes no network requests.</string>
+    <string name="feed">Feed</string>
+    <string name="saved">Saved</string>
+    <string name="sources">Sources</string>
+    <string name="refresh">Refresh</string>
+    <string name="search">Search</string>
+    <string name="close">Close</string>
+    <string name="back">Back</string>
+    <string name="unread">Unread</string>
+    <string name="all">All</string>
+    <string name="ai">AI</string>
+    <string name="tech">Technology</string>
+    <string name="games">Games</string>
+    <string name="seen">Read</string>
+    <string name="mark_seen">Mark as read</string>
+    <string name="mark_unread">Mark as unread</string>
+    <string name="save">Save</string>
+    <string name="unsave">Remove from saved</string>
+    <string name="open">Open source</string>
+    <string name="empty">No stories here</string>
+    <string name="reset">Clear filters</string>
+    <string name="save_hint">Pin a story to read it later.</string>
+    <string name="errors">Failed sources · %1$d</string>
+    <string name="never">Not checked yet</string>
+    <string name="failed">Check failed · %1$s</string>
+    <string name="checked">Updated · %1$s</string>
+    <string name="background">Refresh every 3 hours</string>
+    <string name="notifications">New story alerts</string>
+    <string name="new_count">New stories · %1$d</string>
+    <string name="gemini">Gemini summaries in Turkish</string>
+    <string name="summarize">Summarize in Turkish</string>
+    <string name="no_summary">Summary unavailable. Read the original or try again later.</string>
+    <string name="add_key">Off · Add a key</string>
+    <string name="remove_key">Disable and delete key</string>
+    <string name="api_key">Gemini API key</string>
+    <string name="enable">Save and enable</string>
+    <string name="key_error">Could not store changes securely.</string>
+    <string name="privacy_summary">Haber contacts selected public feeds. Reading history stays on this device. Gemini is off by default. Your key is encrypted on this device. Only when you request a summary are the public headline and snippet sent directly to Google with your key. Google sees your connection IP.</string>
 </resources>
