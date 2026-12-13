@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.ConnectivityManager
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
@@ -42,7 +43,11 @@ internal class News(private val context: Application) {
     private val http = httpClient()
     val dao = Room.databaseBuilder(context, NewsDatabase::class.java, "news.db")
         .addMigrations(NewsDatabase.FROM_1).build().news()
-    val refresh = Refresh(dao, FeedClient(http)::fetch)
+    val network = context.getSystemService(ConnectivityManager::class.java)
+    // Manual refresh also works on networks where Android's validation probe is blocked.
+    fun online() = network.activeNetwork != null
+
+    val refresh = Refresh(dao, ::online, FeedClient(http)::fetch)
     val key = GeminiKey(context)
     val summaries = Summaries(dao, key::read, http)
     val options = context.getSharedPreferences("reader", Context.MODE_PRIVATE)

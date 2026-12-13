@@ -22,6 +22,8 @@
     <string name="save_hint">後で読む記事をピン留めできます。</string>
     <string name="errors">更新できない配信元 · %1$d</string>
     <string name="never">未確認</string>
+    <string name="offline">インターネットに接続されていません</string>
+    <string name="timeout">タイムアウト</string>
     <string name="failed">更新失敗 · %1$s</string>
     <string name="checked">最終更新 · %1$s</string>
     <string name="background">3 時間ごとに更新</string>

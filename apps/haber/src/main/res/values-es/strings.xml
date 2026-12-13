@@ -22,6 +22,8 @@
     <string name="save_hint">Fija un artículo para leerlo después.</string>
     <string name="errors">Fuentes con error · %1$d</string>
     <string name="never">Sin consultar</string>
+    <string name="offline">Sin conexión a Internet</string>
+    <string name="timeout">Tiempo de espera agotado</string>
     <string name="failed">Error de actualización · %1$s</string>
     <string name="checked">Actualizado · %1$s</string>
     <string name="background">Actualizar cada 3 horas</string>

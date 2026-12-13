@@ -48,6 +48,18 @@ class FeedTest {
         assertEquals(first.published, atom.published)
     }
 
+    @Test fun publisherTimeZones() {
+        for (date in listOf(
+            "Fri, 11 Dec 2026 15:30:00 +03",
+            "Fri, 11 Dec 2026 12:30:00 Z",
+            "2026-12-11T15:30:00+03:00",
+            "2026-12-11T07:30:00-05:00",
+        )) {
+            val item = parse(rss.replace("Tue, 03 Jun 2008 11:05:30 GMT", date)).single()
+            assertEquals(date, Instant.parse("2026-12-11T12:30:00Z").toEpochMilli(), item.published)
+        }
+    }
+
     @Test fun rdfAndEmptyFeed() {
         assertTrue(parse("<rss><channel/></rss>").isEmpty())
         val item = parse("<rdf:RDF><item><title>News</title><link>/article</link></item></rdf:RDF>").single()
@@ -60,6 +72,19 @@ class FeedTest {
             parse("<feed><entry><title>Bad</title><link href='file:///test'/></entry></feed>")
         }
         assertThrows(IllegalStateException::class.java) { parse("<html><body>Offline</body></html>") }
+    }
+
+    @Test fun retriesTransientFailureOnlyOnce() = runBlocking {
+        val source = Source(url.toString(), url.host, "group")
+        val codes = ArrayDeque(listOf(503, 200, 404, 502, 502))
+        val client = FeedClient(OkHttpClient.Builder().addInterceptor {
+            it.request().reply(codes.removeFirst(), rss).build()
+        }.build())
+        assertEquals(1, client.fetch(source).entries.size)
+        assertTrue(runCatching { client.fetch(source) }.exceptionOrNull() is java.io.IOException)
+        assertEquals(2, codes.size)
+        assertTrue(runCatching { client.fetch(source) }.exceptionOrNull() is java.io.IOException)
+        assertTrue(codes.isEmpty())
     }
 
     @Test fun conditionalHeadersAndNotModified() = runBlocking {
@@ -109,6 +134,12 @@ class FeedTest {
         assertNull(image("<enclosure type='image/jpeg' url='https://user@example.org/a.jpg'/>"))
         assertNull(image("<summary><![CDATA[<img width='1' src='/pixel'>]]></summary>"))
         assertNull(image(""))
+        for (tag in listOf("content", "content:encoded")) {
+            assertEquals("https://example.org/body.jpg", image("""
+                <summary>Short</summary>
+                <$tag><![CDATA[<img width="1" src="/pixel"><img src="/body.jpg">]]></$tag>
+            """))
+        }
     }
 
     @Test fun canonicalNormalizesDefaultPortQueryOrderAndNamedZones() {

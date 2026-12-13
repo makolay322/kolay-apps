@@ -2,12 +2,17 @@ package io.github.makolay322.haber
 
 import android.app.Application
 import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.widget.Toast
 import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
 internal data class Filters(
@@ -43,18 +48,25 @@ internal class NewsViewModel(app: Application) : AndroidViewModel(app) {
             }.flowOn(Dispatchers.Default)
     }.conflate().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    init {
-        viewModelScope.launch(Dispatchers.IO) {
-            news.seed()
-            val network = app.getSystemService(ConnectivityManager::class.java)
+    suspend fun refreshWhileVisible() = withContext(Dispatchers.IO) {
+        news.seed()
+        val connected = callbackFlow<Network?> {
+            val callback = object : ConnectivityManager.NetworkCallback() {
+                override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
+                    trySend(network.takeIf { caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) })
+                }
+                override fun onLost(network: Network) { trySend(null) }
+            }
+            news.network.registerDefaultNetworkCallback(callback)
+            awaitClose { news.network.unregisterNetworkCallback(callback) }
+        }.distinctUntilChanged()
+        connected.collectLatest { network ->
+            if (network == null) return@collectLatest
             var previous = emptySet<String>()
-            sources.map { feeds -> feeds.filter { it.enabled }.map { it.url }.toSet() }
-                .distinctUntilChanged().collect { enabled ->
-                    if (enabled.any { it !in previous } && network.activeNetwork != null) {
-                        news.refresh.refreshing.first { !it }
-                        news.refresh.run(staleOnly = true)
-                    }
-                    previous = enabled
+            dao.sources().map { feeds -> feeds.filter { it.enabled }.map { it.url }.toSet() }
+                .distinctUntilChanged().collect { urls ->
+                    if (urls.any { it !in previous }) news.refresh.run(staleOnly = true)
+                    previous = urls
                 }
         }
     }
@@ -69,7 +81,10 @@ internal class NewsViewModel(app: Application) : AndroidViewModel(app) {
         filters.value = value
     }
 
-    fun refresh() { viewModelScope.launch { news.refresh.run() } }
+    fun refresh() {
+        if (news.online()) viewModelScope.launch { news.refresh.run() }
+        else Toast.makeText(getApplication(), R.string.offline, Toast.LENGTH_SHORT).show()
+    }
     fun select(source: Source, enabled: Boolean) { viewModelScope.launch { dao.select(source.url, enabled) } }
     fun selectGroup(category: String, enabled: Boolean) {
         viewModelScope.launch { dao.selectGroup(category, enabled) }
