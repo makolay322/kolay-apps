@@ -10,6 +10,7 @@
     <string name="core_mode_light">浅色</string>
     <string name="core_mode_dark">深色</string>
     <string name="core_settings_language">语言</string>
+    <string name="core_ui_language_tag">zh-CN</string>
     <string name="core_lang_system">跟随系统</string>
     <string name="core_settings_about">关于</string>
     <string name="core_settings_privacy">隐私</string>

@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import io.github.makolay322.core.ui.i18n.AppLanguageManager
@@ -22,6 +25,7 @@ import io.github.makolay322.core.ui.theme.ThemePreferences
 
 /** Shared settings for standalone apps with no update controls. */
 abstract class AppSettingsActivity : AppCompatActivity() {
+    protected open val languageTags: Set<String>? = null
     protected abstract val version: String
     protected abstract val privacy: String
     protected abstract val licenses: String
@@ -31,6 +35,7 @@ abstract class AppSettingsActivity : AppCompatActivity() {
         val preferences = ThemePreferences(this)
         setContentView(ComposeView(this).apply {
             setContent {
+                var language by remember { mutableStateOf(AppLanguageManager.currentTag()) }
                 val appearance by preferences.state.collectAsState()
                 val isDark = when (appearance.darkMode) {
                     DarkModeChoice.SYSTEM -> isSystemInDarkTheme()
@@ -50,8 +55,13 @@ abstract class AppSettingsActivity : AppCompatActivity() {
                         appearance = appearance,
                         onSelectPreset = preferences::setPreset,
                         onSelectDarkMode = preferences::setDarkMode,
-                        currentLanguageTag = AppLanguageManager.currentTag(),
-                        onSelectLanguage = AppLanguageManager::setLanguage,
+                        languageTags = languageTags,
+                        showResolvedLanguage = languageTags != null,
+                        currentLanguageTag = language,
+                        onSelectLanguage = { tag ->
+                            AppLanguageManager.setLanguage(tag)
+                            language = AppLanguageManager.currentTag()
+                        },
                         versionLabel = version,
                         privacySummary = privacy,
                         licensesText = licenses,

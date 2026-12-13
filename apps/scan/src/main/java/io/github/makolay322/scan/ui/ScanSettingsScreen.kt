@@ -52,6 +52,7 @@ fun ScanSettingsScreen(
     }
 
     SettingsScaffold(
+        showResolvedLanguage = true,
         appearance = appearance,
         onSelectPreset = onSelectPreset,
         onSelectDarkMode = onSelectDarkMode,

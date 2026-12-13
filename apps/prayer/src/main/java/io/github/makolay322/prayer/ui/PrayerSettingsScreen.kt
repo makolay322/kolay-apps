@@ -63,6 +63,7 @@ fun PrayerSettingsScreen(
     val auto = stringResource(R.string.method_auto)
 
     SettingsScaffold(
+        showResolvedLanguage = true,
         appearance = appearance,
         onSelectPreset = onSelectPreset,
         onSelectDarkMode = onSelectDarkMode,

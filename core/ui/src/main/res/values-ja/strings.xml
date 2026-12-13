@@ -10,6 +10,7 @@
     <string name="core_mode_light">ライト</string>
     <string name="core_mode_dark">ダーク</string>
     <string name="core_settings_language">言語</string>
+    <string name="core_ui_language_tag">ja</string>
     <string name="core_lang_system">システムのデフォルト</string>
     <string name="core_settings_about">情報</string>
     <string name="core_settings_privacy">プライバシー</string>

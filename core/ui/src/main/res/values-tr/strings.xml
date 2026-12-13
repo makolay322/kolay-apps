@@ -10,6 +10,7 @@
     <string name="core_mode_light">Açık</string>
     <string name="core_mode_dark">Koyu</string>
     <string name="core_settings_language">Dil</string>
+    <string name="core_ui_language_tag">tr</string>
     <string name="core_lang_system">Sistem varsayılanı</string>
     <string name="core_settings_about">Hakkında</string>
     <string name="core_settings_privacy">Gizlilik</string>

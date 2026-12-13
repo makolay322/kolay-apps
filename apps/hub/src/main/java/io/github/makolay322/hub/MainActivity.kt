@@ -82,8 +82,8 @@ class MainActivity : AppCompatActivity() {
                     onSelectDarkMode = themePrefs::setDarkMode,
                     currentLanguageTag = currentLanguageTag,
                     onSelectLanguage = { tag ->
-                        currentLanguageTag = tag
                         AppLanguageManager.setLanguage(tag)
+                        currentLanguageTag = AppLanguageManager.currentTag()
                     },
                     onAutoUpdateChange = {
                         viewModel.setAutoUpdate(it)
@@ -125,6 +125,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        currentLanguageTag = AppLanguageManager.currentTag()
         if (!waitingForPermission) queue.foreground(true)
         viewModel.resume()
     }

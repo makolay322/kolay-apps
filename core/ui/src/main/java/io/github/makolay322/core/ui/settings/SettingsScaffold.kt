@@ -69,6 +69,8 @@ fun SettingsScaffold(
     privacySummary: String,
     licensesText: String,
     modifier: Modifier = Modifier,
+    languageTags: Set<String>? = null,
+    showResolvedLanguage: Boolean = false,
     extraAppSection: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val k = KolayThemeTokens.colors
@@ -78,7 +80,13 @@ fun SettingsScaffold(
     val context = LocalContext.current
     val noBrowser = stringResource(R.string.core_bug_no_browser)
 
-    val systemLangLabel = stringResource(R.string.core_lang_system)
+    val options = AppLanguageManager.supported.filter { languageTags == null || it.tag in languageTags }
+    val actual = stringResource(R.string.core_ui_language_tag)
+    val selectedTag = if (showResolvedLanguage && currentLanguageTag.isNotBlank()) actual else currentLanguageTag
+    val system = stringResource(R.string.core_lang_system)
+    val systemLangLabel = if (showResolvedLanguage) {
+        "$system · ${AppLanguageManager.displayLabel(actual, system)}"
+    } else system
 
     Column(
         modifier = modifier
@@ -126,7 +134,7 @@ fun SettingsScaffold(
         SettingsRow(
             title = stringResource(R.string.core_settings_language),
             icon = KolayIcons.Language,
-            value = AppLanguageManager.displayLabel(currentLanguageTag, systemLangLabel),
+            value = AppLanguageManager.displayLabel(selectedTag, systemLangLabel),
             onClick = { showLanguageSheet = true },
             standalone = true,
         )
@@ -185,17 +193,17 @@ fun SettingsScaffold(
                 item {
                     LanguagePickRow(
                         label = systemLangLabel,
-                        selected = currentLanguageTag.isBlank(),
+                        selected = selectedTag.isBlank(),
                         onClick = {
                             showLanguageSheet = false
                             onSelectLanguage("")
                         },
                     )
                 }
-                items(AppLanguageManager.supported, key = { it.tag }) { option ->
+                items(options, key = { it.tag }) { option ->
                     LanguagePickRow(
                         label = option.nativeLabel,
-                        selected = currentLanguageTag == option.tag,
+                        selected = selectedTag == option.tag,
                         onClick = {
                             showLanguageSheet = false
                             onSelectLanguage(option.tag)
