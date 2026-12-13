@@ -280,6 +280,12 @@ public class MainActivity extends Activity {
 
     @Override public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        boolean sysDark = (newConfig.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        if (Tm.SISTEM.equals(Th.name) && Th.light == sysDark) {
+            if (settings != null && settings.getVisibility() == View.VISIBLE) settings.stashDraft();
+            recreate();
+            return;
+        }
         if (customView == null) Th.bars(getWindow(), Th.bg);
         else immersive(true);
     }

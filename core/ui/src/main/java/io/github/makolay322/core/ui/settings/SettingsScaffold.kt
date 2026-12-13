@@ -246,46 +246,14 @@ private fun ThemePicker(selected: ThemePreset, onSelect: (ThemePreset) -> Unit) 
     val k = KolayThemeTokens.colors
     val context = LocalContext.current
     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            KolaySectionTitle(stringResource(R.string.core_settings_appearance), Modifier.weight(1f))
-            if (ThemePreset.WALLPAPER in ThemePreset.available()) {
-                val active = selected == ThemePreset.WALLPAPER
-                Row(
-                    Modifier
-                        .heightIn(min = 48.dp)
-                        .clip(CircleShape)
-                        .then(
-                            if (active) {
-                                Modifier
-                                    .background(k.primarySoft)
-                                    .border(1.dp, k.primary, CircleShape)
-                            } else {
-                                Modifier
-                            },
-                        )
-                        .selectable(active, role = Role.RadioButton) { onSelect(ThemePreset.WALLPAPER) }
-                        .padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    if (active) KolayIcon(KolayIcons.Check, null, size = 14.dp, tint = k.primary)
-                    Text(
-                        stringResource(R.string.core_theme_wallpaper),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (active) k.onPrimarySoft else k.primary,
-                    )
-                }
-            }
-        }
+        KolaySectionTitle(stringResource(R.string.core_settings_appearance))
         Row(
             Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            // The warm palette keeps the original "kolay" preference and colors.
             val themes = listOf(
+                ThemePreset.SYSTEM to R.string.core_theme_default,
                 ThemePreset.TAKIMYILDIZ to R.string.core_theme_takimyildiz,
-                ThemePreset.KOLAY to R.string.core_theme_sicak_gece,
-                ThemePreset.KAGIT_ATLAS to R.string.core_theme_kagit_atlas,
             )
             themes.forEach { (preset, name) ->
                 val palette = KolayPalettes.resolve(preset, k.isDark, context)

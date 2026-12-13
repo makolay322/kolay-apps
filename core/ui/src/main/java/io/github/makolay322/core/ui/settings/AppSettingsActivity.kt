@@ -1,15 +1,21 @@
 package io.github.makolay322.core.ui.settings
 
+import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import io.github.makolay322.core.ui.i18n.AppLanguageManager
+import io.github.makolay322.core.ui.theme.DarkModeChoice
 import io.github.makolay322.core.ui.theme.KolayTheme
 import io.github.makolay322.core.ui.theme.KolayThemeTokens
 import io.github.makolay322.core.ui.theme.ThemePreferences
@@ -26,6 +32,19 @@ abstract class AppSettingsActivity : AppCompatActivity() {
         setContentView(ComposeView(this).apply {
             setContent {
                 val appearance by preferences.state.collectAsState()
+                val isDark = when (appearance.darkMode) {
+                    DarkModeChoice.SYSTEM -> isSystemInDarkTheme()
+                    DarkModeChoice.LIGHT -> false
+                    DarkModeChoice.DARK -> true
+                }
+                LaunchedEffect(isDark) {
+                    val style = if (isDark) {
+                        SystemBarStyle.dark(Color.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                    }
+                    enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                }
                 KolayTheme(appearance.preset, appearance.darkMode) {
                     SettingsScaffold(
                         appearance = appearance,

@@ -2,6 +2,7 @@ package app.kolay.panel;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -13,29 +14,33 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
 
-/** Üç tema (sicak | atlas | takimyildiz). */
+/** İki tema sözleşmesi: sistem (Claude açık/koyu) | takimyildiz (mor). */
 final class Th {
     private Th() {}
     static int bg, surface, surface2, well, line, ink, ink2, ink3, accent, accentInk, onAccent, accentSoft, ok, warn, danger, info;
-    static boolean light;   // atlas: açık zemin -> koyu sistem çubuğu simgeleri, açık Material teması
-    static String name = Tm.TAKIM;
+    static boolean light;   // sistem açık: koyu sistem çubuğu simgeleri, açık Material teması
+    static String name = Tm.SISTEM;
     static float density = 3;
 
     static void load(Context c) {
         density = c.getResources().getDisplayMetrics().density;
-        name = Store.theme(c); light = Tm.ATLAS.equals(name);
-        if (Tm.SICAK.equals(name)) {
-            bg = 0xFF191512; surface = 0xFF221D19; surface2 = 0xFF2B2520; well = 0xFF14110E; line = 0x1AF0E1D2; ink = 0xFFF3EDE7; ink2 = 0xFFC2B7AB; ink3 = 0xFFA39789;
-            accent = 0xFFD97757; accentInk = 0xFFE58B6C; onAccent = 0xFF1D0F08; accentSoft = 0x24D97757;
-            ok = 0xFF8FCCA5; warn = 0xFFE9BD63; danger = 0xFFF0918A; info = 0xFF9FC6E4;
-        } else if (light) {
-            bg = 0xFFF6F1E8; surface = 0xFFFFFDF8; surface2 = 0xFFEFE8DC; well = 0xFFFFFDF9; line = 0x243C2819; ink = 0xFF2A2119; ink2 = 0xFF5A4F46; ink3 = 0xFF665A4E;
-            accent = 0xFFA8481F; accentInk = 0xFF9C4220; onAccent = 0xFFFFFFFF; accentSoft = 0x1FB9532F;
-            ok = 0xFF2A7450; warn = 0xFF82590A; danger = 0xFFB3393A; info = 0xFF245F8A;
-        } else {
+        name = Store.theme(c);
+        boolean sysDark = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        if (Tm.TAKIM.equals(name)) {
+            light = false;
             bg = 0xFF100E1A; surface = 0xFF1C1930; surface2 = 0xFF28233F; well = 0xFF0D0B17; line = 0x24C8BEFF; ink = 0xFFECE9FF; ink2 = 0xFFB7B1D9; ink3 = 0xFFA19BCB;
             accent = 0xFFB6A4FF; accentInk = 0xFFC3B5FF; onAccent = 0xFF17132B; accentSoft = 0x29B6A4FF;
             ok = 0xFF8FF0C4; warn = 0xFFFFD27F; danger = 0xFFFFA3A3; info = 0xFF7FD1FF;
+        } else if (sysDark) {
+            light = false;
+            bg = 0xFF191512; surface = 0xFF221D19; surface2 = 0xFF2B2520; well = 0xFF14110E; line = 0x1AF0E1D2; ink = 0xFFF3EDE7; ink2 = 0xFFC2B7AB; ink3 = 0xFFA39789;
+            accent = 0xFFD97757; accentInk = 0xFFE58B6C; onAccent = 0xFF1D0F08; accentSoft = 0x24D97757;
+            ok = 0xFF8FCCA5; warn = 0xFFE9BD63; danger = 0xFFF0918A; info = 0xFF9FC6E4;
+        } else {
+            light = true;
+            bg = 0xFFF6F1E8; surface = 0xFFFFFDF8; surface2 = 0xFFEFE8DC; well = 0xFFFFFDF9; line = 0x243C2819; ink = 0xFF2A2119; ink2 = 0xFF5A4F46; ink3 = 0xFF665A4E;
+            accent = 0xFFA8481F; accentInk = 0xFF9C4220; onAccent = 0xFFFFFFFF; accentSoft = 0x1FB9532F;
+            ok = 0xFF2A7450; warn = 0xFF82590A; danger = 0xFFB3393A; info = 0xFF245F8A;
         }
     }
 

@@ -105,7 +105,7 @@ val KolayShapes = Shapes(
     extraLarge = RoundedCornerShape(24.dp),
 )
 
-val LocalKolayColors = staticCompositionLocalOf { KolayPalettes.KolayLight }
+val LocalKolayColors = staticCompositionLocalOf { KolayPalettes.ClaudeLight }
 
 object KolayThemeTokens {
     val colors: KolayColors
@@ -116,7 +116,7 @@ object KolayThemeTokens {
 
 @Composable
 fun KolayTheme(
-    preset: ThemePreset = ThemePreset.KOLAY,
+    preset: ThemePreset = ThemePreset.SYSTEM,
     darkMode: DarkModeChoice = DarkModeChoice.SYSTEM,
     content: @Composable () -> Unit,
 ) {

@@ -45,6 +45,7 @@ map() {
   echo "portal|notification large icon|$r/drawable/ic_logo.png|raster:192"
   echo "portal|notification small icon|$r/drawable/ic_stat_notification.xml|android/res/drawable/ic_stat_notification.xml"
   echo "dosyalar|notification small icon|apps/dosyalar/src/main/res/drawable/ic_stat_notification.xml|android/res/drawable/ic_stat_notification.xml"
+  echo "haber|notification small icon|apps/haber/src/main/res/drawable/ic_stat_notification.xml|android/res/drawable/ic_stat_notification.xml"
   echo "fit|notification small icon|apps/fit/src/main/res/drawable/ic_stat_notification.xml|android/res/drawable/ic_stat_notification.xml"
   echo "prayer|notification small icon|apps/prayer/src/main/res/drawable/ic_stat_notification.xml|android/res/drawable/ic_stat_notification.xml"
   echo "qr|quick settings tile|apps/qr/src/main/res/drawable/ic_qr_tile.xml|android/res/drawable/ic_stat_notification.xml"

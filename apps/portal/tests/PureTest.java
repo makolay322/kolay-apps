@@ -173,7 +173,15 @@ public class PureTest {
         t0 = System.currentTimeMillis();
         ok(Net.pick(Arrays.asList("http://127.0.0.1:1", "http://127.0.0.1:2"), "/", 1500) == null && System.currentTimeMillis() - t0 < 1900, "Net.pick: ag yok -> null (<1.9 sn)");
 
-        ok("sicak".equals(Tm.norm("portal")) && "takimyildiz".equals(Tm.norm("gece")) && "takimyildiz".equals(Tm.norm(null)) && "atlas".equals(Tm.norm("atlas")) && "sicak".equals(Tm.norm("sicak")) && "takimyildiz".equals(Tm.norm("x")), "Tm.norm eski/yeni tema degerleri");
+        ok("sistem".equals(Tm.norm("portal"))
+            && "sistem".equals(Tm.norm("sicak"))
+            && "sistem".equals(Tm.norm("atlas"))
+            && "sistem".equals(Tm.norm("kolay"))
+            && "sistem".equals(Tm.norm("wallpaper"))
+            && "sistem".equals(Tm.norm("sistem"))
+            && "sistem".equals(Tm.norm(null))
+            && "sistem".equals(Tm.norm("x"))
+            && "takimyildiz".equals(Tm.norm("takimyildiz")), "Tm.norm eski/yeni iki tema degerleri");
         String shared = Tm.sharedDomain("https://example.com", "https://desk.example.com");
         ok("example.com".equals(shared)
             && "example.com".equals(Tm.sharedDomain("https://portal.example.com", "https://desk.example.com"))
@@ -196,11 +204,12 @@ public class PureTest {
             && Tm.isAuthUrl("auth.example.com", "/authorize", allCfg)
             && Tm.isAuthUrl("github.com", "/login/oauth/authorize", allCfg)
             && !Tm.isAuthUrl("github.com", "/makolay322/Kolay-Portal", allCfg), "Tm.isInternalHost / Tm.isAuthUrl");
-        ok(Tm.cookie("atlas", "192.168.1.10", shared).equals("tema=atlas; path=/; max-age=31536000; SameSite=Lax")
-            && Tm.cookie("sicak", "example.com", shared).endsWith("; domain=.example.com")
-            && Tm.cookie("sicak", "desk.example.com", shared).endsWith("; domain=.example.com")
-            && !Tm.cookie("sicak", "evilexample.com", shared).contains("domain")
-            && !Tm.cookie("sicak", null, shared).contains("domain"), "Tm.cookie");
+        ok(Tm.cookie("atlas", "192.168.1.10", shared).equals("tema=sistem; path=/; max-age=31536000; SameSite=Lax")
+            && Tm.cookie("takimyildiz", "192.168.1.10", shared).equals("tema=takimyildiz; path=/; max-age=31536000; SameSite=Lax")
+            && Tm.cookie("sistem", "example.com", shared).endsWith("; domain=.example.com")
+            && Tm.cookie("sicak", "desk.example.com", shared).equals("tema=sistem; path=/; max-age=31536000; SameSite=Lax; domain=.example.com")
+            && !Tm.cookie("sistem", "evilexample.com", shared).contains("domain")
+            && !Tm.cookie("sistem", null, shared).contains("domain"), "Tm.cookie");
 
         ok(Arrays.equals("kolay-portal-test?>".getBytes("UTF-8"), Verify.decodeBase64(Base64.getEncoder().encodeToString("kolay-portal-test?>".getBytes("UTF-8"))))
             && Arrays.equals(new byte[]{(byte) 0xfb, (byte) 0xff}, Verify.decodeBase64("-_8")), "Verify.decodeBase64 (standart + URL-safe)");

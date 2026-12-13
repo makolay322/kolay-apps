@@ -55,6 +55,7 @@ portal	apps/portal/app/src/main/res/drawable/ic_launcher.png	0be12862a219e8faedb
 portal	apps/portal/app/src/main/res/drawable/ic_logo.png	0be12862a219e8faedb1dd453b867b07310b7fbe954d93876f1fbc18cfca01ad
 portal	apps/portal/app/src/main/res/drawable/ic_stat_notification.xml	c5b1d16c4e8c6c15a3c941b9d8e4684a6a9657af442e8a5248d3fcd823e10226
 dosyalar	apps/dosyalar/src/main/res/drawable/ic_stat_notification.xml	50e85ba7156fc7dd4baffcaa8ca1d968624590e66f25329dd70581710aa9bb52
+haber	apps/haber/src/main/res/drawable/ic_stat_notification.xml	58349eb6611c0bdb833bdd1e0ec4ca37497c754e5b33707559c5a59fbbef5735
 fit	apps/fit/src/main/res/drawable/ic_stat_notification.xml	0dd2508e1ed0de9b8aaec31b1a0b5f245a9b4196b0557d3b764319a87262b871
 prayer	apps/prayer/src/main/res/drawable/ic_stat_notification.xml	f74db3da0e07be2f26e2dd3d1ff2115635e8143282e60407781a57ab98e29744
 qr	apps/qr/src/main/res/drawable/ic_qr_tile.xml	94834b845868b0d35e034b55dc81b04f350525e64e3eac9d9380587cde38b519
