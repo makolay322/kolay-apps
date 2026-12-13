@@ -6,7 +6,14 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import io.github.makolay322.core.ui.theme.KolayTheme
@@ -45,9 +52,10 @@ class HubScreenTest {
             HubRow(app("scan", "Scan", 2), null, null, isSelf = false),
         )
         val tapped = mutableListOf<String>()
+        val opened = mutableListOf<String>()
         composeRule.setContent {
             KolayTheme {
-                AppsScreen(HubUiState(loading = false, rows = rows), onRefresh = {}, onInstall = { tapped += it.app.id }, onOpen = {})
+                AppsScreen(HubUiState(loading = false, rows = rows), onRefresh = {}, onInstall = { tapped += it.app.id }, onOpen = { opened += it.app.id })
             }
         }
         composeRule.onNodeWithText("Kolay apps").assertIsDisplayed()
@@ -56,16 +64,68 @@ class HubScreenTest {
         composeRule.onNodeWithText("Scan").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Update available").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Not installed").assertIsDisplayed()
-        // Tiles are square.
-        for (name in listOf("Hub", "QR", "Scan")) {
-            val b = composeRule.onNodeWithText(name).fetchSemanticsNode().boundsInRoot
-            assertTrue(b.width > 0f && b.height > 0f)
-        }
         // Tap: update-needed and not-installed tiles open the install flow; current (QR) tile does not.
         composeRule.onNodeWithText("Scan").performClick()
         composeRule.onNodeWithText("QR").performClick()
         composeRule.onNodeWithText("Hub").performClick()
+        composeRule.onNodeWithText("QR").performTouchInput { longClick() }
+        composeRule.onNodeWithText("Hub").performTouchInput { longClick() }
         assertEquals(listOf("scan", "hub"), tapped)
+        assertEquals(listOf("qr", "qr"), opened)
+    }
+
+    @Test
+    @Config(qualifiers = "en-rUS-w320dp-h1000dp-xhdpi")
+    fun narrowGrid() = checkGrid(320, 3, 2, count = 7)
+
+    @Test
+    fun phoneGrid() = checkGrid(360, 3, 2, count = 8)
+
+    @Test
+    @Config(qualifiers = "en-rUS-w412dp-h1000dp-xhdpi")
+    fun widePhoneGrid() = checkGrid(412, 4, 2, count = 9)
+
+    @Test
+    @Config(qualifiers = "en-rUS-w600dp-h1000dp-xhdpi")
+    fun tabletGridRtl() = checkGrid(600, 6, 4, count = 9, rtl = true)
+
+    private fun checkGrid(width: Int, normal: Int, large: Int, count: Int, rtl: Boolean = false) {
+        val names = listOf("Hub", "Dosyalar", "Haber", "QR", "Scan", "Prayer", "Portal", "Fit", "Toolkit").take(count)
+        val rows = names.mapIndexed { i, name ->
+            HubRow(app("app$i", "Kolay $name", 2), "1.0.1", 1, isSelf = i == 0)
+        }
+        val scale = mutableStateOf(1f)
+        val density = composeRule.density.density
+        composeRule.setContent {
+            CompositionLocalProvider(
+                LocalDensity provides Density(density, scale.value),
+                LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
+            ) {
+                KolayTheme {
+                    AppsScreen(HubUiState(loading = false, rows = rows), {}, {}, {})
+                }
+            }
+        }
+        for ((fontScale, columns) in listOf(1f to normal, 1.5f to large)) {
+            composeRule.runOnIdle { scale.value = fontScale }
+            val tiles = names.take(columns + 1).map {
+                composeRule.onNodeWithText(it).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            }
+            val first = tiles.first()
+            val row = tiles.take(columns).sortedBy { it.left }
+            assertEquals(if (rtl) row.last() else row.first(), first)
+            assertEquals(12 * density, row.first().left, 1f)
+            assertEquals((width - 12) * density, row.last().right, 1f)
+            for (tile in tiles) {
+                assertEquals(tile.width, tile.height, 1f)
+                assertTrue(tile.width >= 48 * density)
+            }
+            row.zipWithNext { a, b ->
+                assertEquals(a.top, b.top, 1f)
+                assertEquals(8 * density, b.left - a.right, 1f)
+            }
+            assertEquals(8 * density, tiles.last().top - first.bottom, 1f)
+        }
     }
 
     @Test

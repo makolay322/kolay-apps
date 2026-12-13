@@ -13,10 +13,12 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -218,11 +220,11 @@ fun AppsScreen(
                 message = stringResource(R.string.hub_empty_body),
             )
             else -> LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
+                columns = GridCells.Adaptive(84.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)),
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(state.rows, key = { it.app.packageName }) { row ->
                     AppTile(
@@ -273,21 +275,21 @@ private fun AppTile(
                 onClick = tap,
                 onLongClick = { if (row.compatible && canOpen) onOpen() },
             )
-            .padding(8.dp),
+            .padding(6.dp),
     ) {
         Column(
             Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            AppIcon(row.app, size = 44.dp, dim = !row.compatible)
+            AppIcon(row.app, size = 40.dp, dim = !row.compatible)
             Text(
                 row.app.name.removePrefix("Kolay").trim().ifEmpty { row.app.name },
                 style = MaterialTheme.typography.labelLarge,
                 color = if (row.compatible) k.ink else k.ink3,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = Modifier.padding(top = 4.dp),
             )
         }
         val badge = when {
@@ -304,7 +306,7 @@ private fun AppTile(
                     if (row.status == AppStatus.UPDATE_AVAILABLE) R.string.hub_status_update else R.string.hub_status_not_installed,
                 ),
                 tint = badge.second,
-                size = 16.dp,
+                size = 14.dp,
                 modifier = Modifier.align(Alignment.TopEnd),
             )
         }
