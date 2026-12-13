@@ -31,7 +31,7 @@ public final class ShareProvider extends ContentProvider {
         Remote(SmbSource src, String path, String name, long size) { this.src = src; this.path = path; this.name = name; this.size = size; }
     }
 
-    private static final int MAX_TOKENS = 64;
+    static final int MAX_TOKENS = 64;
 
     private static final int READ_AHEAD = 2 << 20;
     private static final java.security.SecureRandom RNG = new java.security.SecureRandom();

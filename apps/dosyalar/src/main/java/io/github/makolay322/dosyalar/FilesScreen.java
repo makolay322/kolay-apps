@@ -35,6 +35,7 @@ final class FilesScreen extends Screen {
         sv.setVerticalScrollBarEnabled(false);
         sv.addView(col);
         page.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
+        Jobs.restore(c);
         page.addView(Jobs.chip(c));
         jobsIdle = Jobs.onIdle(this::build);   // a background job ended: refresh recents
         Jobs.listen(jobsIdle);
@@ -75,6 +76,9 @@ final class FilesScreen extends Screen {
     }
 
     private void build() {
+        // The two local access modes can expose the same file under unrelated paths.
+        if (Files.clipSrc instanceof SafSource && Files.hasAccess(c.a)
+                || Files.clipSrc instanceof LocalSource && !Files.hasAccess(c.a)) Files.clip.clear();
         col.removeAllViews();
         gen++;
         pasteBar();
@@ -84,7 +88,7 @@ final class FilesScreen extends Screen {
                 "Cihazdaki klasörleri gezmek, kopyalamak, taşımak ve silmek için depolama izni gerekir. "
                 + "Diğer uygulamaların özel alanları kapalı kalır. Ağ aktarımını sen başlatırsın. "
                 + "İzin vermezsen yalnızca seçtiğin klasörlerle çalışabilirsin."
-                + (requested && Build.VERSION.SDK_INT >= 30
+                + (Build.VERSION.SDK_INT >= 30
                     ? " Android, depolama kökünü ve İndirilenler klasörünün tamamını seçmene izin vermeyebilir."
                     : ""),
                 requested ? "Klasör seç" : (Build.VERSION.SDK_INT >= 30 ? "Tüm dosyalara erişim ver" : "Depolama izni ver"),
@@ -158,6 +162,11 @@ final class FilesScreen extends Screen {
         loadRecent();
 
         col.addView(Ui.label(c, "DEPOLAMA ARAÇLARI"), Ui.lp(-1, -2, c.dp(4), c.dp(14), 0, c.dp(8)));
+        col.addView(Ui.navRow(c, Icon.Kind.SETTINGS, "Depolama izni", "Erişimi sistem ayarlarından yönet", 0, () -> {
+            if (Build.VERSION.SDK_INT >= 30) Files.requestAccess(c);
+            else c.a.startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                android.net.Uri.parse("package:" + c.a.getPackageName())));
+        }), Ui.lp(-1, c.dp(68), 0, 0, 0, c.dp(Ui.GAP)));
         String root = Environment.getExternalStorageDirectory().getPath();
         col.addView(Ui.navRow(c, Icon.Kind.LAYERS, "Büyük dosyalar", "10 MB üzeri dosyalarla yer aç", 0, () -> {
             java.util.concurrent.atomic.AtomicBoolean stop = new java.util.concurrent.atomic.AtomicBoolean();

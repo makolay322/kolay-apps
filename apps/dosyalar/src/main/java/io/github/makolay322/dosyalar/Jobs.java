@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.BiFunction;
+import java.io.IOException;
 
 /**
  * Runs long operations one at a time on their own thread (later ones wait in a queue), with a progress sheet (cancel and
@@ -23,8 +23,11 @@ public final class Jobs {
     private static final ExecutorService RUN = Executors.newSingleThreadExecutor();
     private static final ArrayDeque<Job> QUEUE = new ArrayDeque<>();
     private static final List<Runnable> LISTENERS = new ArrayList<>();
+    private static final ExecutorService JOURNAL = Executors.newSingleThreadExecutor();
+    private static final List<JobStore.Task> PAUSED = new ArrayList<>();
+    private static JobStore store;
     private static Job cur;
-    private static boolean resumed;   // the activity is in the foreground (set by Entry); conflicts are not asked otherwise
+    private static volatile boolean resumed;   // the activity is in the foreground (set by Entry); conflicts are not asked otherwise
 
     private Jobs() {}
 
@@ -64,50 +67,104 @@ public final class Jobs {
         Ui.fillSurface(c, t, c.p.primarySoft, 16);
         t.setVisibility(View.GONE);
         Runnable refresh = () -> {
-            boolean b = busy();
-            if (b) t.setText(status());
+            boolean b = busy() || !PAUSED.isEmpty();
+            if (b) t.setText(busy() ? status() : "Yarım kalan işlemler · " + PAUSED.size());
             t.setVisibility(b ? View.VISIBLE : View.GONE);
         };
         t.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override public void onViewAttachedToWindow(View v) { listen(refresh); refresh.run(); }
             @Override public void onViewDetachedFromWindow(View v) { unlisten(refresh); }
         });
-        t.setOnClickListener(v -> { if (cur != null) cur.showSheet(c); });
-        t.setLayoutParams(Ui.lp(-1, c.dp(44), c.dp(Ui.GUTTER), 0, c.dp(Ui.GUTTER), c.dp(8)));
+        t.setOnClickListener(v -> showQueue(c));
+        t.setLayoutParams(Ui.lp(-1, c.dp(48), c.dp(Ui.GUTTER), 0, c.dp(Ui.GUTTER), c.dp(8)));
         return t;
     }
 
-    /**
-     * @param work   the operation (worker thread)
-     * @param verb   past participle for the summary, e.g. "kopyalandı"
-     * @param after  UI thread, when finished (also after cancel/errors) and only if the activity is alive, e.g. reload the folder
-     */
-    static void run(Ctx c, String title, String verb, BiFunction<Ops.Progress, Ops.Resolver, Ops.Result> work, Runnable after) {
-        run(c, title, verb, work, after, false);
+    static void restore(Ctx c) {
+        if (store != null) return;
+        store = new JobStore(c.a);
+        JOURNAL.execute(() -> {
+            try {
+                List<JobStore.Task> pending = store.pending();
+                c.ui.post(() -> { PAUSED.addAll(pending); changed(); });
+            } catch (Exception e) {
+                c.ui.post(() -> Files.toast(c, "İşlem kuyruğu okunamadı"));
+            }
+        });
     }
 
-    /** @param quiet no summary toast on success (the caller shows the result itself, e.g. opens the file) */
-    static void run(Ctx c, String title, String verb, BiFunction<Ops.Progress, Ops.Resolver, Ops.Result> work, Runnable after, boolean quiet) {
-        Job j = new Job(c, title, verb, work, after, quiet);
+    static void run(Ctx c, JobStore.Task task, Runnable after) {
+        restore(c);
+        JOURNAL.execute(() -> {
+            try { store.add(task); }
+            catch (RuntimeException e) {
+                c.ui.post(() -> Files.toast(c, "Kuyruğa kaydedilemedi. İşlem başlatılmadı."));
+                return;
+            }
+            c.ui.post(() -> enqueue(new Job(c, task, after)));
+        });
+    }
+
+    private static void enqueue(Job j) {
         if (cur == null) j.start();
-        else { QUEUE.add(j); Files.toast(c, "Sıraya alındı"); changed(); }
+        else { QUEUE.add(j); Files.toast(j.c, "Sıraya alındı"); changed(); }
+    }
+
+    private static void forget(Ctx c, JobStore.Task task) {
+        JOURNAL.execute(() -> {
+            try { store.remove(task); }
+            catch (RuntimeException e) {
+                c.ui.post(() -> { PAUSED.add(task); changed(); Files.toast(c, "Kayıt kaldırılamadı"); });
+            }
+        });
+        changed();
+    }
+
+    private static void showQueue(Ctx c) {
+        if (cur != null && QUEUE.isEmpty() && PAUSED.isEmpty()) { cur.showSheet(c); return; }
+        Sheet sh = new Sheet(c, "İşlem kuyruğu");
+        Job active = cur;
+        if (active != null) sh.row(status(), Icon.Kind.REFRESH, false, () -> active.showSheet(c));
+        for (Job job : QUEUE) {
+            sh.text(job.title + "\n" + job.task.description(c));
+            sh.row("Sıradan çıkar", Icon.Kind.TRASH, false, () -> {
+                if (QUEUE.remove(job)) forget(c, job.task);
+            });
+        }
+        if (!PAUSED.isEmpty()) sh.text("Yarım kalan işlemler tamamlanan öğelerden sonra devam eder. Başlamadan önce kaynak ve hedefi kontrol et.");
+        for (JobStore.Task t : PAUSED) {
+            sh.text(t.kind.title + "\n" + t.description(c));
+            boolean deletes = t.kind == JobStore.Kind.DELETE;
+            sh.row("Yeniden dene", Icon.Kind.REFRESH, false, () ->
+                Sheet.confirm(c, deletes ? "Kalıcı silme sürdürülsün mü?" : "İşlem sürdürülsün mü?",
+                    t.description(c) + (t.stage == null ? "" : "\nVarsa bu geçici kopya silinip yeniden oluşturulacak.")
+                        + (deletes ? "\nBu işlem geri alınamaz." : ""), deletes ? "Sil" : "Sürdür", deletes, () -> {
+                        if (PAUSED.remove(t)) enqueue(new Job(c, t, () -> {}));
+                    }));
+            sh.row("Kuyruktan kaldır", Icon.Kind.TRASH, false, () -> { if (PAUSED.remove(t)) forget(c, t); });
+        }
+        sh.show();
     }
 
     private static final class Job {
         final Ctx c;
         final String title, verb;
-        final BiFunction<Ops.Progress, Ops.Resolver, Ops.Result> work;
+        final JobStore.Task task;
         final Runnable after;
-        final boolean quiet;
         final AtomicBoolean cancel = new AtomicBoolean();   // set on the UI thread, read by the worker
         final Object[] last = new Object[3];                // name, done, total (latest; read on the UI thread)
-        boolean posted, finished;
+        boolean posted, finished, needsAnswer;
+        Sheet conflict;
         long done, total;
         // the sheet, while shown (null when hidden)
         Sheet s; Ctx sc; TextView name, pct, stop; View fill;
 
-        Job(Ctx c, String title, String verb, BiFunction<Ops.Progress, Ops.Resolver, Ops.Result> work, Runnable after, boolean quiet) {
-            this.c = c; this.title = title; this.verb = verb; this.work = work; this.after = after; this.quiet = quiet;
+        Job(Ctx c, JobStore.Task task, Runnable after) {
+            this.c = c;
+            this.task = task;
+            title = task.kind.title;
+            verb = task.kind.verb;
+            this.after = after;
         }
 
         void cancelIt() {
@@ -122,8 +179,10 @@ public final class Jobs {
         }
 
         void showSheet(Ctx cc) {
-            if (s != null || finished || cc.a.isDestroyed()) return;
+            if (s != null && (sc.a.isDestroyed() || !s.d.isShowing())) hideSheet();
+            if (s != null || finished || cc.a.isDestroyed() || cc.a.isFinishing()) return;
             Sheet sh = new Sheet(cc, title);
+            sh.text(task.description(cc));
             name = sh.text("Hazırlanıyor…");
             name.setSingleLine(true); name.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
             FrameLayout track = new FrameLayout(cc.a);
@@ -159,7 +218,8 @@ public final class Jobs {
                 if (last[0] != null && name != null) name.setText((String) last[0]);
                 done = last[1] == null ? 0 : (Long) last[1]; total = last[2] == null ? 0 : (Long) last[2];
                 if (fill != null) fill.setScaleX(total > 0 ? Math.min(1f, done / (float) total) : 0);
-                if (pct != null) pct.setText(total > 0 ? Files.size(done) + " / " + Files.size(total) : "");
+                if (pct != null) pct.setText(total <= 0 ? "" : task.kind == JobStore.Kind.DELETE
+                    ? done + " / " + total : Files.size(done) + " / " + Files.size(total));
                 TransferService.progress((String) last[0], done, total);
             }
             changed();
@@ -172,6 +232,18 @@ public final class Jobs {
             c.ui.postDelayed(() -> { if (!finished) TransferService.begin(c.a, title, () -> c.ui.post(() -> { if (!finished) cancelIt(); })); }, 1000);
             Ops.Progress p = new Ops.Progress() {
                 long lastPost;
+                final int startAt = task.offset;
+
+                @Override public void staging(String path) throws IOException {
+                    store.staging(task, path);
+                }
+
+                @Override public void completed(int count) throws IOException {
+                    store.checkpoint(task, startAt + count, null, null);
+                }
+                @Override public void replacing(String original, String backup) throws IOException {
+                    store.checkpoint(task, task.offset, original, backup);
+                }
                 @Override public void update(String n, long d, long t) {
                     synchronized (last) {
                         last[0] = n; last[1] = d; last[2] = t;
@@ -191,27 +263,39 @@ public final class Jobs {
                     boolean[] remember = {false};
                     CountDownLatch l = new CountDownLatch(1);
                     c.ui.post(() -> {
-                        if (!resumed || c.a.isDestroyed()) { pick[0] = Ops.Conflict.KEEP_BOTH; l.countDown(); return; }   // nobody to ask: keep both, lose nothing
-                        ask(c, ex, in, (k, rem) -> { pick[0] = k; remember[0] = rem; l.countDown(); });
+                        if (!resumed || c.a.isDestroyed() || cancel.get()) { l.countDown(); return; }
+                        conflict = ask(c, ex, in, (k, rem) -> { pick[0] = k; remember[0] = rem; l.countDown(); });
                     });
                     try {
                         // The sheet can vanish without an answer (activity re-created, notification "İptal"): never wait forever,
                         // or the single worker and the foreground service would stay stuck.
                         while (!l.await(500, TimeUnit.MILLISECONDS)) {
-                            if (cancel.get()) break;
-                            if (c.a.isDestroyed()) { pick[0] = Ops.Conflict.KEEP_BOTH; break; }   // nobody to ask: keep both, lose nothing
+                            if (cancel.get() || !resumed || c.a.isDestroyed()) break;
                         }
                     } catch (InterruptedException e) { Thread.currentThread().interrupt(); cancel.set(true); }
                     Ops.Conflict k = pick[0];
-                    if (k == null) { cancel.set(true); return Ops.Conflict.SKIP; }
+                    if (k == null) {
+                        needsAnswer = !cancel.get() && (!resumed || c.a.isDestroyed() || c.a.isFinishing());
+                        cancel.set(true);
+                        return Ops.Conflict.SKIP;
+                    }
                     if (remember[0]) all = k;
                     return k;
                 }
             };
             RUN.execute(() -> {
                 Ops.Result res;
-                try { res = work.apply(p, r); }
-                catch (RuntimeException e) { res = new Ops.Result(); res.errors.add(String.valueOf(e.getMessage())); }
+                try {
+                    res = task.execute(c, p, r);
+                    if (needsAnswer) res.errors.add("Aynı adlı öğe bulundu. Kuyruktan sürdürüp bir seçenek belirle.");
+                    if (res.errors.isEmpty() && task.backup == null) store.remove(task);
+                } catch (IOException e) {
+                    res = new Ops.Result();
+                    res.errors.add(e.getMessage());
+                } catch (RuntimeException e) {
+                    res = new Ops.Result();
+                    res.errors.add("İşlem durdu. Erişimi ve boş alanı kontrol et.");
+                }
                 Ops.Result fr = res;
                 c.ui.post(() -> finish(fr));
             });
@@ -220,6 +304,9 @@ public final class Jobs {
 
         void finish(Ops.Result fr) {
             finished = true;
+            if (conflict != null && conflict.d.isShowing()) conflict.dismiss();
+            if ((!fr.errors.isEmpty() || task.backup != null) && task.offset < task.paths.size()) PAUSED.add(task);
+            task.rescan(c.a.getApplicationContext());
             Job next = QUEUE.poll();
             cur = null;
             if (next == null) TransferService.end();   // with a job waiting the service just carries on
@@ -231,8 +318,8 @@ public final class Jobs {
                     if (fr.errors.size() > 15) b.append("… ve ").append(fr.errors.size() - 15).append(" hata daha");
                     Sheet.info(c, fr.done > 0 ? fr.done + " öğe " + verb + ", bazıları yapılamadı" : "İşlem yapılamadı", b.toString().trim());
                 } else if (fr.cancelled) Files.toast(c, "İptal edildi" + (fr.done > 0 ? " (" + fr.done + " öğe " + verb + ")" : ""));
-                else if (!quiet) Files.toast(c, fr.done + " öğe " + verb + (fr.skipped > 0 ? ", " + fr.skipped + " atlandı" : ""));
-                after.run();
+                else Files.toast(c, fr.done + " öğe " + verb + (fr.skipped > 0 ? ", " + fr.skipped + " atlandı" : ""));
+                if (!fr.cancelled && fr.errors.isEmpty()) after.run();
             }
             if (next != null) { if (cur == null) next.start(); else QUEUE.addFirst(next); }   // after() may itself have started a job
             changed();
@@ -241,7 +328,7 @@ public final class Jobs {
 
     interface Answer { void pick(Ops.Conflict k, boolean all); }
 
-    private static void ask(Ctx c, FileItem ex, FileItem in, Answer a) {
+    private static Sheet ask(Ctx c, FileItem ex, FileItem in, Answer a) {
         Sheet s = new Sheet(c, "“" + ex.name + "” zaten var");
         boolean[] answered = {false}, all = {false};
         s.text(ex.dir ? "Hedefte aynı adlı bir klasör var. Birleştirirsen içindeki aynı adlı dosyalar için ayrıca sorulur."
@@ -258,5 +345,6 @@ public final class Jobs {
         s.d.setOnDismissListener(d -> { if (!answered[0]) { answered[0] = true; a.pick(null, false); } });   // back = cancel the job
         s.show();
         if (!s.d.isShowing() && !answered[0]) { answered[0] = true; a.pick(null, false); }   // activity gone: cancel, never leave the worker waiting
+        return s;
     }
 }

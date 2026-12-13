@@ -2,7 +2,10 @@ package io.github.makolay322.dosyalar;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
+import java.io.FilterOutputStream;
+import java.nio.channels.Channels;
+import java.nio.channels.FileChannel;
+import java.nio.file.StandardOpenOption;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -17,11 +20,18 @@ import java.util.List;
 public final class LocalSource implements FileSource {
     public static final LocalSource INSTANCE = new LocalSource();
 
-    @Override public List<FileItem> list(String dir) throws IOException {
+    @Override public List<FileItem> list(String dir) throws IOException { return list(dir, null, () -> false); }
+
+    @Override public List<FileItem> list(String dir, java.util.function.Consumer<List<FileItem>> first,
+            java.util.function.BooleanSupplier stop) throws IOException {
         // One stat per entry via nio (File.isDirectory/length/lastModified would be three); thousands of entries stay fast.
         List<FileItem> out = new ArrayList<>();
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(new File(dir).toPath())) {
             for (Path p : ds) {
+                if (stop.getAsBoolean()) throw new Ops.Cancelled();
+                if (first != null && out.size() == 96) {
+                    first.accept(new ArrayList<>(out));
+                }
                 String path = FileSource.child(dir, p.getFileName().toString());
                 try {
                     BasicFileAttributes a = Files.readAttributes(p, BasicFileAttributes.class);
@@ -46,15 +56,19 @@ public final class LocalSource implements FileSource {
     @Override public InputStream openRead(String path) throws IOException { return new FileInputStream(path); }
 
     @Override public OutputStream openWrite(String path) throws IOException {
-        return new FileOutputStream(path) {
+        FileChannel channel = FileChannel.open(new File(path).toPath(), StandardOpenOption.WRITE, StandardOpenOption.CREATE_NEW);
+        return new FilterOutputStream(Channels.newOutputStream(channel)) {
+            @Override public void write(byte[] b, int off, int len) throws IOException { out.write(b, off, len); }
             private boolean closed;
             @Override public void close() throws IOException {
                 if (closed) return;
                 closed = true;
-                try { flush(); getFD().sync(); } finally { super.close(); }   // durable before a move deletes the source
+                try { channel.force(true); } finally { super.close(); }   // durable before a move deletes the source
             }
         };
     }
+
+    @Override public long available(String dir) { return new File(dir).getUsableSpace(); }
 
     @Override public void mkdir(String path) throws IOException {
         if (!new File(path).mkdir()) throw new IOException("Klasör oluşturulamadı: " + FileSource.name(path));
@@ -75,7 +89,7 @@ public final class LocalSource implements FileSource {
 
     @Override public void rename(String from, String to) throws IOException {
         File t = new File(to);
-        if (t.exists()) throw new IOException("Hedef zaten var: " + t.getName());   // renameTo would silently overwrite a file
+        if (t.exists() || isLink(to)) throw new IOException("Hedef zaten var: " + t.getName());   // renameTo would silently overwrite a file
         if (!new File(from).renameTo(t)) throw new IOException("Taşınamadı: " + FileSource.name(from));
     }
 }

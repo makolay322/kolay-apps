@@ -212,6 +212,10 @@ final class Files {
     }
 
     static void share(Ctx c, FileSource source, List<FileItem> items) {
+        if (source instanceof SmbSource && items.size() > ShareProvider.MAX_TOKENS) {
+            toast(c, "Ağdan tek seferde en fazla " + ShareProvider.MAX_TOKENS + " dosya paylaşabilirsin");
+            return;
+        }
         ArrayList<Uri> uris = new ArrayList<>();
         String type = null;
         for (FileItem it : items) {

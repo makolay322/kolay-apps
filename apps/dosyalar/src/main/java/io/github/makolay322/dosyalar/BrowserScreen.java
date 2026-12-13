@@ -52,7 +52,8 @@ final class BrowserScreen extends Screen {
     private final List<FileItem> shown = new ArrayList<>();
     private final LinkedHashSet<String> sel = new LinkedHashSet<>();
     private final Map<String, Integer> scroll = new HashMap<>();
-    private int gen;
+    private volatile int gen, filterGeneration;
+    private boolean readOnly;
     private boolean loading;   // a listing is running (the delayed "Yükleniyor…" state only shows while it is)
     private Integer jumpTo = 0;   // list position to show after the next load (new folder); null keeps the current scroll
     private String error;
@@ -92,6 +93,7 @@ final class BrowserScreen extends Screen {
     private boolean atServerRoot() { return src instanceof SmbSource && "/".equals(path); }
 
     @Override public View create() {
+        readOnly = src instanceof SafSource && !((SafSource) src).writable();
         SharedPreferences pr = Files.prefs(c.a);
         sort = pr.getInt("sort", 0); asc = pr.getBoolean("asc", true); grid = pr.getBoolean("grid", false); hidden = pr.getBoolean("hidden", false);
         if (loaderStop != null) { sort = 2; asc = false; }
@@ -109,7 +111,7 @@ final class BrowserScreen extends Screen {
         crumbs.setPadding(c.dp(Ui.GUTTER), 0, c.dp(Ui.GUTTER), 0);
         crumbScroll.addView(crumbs);
         crumbScroll.setVisibility(dirMode() ? View.VISIBLE : View.GONE);
-        page.addView(crumbScroll, Ui.lp(-1, c.dp(40), 0, 0, 0, c.dp(4)));
+        page.addView(crumbScroll, Ui.lp(-1, c.dp(48), 0, 0, 0, c.dp(4)));
 
         searchBar = buildSearchBar();
         searchBar.setVisibility(View.GONE);
@@ -152,7 +154,7 @@ final class BrowserScreen extends Screen {
                 TextView stop = Ui.button(c, "Durdur", Ui.Style.GHOST, null);
                 stop.setTextSize(14);
                 stop.setOnClickListener(v -> stopSearch());
-                t.addView(stop, new LinearLayout.LayoutParams(-2, c.dp(44)));
+                t.addView(stop, new LinearLayout.LayoutParams(-2, c.dp(48)));
             }
             t.addView(gap(Ui.iconButton(c, Icon.Kind.SEARCH, "Ara", this::openSearch)));
             t.addView(gap(Ui.iconButton(c, Icon.Kind.MORE, "Seçenekler", this::folderMenu)));
@@ -178,7 +180,7 @@ final class BrowserScreen extends Screen {
         if (!sel.isEmpty()) { long b = 0; for (FileItem it : shown) if (sel.contains(it.path) && !it.dir) b += it.size; return b > 0 ? Files.size(b) : "Klasörler seçili"; }
         if (searching && recursive) return (searchStop != null && !searchStop.get() ? "Aranıyor… " : "") + hits.size() + " sonuç";
         if (error != null) return "Okunamadı";
-        return shown.size() + " öğe" + (searching && !query.isEmpty() ? " (süzülmüş)" : "");
+        return shown.size() + " öğe" + (readOnly ? " · Salt okunur" : "") + (loading ? " · Yükleniyor…" : "") + (searching && !query.isEmpty() ? " (süzülmüş)" : "");
     }
 
     private void crumbs() {
@@ -200,13 +202,16 @@ final class BrowserScreen extends Screen {
             String target = parts.get(i)[1];
             TextView t = Ui.text(c, parts.get(i)[0], 14, last ? c.p.onPrimarySoft : c.p.muted, last ? 600 : 500);
             t.setPadding(c.dp(12), c.dp(7), c.dp(12), c.dp(7));
+            t.setMinHeight(c.dp(48));
+            t.setGravity(Gravity.CENTER_VERTICAL);
             t.setSingleLine(true);
             if (last) t.setBackground(Ui.rounded(c, c.p.primarySoft, 14));
             else { Ui.surface(c, t, c.p.surface2, 14); t.setOnClickListener(x -> navigate(target)); }
             crumbs.addView(t);
             if (!last) crumbs.addView(Ui.icon(c, Icon.Kind.CHEVRON, c.p.muted, 14), Ui.lp(c.dp(14), c.dp(14), c.dp(2), 0, c.dp(2), 0));
         }
-        crumbScroll.post(() -> crumbScroll.fullScroll(View.FOCUS_RIGHT));
+        crumbScroll.post(() -> crumbScroll.fullScroll(crumbScroll.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
+            ? View.FOCUS_LEFT : View.FOCUS_RIGHT));
     }
 
     private void bottomBar() {
@@ -214,9 +219,9 @@ final class BrowserScreen extends Screen {
         if (!sel.isEmpty()) {
             LinearLayout row = new LinearLayout(c.a);
             row.addView(action(Icon.Kind.COPY, "Kopyala", () -> toClip(false)), new LinearLayout.LayoutParams(0, -2, 1));
-            row.addView(action(Icon.Kind.CUT, "Taşı", () -> toClip(true)), new LinearLayout.LayoutParams(0, -2, 1));
-            row.addView(action(Icon.Kind.SHARE, "Paylaş", () -> { if (!(src instanceof SmbSource)) Files.share(c, src, selected()); else Files.toast(c, "Ağdaki dosyalar doğrudan paylaşılamaz; önce telefona kopyala"); }), new LinearLayout.LayoutParams(0, -2, 1));
-            row.addView(action(Icon.Kind.TRASH, "Sil", this::askDelete), new LinearLayout.LayoutParams(0, -2, 1));
+            if (!readOnly) row.addView(action(Icon.Kind.CUT, "Taşı", () -> toClip(true)), new LinearLayout.LayoutParams(0, -2, 1));
+            row.addView(action(Icon.Kind.SHARE, "Paylaş", () -> Files.share(c, src, selected())), new LinearLayout.LayoutParams(0, -2, 1));
+            if (!readOnly) row.addView(action(Icon.Kind.TRASH, "Sil", this::askDelete), new LinearLayout.LayoutParams(0, -2, 1));
             row.addView(action(Icon.Kind.MORE, "Diğer", this::selectionMenu), new LinearLayout.LayoutParams(0, -2, 1));
             row.setPadding(c.dp(6), c.dp(4), c.dp(6), c.dp(4));
             Ui.surface(c, row, c.p.surface, 22);   // floating action bar over the list
@@ -229,7 +234,7 @@ final class BrowserScreen extends Screen {
             bottom.addView(info, Ui.lp(-1, -2, c.dp(4), 0, 0, c.dp(8)));
             TextView cancel = Ui.button(c, "Vazgeç", Ui.Style.GHOST, null);
             cancel.setOnClickListener(v -> { Files.clip.clear(); bottomBar(); });
-            if (dirMode()) {
+            if (dirMode() && !readOnly) {
                 TextView paste = Ui.button(c, "Buraya yapıştır", Ui.Style.PRIMARY, Icon.Kind.PASTE);
                 paste.setOnClickListener(v -> paste());
                 bottom.addView(Ui.pair(c, cancel, paste, Ui.H_GHOST));
@@ -264,6 +269,10 @@ final class BrowserScreen extends Screen {
         if (dirMode() && path != null) scroll.put(path, list.getFirstVisiblePosition());
         closeSearch(false);
         sel.clear();
+        items = new ArrayList<>();
+        shown.clear();
+        adapter.notifyDataSetChanged();
+        showState(null);
         path = to;
         Integer back = scroll.remove(to);
         jumpTo = back != null ? back : 0;
@@ -273,12 +282,21 @@ final class BrowserScreen extends Screen {
 
     private void load() {
         int g = ++gen;
+        filterGeneration++;
         String p = path;
         loading = true;
         c.ui.postDelayed(() -> { if (g == gen && loading && items.isEmpty()) showState(Ui.busy(c, loaderStop != null ? "Depolama taranıyor…" : "Yükleniyor…", null)); }, 250);
         c.io.execute(() -> {
             List<FileItem> got; String err = null;
-            try { got = dirMode() ? src.list(p) : loader.apply(c.a); }
+            try {
+                got = dirMode() ? src.list(p, first -> c.ui.post(() -> {
+                    if (g == gen && loading && items.isEmpty() && (jumpTo == null || jumpTo == 0)) {
+                        items = first;
+                        error = null;
+                        apply();
+                    }
+                }), () -> g != gen) : loader.apply(c.a);
+            }
             catch (IOException | RuntimeException e) { got = new ArrayList<>(); err = e.getMessage() == null ? "" : e.getMessage(); }
             List<FileItem> fg = got; String fe = err;
             c.ui.post(() -> {
@@ -286,20 +304,33 @@ final class BrowserScreen extends Screen {
                 loading = false;
                 items = fg; error = fe;
                 apply();
-                if (jumpTo != null) { list.setSelection(jumpTo); jumpTo = null; }
             });
         });
     }
 
     /** Filter + sort into {@link #shown} and refresh. */
     private void apply() {
-        shown.clear();
-        String q = query.toLowerCase(Locale.ROOT);
-        List<FileItem> base = searching && recursive ? hits : items;
+        updateSubSearch();
+        int request = ++filterGeneration;
+        String q = searching && !recursive ? query : "";
+        List<FileItem> base = searching && recursive ? new ArrayList<>(hits) : items;
+        boolean showHidden = hidden, ascending = asc;
+        int order = sort;
+        c.io.execute(() -> {
+            if (request != filterGeneration) return;
+            List<FileItem> result = filtered(base, q, showHidden, order, ascending);
+            c.ui.post(() -> {
+                if (request != filterGeneration) return;
+                render(result);
+            });
+        });
+    }
+
+    static List<FileItem> filtered(List<FileItem> base, String query, boolean hidden, int sort, boolean asc) {
+        List<FileItem> result = new ArrayList<>();
         for (FileItem it : base) {
             if (!hidden && it.hidden()) continue;
-            if (searching && !recursive && !q.isEmpty() && !it.name.toLowerCase(Locale.ROOT).contains(q)) continue;
-            shown.add(it);
+            if (query.isEmpty() || Ops.matches(it.name, query)) result.add(it);
         }
         Collator col = Collator.getInstance(new Locale("tr"));
         col.setStrength(Collator.SECONDARY);
@@ -313,8 +344,14 @@ final class BrowserScreen extends Screen {
         }
         if (!asc) key = key.reversed();
         Comparator<FileItem> dirsFirst = (a, b) -> Boolean.compare(b.dir, a.dir);
-        Collections.sort(shown, dirsFirst.thenComparing(key));
-        sel.retainAll(pathsOf(shown));
+        result.sort(dirsFirst.thenComparing(key).thenComparing(i -> i.path));
+        return result;
+    }
+
+    private void render(List<FileItem> result) {
+        shown.clear();
+        shown.addAll(result);
+        if (!sel.isEmpty()) sel.retainAll(new java.util.HashSet<>(pathsOf(shown)));
         adapter.notifyDataSetChanged();
         if (error != null && shown.isEmpty() && src instanceof SafSource) {
             showState(Ui.state(c, Icon.Kind.FOLDER, "Klasör okunamadı",
@@ -326,6 +363,7 @@ final class BrowserScreen extends Screen {
             showState(Ui.state(c, searching ? Icon.Kind.SEARCH : Icon.Kind.FOLDER, searching ? "Sonuç yok" : "Boş klasör",
                 searching ? "Bu ada uyan dosya bulunamadı." : hidden || items.isEmpty() ? null : "Gizli dosyalar var; Seçenekler → Sırala ve görünüm → Gizli dosyaları göster.", null, null));
         else showState(null);
+        if (!loading && jumpTo != null) { list.setSelection(jumpTo); jumpTo = null; }
         updateSubSearch();
         header();
     }
@@ -346,7 +384,26 @@ final class BrowserScreen extends Screen {
             if (dirMode()) navigate(it.path); else c.nav.push(new BrowserScreen(it.path));
             return;
         }
+        if (Files.isZip(it.name)) { archive(it); return; }
         Files.open(c, src, it, shown);
+    }
+
+    private void archive(FileItem item) {
+        Sheet sh = new Sheet(c, item.name);
+        TextView content = sh.text("Arşiv okunuyor…");
+        AtomicBoolean stop = new AtomicBoolean();
+        sh.d.setOnDismissListener(d -> stop.set(true));
+        sh.row("Birlikte aç", Icon.Kind.LINK, false, () -> Files.openWith(c, src, item));
+        if (!readOnly) sh.row("Buraya çıkart", Icon.Kind.DOWNLOAD, false, () -> extract(item, FileSource.parent(item.path)));
+        sh.show();
+        c.io.execute(() -> {
+            try {
+                String preview = Ops.preview(src, item.path, stop::get);
+                c.ui.post(() -> { if (!stop.get()) content.setText(preview); });
+            } catch (IOException | RuntimeException e) {
+                c.ui.post(() -> { if (!stop.get()) content.setText("Arşiv okunamadı. Dosyayı ve bağlantıyı kontrol et."); });
+            }
+        });
     }
 
     private void toggle(FileItem it) {
@@ -378,15 +435,28 @@ final class BrowserScreen extends Screen {
 
     @Override public void onReturn() { if (loaderStop == null && (!searching || !recursive)) load(); }
 
-    @Override public void onResume() { if (loaderStop == null && (!searching || !recursive)) load(); }
+    @Override public void onResume() {
+        if (src instanceof SafSource) {
+            readOnly = !((SafSource) src).writable();
+            header();
+        }
+        if (loaderStop == null && (!searching || !recursive)) load();
+    }
 
-    @Override public void onDestroy() { Jobs.unlisten(jobsIdle); gen++; if (searchStop != null) searchStop.set(true); if (loaderStop != null) loaderStop.set(true); }
+    @Override public void onDestroy() {
+        Jobs.unlisten(jobsIdle);
+        gen++;
+        filterGeneration++;
+        if (searchStop != null) searchStop.set(true);
+        searchStop = null;
+        if (loaderStop != null) loaderStop.set(true);
+    }
 
     // ------------------------------------------------------------ menus
 
     private void folderMenu() {
         List<String> labels = new ArrayList<>(); List<Icon.Kind> icons = new ArrayList<>(); List<Runnable> acts = new ArrayList<>();
-        if (dirMode() && !atServerRoot()) { labels.add("Yeni…"); icons.add(Icon.Kind.PLUS); acts.add(this::newMenu); }
+        if (dirMode() && !atServerRoot() && !readOnly) { labels.add("Yeni…"); icons.add(Icon.Kind.PLUS); acts.add(this::newMenu); }
         labels.add("Sırala ve görünüm"); icons.add(Icon.Kind.SETTINGS); acts.add(this::viewMenu);
         if (dirMode() && local()) {
             boolean marked = Files.bookmarks(c.a).contains(path);
@@ -426,10 +496,10 @@ final class BrowserScreen extends Screen {
         boolean one = s.size() == 1;
         FileItem f = s.get(0);
         List<String> labels = new ArrayList<>(); List<Icon.Kind> icons = new ArrayList<>(); List<Runnable> acts = new ArrayList<>();
-        if (one) { labels.add("Yeniden adlandır"); icons.add(Icon.Kind.DOC); acts.add(() -> rename(f)); }
+        if (one && !readOnly) { labels.add("Yeniden adlandır"); icons.add(Icon.Kind.DOC); acts.add(() -> rename(f)); }
         if (one && !f.dir) { labels.add("Birlikte aç"); icons.add(Icon.Kind.LINK); acts.add(() -> Files.openWith(c, src, f)); }
-        labels.add("Sıkıştır (ZIP)"); icons.add(Icon.Kind.LAYERS); acts.add(() -> zip(s));
-        if (one && !f.dir && Files.isZip(f.name)) {
+        if (!readOnly) { labels.add("Sıkıştır (ZIP)"); icons.add(Icon.Kind.LAYERS); acts.add(() -> zip(s)); }
+        if (one && !f.dir && !readOnly && Files.isZip(f.name)) {
             labels.add("Buraya çıkart"); icons.add(Icon.Kind.DOWNLOAD); acts.add(() -> extract(f, FileSource.parent(f.path)));
             if (local()) {
                 labels.add("Başka klasöre çıkart…"); icons.add(Icon.Kind.FOLDER);
@@ -456,7 +526,7 @@ final class BrowserScreen extends Screen {
 
     private String workDir() { return dirMode() ? path : FileSource.parent(selected().get(0).path); }
 
-    private void done() { sel.clear(); header(); load(); }
+    private void done() { sel.clear(); closeSearch(false); header(); load(); }
 
     private void toClip(boolean cut) {
         Files.clip.clear();
@@ -474,13 +544,50 @@ final class BrowserScreen extends Screen {
         bottomBar();
     }
 
+    private List<android.net.Uri> trashed = Collections.emptyList();
+
     private void askDelete() {
-        List<String> what = pathsOf(selected());
-        String msg = what.size() == 1 ? "“" + FileSource.name(what.get(0)) + "” kalıcı olarak silinecek." : what.size() + " öğe kalıcı olarak silinecek.";
-        String location = dirMode() && !recursive ? where(path) : fixedTitle;
-        if (location != null) msg += "\nKonum: " + location;
-        Sheet.confirm(c, "Silinsin mi?", msg + "\nBu işlem geri alınamaz.", "Sil", true,
-            () -> Jobs.run(c, "Siliniyor", "silindi", (p, r) -> Ops.delete(src, what, p), () -> { Files.rescan(c.a, Paste.localOnly(src, what)); done(); }));
+        List<FileItem> choice = selected();
+        List<String> what = pathsOf(choice);
+        if (what.isEmpty()) return;
+        LinkedHashSet<String> folders = new LinkedHashSet<>();
+        for (String file : what) folders.add(where(FileSource.parent(file)));
+        String location = what.size() + " öğe · " + (what.size() == 1 ? FileSource.name(what.get(0)) + "\n" : "")
+            + "Konum: " + String.join("\n", folders);
+        Runnable permanent = () -> Sheet.confirm(c, "Kalıcı olarak silinsin mi?", location + "\nBu işlem geri alınamaz.", "Sil", true,
+            () -> Jobs.run(c, new JobStore.Task(JobStore.Kind.DELETE, src, what, src, null), this::done));
+        if (android.os.Build.VERSION.SDK_INT < 30 || !local() || choice.stream().anyMatch(f -> f.dir)) {
+            permanent.run();
+            return;
+        }
+        c.io.execute(() -> {
+            List<android.net.Uri> media = MediaTrash.lookup(c.a.getContentResolver(), what);
+            c.ui.post(() -> {
+                if (c.nav.top() != this || !sel.equals(new LinkedHashSet<>(what))) return;
+                if (media.isEmpty()) { permanent.run(); return; }
+                Sheet sheet = new Sheet(c, "Dosyaları kaldır");
+                sheet.text(location);
+                sheet.row("Çöp kutusuna taşı", Icon.Kind.TRASH, false, () -> {
+                    trashed = media;
+                    MediaTrash.request(c, media, true);
+                });
+                sheet.row("Kalıcı olarak sil…", Icon.Kind.TRASH, true, permanent);
+                sheet.show();
+            });
+        });
+    }
+
+    @Override public void onActivityResult(int request, int result, android.content.Intent data) {
+        if (android.os.Build.VERSION.SDK_INT < 30 || result != android.app.Activity.RESULT_OK) return;
+        if (request != MediaTrash.TRASH && request != MediaTrash.RESTORE) return;
+        done();
+        if (request == MediaTrash.TRASH && !trashed.isEmpty()) {
+            List<android.net.Uri> items = trashed;
+            Sheet undo = new Sheet(c, "Çöp kutusuna taşındı");
+            undo.row("Geri al", Icon.Kind.REFRESH, false, () -> MediaTrash.request(c, items, false));
+            undo.show();
+        }
+        trashed = Collections.emptyList();
     }
 
     private interface NetCall { String run() throws IOException; }
@@ -555,25 +662,18 @@ final class BrowserScreen extends Screen {
             String to = FileSource.child(dir, n);
             if (local()) { try { if (src.stat(to) != null) return "Bu adda bir dosya zaten var"; } catch (IOException e) { return "Klasör okunamadı"; } }
             // network: the final rename refuses an existing name, so nothing is overwritten
-            Jobs.run(c, "Sıkıştırılıyor", "sıkıştırıldı", (p, r) -> Ops.zip(src, what, to, p),
-                () -> { Files.rescan(c.a, Paste.localOnly(src, Collections.singletonList(to))); done(); });
+            Jobs.run(c, new JobStore.Task(JobStore.Kind.ZIP, src, what, src, to), this::done);
             return null;
         }));
     }
 
     /** {@link Ops#uniqueName} off the UI thread for network sources; {@code then} gets the name (or {@code name} on errors) on the UI thread. */
     private void unique(String dir, String name, java.util.function.Consumer<String> then) {
-        if (local()) {
-            String u;
-            try { u = Ops.uniqueName(src, dir, name); } catch (IOException e) { u = name; }
-            then.accept(u);
-            return;
-        }
         c.io.execute(() -> {
             String u;
             try { u = Ops.uniqueName(src, dir, name); } catch (IOException e) { u = name; }
             String fu = u;
-            c.ui.post(() -> then.accept(fu));
+            c.ui.post(() -> { if (c.nav.top() == this) then.accept(fu); });
         });
     }
 
@@ -581,7 +681,7 @@ final class BrowserScreen extends Screen {
     private void extract(FileItem f, String dir) {
         unique(dir, f.name.replaceFirst("(?i)\\.zip$", ""), name -> {
             String target = FileSource.child(dir, name);
-            Jobs.run(c, "Çıkartılıyor", "çıkartıldı", (p, r) -> Ops.unzip(src, f.path, target, p), () -> {
+            Jobs.run(c, new JobStore.Task(JobStore.Kind.UNZIP, src, Collections.singletonList(f.path), src, target), () -> {
                 sel.clear();
                 if (dirMode() && path.equals(dir)) navigate(target); else { header(); load(); }
             });
@@ -623,7 +723,10 @@ final class BrowserScreen extends Screen {
         sh.show();
     }
 
-    private String where(String p) { return src instanceof SmbSource ? "smb://" + ((SmbSource) src).server.host + (p.equals("/") ? "" : p) : p; }
+    private String where(String p) {
+        return src instanceof SmbSource ? "smb://" + ((SmbSource) src).server.host + (p.equals("/") ? "" : p)
+            : src instanceof SafSource ? rootLabel + p : p;
+    }
 
     private static int countDirs(List<FileItem> s) { int n = 0; for (FileItem it : s) if (it.dir) n++; return n; }
 
@@ -709,6 +812,7 @@ final class BrowserScreen extends Screen {
         boolean hid = hidden;
         List<FileItem> buf = new ArrayList<>();
         long[] lastPost = {0};
+        int[] count = {0};
         Runnable flush = () -> {
             if (stop.get() && searchStop != stop) return;
             synchronized (buf) { hits.addAll(buf); buf.clear(); }
@@ -717,10 +821,11 @@ final class BrowserScreen extends Screen {
         apply();
         c.io.execute(() -> {
             Ops.search(src, dir, q, true, hid, it -> {
+                count[0]++;
                 synchronized (buf) { buf.add(it); }
                 long now = System.currentTimeMillis();
                 if (now - lastPost[0] > 300) { lastPost[0] = now; c.ui.post(flush); }
-            }, () -> stop.get() || hits.size() + buf.size() >= 5000);
+            }, () -> stop.get() || count[0] >= 5000);
             c.ui.post(() -> {
                 if (searchStop != stop) return;
                 stop.set(true);
@@ -740,7 +845,13 @@ final class BrowserScreen extends Screen {
     private final class Adapter extends BaseAdapter {
         @Override public int getCount() { return shown.size(); }
         @Override public Object getItem(int i) { return shown.get(i); }
-        @Override public long getItemId(int i) { return i; }
+        @Override public boolean hasStableIds() { return true; }
+        @Override public long getItemId(int i) {
+            String key = shown.get(i).path;
+            long id = 1;
+            for (int j = 0; j < key.length(); j++) id = 1000003 * id + key.charAt(j);
+            return id;
+        }
         @Override public int getViewTypeCount() { return 2; }
         @Override public int getItemViewType(int i) { return grid ? 1 : 0; }
         @Override public View getView(int i, View v, ViewGroup parent) {
@@ -790,6 +901,7 @@ final class BrowserScreen extends Screen {
 
         void bind(FileItem it) {
             boolean on = sel.contains(it.path);
+            setSelected(on);
             setBackground(on ? Ui.rounded(c, c.p.primarySoft, 16) : Ui.ripple(c, 16));
             Palette.Tone t = Files.tone(c.p, it);
             badge.setBackground(on ? Ui.rounded(c, c.p.primary, grid ? 18 : 14) : Ui.rounded(c, t != null ? t.soft : c.p.surface2, grid ? 18 : 14));
@@ -802,7 +914,12 @@ final class BrowserScreen extends Screen {
             sub.setText(where == null ? meta : loaderStop != null ? where + " · " + Files.size(it.size) : where);   // big files: path, then size (start is ellipsized)
             thumb.setImageDrawable(null);
             thumb.setTag(null);
-            if (!on && local() && Files.thumbable(it)) Thumbs.load(thumb, it, c.dp(grid ? 88 : 44), () -> icon.setVisibility(INVISIBLE));
+            if (!on && Files.thumbable(it)) {
+                int px = c.dp(grid ? 88 : 44);
+                if (local()) Thumbs.load(thumb, it, px, () -> icon.setVisibility(INVISIBLE));
+                else if (src instanceof SafSource) Thumbs.loadTree(thumb, ((SafSource) src).uri(it.path), it, px,
+                    () -> icon.setVisibility(INVISIBLE));
+            }
         }
     }
 
