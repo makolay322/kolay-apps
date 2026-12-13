@@ -120,7 +120,7 @@
     <string name="pdf_unlock">فتح</string>
     <string name="pdf_wrong_password">كلمة مرور PDF غير صحيحة</string>
     <string name="scan_licenses_text">Kolay Scan — GNU GPL-3.0\nApp name and icon are excluded from GPL-3.0.\n\n• FairScan segmentation model — GNU GPL-3.0 (github.com/pynicolas/fairscan-segmentation-model)\n• LiteRT — Apache License 2.0\n• Tesseract4Android &amp; tessdata_fast — Apache License 2.0\n• PdfBox-Android — Apache License 2.0\n• AndroidX, Jetpack Compose, CameraX — Apache License 2.0\n• Sora Font — SIL OFL 1.1</string>
-    <string name="scan_privacy_text">يعمل Kolay Scan بالكامل على جهازك. تبقى مستنداتك محلية ما لم تشاركها بنفسك. بلا إعلانات أو حسابات أو تتبّع.</string>
+    <string name="scan_privacy_text">يتم المسح والتعرف على النص على الجهاز. تُستخدم الشبكة لتنزيل اللغات وماسحات Wi-Fi والاتصال الاختياري بخدمة Desk. عند الدخول تُرسل كلمة المرور إلى خادم HTTPS الذي أدخلته ولا تُحفظ. بعد التأكيد يُرسل العنوان والنص واسم التطبيق فقط إلى Desk. تبقى الصور على الجهاز.</string>
     <string name="settings_ai_edge_sub">استخدام نموذج محلي على الجهاز لاكتشاف الصفحات</string>
     <string name="settings_ai_edge_sub_weak">معطّل افتراضياً على الأجهزة بذاكرة 4 غيغابايت أو أقل</string>
     <string name="settings_ai_edge_title">كشف الحواف بالذكاء الاصطناعي</string>
@@ -141,4 +141,20 @@
     </plurals>
     <string name="scan_document">مسح مستند</string>
     <string name="docs_actions">إجراءات أخرى</string>
+    <string name="desk_login">تسجيل الدخول إلى Desk</string>
+    <string name="desk_logout">تسجيل الخروج</string>
+    <string name="desk_send">إرسال إلى Desk</string>
+    <string name="desk_server">عنوان الخادم</string>
+    <string name="desk_title">عنوان الملاحظة</string>
+    <string name="desk_pack">هل تريد تنزيل %1$s (%2$s) للتعرف على النص محليًا قبل الإرسال إلى Desk؟</string>
+    <string name="desk_limit">اختصر النص إلى 100000 حرف والعنوان إلى 300 حرف أو أرسل على أجزاء.</string>
+    <string name="desk_url_error">أدخل عنوان HTTPS صالحًا.</string>
+    <string name="desk_wrong">كلمة المرور غير صحيحة.</string>
+    <string name="desk_banned">حُظر الوصول لمدة 24 ساعة.</string>
+    <string name="desk_expired">سجّل الدخول مجددًا للمتابعة.</string>
+    <string name="desk_rate">طلبات كثيرة جدًا. حاول لاحقًا.</string>
+    <string name="desk_full">بلغت الحد الأقصى للملاحظات.</string>
+    <string name="desk_invalid">تحقق من العنوان والنص.</string>
+    <string name="desk_failed">تعذر تأكيد النتيجة. تحقق من Desk قبل المحاولة مجددًا.</string>
+    <string name="desk_sent">تم إرسال الملاحظة</string>
 </resources>

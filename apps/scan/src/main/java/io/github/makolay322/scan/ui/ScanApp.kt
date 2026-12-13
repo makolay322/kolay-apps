@@ -60,7 +60,8 @@ private sealed class ActiveFlow {
 }
 
 @Composable
-fun ScanApp(
+internal fun ScanApp(
+    desk: DeskModel,
     appearance: AppearanceSettings,
     onSelectPreset: (ThemePreset) -> Unit,
     onSelectDarkMode: (DarkModeChoice) -> Unit,
@@ -125,6 +126,8 @@ fun ScanApp(
         }
     }
 
+    DeskDialog(desk)
+
     when (val flow = activeFlow) {
         is ActiveFlow.Camera -> {
             CameraScanScreen(
@@ -163,6 +166,7 @@ fun ScanApp(
 
         is ActiveFlow.Editor -> {
             PageEditorScreen(
+                onDesk = if (desk.address != null) desk::preview else null,
                 initialTitle = flow.title,
                 pages = flow.pages,
                 aiEdgeEnabled = scanSettings.aiEdgeEnabled,
@@ -256,6 +260,8 @@ fun ScanApp(
                         ScanTab.PDF_TOOLS.id -> PdfToolsScreen()
 
                         ScanTab.SETTINGS.id -> ScanSettingsScreen(
+                            deskAddress = desk.address,
+                            onDesk = desk::settings,
                             appearance = appearance,
                             onSelectPreset = onSelectPreset,
                             onSelectDarkMode = onSelectDarkMode,

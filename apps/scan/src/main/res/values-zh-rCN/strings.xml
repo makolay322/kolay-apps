@@ -120,7 +120,7 @@
     <string name="pdf_unlock">解锁</string>
     <string name="pdf_wrong_password">PDF 密码错误</string>
     <string name="scan_licenses_text">Kolay Scan — GNU GPL-3.0\nApp name and icon are excluded from GPL-3.0.\n\n• FairScan segmentation model — GNU GPL-3.0 (github.com/pynicolas/fairscan-segmentation-model)\n• LiteRT — Apache License 2.0\n• Tesseract4Android &amp; tessdata_fast — Apache License 2.0\n• PdfBox-Android — Apache License 2.0\n• AndroidX, Jetpack Compose, CameraX — Apache License 2.0\n• Sora Font — SIL OFL 1.1</string>
-    <string name="scan_privacy_text">Kolay Scan 完全在您的设备上本地运行。除非您主动分享，文档和 OCR 文本不会离开手机。无广告、无账号、无追踪。</string>
+    <string name="scan_privacy_text">扫描和文字识别均在本机完成。下载语言包、连接 Wi-Fi 扫描仪和可选的 Desk 服务需要网络。登录时，密码会发送到你输入的 HTTPS 服务器，且不会保存。确认后，仅标题、正文和应用名称会发送到 Desk。图片保留在本机。</string>
     <string name="settings_ai_edge_sub">使用本地神经网络模型检测页面边缘</string>
     <string name="settings_ai_edge_sub_weak">4 GB 及以下内存设备默认关闭，改用经典检测器</string>
     <string name="settings_ai_edge_title">AI 边缘检测</string>
@@ -136,4 +136,20 @@
     </plurals>
     <string name="scan_document">扫描文档</string>
     <string name="docs_actions">更多操作</string>
+    <string name="desk_login">登录 Desk</string>
+    <string name="desk_logout">退出登录</string>
+    <string name="desk_send">发送到 Desk</string>
+    <string name="desk_server">服务器地址</string>
+    <string name="desk_title">笔记标题</string>
+    <string name="desk_pack">发送到 Desk 前，是否下载 %1$s（%2$s）以在本机识别文字？</string>
+    <string name="desk_limit">请将正文缩短至 100000 个字符以内，标题缩短至 300 个字符以内，或分段发送。</string>
+    <string name="desk_url_error">请输入有效的 HTTPS 地址。</string>
+    <string name="desk_wrong">密码错误。</string>
+    <string name="desk_banned">访问已被禁止 24 小时。</string>
+    <string name="desk_expired">请重新登录。</string>
+    <string name="desk_rate">请求过多，请稍后重试。</string>
+    <string name="desk_full">已达到笔记数量上限。</string>
+    <string name="desk_invalid">请检查标题和正文。</string>
+    <string name="desk_failed">无法确认结果，请先检查 Desk 再重试。</string>
+    <string name="desk_sent">笔记已发送</string>
 </resources>

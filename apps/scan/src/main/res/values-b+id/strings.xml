@@ -120,7 +120,7 @@
     <string name="pdf_unlock">Buka</string>
     <string name="pdf_wrong_password">Sandi PDF salah</string>
     <string name="scan_licenses_text">Kolay Scan — GNU GPL-3.0\nApp name and icon are excluded from GPL-3.0.\n\n• FairScan segmentation model — GNU GPL-3.0 (github.com/pynicolas/fairscan-segmentation-model)\n• LiteRT — Apache License 2.0\n• Tesseract4Android &amp; tessdata_fast — Apache License 2.0\n• PdfBox-Android — Apache License 2.0\n• AndroidX, Jetpack Compose, CameraX — Apache License 2.0\n• Sora Font — SIL OFL 1.1</string>
-    <string name="scan_privacy_text">Kolay Scan bekerja sepenuhnya di perangkat Anda. Dokumen dan teks OCR tetap lokal. Tanpa iklan, akun, atau pelacakan.</string>
+    <string name="scan_privacy_text">Pemindaian dan OCR dilakukan di perangkat. Jaringan digunakan untuk mengunduh bahasa, pemindai Wi-Fi, dan akses Desk opsional. Saat masuk, kata sandi dikirim ke server HTTPS yang Anda masukkan dan tidak disimpan. Setelah konfirmasi, hanya judul, teks, dan nama aplikasi yang dikirim ke Desk. Gambar tetap di perangkat.</string>
     <string name="settings_ai_edge_sub">Gunakan model neural di perangkat untuk deteksi halaman</string>
     <string name="settings_ai_edge_sub_weak">Nonaktif secara default pada perangkat dengan RAM ≤4 GB</string>
     <string name="settings_ai_edge_title">Deteksi tepi AI</string>
@@ -136,4 +136,20 @@
     </plurals>
     <string name="scan_document">Pindai dokumen</string>
     <string name="docs_actions">Tindakan lainnya</string>
+    <string name="desk_login">Masuk ke Desk</string>
+    <string name="desk_logout">Keluar</string>
+    <string name="desk_send">Kirim ke Desk</string>
+    <string name="desk_server">Alamat server</string>
+    <string name="desk_title">Judul catatan</string>
+    <string name="desk_pack">Unduh %1$s (%2$s) untuk OCR lokal sebelum mengirim ke Desk?</string>
+    <string name="desk_limit">Persingkat teks menjadi 100.000 karakter dan judul menjadi 300 atau kirim bertahap.</string>
+    <string name="desk_url_error">Masukkan alamat HTTPS yang valid.</string>
+    <string name="desk_wrong">Kata sandi salah.</string>
+    <string name="desk_banned">Akses diblokir selama 24 jam.</string>
+    <string name="desk_expired">Masuk lagi untuk melanjutkan.</string>
+    <string name="desk_rate">Terlalu banyak permintaan. Coba lagi nanti.</string>
+    <string name="desk_full">Batas catatan tercapai.</string>
+    <string name="desk_invalid">Periksa judul dan teks.</string>
+    <string name="desk_failed">Hasil belum pasti. Periksa Desk sebelum mencoba lagi.</string>
+    <string name="desk_sent">Catatan terkirim</string>
 </resources>

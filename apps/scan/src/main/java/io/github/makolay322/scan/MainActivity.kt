@@ -5,6 +5,8 @@ import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import io.github.makolay322.scan.ui.DeskModel
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +26,7 @@ import java.io.File
 
 class MainActivity : AppCompatActivity() {
 
+    private val desk by viewModels<DeskModel>()
     private lateinit var themePrefs: ThemePreferences
     private lateinit var scanPrefs: ScanPreferences
     private lateinit var docStore: DocumentLibraryStore
@@ -60,6 +63,7 @@ class MainActivity : AppCompatActivity() {
 
             KolayTheme(preset = appearance.preset, darkMode = appearance.darkMode) {
                 ScanApp(
+                    desk = desk,
                     appearance = appearance,
                     onSelectPreset = themePrefs::setPreset,
                     onSelectDarkMode = themePrefs::setDarkMode,

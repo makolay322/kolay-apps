@@ -120,7 +120,7 @@
     <string name="pdf_unlock">अनलॉक करें</string>
     <string name="pdf_wrong_password">गलत PDF पासवर्ड</string>
     <string name="scan_licenses_text">Kolay Scan — GNU GPL-3.0\nApp name and icon are excluded from GPL-3.0.\n\n• FairScan segmentation model — GNU GPL-3.0 (github.com/pynicolas/fairscan-segmentation-model)\n• LiteRT — Apache License 2.0\n• Tesseract4Android &amp; tessdata_fast — Apache License 2.0\n• PdfBox-Android — Apache License 2.0\n• AndroidX, Jetpack Compose, CameraX — Apache License 2.0\n• Sora Font — SIL OFL 1.1</string>
-    <string name="scan_privacy_text">Kolay Scan पूरी तरह आपके डिवाइस पर काम करता है। दस्तावेज़ और OCR टेक्स्ट आपके साझा करने तक फ़ोन में ही रहते हैं। कोई विज्ञापन, खाता या ट्रैकिंग नहीं।</string>
+    <string name="scan_privacy_text">स्कैन और OCR डिवाइस पर होते हैं। भाषा डाउनलोड, वाई-फ़ाई स्कैनर और वैकल्पिक Desk कनेक्शन के लिए नेटवर्क का उपयोग होता है। साइन इन पर पासवर्ड आपके दिए HTTPS सर्वर को भेजा जाता है और सेव नहीं होता। पुष्टि के बाद केवल शीर्षक, टेक्स्ट और ऐप का नाम Desk को भेजे जाते हैं। चित्र डिवाइस पर रहते हैं।</string>
     <string name="settings_ai_edge_sub">पृष्ठ पहचान के लिए डिवाइस-आधारित मॉडल उपयोग करें</string>
     <string name="settings_ai_edge_sub_weak">4 GB या कम RAM वाले डिवाइस पर डिफ़ॉल्ट रूप से बंद</string>
     <string name="settings_ai_edge_title">AI किनारा पहचान</string>
@@ -137,4 +137,20 @@
     </plurals>
     <string name="scan_document">दस्तावेज़ स्कैन करें</string>
     <string name="docs_actions">अन्य कार्रवाइयाँ</string>
+    <string name="desk_login">Desk में साइन इन करें</string>
+    <string name="desk_logout">साइन आउट करें</string>
+    <string name="desk_send">Desk पर भेजें</string>
+    <string name="desk_server">सर्वर का पता</string>
+    <string name="desk_title">नोट का शीर्षक</string>
+    <string name="desk_pack">Desk पर भेजने से पहले डिवाइस पर OCR के लिए %1$s (%2$s) डाउनलोड करें?</string>
+    <string name="desk_limit">टेक्स्ट को 100000 और शीर्षक को 300 अक्षरों तक छोटा करें या भागों में भेजें।</string>
+    <string name="desk_url_error">मान्य HTTPS पता डालें।</string>
+    <string name="desk_wrong">गलत पासवर्ड।</string>
+    <string name="desk_banned">24 घंटे के लिए ऐक्सेस रोक दिया गया है।</string>
+    <string name="desk_expired">फिर से साइन इन करें।</string>
+    <string name="desk_rate">बहुत सारे अनुरोध। बाद में कोशिश करें।</string>
+    <string name="desk_full">नोट की सीमा पूरी हो गई है।</string>
+    <string name="desk_invalid">शीर्षक और टेक्स्ट जाँचें।</string>
+    <string name="desk_failed">नतीजे की पुष्टि नहीं हुई। फिर कोशिश करने से पहले Desk जाँचें।</string>
+    <string name="desk_sent">नोट भेजा गया</string>
 </resources>

@@ -120,7 +120,7 @@
     <string name="pdf_unlock">Entsperren</string>
     <string name="pdf_wrong_password">Falsches PDF-Passwort</string>
     <string name="scan_licenses_text">Kolay Scan — GNU GPL-3.0\nApp name and icon are excluded from GPL-3.0.\n\n• FairScan segmentation model — GNU GPL-3.0 (github.com/pynicolas/fairscan-segmentation-model)\n• LiteRT — Apache License 2.0\n• Tesseract4Android &amp; tessdata_fast — Apache License 2.0\n• PdfBox-Android — Apache License 2.0\n• AndroidX, Jetpack Compose, CameraX — Apache License 2.0\n• Sora Font — SIL OFL 1.1</string>
-    <string name="scan_privacy_text">Kolay Scan arbeitet vollständig auf deinem Gerät. Dokumente und OCR-Text verlassen das Telefon nicht ohne dein Teilen. Keine Werbung, kein Konto, kein Tracking.</string>
+    <string name="scan_privacy_text">Scannen und Texterkennung erfolgen auf dem Gerät. Sprachdownloads, WLAN-Scanner und optional Desk nutzen das Netzwerk. Das Passwort wird bei der Anmeldung an den eingegebenen HTTPS-Server gesendet und nicht gespeichert. Nach Bestätigung erhält Desk nur Titel, Text und App-Namen. Bilder bleiben auf dem Gerät.</string>
     <string name="settings_ai_edge_sub">Lokales neuronales Modell zur Seitenerkennung nutzen</string>
     <string name="settings_ai_edge_sub_weak">Standardmäßig aus bei Geräten mit höchstens 4 GB RAM</string>
     <string name="settings_ai_edge_title">KI-Kantenerkennung</string>
@@ -137,4 +137,20 @@
     </plurals>
     <string name="scan_document">Dokument scannen</string>
     <string name="docs_actions">Weitere Aktionen</string>
+    <string name="desk_login">Bei Desk anmelden</string>
+    <string name="desk_logout">Abmelden</string>
+    <string name="desk_send">An Desk senden</string>
+    <string name="desk_server">Serveradresse</string>
+    <string name="desk_title">Notiztitel</string>
+    <string name="desk_pack">%1$s (%2$s) zur lokalen Texterkennung vor dem Senden an Desk herunterladen?</string>
+    <string name="desk_limit">Text auf 100.000 Zeichen und Titel auf 300 kürzen oder in Teilen senden.</string>
+    <string name="desk_url_error">Gültige HTTPS-Adresse eingeben.</string>
+    <string name="desk_wrong">Falsches Passwort.</string>
+    <string name="desk_banned">Zugriff für 24 Stunden gesperrt.</string>
+    <string name="desk_expired">Bitte erneut anmelden.</string>
+    <string name="desk_rate">Zu viele Anfragen. Später erneut versuchen.</string>
+    <string name="desk_full">Notizlimit erreicht.</string>
+    <string name="desk_invalid">Titel und Text prüfen.</string>
+    <string name="desk_failed">Ergebnis unklar. Vor einem neuen Versuch Desk prüfen.</string>
+    <string name="desk_sent">Notiz gesendet</string>
 </resources>
