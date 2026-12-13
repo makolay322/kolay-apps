@@ -66,10 +66,12 @@ object Catalog {
             a.manifestUrl.startsWith("https://github.com/${a.repo}/releases/") &&
             keyLooksValid(a.pubkey)
 
+    private val P256_PREFIX = UpdateVerifier.decodeBase64("MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE")
+
     private fun keyLooksValid(b64: String): Boolean = try {
         val der = UpdateVerifier.decodeBase64(b64)
-        // X.509 SubjectPublicKeyInfo for P-256 is 91 bytes and starts with a DER SEQUENCE.
-        der.size == 91 && der[0] == 0x30.toByte()
+        // X.509 id-ecPublicKey + prime256v1, followed by an uncompressed EC point.
+        der.size == 91 && der.copyOfRange(0, P256_PREFIX.size).contentEquals(P256_PREFIX)
     } catch (_: IllegalArgumentException) {
         false
     }
@@ -79,4 +81,17 @@ object Catalog {
         UpdateVerifier.isUpdateNewer(latestVersionCode, installedVersionCode) -> AppStatus.UPDATE_AVAILABLE
         else -> AppStatus.UP_TO_DATE
     }
+}
+
+object AutoUpdatePolicy {
+    const val INTERVAL_MS = 24L * 60 * 60 * 1000
+
+    fun due(now: Long, lastCheck: Long): Boolean =
+        lastCheck <= 0L || now < lastCheck || now - lastCheck >= INTERVAL_MS
+
+    fun updates(apps: List<CatalogApp>, self: String, sdk: Int, installed: (String) -> Long?) =
+        apps.filter { it.minSdk <= sdk && Catalog.status(installed(it.packageName), it.versionCode) == AppStatus.UPDATE_AVAILABLE }
+            .sortedWith(compareBy<CatalogApp> { it.packageName == self }.thenBy { it.packageName })
+
+    fun versions(apps: List<CatalogApp>) = apps.map { "${it.packageName}:${it.versionCode}" }.sorted().joinToString(",")
 }

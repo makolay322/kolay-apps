@@ -62,11 +62,3 @@ object IconCache {
         return File(File(ctx.cacheDir, "icons"), "$id-$h.png")
     }
 }
-
-/** Throttle for the background self-update check. */
-object AutoUpdatePolicy {
-    const val INTERVAL_MS = 6L * 60 * 60 * 1000
-
-    fun due(now: Long, lastCheck: Long, intervalMs: Long = INTERVAL_MS): Boolean =
-        lastCheck <= 0L || now < lastCheck || now - lastCheck >= intervalMs
-}

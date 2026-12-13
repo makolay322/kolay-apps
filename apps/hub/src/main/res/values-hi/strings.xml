@@ -28,8 +28,10 @@
     <string name="hub_msg_handed_off">Android इंस्टॉलर को सौंपा गया</string>
     <string name="hub_msg_up_to_date">पहले से अप-टू-डेट</string>
     <string name="hub_msg_error">विफल: %1$s</string>
-    <string name="hub_privacy_text">Kolay Hub केवल GitHub से सार्वजनिक ऐप सूची और रिलीज़ फ़ाइलें पढ़ता है। यह कोई निजी डेटा नहीं भेजता, इसमें विज्ञापन, एनालिटिक्स या खाते नहीं हैं, और केवल कैश की गई सूची सहेजता है।</string>
+    <string name="hub_privacy_text">Hub सार्वजनिक GitHub कैटलॉग और रिलीज़ पढ़ता है। कैटलॉग, कतार और प्राथमिकताएँ डिवाइस पर रहती हैं। कोई विज्ञापन या विश्लेषण नहीं।</string>
     <string name="hub_licenses_text">Kolay Hub — GNU जनरल पब्लिक लाइसेंस v3.0 (GPL-3.0)। ऐप के नाम और आइकन लाइसेंस से बाहर हैं।\n\nतृतीय-पक्ष ओपन-सोर्स लाइब्रेरी:\n• AndroidX (Core, AppCompat, Activity, Lifecycle, Compose) — Apache License 2.0\n• Kotlin Standard Library, Coroutines, Serialization — Apache License 2.0\n• Sora फ़ॉन्ट — SIL Open Font License 1.1</string>
-    <string name="hub_auto_update_title">Hub को अपने आप अपडेट करें</string>
-    <string name="hub_auto_update_desc">पृष्ठभूमि में Hub के नए संस्करण खोजता है और इंस्टॉल करने से पहले पूछता है।</string>
+    <string name="hub_auto_update_title">रोज़ अपडेट जाँचें</string>
+    <string name="hub_auto_update_desc">Hub समेत इंस्टॉल किए गए ऐप्स के अपडेट उपलब्ध होने पर सूचना देता है।</string>
+    <string name="hub_updates_available">अपडेट उपलब्ध हैं</string>
+    <string name="hub_installed">%1$s इंस्टॉल हुआ</string>
 </resources>

@@ -64,7 +64,10 @@ class HubScreenTest {
         composeRule.onNodeWithText("QR").assertIsDisplayed()
         composeRule.onNodeWithText("Scan").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Update available").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Not installed").assertIsDisplayed()
+        composeRule.onNodeWithText("Not installed").assertIsDisplayed()
+        for (text in listOf("QR description", "Installed 1.0.1", "Install", "Open", "Update")) {
+            composeRule.onNodeWithText(text).assertIsDisplayed()
+        }
         // Tap: update-needed and not-installed tiles open the install flow; current (QR) tile does not.
         composeRule.onNodeWithText("Scan").performClick()
         composeRule.onNodeWithText("QR").performClick()
@@ -77,30 +80,30 @@ class HubScreenTest {
 
     @Test
     @Config(qualifiers = "en-rUS-w320dp-h1000dp-xhdpi")
-    fun narrowGrid() = checkGrid(320, 3, 2, count = 7)
+    fun narrowGrid() = checkGrid(320, count = 7)
 
     @Test
-    fun sixAppsUseLargerTiles() = checkGrid(360, 2, 2, count = 6)
+    fun sixAppsShowDetails() = checkGrid(360, count = 6)
 
     @Test
-    fun sevenAppsUseCompactTiles() = checkGrid(360, 3, 2, count = 7)
+    fun sevenAppsShowDetails() = checkGrid(360, count = 7)
 
     @Test
-    fun phoneGrid() = checkGrid(360, 3, 2, count = 8)
-
-    @Test
-    @Config(qualifiers = "en-rUS-w412dp-h1000dp-xhdpi")
-    fun widePhoneSparseGrid() = checkGrid(412, 3, 2, count = 6)
+    fun phoneGrid() = checkGrid(360, count = 8)
 
     @Test
     @Config(qualifiers = "en-rUS-w412dp-h1000dp-xhdpi")
-    fun widePhoneGrid() = checkGrid(412, 4, 2, count = 9)
+    fun widePhoneSparseGrid() = checkGrid(412, count = 6)
+
+    @Test
+    @Config(qualifiers = "en-rUS-w412dp-h1000dp-xhdpi")
+    fun widePhoneGrid() = checkGrid(412, count = 9)
 
     @Test
     @Config(qualifiers = "en-rUS-w600dp-h1000dp-xhdpi")
-    fun tabletGridRtl() = checkGrid(600, 6, 4, count = 9, rtl = true)
+    fun tabletGridRtl() = checkGrid(600, count = 9, rtl = true)
 
-    private fun checkGrid(width: Int, normal: Int, large: Int, count: Int, rtl: Boolean = false) {
+    private fun checkGrid(width: Int, count: Int, rtl: Boolean = false) {
         val names = listOf("Hub", "Dosyalar", "Haber", "QR", "Scan", "Prayer", "Portal", "Fit", "Toolkit").take(count)
         val rows = names.mapIndexed { i, name ->
             HubRow(app("app$i", "Kolay $name", 2), "1.0.1", 1, isSelf = i == 0)
@@ -117,28 +120,19 @@ class HubScreenTest {
                 }
             }
         }
-        for ((fontScale, columns) in listOf(1f to normal, 1.5f to large)) {
+        for (fontScale in listOf(1f, 1.5f)) {
             composeRule.runOnIdle { scale.value = fontScale }
             val icon = composeRule.onAllNodesWithTag("appIcon", useUnmergedTree = true)[0]
                 .fetchSemanticsNode().boundsInRoot
-            assertEquals((if (count <= 6) 48 else 40) * density, icon.width, 1f)
+            assertEquals(48 * density, icon.width, 1f)
             assertEquals(icon.width, icon.height, 1f)
-            val tiles = names.take(columns + 1).map {
+            val tiles = names.take(2).map {
                 composeRule.onNodeWithText(it).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
             }
             val first = tiles.first()
-            val row = tiles.take(columns).sortedBy { it.left }
-            assertEquals(if (rtl) row.last() else row.first(), first)
-            assertEquals(12 * density, row.first().left, 1f)
-            assertEquals((width - 12) * density, row.last().right, 1f)
-            for (tile in tiles) {
-                assertEquals(tile.width, tile.height, 1f)
-                assertTrue(tile.width >= 48 * density)
-            }
-            row.zipWithNext { a, b ->
-                assertEquals(a.top, b.top, 1f)
-                assertEquals(8 * density, b.left - a.right, 1f)
-            }
+            assertEquals(12 * density, first.left, 1f)
+            assertEquals((width - 12) * density, first.right, 1f)
+            assertTrue(first.height >= 48 * density)
             assertEquals(8 * density, tiles.last().top - first.bottom, 1f)
         }
     }

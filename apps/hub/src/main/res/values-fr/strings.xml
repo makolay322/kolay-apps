@@ -28,8 +28,10 @@
     <string name="hub_msg_handed_off">Transmis à l\'installeur Android</string>
     <string name="hub_msg_up_to_date">Déjà à jour</string>
     <string name="hub_msg_error">Échec : %1$s</string>
-    <string name="hub_privacy_text">Kolay Hub lit uniquement la liste publique des apps et les fichiers de version sur GitHub. Il n\'envoie aucune donnée personnelle, n\'a ni publicité, ni analyse, ni compte, et ne stocke que la liste en cache.</string>
+    <string name="hub_privacy_text">Hub lit le catalogue public et les versions sur GitHub. Le catalogue, la file et les préférences restent sur cet appareil. Sans publicité ni analyse.</string>
     <string name="hub_licenses_text">Kolay Hub — Licence publique générale GNU v3.0 (GPL-3.0). Les noms et icônes des apps sont exclus de la licence.\n\nBibliothèques open source tierces :\n• AndroidX (Core, AppCompat, Activity, Lifecycle, Compose) — Apache License 2.0\n• Kotlin Standard Library, Coroutines, Serialization — Apache License 2.0\n• Police Sora — SIL Open Font License 1.1</string>
-    <string name="hub_auto_update_title">Mettre à jour Hub automatiquement</string>
-    <string name="hub_auto_update_desc">Recherche les nouvelles versions de Hub en arrière-plan et demande confirmation avant d\'installer.</string>
+    <string name="hub_auto_update_title">Recherche quotidienne de mises à jour</string>
+    <string name="hub_auto_update_desc">Vérifie les applis installées, Hub compris, et signale les mises à jour.</string>
+    <string name="hub_updates_available">Mises à jour disponibles</string>
+    <string name="hub_installed">Installation de %1$s terminée</string>
 </resources>
