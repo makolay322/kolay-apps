@@ -170,6 +170,26 @@ public class PureTest {
         NtfyMsg d = NtfyMsg.parse("{\"id\":\"z\",\"time\":1,\"event\":\"message\",\"topic\":\"acil\",\"message\":\"m\"}");
         ok(d.urgent() && d.priority == 3 && d.title == null && "sunucu".equals(NtfyMsg.group("bilgi")) && "sunucu".equals(NtfyMsg.group("acil")), "oncelik varsayilani 3");
 
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        NtfyInbox.Insert save = (msg, read) -> {
+            boolean added = ids.add(msg.id);
+            if (added) ok(read == "old".equals(msg.id), "sadece gecmis okundu sayilir");
+            return added;
+        };
+        String old = "{\"event\":\"message\",\"id\":\"old\",\"topic\":\"acil\",\"time\":98}";
+        String urgent = old.replace("old", "new").replace("98", "101");
+        String info = urgent.replace("new", "info").replace("acil", "bilgi");
+        NtfyInbox history = new NtfyInbox(save, 0, 100);
+        ok("?since=all&poll=1".equals(history.query(true)) && history.accept(old) == null
+            && history.since() == 100 && ids.contains("old"), "ilk gecmis sessiz yuklenir");
+        NtfyInbox live = new NtfyInbox(save, history.since(), 101);
+        ok("?since=99".equals(live.query(true)) && live.accept(old) == null && live.accept(urgent).urgent()
+            && live.accept(urgent) == null, "canli acil bir kez");
+        NtfyInbox poll = new NtfyInbox(save, live.since(), 102);
+        ok("?since=100&poll=1".equals(poll.query(false)) && poll.accept(urgent) == null
+            && !poll.accept(info).urgent() && live.accept(info) == null && poll.since() == 101,
+            "ayni saniyedeki bilgi ve is-akis tekrari");
+
         t0 = System.currentTimeMillis();
         ok(Net.pick(Arrays.asList("http://127.0.0.1:1", "http://127.0.0.1:2"), "/", 1500) == null && System.currentTimeMillis() - t0 < 1900, "Net.pick: ag yok -> null (<1.9 sn)");
 

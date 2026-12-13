@@ -1,7 +1,6 @@
 package app.kolay.panel;
 
 import android.app.Dialog;
-import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
@@ -234,9 +233,10 @@ final class KolayView extends FrameLayout {
                 List<String> nt = Store.urls(a, Store.NTFY_URLS);
                 revokeAsync(nt, Store.get(a, Store.NTFY_TOKEN));
                 String last = Store.lastAddress(a);
+                NtfySync.stop();
                 Store.resetAll(a);
                 try { CookieManager.getInstance().removeAllCookies(null); CookieManager.getInstance().flush(); } catch (Exception ignored) {}
-                try { a.stopService(new Intent(a, NtfyService.class)); } catch (Exception ignored) {}
+                NtfyJob.schedule(a, false);
                 a.afterReset(last);
             });
     }

@@ -25,6 +25,7 @@ import java.net.URLDecoder;
 /** WebView indirmeleri (v1.3'ten taşındı, davranış aynı): DownloadManager, blob:/data: köprüsü. */
 final class Dl {
     final Activity act;
+    private final java.util.Set<Long> pending = new java.util.HashSet<>();
     Dl(Activity a) { act = a; }
 
     // ---- İndirme desteği (v1.3) ----
@@ -141,7 +142,8 @@ final class Dl {
             r.setTitle(name);
             r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
             r.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name);
-            ((DownloadManager) act.getSystemService(Context.DOWNLOAD_SERVICE)).enqueue(r);
+            long id = ((DownloadManager) act.getSystemService(Context.DOWNLOAD_SERVICE)).enqueue(r);
+            if (id > 0) pending.add(id);
             toast("İndiriliyor: " + name);
         } catch (Exception e) { toast("İndirme başlatılamadı: " + e.getMessage()); }
     }
@@ -149,12 +151,19 @@ final class Dl {
 
     final BroadcastReceiver dlDone = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
+            if (!DownloadManager.ACTION_DOWNLOAD_COMPLETE.equals(i.getAction())) return;
             long id = i.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
+            if (id <= 0 || !pending.contains(id)) return;
             DownloadManager dm = (DownloadManager) act.getSystemService(Context.DOWNLOAD_SERVICE);
             try (Cursor q = dm.query(new DownloadManager.Query().setFilterById(id))) {
                 if (q == null || !q.moveToFirst()) return;
-                int st = q.getInt(q.getColumnIndex(DownloadManager.COLUMN_STATUS));
-                String t = q.getString(q.getColumnIndex(DownloadManager.COLUMN_TITLE));
+                int status = q.getColumnIndex(DownloadManager.COLUMN_STATUS);
+                int title = q.getColumnIndex(DownloadManager.COLUMN_TITLE);
+                if (status < 0 || title < 0) return;
+                int st = q.getInt(status);
+                if (st != DownloadManager.STATUS_SUCCESSFUL && st != DownloadManager.STATUS_FAILED) return;
+                pending.remove(id);
+                String t = q.getString(title);
                 if (st == DownloadManager.STATUS_SUCCESSFUL) toast("İndirildi: " + t + " (İndirilenler)");
                 else toast("İndirme başarısız: " + t);
             } catch (Exception ignored) {}
