@@ -2,6 +2,8 @@ package io.github.makolay322.core.ui.settings
 
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -9,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import io.github.makolay322.core.ui.i18n.AppLanguageManager
 import io.github.makolay322.core.ui.theme.KolayTheme
+import io.github.makolay322.core.ui.theme.KolayThemeTokens
 import io.github.makolay322.core.ui.theme.ThemePreferences
 
 /** Shared settings for standalone apps with no update controls. */
@@ -33,7 +36,10 @@ abstract class AppSettingsActivity : AppCompatActivity() {
                         versionLabel = version,
                         privacySummary = privacy,
                         licensesText = licenses,
-                        modifier = Modifier.safeDrawingPadding(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(KolayThemeTokens.colors.bg)
+                            .safeDrawingPadding(),
                     )
                 }
             }
