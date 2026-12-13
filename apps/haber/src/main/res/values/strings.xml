@@ -23,6 +23,8 @@
     <string name="save_hint">Pin a story to read it later.</string>
     <string name="errors">Failed sources · %1$d</string>
     <string name="never">Not checked yet</string>
+    <string name="offline">No internet connection</string>
+    <string name="timeout">Timeout</string>
     <string name="failed">Check failed · %1$s</string>
     <string name="checked">Updated · %1$s</string>
     <string name="background">Refresh every 3 hours</string>

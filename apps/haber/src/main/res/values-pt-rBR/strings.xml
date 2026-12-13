@@ -22,6 +22,8 @@
     <string name="save_hint">Fixe uma notícia para ler depois.</string>
     <string name="errors">Fontes com erro · %1$d</string>
     <string name="never">Ainda não verificada</string>
+    <string name="offline">Sem conexão com a internet</string>
+    <string name="timeout">Tempo esgotado</string>
     <string name="failed">Falha ao atualizar · %1$s</string>
     <string name="checked">Atualizada · %1$s</string>
     <string name="background">Atualizar a cada 3 horas</string>

@@ -20,7 +20,7 @@
       <outline text="Serbestiyet" type="rss" xmlUrl="https://serbestiyet.com/feed/" />
       <outline text="Sözcü" type="rss" xmlUrl="https://www.sozcu.com.tr/feeds-rss-category-sozcu" />
       <outline text="TRT Haber" type="rss" xmlUrl="https://www.trthaber.com/manset_articles.rss" />
-      <outline text="Yeniçağ" type="rss" xmlUrl="https://www.yenicaggazetesi.com/rss" />
+      <outline text="Yeniçağ" type="rss" xmlUrl="https://www.yenicaggazetesi.com/export/rss" />
       <outline text="Ensonhaber" type="rss" xmlUrl="https://www.ensonhaber.com/rss/ensonhaber.xml" />
     </outline>
     <outline text="Ekonomi">
@@ -67,7 +67,7 @@
     </outline>
     <outline text="Bilim">
       <outline text="Arkeofili" type="rss" xmlUrl="https://arkeofili.com/feed/" />
-      <outline text="Bilim ve Gelecek" type="rss" xmlUrl="https://bilimvegelecek.com.tr/index.php/feed/" />
+      <outline text="Bilim ve Gelecek" type="rss" xmlUrl="https://bilimvegelecek.com.tr/index.php/feed" />
       <outline text="Cumhuriyet" type="rss" xmlUrl="https://www.cumhuriyet.com.tr/rss/bilim-teknoloji" />
       <outline text="Evrim Ağacı" type="rss" xmlUrl="https://evrimagaci.org/rss.xml" enabled="true" />
       <outline text="Matematiksel" type="rss" xmlUrl="https://www.matematiksel.org/feed/" />
@@ -97,8 +97,8 @@
       <outline text="Edebiyat Haber" type="rss" xmlUrl="https://www.edebiyathaber.net/feed/" />
       <outline text="Habertürk" type="rss" xmlUrl="https://www.haberturk.com/rss/kategori/kultur-sanat.xml" enabled="true" />
       <outline text="Kayıp Rıhtım" type="rss" xmlUrl="https://kayiprihtim.com/feed/" />
-      <outline text="Sabah" type="rss" xmlUrl="https://www.sabah.com.tr/rss/kultur_sanat.xml" />
-      <outline text="Sanattan Yansımalar" type="rss" xmlUrl="https://www.sanattanyansimalar.com/rss.xml" />
+      <outline text="Sabah" type="rss" xmlUrl="https://www.sabah.com.tr/rss/kultur-sanat.xml" />
+      <outline text="Sanattan Yansımalar" type="rss" xmlUrl="https://www.sanattanyansimalar.com/rss" />
       <outline text="TRT Haber" type="rss" xmlUrl="https://www.trthaber.com/kultur_sanat_articles.rss" />
       <outline text="BBC News" type="rss" xmlUrl="https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml" />
       <outline text="The Guardian" type="rss" xmlUrl="https://www.theguardian.com/culture/rss" />
