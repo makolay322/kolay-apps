@@ -31,6 +31,28 @@ final class Thumbs {
 
     private Thumbs() {}
 
+    /** A tree provider may offer thumbnails even for cloud documents. Never download an entire file for a row. */
+    static void loadTree(ImageView view, android.net.Uri uri, FileItem item, int px, Runnable loaded) {
+        if (uri == null) return;
+        String key = uri + "|" + item.modified + "|" + px;
+        view.setTag(key);
+        Bitmap hit = CACHE.get(key);
+        if (hit != null) { view.setImageBitmap(hit); loaded.run(); return; }
+        android.content.ContentResolver resolver = view.getContext().getContentResolver();
+        POOL.execute(() -> {
+            if (!key.equals(view.getTag())) return;
+            try {
+                Bitmap bitmap = android.provider.DocumentsContract.getDocumentThumbnail(
+                    resolver, uri, new android.graphics.Point(px, px), null);
+                if (bitmap == null) return;
+                CACHE.put(key, bitmap);
+                UI.post(() -> {
+                    if (key.equals(view.getTag())) { view.setImageBitmap(bitmap); loaded.run(); }
+                });
+            } catch (Exception | OutOfMemoryError unavailable) { /* leave the file-type icon */ }
+        });
+    }
+
     private static File diskFile(File dir, String key) throws Exception {
         StringBuilder h = new StringBuilder();
         for (byte b : MessageDigest.getInstance("SHA-1").digest(key.getBytes(java.nio.charset.StandardCharsets.UTF_8))) h.append(String.format("%02x", b));

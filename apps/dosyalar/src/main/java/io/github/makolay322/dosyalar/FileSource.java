@@ -13,11 +13,17 @@ import java.util.List;
 public interface FileSource {
     /** Children of {@code dir} (unsorted, hidden ones included). */
     List<FileItem> list(String dir) throws IOException;
+    /** Optional early page while slower metadata is still being collected. */
+    default List<FileItem> list(String dir, java.util.function.Consumer<List<FileItem>> first,
+            java.util.function.BooleanSupplier stop) throws IOException { return list(dir); }
+
     /** The entry at {@code path}, or null if nothing is there. */
     FileItem stat(String path) throws IOException;
     InputStream openRead(String path) throws IOException;
-    /** Creates or truncates {@code path}; the data is durable once the stream is closed. */
+    /** Exclusively creates {@code path}; the data is durable once the stream is closed. */
     OutputStream openWrite(String path) throws IOException;
+    /** Available bytes, or -1 if the provider cannot report free space. */
+    default long available(String dir) throws IOException { return -1; }
     /** Creates one directory (the parent must exist); fails if it exists. */
     void mkdir(String path) throws IOException;
     /** Deletes a file or an empty directory. */
