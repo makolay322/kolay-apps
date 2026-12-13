@@ -90,12 +90,13 @@ jobs:
             exit 1
           fi
 
-      - name: Verify only Hub can install packages
+      - name: Verify updater restrictions
         run: |
           for app in qr scan prayer dosyalar haber; do
             M="apps/$app/build/intermediates/merged_manifests/githubRelease/processGithubReleaseManifest/AndroidManifest.xml"
             test -f "$M"
-            if grep -qE 'REQUEST_INSTALL_PACKAGES|core\.update' "$M"; then
+            # Dosyalar hands user-selected APKs to the system installer.
+            if grep -q 'core\.update' "$M" || { [ "$app" != dosyalar ] && grep -q REQUEST_INSTALL_PACKAGES "$M"; }; then
               echo "::error::$app must not carry an updater (updates come from Kolay Hub)"
               exit 1
             fi

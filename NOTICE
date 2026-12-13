@@ -27,4 +27,5 @@ Third-Party Notices
    - Bouncy Castle bcprov-jdk18on 1.85.2 (https://www.bouncycastle.org/about/license/)
      — MIT. The provider includes its license in META-INF/LICENSE.md.
    - Media3 ExoPlayer — Apache License 2.0
+   - junrar 8.1.2 (https://github.com/junrar/junrar/blob/master/LICENSE) — UnRAR license, extraction only
    - MBassador and SLF4J API — MIT

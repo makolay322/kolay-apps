@@ -104,6 +104,7 @@ final class Files {
 
     static String mime(String name) {
         if (name == null) return "application/octet-stream";
+        if (ApkIndex.matches(name)) return "application/vnd.android.package-archive";
         String m = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext(name));
         return m != null ? m : "application/octet-stream";
     }
@@ -190,12 +191,24 @@ final class Files {
     static void openWith(Ctx c, FileSource src, FileItem it) { open(c, src, it, null, true); }
 
     private static void open(Ctx c, FileSource src, FileItem it, List<FileItem> siblings, boolean chooser) {
-        if (ApkIndex.matches(it.name)) { packageInfo(c, src, it); return; }
-        if (!chooser && PlayerScreen.canPlay(it.name)) { c.nav.push(new PlayerScreen(src, it, siblings)); return; }
-        if (!chooser && ImageScreen.canShow(it.name)) { c.nav.push(new ImageScreen(src, it, siblings)); return; }
-        if (!chooser && mime(it.name).startsWith("text/")) { c.nav.push(new TextScreen(src, it)); return; }
-        openExternal(c, src, it);
+        if (ApkIndex.matches(it.name) || (!chooser && PreviewScreen.supports(it.name))) {
+            c.nav.push(new PreviewScreen(src, it, chooser));
+        } else if (chooser) {
+            openExternal(c, src, it);
+        } else if (PlayerScreen.canPlay(it.name)) {
+            c.nav.push(new PlayerScreen(src, it, siblings));
+        } else if (ImageScreen.canShow(it.name)) {
+            c.nav.push(new ImageScreen(src, it, siblings));
+        } else if (mime(it.name).startsWith("text/") || CODE.contains(ext(it.name))) {
+            c.nav.push(new TextScreen(src, it));
+        } else {
+            openExternal(c, src, it);
+        }
     }
+
+    private static final List<String> CODE = Arrays.asList(
+        "kt", "kts", "java", "py", "js", "ts", "css", "cpp", "h", "c", "rs", "go", "sh", "json",
+        "xml", "yaml", "yml", "toml", "sql", "md", "log", "txt", "csv", "ini", "gradle", "properties", "svg");
 
     static Uri uri(FileSource src, FileItem it) {
         if (src instanceof SmbSource) return ShareProvider.stream((SmbSource) src, it.path, it.name, it.size);
@@ -203,23 +216,25 @@ final class Files {
         return ShareProvider.uri(it.path);
     }
 
-    private static void packageInfo(Ctx c, FileSource src, FileItem it) {
-        Sheet sheet = new Sheet(c, it.name);
-        sheet.text(Files.size(it.size) + " · " + Files.date(it.modified) + "\n" + it.path);
-        sheet.row(Label.SHARE.text(), Icon.Kind.SHARE, false, () -> share(c, src, java.util.Collections.singletonList(it)));
-        sheet.show();
+    static boolean cached(Ctx c, FileSource src, FileItem it) {
+        return src == LocalSource.INSTANCE && it.path.startsWith(new File(c.a.getCacheDir(), "preview") + "/");
+    }
+
+    static Uri uri(Ctx c, FileSource src, FileItem it) {
+        if (cached(c, src, it))
+            return androidx.core.content.FileProvider.getUriForFile(c.a, c.a.getPackageName() + ".preview", new File(it.path));
+        return uri(src, it);
     }
 
     static void openExternal(Ctx c, FileSource src, FileItem it) {
-        if (ApkIndex.matches(it.name) || "application/vnd.android.package-archive".equals(mime(it.name))) {
-            packageInfo(c, src, it);
-            return;
-        }
-        Uri u = uri(src, it);
+        Uri u = uri(c, src, it);
         if (u == null) { toast(c, Label.REOPEN_FOLDER.text()); return; }
-        Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(u, mime(it.name)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        String type = mime(it.name);
+        Intent i = new Intent(Intent.ACTION_VIEW)
+            .setDataAndType(u, "application/octet-stream".equals(type) ? "*/*" : type)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         try { c.a.startActivity(Intent.createChooser(i, Label.OPEN_WITH.text())); }
-        catch (ActivityNotFoundException e) { toast(c, Label.NO_APP_CAN_OPEN_THIS_FILE.text()); }
+        catch (ActivityNotFoundException | SecurityException e) { toast(c, Label.NO_APP_CAN_OPEN_THIS_FILE.text()); }
     }
 
     static void share(Ctx c, FileSource source, List<FileItem> items) {
@@ -231,7 +246,7 @@ final class Files {
         String type = null;
         for (FileItem it : items) {
             if (it.dir) continue;
-            Uri link = uri(source, it);
+            Uri link = uri(c, source, it);
             if (link == null) { toast(c, Label.REOPEN_FOLDER.text()); return; }
             uris.add(link);
             String m = mime(it.name);
@@ -246,7 +261,7 @@ final class Files {
         i.setClipData(grants);
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         try { c.a.startActivity(Intent.createChooser(i, Label.SHARE.text())); }
-        catch (ActivityNotFoundException e) { toast(c, Label.NO_APPS_AVAILABLE_FOR_SHARING.text()); }
+        catch (ActivityNotFoundException | SecurityException e) { toast(c, Label.NO_APPS_AVAILABLE_FOR_SHARING.text()); }
     }
 
     // ------------------------------------------------------------ media index (categories, recent files)

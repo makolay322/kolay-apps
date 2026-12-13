@@ -132,18 +132,8 @@ public class LaunchTest {
         }
     }
 
-    @Test public void packagesNeverLaunchAViewerEvenWithExplicitOpenWith() {
-        try (var controller = Robolectric.buildActivity(android.app.Activity.class).setup()) {
-            var a = controller.get();
-            Ctx c = new Ctx(a, new Palette(ViewColors.dark(a)));
-            FileItem apk = new FileItem("/sample.APK", false, 32, 0);
-            Files.openWith(c, LocalSource.INSTANCE, apk);
-            assertNull(shadowOf(a).getNextStartedActivity());
-            var dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog();
-            assertTrue(dialog.isShowing());
-            assertNotNull(find(dialog.getWindow().getDecorView(), "Paylaş"));
-            dialog.dismiss();
-        }
+    @Test public void packagesUseInstallerMimeEvenForUppercaseExtension() {
+        assertEquals("application/vnd.android.package-archive", Files.mime("sample.APK"));
     }
 
     @Test public void multipleOutgoingFilesCarryReadGrantsForEveryLink() {
@@ -268,33 +258,17 @@ public class LaunchTest {
         assertArrayEquals("Merhaba".getBytes(java.nio.charset.StandardCharsets.UTF_8), batch.get(0).open().readAllBytes());
     }
 
-    @Test public void apkTapOpensSafeSheetAndCancellingDeleteLeavesSelectionEmpty() {
+    @Test public void apkTapStartsInstallerPreparation() {
         try (var controller = Robolectric.buildActivity(android.app.Activity.class).setup()) {
             var a = controller.get();
             Ctx c = new Ctx(a, new Palette(ViewColors.dark(a)));
             Nav nav = new Nav(c, new android.widget.FrameLayout(a));
             BrowserScreen browser = new BrowserScreen(new ForwardingSource(), "/device/Download", "Depolama");
-            nav.push(browser);
+            browser.attach(c);
             FileItem apk = new FileItem("/device/Download/app.apk", false, 128, 0);
             org.robolectric.util.ReflectionHelpers.callInstanceMethod(browser, "tap",
                 org.robolectric.util.ReflectionHelpers.ClassParameter.from(FileItem.class, apk));
-            assertNull(shadowOf(a).getNextStartedActivity());
-            var infoDialog = org.robolectric.shadows.ShadowDialog.getLatestDialog();
-            assertTrue(infoDialog.isShowing());
-            View root = infoDialog.getWindow().getDecorView();
-            assertNotNull(find(root, "Paylaş"));
-            assertNotNull(find(root, "Özellikler"));
-            View deleteRow = find(root, "Sil");
-            assertNotNull(deleteRow);
-            deleteRow.performClick();
-            shadowOf(android.os.Looper.getMainLooper()).idle();
-            var confirmDialog = org.robolectric.shadows.ShadowDialog.getLatestDialog();
-            assertTrue(confirmDialog.isShowing());
-            View cancel = find(confirmDialog.getWindow().getDecorView(), "Vazgeç");
-            assertNotNull(cancel);
-            cancel.performClick();
-            java.util.Set<?> sel = org.robolectric.util.ReflectionHelpers.getField(browser, "sel");
-            assertTrue(sel.isEmpty());
+            assertTrue(nav.top() instanceof PreviewScreen);
             nav.destroyAll();
         }
     }

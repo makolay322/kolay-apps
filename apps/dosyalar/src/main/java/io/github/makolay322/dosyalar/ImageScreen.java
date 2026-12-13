@@ -206,7 +206,7 @@ final class ImageScreen extends Screen {
 
     @androidx.annotation.RequiresApi(28)
     private Drawable decodeModern(FileItem item, int maxSide) throws IOException {
-        Uri uri = Files.uri(src, item);
+        Uri uri = Files.uri(c, src, item);
         if (uri == null) throw new IOException();
         ImageDecoder.Source s = ImageDecoder.createSource(c.a.getContentResolver(), uri);
         return ImageDecoder.decodeDrawable(s, (dec, info, source) -> {

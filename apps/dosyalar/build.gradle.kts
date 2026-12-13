@@ -113,6 +113,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
 
+    implementation("com.github.junrar:junrar:8.1.2")
     implementation("com.hierynomus:smbj:0.15.0")
     implementation("org.bouncycastle:bcprov-jdk18on:1.85.2")
     implementation("androidx.media3:media3-exoplayer:1.6.1")

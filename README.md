@@ -42,7 +42,7 @@ Please avoid downloading the other apps' APKs manually from Releases unless you 
 
 ## Signed Distribution & Verification
 
-- **Single updater:** Only **Kolay Hub** checks for updates and installs packages. The other seven apps (and Play flavors) contain no in-app updater and do not request `REQUEST_INSTALL_PACKAGES`.
+- **Single updater:** Only **Kolay Hub** checks for updates. **Kolay Dosyalar** also requests `REQUEST_INSTALL_PACKAGES` to open APKs selected by the user in the Android installer.
 - **Cryptographic checks:** Each app publishes an APK and a signed `manifest.json` (`YYYY.MM.NN` version names with strictly increasing `versionCode`) under its `<prefix>-latest` release tag. Before installing, Hub verifies:
   1. Download URL origin (`github.com/makolay322/kolay-apps`),
   2. File **SHA-256** digest,

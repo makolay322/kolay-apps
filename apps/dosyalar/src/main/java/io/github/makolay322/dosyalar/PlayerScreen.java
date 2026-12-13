@@ -62,7 +62,7 @@ import java.util.Map;
 
 /**
  * Built-in video player using Media3 {@link ExoPlayer} (the phone's own hardware/software codecs; nothing bundled).
- * Local files are read from their path, Samba files through {@link ShareProvider}'s seekable stream (no download).
+ * Local files are read from their path, Samba files through {@link SmbDataSource} (no download).
  * Fullscreen while open: system bars hidden, orientation follows the video, screen kept on while playing; all restored on exit.
  * Gestures: tap = controls, double tap left/right = ∓10 s, horizontal drag = seek, vertical drag left = brightness (this window only),
  * right = media volume. The position is remembered per file (hashed key, see {@link #remember}); a same-name {@code .srt} next to the
@@ -126,8 +126,11 @@ final class PlayerScreen extends Screen {
         this.src = src; this.it = it;
         remote = src instanceof SmbSource;
         audio = Files.mime(it.name).startsWith("audio/");
-        streamUri = Files.uri(src, it);
-        resumeKey = hash(remote ? "s:" + ((SmbSource) src).server.id + ":" + it.path : streamUri == null ? it.path : streamUri.toString());
+        streamUri = remote ? new Uri.Builder().scheme("smb").appendPath(it.name).build()
+            : src == LocalSource.INSTANCE ? Uri.fromFile(new File(it.path)) : Files.uri(src, it);
+        resumeKey = hash(remote ? "s:" + ((SmbSource) src).server.id + ":" + it.path
+            : src == LocalSource.INSTANCE ? ShareProvider.uri(it.path).toString()
+            : streamUri == null ? it.path : streamUri.toString());
         if (siblings != null) for (FileItem item : siblings) {
             if (!item.dir && canPlay(item.name) && FileSource.parent(item.path).equals(FileSource.parent(it.path))) {
                 if (item.path.equals(it.path)) index = playlist.size();
@@ -233,6 +236,7 @@ final class PlayerScreen extends Screen {
         subBtn = roundButton(Icon.Kind.SUBTITLE, Label.SUBTITLES.text(), 48, () -> chooseTrack(C.TRACK_TYPE_TEXT));
         audioBtn = roundButton(Icon.Kind.MUSIC, Label.AUDIO_TRACK.text(), 48, () -> chooseTrack(C.TRACK_TYPE_AUDIO));
         subBtn.setVisibility(View.GONE); audioBtn.setVisibility(View.GONE);
+        top.addView(roundButton(Icon.Kind.LINK, Label.OPEN_WITH.text(), 44, () -> Files.openExternal(c, src, it)));
         top.addView(subBtn); top.addView(audioBtn);
         speedBtn = Ui.text(c, "1×", Ui.T_BODY, c.p.onVideo, 700);
         speedBtn.setGravity(Gravity.CENTER);
@@ -409,6 +413,7 @@ final class PlayerScreen extends Screen {
     // ------------------------------------------------------------ opening
 
     /** (Re)creates the player and opens the file; {@code at} ≥ 0 starts there (retry), otherwise at the remembered position. */
+    @androidx.annotation.OptIn(markerClass = androidx.media3.common.util.UnstableApi.class)
     private void open(long at) {
         releasePlayer();
         failed = false;
@@ -417,7 +422,13 @@ final class PlayerScreen extends Screen {
         hasVideo = false;
         spinner.setVisibility(View.VISIBLE);
         state = S_PREPARING;
-        ExoPlayer player = new ExoPlayer.Builder(c.a).build();
+        ExoPlayer.Builder builder = new ExoPlayer.Builder(c.a);
+        if (remote) {
+            var factory = new androidx.media3.datasource.DefaultDataSource.Factory(c.a,
+                () -> new SmbDataSource((SmbSource) src, it));
+            builder.setMediaSourceFactory(new androidx.media3.exoplayer.source.DefaultMediaSourceFactory(factory));
+        }
+        ExoPlayer player = builder.build();
         mp = player;
         player.addListener(new Player.Listener() {
             @Override public void onPlaybackStateChanged(int status) {

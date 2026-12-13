@@ -403,35 +403,7 @@ final class BrowserScreen extends Screen {
             if (dirMode()) navigate(it.path); else c.nav.push(new BrowserScreen(src, it.path, rootLabel));
             return;
         }
-        if (ApkIndex.matches(it.name)) {
-            Sheet info = new Sheet(c, it.name);
-            info.text(Files.size(it.size) + " · " + Files.date(it.modified) + "\n" + where(it.path));
-            info.row(Label.SHARE.text(), Icon.Kind.SHARE, false, () -> Files.share(c, src, Collections.singletonList(it)));
-            if (!readOnly) info.row(Label.DELETE.text(), Icon.Kind.TRASH, true, () -> askDelete(Collections.singletonList(it), false));
-            info.row(Label.PROPERTIES.text(), Icon.Kind.SETTINGS, false, () -> properties(Collections.singletonList(it)));
-            info.show();
-            return;
-        }
-        if (Files.isZip(it.name)) { archive(it); return; }
         Files.open(c, src, it, shown);
-    }
-
-    private void archive(FileItem item) {
-        Sheet sh = new Sheet(c, item.name);
-        TextView content = sh.text(Label.READING_ARCHIVE.text());
-        AtomicBoolean stop = new AtomicBoolean();
-        sh.d.setOnDismissListener(d -> stop.set(true));
-        sh.row(Label.OPEN_WITH.text(), Icon.Kind.LINK, false, () -> Files.openWith(c, src, item));
-        if (!readOnly) sh.row(Label.EXTRACT_HERE.text(), Icon.Kind.DOWNLOAD, false, () -> extract(item, FileSource.parent(item.path)));
-        sh.show();
-        c.io.execute(() -> {
-            try {
-                String preview = Ops.preview(src, item.path, stop::get);
-                c.ui.post(() -> { if (!stop.get()) content.setText(preview); });
-            } catch (IOException | RuntimeException e) {
-                c.ui.post(() -> { if (!stop.get()) content.setText(Label.CANNOT_READ_ARCHIVE_CHECK_THE_FILE.text()); });
-            }
-        });
     }
 
     private void toggle(FileItem it) {
@@ -524,7 +496,14 @@ final class BrowserScreen extends Screen {
     private void selectionMenu() {
         List<FileItem> s = selected();
         if (s.isEmpty()) return;
-        if (apkList) { properties(s); return; }
+        if (apkList) {
+            if (s.size() != 1) { properties(s); return; }
+            Sheet menu = new Sheet(c, s.get(0).name);
+            menu.row(Label.OPEN_WITH.text(), Icon.Kind.LINK, false, () -> Files.openWith(c, src, s.get(0)));
+            menu.row(Label.PROPERTIES.text(), Icon.Kind.SETTINGS, false, () -> properties(s));
+            menu.show();
+            return;
+        }
         boolean one = s.size() == 1;
         FileItem f = s.get(0);
         List<String> labels = new ArrayList<>(); List<Icon.Kind> icons = new ArrayList<>(); List<Runnable> acts = new ArrayList<>();
@@ -533,7 +512,7 @@ final class BrowserScreen extends Screen {
             labels.add(Label.MOVE_TO_FOLDER.text()); icons.add(Icon.Kind.CUT); acts.add(() -> transferTo(s, true));
         }
         if (one && !readOnly) { labels.add(Label.RENAME.text()); icons.add(Icon.Kind.DOC); acts.add(() -> rename(f)); }
-        if (one && !f.dir && !ApkIndex.matches(f.name)) { labels.add(Label.OPEN_WITH.text()); icons.add(Icon.Kind.LINK); acts.add(() -> Files.openWith(c, src, f)); }
+        if (one && !f.dir) { labels.add(Label.OPEN_WITH.text()); icons.add(Icon.Kind.LINK); acts.add(() -> Files.openWith(c, src, f)); }
         if (!readOnly) { labels.add(Label.COMPRESS_ZIP.text()); icons.add(Icon.Kind.LAYERS); acts.add(() -> zip(s)); }
         if (one && !f.dir && !readOnly && Files.isZip(f.name)) {
             labels.add(Label.EXTRACT_HERE.text()); icons.add(Icon.Kind.DOWNLOAD); acts.add(() -> extract(f, FileSource.parent(f.path)));
