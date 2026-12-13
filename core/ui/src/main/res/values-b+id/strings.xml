@@ -10,6 +10,7 @@
     <string name="core_mode_light">Terang</string>
     <string name="core_mode_dark">Gelap</string>
     <string name="core_settings_language">Bahasa</string>
+    <string name="core_ui_language_tag">id</string>
     <string name="core_lang_system">Default sistem</string>
     <string name="core_settings_about">Tentang</string>
     <string name="core_settings_privacy">Privasi</string>

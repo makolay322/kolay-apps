@@ -110,6 +110,7 @@ fun HubApp(
                     },
                 )
                 else -> SettingsScaffold(
+                    showResolvedLanguage = true,
                     appearance = appearance,
                     onSelectPreset = onSelectPreset,
                     onSelectDarkMode = onSelectDarkMode,

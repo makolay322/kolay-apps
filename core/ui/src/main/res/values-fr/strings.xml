@@ -10,6 +10,7 @@
     <string name="core_mode_light">Clair</string>
     <string name="core_mode_dark">Sombre</string>
     <string name="core_settings_language">Langue</string>
+    <string name="core_ui_language_tag">fr</string>
     <string name="core_lang_system">Langue du système</string>
     <string name="core_settings_about">À propos</string>
     <string name="core_settings_privacy">Confidentialité</string>

@@ -65,8 +65,8 @@ class MainActivity : AppCompatActivity() {
                     onSelectDarkMode = themePrefs::setDarkMode,
                     currentLanguageTag = currentLanguageTag,
                     onSelectLanguage = { tag ->
-                        currentLanguageTag = tag
                         AppLanguageManager.setLanguage(tag)
+                        currentLanguageTag = AppLanguageManager.currentTag()
                     },
                     scanPrefs = scanPrefs,
                     docStore = docStore,

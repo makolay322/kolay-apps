@@ -10,6 +10,7 @@
     <string name="core_mode_light">فاتح</string>
     <string name="core_mode_dark">داكن</string>
     <string name="core_settings_language">اللغة</string>
+    <string name="core_ui_language_tag">ar</string>
     <string name="core_lang_system">لغة النظام</string>
     <string name="core_settings_about">حول</string>
     <string name="core_settings_privacy">الخصوصية</string>

@@ -10,6 +10,7 @@
     <string name="core_mode_light">Светлая</string>
     <string name="core_mode_dark">Тёмная</string>
     <string name="core_settings_language">Язык</string>
+    <string name="core_ui_language_tag">ru</string>
     <string name="core_lang_system">По умолчанию</string>
     <string name="core_settings_about">О приложении</string>
     <string name="core_settings_privacy">Конфиденциальность</string>

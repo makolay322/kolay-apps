@@ -10,6 +10,7 @@
     <string name="core_mode_light">हल्का</string>
     <string name="core_mode_dark">गहरा</string>
     <string name="core_settings_language">भाषा</string>
+    <string name="core_ui_language_tag">hi</string>
     <string name="core_lang_system">सिस्टम डिफ़ॉल्ट</string>
     <string name="core_settings_about">परिचय</string>
     <string name="core_settings_privacy">गोपनीयता</string>

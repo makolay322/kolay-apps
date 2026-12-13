@@ -10,6 +10,7 @@
     <string name="core_mode_light">Hell</string>
     <string name="core_mode_dark">Dunkel</string>
     <string name="core_settings_language">Sprache</string>
+    <string name="core_ui_language_tag">de</string>
     <string name="core_lang_system">Systemstandard</string>
     <string name="core_settings_about">Über</string>
     <string name="core_settings_privacy">Datenschutz</string>

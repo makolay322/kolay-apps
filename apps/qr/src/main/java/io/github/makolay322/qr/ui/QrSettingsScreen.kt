@@ -34,6 +34,7 @@ fun QrSettingsScreen(
     val tileLabel = stringResource(R.string.qs_tile_label)
 
     SettingsScaffold(
+        showResolvedLanguage = true,
         appearance = appearance,
         onSelectPreset = onSelectPreset,
         onSelectDarkMode = onSelectDarkMode,
