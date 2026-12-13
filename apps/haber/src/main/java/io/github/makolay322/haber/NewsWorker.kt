@@ -20,22 +20,47 @@ import androidx.work.Operation
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import coil.ImageLoader
+import coil.ImageLoaderFactory
+import coil.disk.DiskCache
+import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.concurrent.TimeUnit
 
-class HaberApplication : Application() {
+class HaberApplication : Application(), ImageLoaderFactory {
+    override fun newImageLoader() = ImageLoader.Builder(this)
+        .okHttpClient { httpClient() }
+        .diskCache {
+            DiskCache.Builder().directory(cacheDir.resolve("thumbnails"))
+                .maxSizeBytes(40L * 1024 * 1024).build()
+        }
+        .build()
+
     internal val news by lazy { News(this) }
 }
 
 internal class News(private val context: Application) {
     private val http = httpClient()
-    val dao = Room.databaseBuilder(context, NewsDatabase::class.java, "news.db").build().news()
+    val dao = Room.databaseBuilder(context, NewsDatabase::class.java, "news.db")
+        .addMigrations(NewsDatabase.FROM_1).build().news()
     val refresh = Refresh(dao, FeedClient(http)::fetch)
     val key = GeminiKey(context)
     val summaries = Summaries(dao, key::read, http)
     val options = context.getSharedPreferences("reader", Context.MODE_PRIVATE)
 
+    val images = MutableStateFlow(options.getBoolean("images", true))
+    val dataSaver = MutableStateFlow(options.getBoolean("dataSaver", false))
+
+    fun imageOptions(show: Boolean, saveData: Boolean) {
+        options.edit {
+            putBoolean("images", show)
+            putBoolean("dataSaver", saveData)
+        }
+        images.value = show
+        dataSaver.value = saveData
+    }
+
     suspend fun seed() {
-        dao.seed(context.assets.open("kaynaklar.opml").use(::catalog))
+        dao.syncCatalog(context.assets.open("kaynaklar.opml").use(::catalog))
     }
 
     fun schedule(enabled: Boolean): Operation {

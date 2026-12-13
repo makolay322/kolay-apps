@@ -3,10 +3,11 @@ package io.github.makolay322.haber
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.jsoup.Jsoup
+import org.jsoup.nodes.Element
 import org.jsoup.parser.Parser
 import java.io.InputStream
 import java.time.Instant
-import java.time.OffsetDateTime
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -16,7 +17,7 @@ internal fun catalog(input: InputStream): List<Source> {
         group.children().map { entry ->
             val url = entry.attr("xmlUrl").toHttpUrl()
             require(url.isHttps && url.username.isEmpty() && url.password.isEmpty())
-            Source(url.toString(), entry.attr("text"), group.attr("text"))
+            Source(url.toString(), entry.attr("text"), group.attr("text"), enabled = entry.attr("enabled") == "true")
         }
     }
 }
@@ -28,12 +29,14 @@ internal data class Entry(
     val title: String,
     val excerpt: String,
     val published: Long?,
+    val image: String? = null,
 )
 
 private val tracking = Regex("^(utm_|fbclid|gclid|mc_|ref$|ref_|cmpid|ocid|igshid|spm|source$|wt_)", RegexOption.IGNORE_CASE)
 
 private fun canonical(url: HttpUrl): String {
     val normalized = url.newBuilder().fragment(null).scheme("https")
+        .port(if (url.port == HttpUrl.defaultPort(url.scheme)) 443 else url.port)
         .host(url.host.removePrefix("www."))
         .encodedPath(url.encodedPath.trimEnd('/').ifEmpty { "/" }).query(null)
     for (name in url.queryParameterNames.sorted()) {
@@ -54,12 +57,48 @@ private fun published(text: String): Long? {
     if (text.isEmpty()) return null
     runCatching { Instant.parse(text).toEpochMilli() }.getOrNull()?.let { return it }
     return dateFormats.firstNotNullOfOrNull {
-        runCatching { OffsetDateTime.parse(text, it).toInstant().toEpochMilli() }.getOrNull()
+        runCatching { ZonedDateTime.parse(text, it).toInstant().toEpochMilli() }.getOrNull()
     }
 }
 
 private fun plain(text: String, limit: Int) =
     Jsoup.parseBodyFragment(text.take(12_000)).text().take(limit).trim()
+
+private fun thumbnail(item: Element, description: Element, base: HttpUrl): String? {
+    fun imageUrl(raw: String): String? {
+        if (raw.isBlank() || raw.length > 2048) return null
+        return base.resolve(raw.trim())?.takeIf {
+            it.isHttps && it.username.isEmpty() && it.password.isEmpty()
+        }?.toString()
+    }
+
+    val fields = item.getAllElements()
+    fun usable(node: Element) = listOf("width", "height").none {
+        (node.attr(it).toIntOrNull() ?: 100) < 32
+    }
+    for (node in fields) {
+        if (node.tagName().equals("media:thumbnail", true) && usable(node)) {
+            imageUrl(node.attr("url"))?.let { return it }
+        }
+    }
+    for (node in fields) {
+        if (!usable(node)) continue
+        val type = node.attr("type").lowercase()
+        val raw = when (node.tagName().lowercase()) {
+            "media:content" -> if (type.startsWith("image/") ||
+                type.isEmpty() && node.attr("medium") in listOf("", "image")) node.attr("url") else continue
+            "enclosure" -> if (type.startsWith("image/")) node.attr("url") else continue
+            "link" -> if (node.attr("rel") == "enclosure" && type.startsWith("image/")) node.attr("href") else continue
+            "image" -> node.attr("url").ifBlank { node.text() }
+            "img" -> node.attr("src")
+            else -> continue
+        }
+        imageUrl(raw)?.let { return it }
+    }
+    return description.select("img[src]").firstNotNullOfOrNull {
+        if (usable(it)) imageUrl(it.attr("src")) else null
+    }
+}
 
 // Parse XML as data only. No WebView, external entities or secondary downloads.
 internal fun parseFeed(input: InputStream, base: HttpUrl): List<Entry> {
@@ -86,10 +125,14 @@ internal fun parseFeed(input: InputStream, base: HttpUrl): List<Entry> {
         if (title.isBlank() || raw.isBlank() || raw.length > 4096) return@mapNotNull null
         val url = base.resolve(raw) ?: return@mapNotNull null
         if (url.username.isNotEmpty() || url.password.isNotEmpty()) return@mapNotNull null
+        val description = Jsoup.parseBodyFragment(
+            field("summary", "description", "content", "content:encoded").take(12_000)
+        )
         Entry(
             guid, url.toString(), canonical(url), title,
-            plain(field("summary", "description", "content", "content:encoded"), 1600),
+            description.text().take(1600).trim(),
             published(field("published", "pubDate", "dc:date", "updated")),
+            thumbnail(item, description, base),
         )
     }.toList()
     require(items.isEmpty() || entries.isNotEmpty())

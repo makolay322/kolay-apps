@@ -24,7 +24,8 @@ public class FeedAssetTest {
     @Test public void onlyPublicFeedAttributesArePackaged() throws Exception {
         Application app = RuntimeEnvironment.getApplication();
         Set<String> feeds = new HashSet<>();
-        int groups = 0;
+        Set<String> groups = new HashSet<>();
+        int enabled = 0;
         try (InputStream input = app.getAssets().open("kaynaklar.opml")) {
             NodeList entries = DocumentBuilderFactory.newInstance().newDocumentBuilder()
                 .parse(input).getElementsByTagName("outline");
@@ -32,25 +33,45 @@ public class FeedAssetTest {
                 Element item = (Element) entries.item(i);
                 if (!item.hasAttribute("xmlUrl")) {
                     assertEquals(1, item.getAttributes().getLength());
-                    groups++;
+                    assertTrue(groups.add(item.getAttribute("text")));
                     continue;
                 }
-                assertEquals(3, item.getAttributes().getLength());
+                if (item.hasAttribute("enabled")) {
+                    assertEquals("true", item.getAttribute("enabled"));
+                    enabled++;
+                }
+                assertEquals(item.hasAttribute("enabled") ? 4 : 3, item.getAttributes().getLength());
+                assertEquals("rss", item.getAttribute("type"));
                 URI uri = URI.create(item.getAttribute("xmlUrl"));
                 assertEquals("https", uri.getScheme());
                 assertNull(uri.getUserInfo());
                 assertNull(uri.getFragment());
-                assertEquals(uri.getHost(), item.getAttribute("text"));
+                assertTrue(uri.getHost().contains("."));
+                assertFalse(item.getAttribute("text").isBlank());
+                assertFalse(item.getAttribute("text").contains(","));
                 if (uri.getQuery() != null) for (String part : uri.getQuery().split("&"))
                     assertTrue(part.matches("(cat|q|points)=.+"));
                 assertTrue(feeds.add(uri.toString()));
             }
         }
-        assertEquals(5, groups);
-        assertEquals(58, feeds.size());
+        assertTrue(groups.containsAll(Set.of("Gündem", "Ekonomi", "Spor", "Teknoloji", "Bilim",
+            "Sağlık", "Kültür-sanat", "Dünya", "Yerel")));
+        assertEquals(12, groups.size());
+        assertEquals(137, feeds.size());
+        assertEquals(11, enabled);
     }
 
-    @Test public void homeAndSettingsLaunch() {
+    @Test @Config(qualifiers = "tr-w360dp-h720dp-notnight")
+    public void homeAndSettingsLaunch() {
+        launchReader();
+    }
+
+    @Test @Config(qualifiers = "tr-w360dp-h720dp-night")
+    public void homeAndSettingsLaunchInDarkMode() {
+        launchReader();
+    }
+
+    private void launchReader() {
         Application app = RuntimeEnvironment.getApplication();
         var connectivity = Shadows.shadowOf(app.getSystemService(ConnectivityManager.class));
         connectivity.setActiveNetworkInfo(null);

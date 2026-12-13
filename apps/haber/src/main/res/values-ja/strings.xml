@@ -35,5 +35,19 @@
     <string name="api_key">Gemini API キー</string>
     <string name="enable">保存して有効化</string>
     <string name="key_error">変更を安全に保存できませんでした。</string>
-    <string name="privacy_summary">Haber は選択した公開フィードに接続します。閲覧履歴は端末内に残ります。Gemini は初期設定でオフです。キーは端末内で暗号化されます。要約を依頼した場合のみ、公開された見出しと概要がキーとともに Google に直接送信されます。Google には接続元の IP アドレスが見えます。</string>
+    <string name="agenda">主要ニュース</string>
+    <string name="economy">経済</string>
+    <string name="sport">スポーツ</string>
+    <string name="science">科学</string>
+    <string name="health">健康</string>
+    <string name="culture">文化・芸術</string>
+    <string name="world">国際</string>
+    <string name="local">地域</string>
+    <string name="search_sources">配信元やカテゴリを検索</string>
+    <string name="no_sources">配信元が見つかりません</string>
+    <string name="source_count">配信元 %1$d 件</string>
+    <string name="thumbnails">サムネイルを表示</string>
+    <string name="data_saver">データ節約</string>
+    <string name="cache_only">キャッシュ済みの画像のみ表示</string>
+    <string name="privacy_summary">Haber は選択した公開フィードに接続し、画像が有効な場合は画像配信元にも接続します。閲覧履歴は端末内に残ります。Gemini は初期設定でオフです。キーは端末内で暗号化されます。要約を依頼した場合のみ、公開された見出しだけがキーとともに Google に直接送信されます。Google には接続元の IP アドレスが見えます。</string>
 </resources>

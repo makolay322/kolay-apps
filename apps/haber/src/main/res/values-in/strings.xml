@@ -35,5 +35,19 @@
     <string name="api_key">Kunci API Gemini</string>
     <string name="enable">Simpan dan aktifkan</string>
     <string name="key_error">Perubahan tidak dapat disimpan dengan aman.</string>
-    <string name="privacy_summary">Haber mengakses sumber publik yang dipilih. Riwayat baca tetap di perangkat. Gemini nonaktif secara default. Kunci dienkripsi di perangkat. Hanya saat Anda meminta ringkasan, judul dan cuplikan publik dikirim langsung ke Google dengan kunci Anda. Google melihat alamat IP Anda.</string>
+    <string name="agenda">Berita utama</string>
+    <string name="economy">Ekonomi</string>
+    <string name="sport">Olahraga</string>
+    <string name="science">Sains</string>
+    <string name="health">Kesehatan</string>
+    <string name="culture">Seni dan budaya</string>
+    <string name="world">Dunia</string>
+    <string name="local">Lokal</string>
+    <string name="search_sources">Cari sumber atau kategori</string>
+    <string name="no_sources">Sumber tidak ditemukan</string>
+    <string name="source_count">%1$d sumber</string>
+    <string name="thumbnails">Tampilkan gambar mini</string>
+    <string name="data_saver">Hemat data</string>
+    <string name="cache_only">Hanya tampilkan gambar dalam cache</string>
+    <string name="privacy_summary">Haber mengakses sumber publik yang dipilih dan penyedia gambar jika gambar diaktifkan. Riwayat baca tetap di perangkat. Gemini nonaktif secara default. Kunci dienkripsi di perangkat. Hanya saat Anda meminta ringkasan, judul publik dikirim langsung ke Google dengan kunci Anda. Google melihat alamat IP Anda.</string>
 </resources>

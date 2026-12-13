@@ -35,5 +35,19 @@
     <string name="api_key">Gemini API anahtarı</string>
     <string name="enable">Kaydet ve aç</string>
     <string name="key_error">Değişiklik güvenle kaydedilemedi.</string>
-    <string name="privacy_summary">Haber seçilen herkese açık kaynaklara bağlanır. Okuma geçmişi cihazda kalır. Gemini varsayılan olarak kapalıdır. Anahtarın cihazda şifrelenir. Yalnız özet istediğinde haberin herkese açık başlığı ve özeti anahtarınla doğrudan Google’a iletilir. Google bağlantının IP adresini görür.</string>
+    <string name="agenda">Gündem</string>
+    <string name="economy">Ekonomi</string>
+    <string name="sport">Spor</string>
+    <string name="science">Bilim</string>
+    <string name="health">Sağlık</string>
+    <string name="culture">Kültür ve sanat</string>
+    <string name="world">Dünya</string>
+    <string name="local">Yerel</string>
+    <string name="search_sources">Kaynak veya kategori ara</string>
+    <string name="no_sources">Eşleşen kaynak yok</string>
+    <string name="source_count">%1$d kaynak</string>
+    <string name="thumbnails">Küçük resimleri göster</string>
+    <string name="data_saver">Veri tasarrufu</string>
+    <string name="cache_only">Yalnızca önbellekteki görselleri göster</string>
+    <string name="privacy_summary">Haber seçilen herkese açık kaynaklara ve görseller açıksa görsel sağlayıcılarına bağlanır. Okuma geçmişi cihazda kalır. Gemini varsayılan olarak kapalıdır. Anahtarın cihazda şifrelenir. Özet istediğinde yalnızca haberin herkese açık başlığı anahtarınla doğrudan Google’a iletilir. Google bağlantının IP adresini görür.</string>
 </resources>
