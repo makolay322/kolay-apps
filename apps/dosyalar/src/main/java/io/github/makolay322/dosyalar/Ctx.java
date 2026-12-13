@@ -1,5 +1,7 @@
 package io.github.makolay322.dosyalar;
 
+import static io.github.makolay322.core.ui.R.string.core_ui_language_tag;
+
 import android.app.Activity;
 import android.os.Handler;
 import android.os.Looper;
@@ -20,7 +22,11 @@ public final class Ctx {
     /** Current system bar + keyboard insets in px (top: status bar, bottom: navigation bar or keyboard). */
     public final android.graphics.Rect insets = new android.graphics.Rect();
 
-    public Ctx(Activity activity, Palette p) { this.a = activity; this.p = p; }
+    public Ctx(Activity activity, Palette p) {
+        this.a = activity;
+        this.p = p;
+        Label.use(activity.getString(core_ui_language_tag));
+    }
 
     private Ctx(Ctx base, Palette p) {
         this.a = base.a; this.p = p;
