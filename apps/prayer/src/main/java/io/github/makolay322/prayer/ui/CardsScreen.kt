@@ -42,48 +42,23 @@ import io.github.makolay322.core.ui.icons.KolayIcons
 import io.github.makolay322.prayer.R
 import io.github.makolay322.prayer.cards.CardContent
 import io.github.makolay322.prayer.cards.CardRenderer
+import io.github.makolay322.prayer.cards.Greeting
 import io.github.makolay322.prayer.cards.Occasion
-import io.github.makolay322.prayer.data.PrayerSettings
 import io.github.makolay322.prayer.domain.Hadith
 import io.github.makolay322.prayer.domain.HadithSelector
-import io.github.makolay322.prayer.domain.HijriCalendar
-import io.github.makolay322.prayer.domain.SpecialDayType
+import java.io.File
+import java.io.OutputStream
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.io.OutputStream
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 
-/** The occasion closest to today: a special day within two days, Ramadan, Friday, otherwise general. */
-fun suggestedOccasion(today: LocalDate, settings: PrayerSettings): Occasion {
-    val near = HijriCalendar.next(today, settings.hijriOffset, settings.showKandil)
-        ?.takeIf { today.until(it.date, ChronoUnit.DAYS) <= 2 }
-    return when {
-        near?.type == SpecialDayType.EID_FITR || near?.type == SpecialDayType.EID_ADHA -> Occasion.EID
-        near?.type == SpecialDayType.RAMADAN -> Occasion.RAMADAN
-        near != null && (near.type.kandil || near.type == SpecialDayType.QADR) -> Occasion.KANDIL
-        HijriCalendar.hijri(today, settings.hijriOffset).month == 9 -> Occasion.RAMADAN
-        today.dayOfWeek == DayOfWeek.THURSDAY || today.dayOfWeek == DayOfWeek.FRIDAY -> Occasion.FRIDAY
-        else -> Occasion.GENERAL
-    }
-}
-
-fun occasionLabel(o: Occasion): Int = when (o) {
-    Occasion.FRIDAY -> R.string.occasion_friday
-    Occasion.RAMADAN -> R.string.occasion_ramadan
-    Occasion.KANDIL -> R.string.occasion_kandil
-    Occasion.EID -> R.string.occasion_eid
-    Occasion.GENERAL -> R.string.occasion_general
-}
-
-fun cardTitle(o: Occasion): Int = when (o) {
+private fun cardTitle(greeting: Greeting): Int = when (greeting.occasion) {
     Occasion.FRIDAY -> R.string.card_title_friday
-    Occasion.RAMADAN -> R.string.card_title_ramadan
-    Occasion.KANDIL -> R.string.card_title_kandil
-    Occasion.EID -> R.string.card_title_eid
+    Occasion.RAMADAN -> if (greeting.friday) R.string.card_title_ramadan_friday else R.string.card_title_ramadan
+    Occasion.KANDIL -> if (greeting.friday) R.string.card_title_kandil_friday else R.string.card_title_kandil
+    Occasion.EID -> if (greeting.friday) R.string.card_title_eid_friday else R.string.card_title_eid
+    Occasion.EVE -> if (greeting.friday) R.string.card_title_eve_friday else R.string.card_title_eve
     Occasion.GENERAL -> R.string.card_title_general
 }
 
@@ -91,21 +66,20 @@ fun cardTitle(o: Occasion): Int = when (o) {
 @Composable
 fun CardsScreen(
     hadiths: List<Hadith>,
-    initialOccasion: Occasion,
+    greeting: Greeting,
     pinned: Hadith?,
     onUnpin: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val locale = currentLocale()
-    var occasionName by rememberSaveable { mutableStateOf(initialOccasion.name) }
-    val occasion = Occasion.valueOf(occasionName)
+    val occasion = greeting.occasion
     var seed by rememberSaveable { mutableLongStateOf(LocalDate.now().toEpochDay()) }
     var includeArabic by rememberSaveable { mutableStateOf(true) }
 
     val pool = remember(hadiths, occasion) { HadithSelector.forCard(hadiths, occasion.topics) }
     val hadith = pinned ?: pool.getOrNull(Math.floorMod(seed, maxOf(pool.size, 1).toLong()).toInt())
-    val title = stringResource(cardTitle(occasion))
+    val title = stringResource(cardTitle(greeting))
     val source = hadith?.let { hadithSource(it) }.orEmpty()
 
     val content = hadith?.let {
@@ -142,14 +116,6 @@ fun CardsScreen(
     }
 
     Page(title = stringResource(R.string.cards_title), modifier = modifier) {
-        Chips(
-            options = Occasion.entries.map { stringResource(occasionLabel(it)) },
-            selected = occasion.ordinal,
-            onSelect = {
-                occasionName = Occasion.entries[it].name
-                onUnpin()
-            },
-        )
         val image = bitmap
         if (image != null) {
             Image(

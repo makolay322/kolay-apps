@@ -14,7 +14,6 @@ import android.text.TextPaint
 import androidx.core.content.res.ResourcesCompat
 import java.util.Locale
 import kotlin.math.max
-import kotlin.math.roundToInt
 import io.github.makolay322.core.ui.R as CoreR
 
 /** What the card celebrates; [topics] steer the hadith choice. */
@@ -22,6 +21,7 @@ enum class Occasion(val topics: List<String>) {
     FRIDAY(listOf("friday", "salawat", "quran")),
     RAMADAN(listOf("ramadan", "fasting", "qadr")),
     KANDIL(listOf("repentance", "night_prayer", "dua", "salawat")),
+    EVE(listOf("dua", "charity", "fasting")),
     EID(listOf("eid", "charity", "kindness", "parents")),
     GENERAL(listOf("general", "kindness")),
 }
@@ -41,18 +41,18 @@ data class CardContent(
 /**
  * Greeting cards drawn with flat shapes only (no gradients, glow or shadows), built from the design
  * alphabet: arch, bowl, ring, dot, quarter. The same seed gives the same colours.
- * Text is auto-sized; very long texts make the card taller instead of being cut.
+ * The header, body and footer each have a fixed area on the landscape canvas.
  */
 object CardRenderer {
-    const val WIDTH = 1080
-    const val HEIGHT = 1350
+    const val WIDTH = 1800
+    const val HEIGHT = 1200
 
     private const val MARGIN = 72f
     private const val PANEL_PAD = 56f
     private const val MAX_TEXT = 62f
-    private const val MIN_TEXT = 34f
-    private const val HEADER = 380f
-    private const val FOOTER = 150f
+    private const val MIN_TEXT = 14f
+    private const val HEADER = 320f
+    private const val FOOTER = 166f
 
     private class Scheme(val bg: Int, val shape: Int, val accent: Int, val panel: Int, val ink: Int, val title: Int)
 
@@ -99,39 +99,42 @@ object CardRenderer {
             blocks = blocks(content, size, textWidth, scheme)
         }
         val textHeight = height(blocks)
-        val extra = max(0f, textHeight - available)
-        val height = (HEIGHT + extra).roundToInt()
+        val scale = minOf(1f, available / textHeight.coerceAtLeast(1f))
 
-        val bitmap = Bitmap.createBitmap(WIDTH, height, Bitmap.Config.ARGB_8888)
+        val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         canvas.drawColor(scheme.bg)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
-        drawMotif(canvas, paint, content.occasion, scheme)
         canvas.save()
-        canvas.translate(MARGIN, 285f - title.height / 2f)
+        canvas.scale(0.7f, 0.7f, WIDTH / 2f, 0f)
+        drawMotif(canvas, paint, content.occasion, scheme)
+        canvas.restore()
+        canvas.save()
+        canvas.translate(MARGIN, 232f - title.height / 2f)
         title.draw(canvas)
         canvas.restore()
 
-        val panel = RectF(MARGIN, panelTop, WIDTH - MARGIN, height - FOOTER)
+        val panel = RectF(MARGIN, panelTop, WIDTH - MARGIN, HEIGHT - FOOTER)
         paint.color = scheme.panel
         canvas.drawRoundRect(panel, 48f, 48f, paint)
 
         // Text block centred in the panel above the source line.
-        var y = panel.top + PANEL_PAD + max(0f, (available + extra - textHeight) / 2f)
+        canvas.save()
+        canvas.translate(WIDTH / 2f, panel.top + PANEL_PAD + max(0f, (available - scale * textHeight) / 2f))
+        canvas.scale(scale, scale)
+        canvas.translate(-textWidth / 2f, 0f)
         for (block in blocks) {
-            canvas.save()
-            canvas.translate(MARGIN + PANEL_PAD, y)
             block.layout.draw(canvas)
-            canvas.restore()
-            y += block.layout.height + block.gapAfter
+            canvas.translate(0f, block.layout.height + block.gapAfter)
         }
+        canvas.restore()
         canvas.save()
         canvas.translate(MARGIN + PANEL_PAD, panel.bottom - PANEL_PAD - source.height)
         source.draw(canvas)
         canvas.restore()
 
-        drawFooter(canvas, paint, height.toFloat(), scheme)
+        drawFooter(canvas, paint, HEIGHT.toFloat(), scheme)
         return bitmap
     }
 
@@ -140,7 +143,7 @@ object CardRenderer {
         while (true) {
             paint.textSize = size
             val l = layout(text, paint, width, 1.05f)
-            if (size <= 44f || (l.lineCount <= 2 && l.height <= 150)) return l
+            if (size <= 12f || (l.lineCount <= 2 && l.height <= 144)) return l
             size -= 4f
         }
     }
@@ -177,7 +180,7 @@ object CardRenderer {
             .setAlignment(Layout.Alignment.ALIGN_CENTER)
             .setTextDirection(TextDirectionHeuristics.FIRSTSTRONG_LTR)
             .setLineSpacing(0f, spacing)
-            .setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED)
+            .setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED)
             .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
             .setIncludePad(true)
             .build()
@@ -228,7 +231,7 @@ object CardRenderer {
                     canvas.drawCircle(x, top + 62f, if (i == 0) 24f else 16f, paint)
                 }
             }
-            Occasion.EID -> {
+            Occasion.EVE, Occasion.EID -> {
                 crescent(canvas, paint, cx, 128f, 76f, s.accent)
                 paint.color = s.shape
                 for (side in listOf(-1, 1)) {
