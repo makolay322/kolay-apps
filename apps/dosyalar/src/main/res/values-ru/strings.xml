@@ -1,3 +1,4 @@
 <resources>
     <string name="privacy_summary">Файлы передаются только в выбранные вами места. Пароли SMB шифруются на этом устройстве.</string>
+    <string name="save_to_files">Сохранить в Dosyalar</string>
 </resources>

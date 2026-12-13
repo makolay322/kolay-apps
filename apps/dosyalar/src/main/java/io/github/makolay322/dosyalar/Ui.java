@@ -218,10 +218,10 @@ public final class Ui {
         }).start();
     }
 
-    /** Uppercase section label above a card or list. */
+    /** Section label above a card or list. */
     public static TextView label(Ctx c, String s) {
         TextView t = text(c, s, T_CAP, c.p.muted, 700);
-        t.setLetterSpacing(0.12f);
+        t.setLetterSpacing(0.02f);
         return t;
     }
 
@@ -284,12 +284,12 @@ public final class Ui {
         LinearLayout row = new LinearLayout(c.a);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(c.dp(14), 0, c.dp(16), 0);
-        surface(c, row, p.surface, 20);
+        surface(c, row, p.surface, 16);
         row.setClickable(true);
-        row.addView(toneTile(c, icon, p.tone(idx), 46, 22, R_TILE), new LinearLayout.LayoutParams(c.dp(46), c.dp(46)));
+        row.addView(toneTile(c, icon, p.tone(idx), 40, 20, R_TILE), new LinearLayout.LayoutParams(c.dp(40), c.dp(40)));
         LinearLayout txt = new LinearLayout(c.a);
         txt.setOrientation(LinearLayout.VERTICAL);
-        TextView name = text(c, title, 16, p.ink, 700);
+        TextView name = text(c, title, 15, p.ink, 700);
         name.setSingleLine(true); name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         txt.addView(name);
         TextView sub = text(c, subtitle, T_SUB, p.muted, 400);
