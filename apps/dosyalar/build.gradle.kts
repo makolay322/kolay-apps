@@ -26,6 +26,8 @@ android {
     namespace = "io.github.makolay322.dosyalar"
     compileSdk = 36
 
+    androidResources { localeFilters += listOf("en", "de", "tr") }
+
     defaultConfig {
         applicationId = "io.github.makolay322.dosyalar"
         minSdk = 26

@@ -26,13 +26,13 @@ final class IncomingShare {
         try { items = parse(c.a.getApplicationContext().getContentResolver(), intent); }
         catch (RuntimeException invalid) { items = java.util.Collections.emptyList(); }
         if (items.isEmpty()) {
-            Files.toast(c, "Paylaşım okunamadı. Dosyayı veya metni tekrar paylaş.");
+            Files.toast(c, Label.CANNOT_READ_SHARE_SHARE_THE_FILE.text());
             return;
         }
         List<Ops.Incoming> batch = items;
-        c.nav.push(new FolderPicker("Dosyalar’a kaydet", "Kaydet", LocalSource.INSTANCE, null,
+        c.nav.push(new FolderPicker(Label.SAVE_TO_DOSYALAR.text(), Label.SAVE.text(), LocalSource.INSTANCE, null,
             (dst, path) -> Jobs.run(c, JobStore.Task.incoming(batch, dst, path), () -> {}))
-            .incoming().summary(batch.size() + " öğe"));
+            .incoming().summary(batch.size() + Label.ITEMS.text()));
     }
 
     @SuppressWarnings("deprecation") // Validate every parcelable, including mixed lists on Android 8–12.
@@ -63,9 +63,9 @@ final class IncomingShare {
         if (out.isEmpty() && text != null && text.length() > 0) {
             byte[] data = text.toString().getBytes(StandardCharsets.UTF_8);
             String subject = Ops.cleanName(intent.getStringExtra(Intent.EXTRA_SUBJECT));
-            String textName = subject == null ? "Paylaşılan metin.txt"
+            String textName = subject == null ? Label.SHARED_TEXT_TXT.text()
                 : subject.toLowerCase(java.util.Locale.ROOT).endsWith(".txt") ? subject : Ops.cleanName(subject + ".txt");
-            if (textName == null) textName = "Paylaşılan metin.txt";
+            if (textName == null) textName = Label.SHARED_TEXT_TXT.text();
             String fileName = textName;
             out.add(new Ops.Incoming() {
                 public String name() { return fileName; }
@@ -103,7 +103,7 @@ final class IncomingShare {
                 String ext = null;
                 try { ext = MimeTypeMap.getSingleton().getExtensionFromMimeType(resolver.getType(uri)); }
                 catch (RuntimeException ignored) { }
-                name = "Paylaşılan dosya " + index + (ext == null ? "" : "." + ext);
+                name = Label.SHARED_FILE.text() + index + (ext == null ? "" : "." + ext);
             }
         }
 
@@ -114,7 +114,7 @@ final class IncomingShare {
                 InputStream stream = resolver.openInputStream(uri);
                 if (stream != null) return stream;
             } catch (RuntimeException | IOException ignored) { }
-            throw new IOException("Okuma izni alınamadı. Dosyayı tekrar paylaş.");
+            throw new IOException(Label.READ_ACCESS_DENIED_SHARE_THE_FILE.text());
         }
     }
 }

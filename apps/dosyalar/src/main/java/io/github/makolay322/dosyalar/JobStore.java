@@ -15,12 +15,12 @@ import org.json.JSONException;
 /** Pending work only. Never serialize a connection, activity, password or exception. */
 final class JobStore extends SQLiteOpenHelper {
     enum Kind {
-        IMPORT("Kaydediliyor", "kaydedildi"), COPY("Kopyalanıyor", "kopyalandı"), MOVE("Taşınıyor", "taşındı"),
-        DELETE("Siliniyor", "silindi"), ZIP("Sıkıştırılıyor", "sıkıştırıldı"),
-        UNZIP("Çıkartılıyor", "çıkartıldı");
+        IMPORT(Label.SAVING, Label.SAVED), COPY(Label.COPYING, Label.COPIED), MOVE(Label.MOVING, Label.MOVED),
+        DELETE(Label.DELETING, Label.DELETED), ZIP(Label.COMPRESSING, Label.COMPRESSED),
+        UNZIP(Label.EXTRACTING, Label.EXTRACTED);
 
-        final String title, verb;
-        Kind(String title, String verb) { this.title = title; this.verb = verb; }
+        final Label title, verb;
+        Kind(Label title, Label verb) { this.title = title; this.verb = verb; }
     }
 
     static final class Task {
@@ -34,7 +34,7 @@ final class JobStore extends SQLiteOpenHelper {
 
         static Task incoming(List<Ops.Incoming> batch, FileSource to, String target) {
             List<String> entries = new ArrayList<>();
-            for (int i = 1; i <= batch.size(); i++) entries.add("Öğe " + i);
+            for (int i = 1; i <= batch.size(); i++) entries.add(Label.ITEM.text() + i);
             Task task = new Task(Kind.IMPORT, "share", entries, key(to), target);
             task.incoming = new ArrayList<>(batch);
             return task;
@@ -57,21 +57,21 @@ final class JobStore extends SQLiteOpenHelper {
 
         String description(Ctx c) {
             String first = paths.get(Math.min(offset, paths.size() - 1));
-            String detail = (paths.size() - offset) + " öğe · " + first;
+            String detail = (paths.size() - offset) + Label.ITEMS_SEPARATOR.text() + first;
             if (kind == Kind.DELETE) {
                 for (int i = offset + 1; i < Math.min(paths.size(), offset + 10); i++)
                     detail += "\n" + paths.get(i);
                 if (paths.size() - offset > 10) detail += "\n…";
             }
-            if (target != null) detail += "\nHedef: " + label(c, to) + " · " + target;
-            if (backup != null) detail += "\nÖnceki dosyanın yedeği: " + backup;
-            if (stage != null) detail += "\nGeçici konum: " + stage;
+            if (target != null) detail += Label.DESTINATION.text() + label(c, to) + " · " + target;
+            if (backup != null) detail += Label.PREVIOUS_FILE_BACKUP.text() + backup;
+            if (stage != null) detail += Label.TEMPORARY_LOCATION.text() + stage;
             return label(c, from) + " · " + detail;
         }
 
         static String label(Ctx c, String key) {
-            if (key.equals("share")) return "Android paylaşımı";
-            if (key.equals("local")) return "Cihaz";
+            if (key.equals("share")) return Label.ANDROID_SHARE.text();
+            if (key.equals("local")) return Label.DEVICE.text();
             if (key.startsWith("tree:")) return android.provider.DocumentsContract.getTreeDocumentId(Uri.parse(key.substring(5)));
             return SmbServers.label(c, key.substring(4));
         }
@@ -104,23 +104,23 @@ final class JobStore extends SQLiteOpenHelper {
                 // A process death between the two renames must not lose the old destination.
                 if (dst.stat(backup) != null) {
                     if (dst.stat(original) == null) dst.rename(backup, original);
-                    else throw new IOException("Hedef ve önceki yedek mevcut. Gizli dosyaları gösterip yedeği incele: " + backup);
+                    else throw new IOException(Label.DESTINATION_AND_BACKUP_EXIST_SHOW_HIDDEN.text() + backup);
                 }
                 progress.replacing(null, null);
             }
             if (stage != null) {
                 if (!FileSource.name(stage).matches("[.]kolay-[a-f0-9-]{36}[.]kolay-part") || dst.isLink(stage))
-                    throw new IOException("Geçici konum doğrulanamadı");
+                    throw new IOException(Label.CANNOT_VERIFY_TEMPORARY_LOCATION.text());
                 FileItem partial = dst.stat(stage);
                 if (partial != null) {
-                    if (partial.dir != (kind == Kind.UNZIP)) throw new IOException("Geçici konum değişti");
+                    if (partial.dir != (kind == Kind.UNZIP)) throw new IOException(Label.TEMPORARY_LOCATION_CHANGED.text());
                     Ops.Result clean = Ops.delete(dst, java.util.Collections.singletonList(stage), new Ops.Progress() {
                         @Override public boolean cancelled() { return progress.cancelled(); }
                         @Override public void update(String name, long done, long total) {
-                            progress.update("Geçici kopya temizleniyor", 0, 0);
+                            progress.update(Label.CLEANING_UP_TEMPORARY_COPY.text(), 0, 0);
                         }
                     });
-                    if (clean.cancelled || !clean.errors.isEmpty()) throw new IOException("Geçici kopya temizlenemedi");
+                    if (clean.cancelled || !clean.errors.isEmpty()) throw new IOException(Label.CANNOT_CLEAN_UP_TEMPORARY_COPY.text());
                 }
                 progress.staging(null);
             }
@@ -150,9 +150,9 @@ final class JobStore extends SQLiteOpenHelper {
         if (key.startsWith("smb:")) {
             for (SmbSource.Server server : SmbServers.all(c))
                 if (key.equals("smb:" + server.id)) return SmbServers.source(server);
-            throw new IOException("Kayıtlı sunucu bulunamadı");
+            throw new IOException(Label.SAVED_SERVER_NOT_FOUND.text());
         }
-        throw new IOException("Depolama iznini yenile veya klasörü tekrar seç");
+        throw new IOException(Label.RENEW_STORAGE_ACCESS_OR_SELECT_THE.text());
     }
 
     JobStore(Context c) { super(c.getApplicationContext(), "operations.db", null, 2); }
@@ -185,7 +185,7 @@ final class JobStore extends SQLiteOpenHelper {
 
     private void update(Task task, ContentValues v) throws IOException {
         if (getWritableDatabase().update("pending", v, "id=?", new String[]{Long.toString(task.id)}) != 1)
-            throw new IOException("İşlem kaydı bulunamadı");
+            throw new IOException(Label.TASK_NOT_FOUND.text());
     }
 
     void checkpoint(Task task, int completed, String original, String backup) throws IOException {

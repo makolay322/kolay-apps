@@ -71,12 +71,12 @@ public final class LocalSource implements FileSource {
     @Override public long available(String dir) { return new File(dir).getUsableSpace(); }
 
     @Override public void mkdir(String path) throws IOException {
-        if (!new File(path).mkdir()) throw new IOException("Klasör oluşturulamadı: " + FileSource.name(path));
+        if (!new File(path).mkdir()) throw new IOException(Label.CREATE_FOLDER_ERROR.text() + FileSource.name(path));
     }
 
     @Override public void delete(String path) throws IOException {
         File f = new File(path);
-        if (!f.delete() && (f.exists() || isLink(path))) throw new IOException("Silinemedi: " + f.getName());   // exists() is false for a broken link
+        if (!f.delete() && (f.exists() || isLink(path))) throw new IOException(Label.CANNOT_DELETE.text() + f.getName());   // exists() is false for a broken link
     }
 
     @Override public boolean sameItem(String path, FileSource other, String otherPath) throws IOException {
@@ -89,7 +89,7 @@ public final class LocalSource implements FileSource {
 
     @Override public void rename(String from, String to) throws IOException {
         File t = new File(to);
-        if (t.exists() || isLink(to)) throw new IOException("Hedef zaten var: " + t.getName());   // renameTo would silently overwrite a file
-        if (!new File(from).renameTo(t)) throw new IOException("Taşınamadı: " + FileSource.name(from));
+        if (t.exists() || isLink(to)) throw new IOException(Label.DESTINATION_ALREADY_EXISTS.text() + t.getName());   // renameTo would silently overwrite a file
+        if (!new File(from).renameTo(t)) throw new IOException(Label.CANNOT_MOVE.text() + FileSource.name(from));
     }
 }

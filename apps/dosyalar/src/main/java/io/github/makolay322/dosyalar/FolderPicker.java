@@ -34,7 +34,7 @@ final class FolderPicker extends Screen {
     private boolean picked;
     private String summary;
 
-    private boolean netRoot;         // the "Ağ" chip: the saved servers are listed
+    private boolean netRoot;         // the Label.NETWORK.text() chip: the saved servers are listed
     private List<SmbSource.Server> servers = new ArrayList<>();
 
     private List<Files.Volume> vols;
@@ -113,14 +113,14 @@ final class FolderPicker extends Screen {
         list.setAdapter(adapter);
         list.setOnItemClickListener((p, v, i, id) -> { if (netRoot) goServer(servers.get(i)); else go(shown.get(i).path); });
         content.addView(list, new android.widget.FrameLayout.LayoutParams(-1, -1));
-        empty = Ui.text(c, "Alt klasör yok", 14, c.p.muted, 400);
+        empty = Ui.text(c, Label.NO_SUBFOLDERS.text(), 14, c.p.muted, 400);
         empty.setGravity(Gravity.CENTER);
         empty.setVisibility(View.GONE);
         content.addView(empty, new android.widget.FrameLayout.LayoutParams(-1, -1));
         page.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
 
         LinearLayout bar = Ui.bottomBar(c);
-        mk = Ui.button(c, "Yeni klasör", Ui.Style.TONAL, Icon.Kind.PLUS);
+        mk = Ui.button(c, Label.NEW_FOLDER.text(), Ui.Style.TONAL, Icon.Kind.PLUS);
         mk.setOnClickListener(v -> newFolder());
         ok = Ui.button(c, okLabel, Ui.Style.PRIMARY, Icon.Kind.CHECK);
         ok.setOnClickListener(v -> pick());
@@ -156,7 +156,7 @@ final class FolderPicker extends Screen {
     private void goServer(SmbSource.Server sv) { source = SmbServers.source(sv); go("/"); }
 
     private String sourceName() {
-        if (netRoot) return "Ağ";
+        if (netRoot) return Label.NETWORK.text();
         if (source instanceof SmbSource) return ((SmbSource) source).server.name;
         if (source instanceof SafSource) return DocumentsContract.getTreeDocumentId(((SafSource) source).tree());
         Files.Volume volume = Files.volumeOf(vols, path);
@@ -184,20 +184,20 @@ final class FolderPicker extends Screen {
         enableActions(false);
         shown.clear(); servers = new ArrayList<>();
         if (!network && vols.isEmpty()) {
-            empty.setText("Depolama izni gerekli.");
+            empty.setText(Label.STORAGE_PERMISSION_REQUIRED.text());
             empty.setVisibility(View.VISIBLE);
             return;
         }
         if (netRoot) {
             servers = SmbServers.all(c);
             adapter.notifyDataSetChanged();
-            empty.setText("Kayıtlı sunucu yok. Bir klasör seç veya sunucu ekle.");
+            empty.setText(Label.NO_SAVED_SERVERS_CHOOSE_A_FOLDER.text());
             empty.setVisibility(servers.isEmpty() ? View.VISIBLE : View.GONE);
             return;
         }
         FileSource from = source;
         adapter.notifyDataSetChanged();
-        empty.setText("Yükleniyor…");
+        empty.setText(Label.LOADING.text());
         empty.setVisibility(View.VISIBLE);
         c.io.execute(() -> {
             List<FileItem> out = new ArrayList<>();
@@ -208,7 +208,7 @@ final class FolderPicker extends Screen {
                     out.add(it);
                 }
             } catch (IOException | RuntimeException e) {
-                err = from instanceof SmbSource ? "Sunucu okunamadı. Bağlantıyı kontrol et." : "Klasör okunamadı.";
+                err = from instanceof SmbSource ? Label.CANNOT_READ_SERVER_CHECK_CONNECTION.text() : Label.FOLDER_READ_ERROR.text();
             }
             out.sort((a, b) -> a.name.compareToIgnoreCase(b.name));
             String fe = err;
@@ -217,7 +217,7 @@ final class FolderPicker extends Screen {
                 enableActions(fe == null && !(from instanceof SmbSource && dir.equals("/")));
                 shown.clear(); shown.addAll(out);
                 adapter.notifyDataSetChanged();
-                empty.setText(fe != null ? fe : "Alt klasör yok");
+                empty.setText(fe != null ? fe : Label.NO_SUBFOLDERS.text());
                 empty.setVisibility(out.isEmpty() ? View.VISIBLE : View.GONE);
             });
         });
@@ -244,10 +244,10 @@ final class FolderPicker extends Screen {
         chips.removeAllViews();
         boolean local = source == LocalSource.INSTANCE && !netRoot;
         if (network) {
-            if (!RecentFolders.read(c).isEmpty()) chip("Son kullanılanlar", false, this::recents);
-            chip("Ağ", netRoot, this::goNet);
+            if (!RecentFolders.read(c).isEmpty()) chip(Label.RECENT.text(), false, this::recents);
+            chip(Label.NETWORK.text(), netRoot, this::goNet);
             if (vols.isEmpty()) {
-                chip("Klasör seç", false, this::pickTree);
+                chip(Label.CHOOSE_FOLDER.text(), false, this::pickTree);
                 for (android.content.UriPermission grant : c.a.getContentResolver().getPersistedUriPermissions()) {
                     if (!grant.isReadPermission() || !grant.isWritePermission() || !DocumentsContract.isTreeUri(grant.getUri())) continue;
                     SafSource tree = SafSource.get(c.a, grant.getUri());
@@ -255,7 +255,7 @@ final class FolderPicker extends Screen {
                         () -> { source = tree; go("/"); });
                 }
             }
-            if (netRoot) chip("Sunucu ekle", false, () -> SmbUi.add(c, this::refresh));
+            if (netRoot) chip(Label.ADD_SERVER.text(), false, () -> SmbUi.add(c, this::refresh));
         }
         for (Files.Volume v : vols) chip(v.label, local && v.path.equals(path), () -> goLocal(v.path));
         List<String> marks = Files.bookmarks(c.a);
@@ -263,14 +263,14 @@ final class FolderPicker extends Screen {
         if (downloads != null && downloads.isDirectory() && Files.volumeOf(vols, downloads.getPath()) != null
                 && !marks.contains(downloads.getPath())) {
             String dl = downloads.getPath();
-            chip("İndirilenler", local && dl.equals(path), () -> goLocal(dl));
+            chip(Label.DOWNLOADS.text(), local && dl.equals(path), () -> goLocal(dl));
         }
         for (String b : marks) if (Files.volumeOf(vols, b) != null && new File(b).isDirectory())
             chip(FileSource.name(b), local && b.equals(path), () -> goLocal(b));
     }
 
     private void recents() {
-        Sheet sheet = new Sheet(c, "Son kullanılanlar");
+        Sheet sheet = new Sheet(c, Label.RECENT.text());
         for (RecentFolders folder : RecentFolders.read(c)) {
             TextView row = sheet.row(JobStore.Task.label(c, folder.source) + " · " + folder.path, Icon.Kind.FOLDER, false, () -> {
                 try {
@@ -280,7 +280,7 @@ final class FolderPicker extends Screen {
                         throw new IOException();
                     source = next;
                     go(folder.path);
-                } catch (IOException e) { Ui.toast(c, "Konuma erişilemiyor. Klasörü yeniden seç."); }
+                } catch (IOException e) { Ui.toast(c, Label.LOCATION_UNAVAILABLE_SELECT_THE_FOLDER_AGAIN.text()); }
             });
             row.setSingleLine(true);
             row.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
@@ -290,7 +290,7 @@ final class FolderPicker extends Screen {
 
     private void pickTree() {
         try { c.a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), TREE); }
-        catch (android.content.ActivityNotFoundException e) { Ui.toast(c, "Klasör seçici bulunamadı"); }
+        catch (android.content.ActivityNotFoundException e) { Ui.toast(c, Label.NO_FOLDER_PICKER_AVAILABLE.text()); }
     }
 
     @Override public void onActivityResult(int request, int result, Intent data) {
@@ -302,7 +302,7 @@ final class FolderPicker extends Screen {
             Files.prefs(c.a).edit().putBoolean("requested", true).apply();
             source = SafSource.get(c.a, data.getData());
             go("/");
-        } catch (SecurityException e) { Ui.toast(c, "Okuma ve yazma izni olan bir klasör seç."); }
+        } catch (SecurityException e) { Ui.toast(c, Label.SELECT_A_FOLDER_WITH_READ_AND.text()); }
     }
 
     private void chip(String label, boolean on, Runnable go) {
@@ -347,7 +347,7 @@ final class FolderPicker extends Screen {
     }
 
     private void newFolder() {
-        Sheet.input(c, "Yeni klasör", "Yeni klasör", "Oluştur", name -> {
+        Sheet.input(c, Label.NEW_FOLDER.text(), Label.NEW_FOLDER.text(), Label.CREATE.text(), name -> {
             String bad = Ops.badName(name);
             if (bad != null) return bad;
             String to = FileSource.child(path, name);
@@ -356,9 +356,9 @@ final class FolderPicker extends Screen {
             c.io.execute(() -> {
                 String error = null;
                 try {
-                    if (dest.stat(to) != null) error = "Bu adda bir öğe zaten var";
+                    if (dest.stat(to) != null) error = Label.AN_ITEM_WITH_THIS_NAME_ALREADY.text();
                     else dest.mkdir(to);
-                } catch (IOException | RuntimeException e) { error = "Klasör oluşturulamadı"; }
+                } catch (IOException | RuntimeException e) { error = Label.CANNOT_CREATE_FOLDER.text(); }
                 String message = error;
                 c.ui.post(() -> {
                     if (destroyed || gen != request) return;
@@ -372,7 +372,7 @@ final class FolderPicker extends Screen {
     private void pick() {
         if (picked || netRoot || !ok.isEnabled()) return;
         if (source == LocalSource.INSTANCE && !new File(path).canWrite()) {
-            Ui.toast(c, "Bu klasöre yazılamıyor");
+            Ui.toast(c, Label.CANNOT_WRITE_TO_THIS_FOLDER.text());
             return;
         }
         picked = true;

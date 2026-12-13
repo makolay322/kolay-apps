@@ -15,7 +15,6 @@ import android.os.storage.StorageVolume;
 import android.provider.Settings;
 import android.webkit.MimeTypeMap;
 import java.io.File;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -46,7 +45,7 @@ final class Files {
             c.a.startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + c.a.getPackageName())));
         } catch (ActivityNotFoundException e) {
             try { c.a.startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)); }
-            catch (ActivityNotFoundException e2) { toast(c, "Ayarlar sayfası açılamadı"); }
+            catch (ActivityNotFoundException e2) { toast(c, Label.CANNOT_OPEN_SETTINGS.text()); }
         }
     }
 
@@ -78,13 +77,13 @@ final class Files {
             if (path == null) continue;
             try {
                 StatFs st = new StatFs(path);
-                out.add(new Volume(v.isPrimary() ? "Dahili depolama" : v.getDescription(c), path, st.getTotalBytes(), st.getAvailableBytes()));
+                out.add(new Volume(v.isPrimary() ? Label.INTERNAL_STORAGE.text() : v.getDescription(c), path, st.getTotalBytes(), st.getAvailableBytes()));
             } catch (IllegalArgumentException ignored) { }
         }
         if (out.isEmpty()) {
             String p = Environment.getExternalStorageDirectory().getPath();
             StatFs st = new StatFs(p);
-            out.add(new Volume("Dahili depolama", p, st.getTotalBytes(), st.getAvailableBytes()));
+            out.add(new Volume(Label.INTERNAL_STORAGE.text(), p, st.getTotalBytes(), st.getAvailableBytes()));
         }
         return out;
     }
@@ -145,16 +144,16 @@ final class Files {
     }
 
     static String size(long b) {
-        if (b < 0) return "Boyut bilinmiyor";
+        if (b < 0) return Label.UNKNOWN_SIZE.text();
         if (b < 1024) return b + " B";
         String[] u = {"KB", "MB", "GB", "TB"};
         double v = b;
         int i = -1;
         do { v /= 1024; i++; } while (v >= 1024 && i < u.length - 1);
-        return String.format(new Locale("tr"), v < 10 ? "%.1f %s" : "%.0f %s", v, u[i]);
+        return String.format(Label.locale(), v < 10 ? "%.1f %s" : "%.0f %s", v, u[i]);
     }
 
-    static String date(long ms) { return ms <= 0 ? "" : new SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.GERMANY).format(new Date(ms)); }
+    static String date(long ms) { return ms <= 0 ? "" : java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT, Label.locale()).format(new Date(ms)); }
 
     // ------------------------------------------------------------ preferences
 
@@ -207,7 +206,7 @@ final class Files {
     private static void packageInfo(Ctx c, FileSource src, FileItem it) {
         Sheet sheet = new Sheet(c, it.name);
         sheet.text(Files.size(it.size) + " · " + Files.date(it.modified) + "\n" + it.path);
-        sheet.row("Paylaş", Icon.Kind.SHARE, false, () -> share(c, src, java.util.Collections.singletonList(it)));
+        sheet.row(Label.SHARE.text(), Icon.Kind.SHARE, false, () -> share(c, src, java.util.Collections.singletonList(it)));
         sheet.show();
     }
 
@@ -217,15 +216,15 @@ final class Files {
             return;
         }
         Uri u = uri(src, it);
-        if (u == null) { toast(c, "Klasörü yeniden aç"); return; }
+        if (u == null) { toast(c, Label.REOPEN_FOLDER.text()); return; }
         Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(u, mime(it.name)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        try { c.a.startActivity(Intent.createChooser(i, "Birlikte aç")); }
-        catch (ActivityNotFoundException e) { toast(c, "Bu dosyayı açabilecek uygulama yok"); }
+        try { c.a.startActivity(Intent.createChooser(i, Label.OPEN_WITH.text())); }
+        catch (ActivityNotFoundException e) { toast(c, Label.NO_APP_CAN_OPEN_THIS_FILE.text()); }
     }
 
     static void share(Ctx c, FileSource source, List<FileItem> items) {
         if (source instanceof SmbSource && items.size() > ShareProvider.MAX_TOKENS) {
-            toast(c, "Ağdan tek seferde en fazla " + ShareProvider.MAX_TOKENS + " dosya paylaşabilirsin");
+            toast(c, Label.SHARE_UP_TO.text() + ShareProvider.MAX_TOKENS + Label.NETWORK_FILES_AT_ONCE.text());
             return;
         }
         ArrayList<Uri> uris = new ArrayList<>();
@@ -233,21 +232,21 @@ final class Files {
         for (FileItem it : items) {
             if (it.dir) continue;
             Uri link = uri(source, it);
-            if (link == null) { toast(c, "Klasörü yeniden aç"); return; }
+            if (link == null) { toast(c, Label.REOPEN_FOLDER.text()); return; }
             uris.add(link);
             String m = mime(it.name);
             type = type == null ? m : type.equals(m) ? type : type.split("/")[0].equals(m.split("/")[0]) ? m.split("/")[0] + "/*" : "*/*";
         }
-        if (uris.isEmpty()) { toast(c, "Klasörler paylaşılamaz (önce sıkıştır)"); return; }
+        if (uris.isEmpty()) { toast(c, Label.COMPRESS_FOLDERS_BEFORE_SHARING.text()); return; }
         Intent i = uris.size() == 1
             ? new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, uris.get(0))
             : new Intent(Intent.ACTION_SEND_MULTIPLE).setType(type).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
-        android.content.ClipData grants = android.content.ClipData.newRawUri("Dosyalar", uris.get(0));
+        android.content.ClipData grants = android.content.ClipData.newRawUri(Label.FILES_TITLE.text(), uris.get(0));
         for (int k = 1; k < uris.size(); k++) grants.addItem(new android.content.ClipData.Item(uris.get(k)));
         i.setClipData(grants);
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        try { c.a.startActivity(Intent.createChooser(i, "Paylaş")); }
-        catch (ActivityNotFoundException e) { toast(c, "Paylaşacak uygulama yok"); }
+        try { c.a.startActivity(Intent.createChooser(i, Label.SHARE.text())); }
+        catch (ActivityNotFoundException e) { toast(c, Label.NO_APPS_AVAILABLE_FOR_SHARING.text()); }
     }
 
     // ------------------------------------------------------------ media index (categories, recent files)

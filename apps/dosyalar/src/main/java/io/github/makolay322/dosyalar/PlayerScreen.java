@@ -72,7 +72,7 @@ import java.util.Map;
 final class PlayerScreen extends Screen {
     private static final String[] SPEED_LABELS = {"0,5×", "0,75×", "1× (normal)", "1,25×", "1,5×", "1,75×", "2×"};
     private static final float[] SPEEDS = {0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f};
-    private static final String[] ASPECTS = {"Sığdır", "Doldur", "Uzat"};
+    private final String[] ASPECTS = {Label.FIT.text(), Label.FILL.text(), Label.STRETCH.text()};
     private static final int FIT = 0, FILL = 1, STRETCH = 2;
     private static final int S_IDLE = 0, S_PREPARING = 1, S_READY = 2;   // READY = prepared / started / paused / completed
     private static final long SKIP_MS = 10_000, HIDE_MS = 3000, TICK_MS = 400;
@@ -205,7 +205,7 @@ final class PlayerScreen extends Screen {
         buildControls();
         page.addView(controls, new FrameLayout.LayoutParams(-1, -1));
 
-        lockOnly = roundButton(Icon.Kind.LOCK, "Kilidi aç", 48, () -> { locked = false; lockOnly.setVisibility(View.GONE); showControls(); });
+        lockOnly = roundButton(Icon.Kind.LOCK, Label.UNLOCK.text(), 48, () -> { locked = false; lockOnly.setVisibility(View.GONE); showControls(); });
         lockOnly.setBackground(Ui.rounded(c, c.p.primary, 24));
         ((ImageView) ((FrameLayout) lockOnly).getChildAt(0)).setImageDrawable(new Icon(Icon.Kind.LOCK, c.p.onPrimary));
         lockOnly.setVisibility(View.GONE);
@@ -226,41 +226,41 @@ final class PlayerScreen extends Screen {
         top = new LinearLayout(c.a);
         top.setGravity(Gravity.CENTER_VERTICAL);
         top.setBackground(Ui.gradient(c, c.p.scrim, Color.TRANSPARENT, 0, GradientDrawable.Orientation.TOP_BOTTOM));
-        top.addView(roundButton(Icon.Kind.BACK, "Geri", 48, this::exit));
+        top.addView(roundButton(Icon.Kind.BACK, Label.BACK.text(), 48, this::exit));
         title = Ui.text(c, it.name, Ui.T_HEAD, c.p.onVideo, 600);
         title.setSingleLine(true); title.setEllipsize(TextUtils.TruncateAt.END);
         top.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
-        subBtn = roundButton(Icon.Kind.SUBTITLE, "Altyazı", 48, () -> chooseTrack(C.TRACK_TYPE_TEXT));
-        audioBtn = roundButton(Icon.Kind.MUSIC, "Ses parçası", 48, () -> chooseTrack(C.TRACK_TYPE_AUDIO));
+        subBtn = roundButton(Icon.Kind.SUBTITLE, Label.SUBTITLES.text(), 48, () -> chooseTrack(C.TRACK_TYPE_TEXT));
+        audioBtn = roundButton(Icon.Kind.MUSIC, Label.AUDIO_TRACK.text(), 48, () -> chooseTrack(C.TRACK_TYPE_AUDIO));
         subBtn.setVisibility(View.GONE); audioBtn.setVisibility(View.GONE);
         top.addView(subBtn); top.addView(audioBtn);
         speedBtn = Ui.text(c, "1×", Ui.T_BODY, c.p.onVideo, 700);
         speedBtn.setGravity(Gravity.CENTER);
         speedBtn.setMinWidth(c.dp(52));
         speedBtn.setBackground(Ui.ripple(c, 22));
-        speedBtn.setContentDescription("Oynatma hızı");
+        speedBtn.setContentDescription(Label.PLAYBACK_SPEED.text());
         speedBtn.setOnClickListener(v -> { Ui.haptic(v, HapticFeedbackConstants.VIRTUAL_KEY); chooseSpeed(); });
         top.addView(speedBtn, new LinearLayout.LayoutParams(-2, c.dp(48)));
-        if (!audio) top.addView(roundButton(Icon.Kind.ASPECT, "Görüntü oranı ve döndürme", 48, this::displayOptions));
+        if (!audio) top.addView(roundButton(Icon.Kind.ASPECT, Label.ASPECT_RATIO_AND_ROTATION.text(), 48, this::displayOptions));
         controls.addView(top, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
 
         LinearLayout mid = new LinearLayout(c.a);
         mid.setGravity(Gravity.CENTER);
-        if (playlist.size() > 1) mid.addView(roundButton(Icon.Kind.BACK, "Önceki", 48, () -> step(-1)));
-        mid.addView(skipButton(Icon.Kind.REWIND, "10 saniye geri", -SKIP_MS));
-        FrameLayout play = roundButton(Icon.Kind.START, "Oynat / duraklat", 68, this::togglePlay);
+        if (playlist.size() > 1) mid.addView(roundButton(Icon.Kind.BACK, Label.PREVIOUS.text(), 48, () -> step(-1)));
+        mid.addView(skipButton(Icon.Kind.REWIND, Label.BACK_10_SECONDS.text(), -SKIP_MS));
+        FrameLayout play = roundButton(Icon.Kind.START, Label.PLAY_PAUSE.text(), 68, this::togglePlay);
         play.setBackground(Ui.oval(c.p.scrim));
         playIcon = (ImageView) play.getChildAt(0);
         playIcon.getLayoutParams().width = c.dp(30); playIcon.getLayoutParams().height = c.dp(30);
         mid.addView(play, Ui.lp(c.dp(68), c.dp(68), c.dp(8), 0, c.dp(8), 0));
-        mid.addView(skipButton(Icon.Kind.FORWARD, "10 saniye ileri", SKIP_MS));
-        if (playlist.size() > 1) mid.addView(roundButton(Icon.Kind.CHEVRON, "Sonraki", 48, () -> step(1)));
+        mid.addView(skipButton(Icon.Kind.FORWARD, Label.FORWARD_10_SECONDS.text(), SKIP_MS));
+        if (playlist.size() > 1) mid.addView(roundButton(Icon.Kind.CHEVRON, Label.NEXT.text(), 48, () -> step(1)));
         controls.addView(mid, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
 
         bottom = new LinearLayout(c.a);
         bottom.setGravity(Gravity.CENTER_VERTICAL);
         bottom.setBackground(Ui.gradient(c, Color.TRANSPARENT, c.p.scrim, 0, GradientDrawable.Orientation.TOP_BOTTOM));
-        bottom.addView(roundButton(Icon.Kind.LOCK, "Kilitle", 48, this::lock));
+        bottom.addView(roundButton(Icon.Kind.LOCK, Label.LOCK.text(), 48, this::lock));
         cur = Ui.text(c, "0:00", Ui.T_SUB, c.p.onVideo, 600);
         bottom.addView(cur, Ui.lp(-2, -2, c.dp(6), 0, 0, 0));
         seek = new SeekBar(c.a);
@@ -347,7 +347,7 @@ final class PlayerScreen extends Screen {
     }
 
     @Override public boolean onBack() {
-        if (locked) { showLockOnly(); Ui.toast(c, "Ekran kilitli; önce kilidi aç"); return true; }
+        if (locked) { showLockOnly(); Ui.toast(c, Label.UNLOCK_THE_SCREEN_FIRST.text()); return true; }
         close();
         return false;
     }
@@ -474,7 +474,7 @@ final class PlayerScreen extends Screen {
         pendingSeek = -1;
         if (at < 0) {
             long saved = recall(c.a, resumeKey);
-            if (saved > 0 && saved < duration * 95 / 100) { at = saved; Ui.toast(c, "Kaldığın yerden: " + time(saved)); }
+            if (saved > 0 && saved < duration * 95 / 100) { at = saved; Ui.toast(c, Label.RESUME_AT.text() + time(saved)); }
         }
         if (at > 0 && duration > 0) { lastPos = Math.min(at, duration); mp.seekTo(lastPos); }
         c.ui.removeCallbacks(tick);
@@ -527,17 +527,17 @@ final class PlayerScreen extends Screen {
         Runnable retry = () -> open(lastPos);
         Ctx oc = c.p.dark ? c : c.withPalette(Palette.dark(c.a));   // error page stays dark: status bar icons are light
         LinearLayout st = network
-            ? Ui.state(oc, Icon.Kind.REFRESH, "Bağlantı kesildi", "Sunucudan okunamadı (Wi-Fi ya da sunucu). Bağlantı düzelince kaldığın yerden sürdürebilirsin.", "Tekrar dene", retry)
-            : Ui.state(oc, audio ? Icon.Kind.MUSIC : Icon.Kind.PLAY, audio ? "Bu ses dosyası bu cihazda çalınamıyor" : "Bu video bu cihazda oynatılamıyor",
-                "Telefonun kendi çözücüleri bu biçimi (görüntü ya da ses kodlamasını) desteklemiyor olabilir. Başka bir uygulamayla açmayı dene.", "Birlikte aç", with);
-        TextView alt = Ui.button(oc, network ? "Birlikte aç" : "Tekrar dene", Ui.Style.GHOST, null);
+            ? Ui.state(oc, Icon.Kind.REFRESH, Label.CONNECTION_LOST.text(), Label.CANNOT_READ_FROM_SERVER_RESUME_WHEN.text(), Label.RETRY.text(), retry)
+            : Ui.state(oc, audio ? Icon.Kind.MUSIC : Icon.Kind.PLAY, audio ? Label.CANNOT_PLAY_THIS_AUDIO_ON_THIS.text() : Label.CANNOT_PLAY_THIS_VIDEO_ON_THIS.text(),
+                Label.UNSUPPORTED_AUDIO_OR_VIDEO_FORMAT_TRY.text(), Label.OPEN_WITH.text(), with);
+        TextView alt = Ui.button(oc, network ? Label.OPEN_WITH.text() : Label.RETRY.text(), Ui.Style.GHOST, null);
         alt.setOnClickListener(v -> { Ui.haptic(v, HapticFeedbackConstants.VIRTUAL_KEY); (network ? with : retry).run(); });
         if (network || remote) st.addView(alt, Ui.lp(-2, c.dp(Ui.H_GHOST), 0, c.dp(8), 0, 0));
         errorLayer = new FrameLayout(c.a);
         errorLayer.setBackgroundColor(c.p.video);
         errorLayer.setClickable(true);
         errorLayer.addView(st, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
-        View back = Ui.iconButton(c, Icon.Kind.BACK, "Geri", this::exit);
+        View back = Ui.iconButton(c, Icon.Kind.BACK, Label.BACK.text(), this::exit);
         FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(c.dp(44), c.dp(44), Gravity.TOP | Gravity.START);
         bl.setMargins(c.dp(12), c.dp(12), 0, 0);
         errorLayer.addView(back, bl);
@@ -564,14 +564,14 @@ final class PlayerScreen extends Screen {
             focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(attrs())
                 .setOnAudioFocusChangeListener(this::focusChanged, c.ui).build();
         }
-        if (am.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { Ui.toast(c, "Ses şu an başka bir uygulamada (ör. arama)"); return; }
+        if (am.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { Ui.toast(c, Label.AUDIO_IN_USE_BY_ANOTHER_APP.text()); return; }
         try {
             if (mp.getPlaybackState() == Player.STATE_ENDED) mp.seekTo(0);
             mp.play();
             if (speedSet) mp.setPlaybackSpeed(speed);
         } catch (IllegalArgumentException e) {
             speed = 1f; speedSet = false; speedBtn.setText("1×");
-            Ui.toast(c, "Bu hız desteklenmiyor");
+            Ui.toast(c, Label.UNSUPPORTED_SPEED.text());
         } catch (IllegalStateException e) { return; }
         playing = true;
         tex.setKeepScreenOn(true);
@@ -614,7 +614,7 @@ final class PlayerScreen extends Screen {
     private void skip(long delta) {
         if (state != S_READY || duration <= 0) return;
         seekTo(position() + delta);
-        flash((delta < 0 ? "−" : "+") + (Math.abs(delta) / 1000) + " sn");
+        flash((delta < 0 ? "−" : "+") + (Math.abs(delta) / 1000) + Label.SEC.text());
     }
 
     private final Runnable slowSeek = () -> { if (!closed && !failed) spinner.setVisibility(View.VISIBLE); };
@@ -667,7 +667,7 @@ final class PlayerScreen extends Screen {
         locked = true;
         hideControls();
         showLockOnly();
-        Ui.toast(c, "Kilitlendi; açmak için kilit simgesine dokun");
+        Ui.toast(c, Label.LOCKED_TAP_THE_LOCK_TO_UNLOCK.text());
     }
 
     private void showLockOnly() {
@@ -677,7 +677,7 @@ final class PlayerScreen extends Screen {
     }
 
     private void displayOptions() {
-        Sheet.menu(c, "Görüntü", new String[]{"Görüntü oranını değiştir", "Ekranı döndür"},
+        Sheet.menu(c, Label.DISPLAY.text(), new String[]{Label.CHANGE_ASPECT_RATIO.text(), Label.ROTATE_SCREEN.text()},
             new Icon.Kind[]{Icon.Kind.ASPECT, Icon.Kind.REFRESH}, choice -> {
                 if (choice == 0) cycleAspect();
                 else {
@@ -697,13 +697,13 @@ final class PlayerScreen extends Screen {
     private void chooseSpeed() {
         Icon.Kind[] marks = new Icon.Kind[SPEEDS.length];
         for (int i = 0; i < SPEEDS.length; i++) marks[i] = SPEEDS[i] == speed ? Icon.Kind.CHECK : null;
-        Sheet.menu(c, "Oynatma hızı", SPEED_LABELS, marks, k -> {
+        Sheet.menu(c, Label.PLAYBACK_SPEED.text(), SPEED_LABELS, marks, k -> {
             speed = SPEEDS[k];
             speedSet = true;
             speedBtn.setText(k == 2 ? "1×" : SPEED_LABELS[k]);
             if (playing) {
                 try { mp.setPlaybackSpeed(speed); }
-                catch (IllegalArgumentException | IllegalStateException e) { Ui.toast(c, "Bu hız desteklenmiyor"); }
+                catch (IllegalArgumentException | IllegalStateException e) { Ui.toast(c, Label.UNSUPPORTED_SPEED.text()); }
             }
         });
     }
@@ -726,7 +726,7 @@ final class PlayerScreen extends Screen {
         List<Icon.Kind> marks = new ArrayList<>();
         List<TrackSelectionOverride> overrides = new ArrayList<>();
         if (text) {
-            labels.add("Kapalı"); overrides.add(null);
+            labels.add(Label.OFF.text()); overrides.add(null);
             marks.add(mp.getCurrentTracks().isTypeSelected(type) ? null : Icon.Kind.CHECK);
         }
         for (Tracks.Group group : mp.getCurrentTracks().getGroups()) {
@@ -734,12 +734,12 @@ final class PlayerScreen extends Screen {
             for (int i = 0; i < group.length; i++) {
                 if (!group.isTrackSupported(i)) continue;
                 String lang = language(group.getTrackFormat(i).language);
-                labels.add(lang != null ? lang : "Parça " + (labels.size() + 1));
+                labels.add(lang != null ? lang : Label.TRACK.text() + (labels.size() + 1));
                 marks.add(group.isTrackSelected(i) ? Icon.Kind.CHECK : null);
                 overrides.add(new TrackSelectionOverride(group.getMediaTrackGroup(), i));
             }
         }
-        Sheet.menu(c, text ? "Altyazı" : "Ses parçası", labels.toArray(new String[0]), marks.toArray(new Icon.Kind[0]), k -> {
+        Sheet.menu(c, text ? Label.SUBTITLES.text() : Label.AUDIO_TRACK.text(), labels.toArray(new String[0]), marks.toArray(new Icon.Kind[0]), k -> {
             if (mp == null) return;
             TrackSelectionOverride override = overrides.get(k);
             androidx.media3.common.TrackSelectionParameters.Builder params = mp.getTrackSelectionParameters()
@@ -751,9 +751,9 @@ final class PlayerScreen extends Screen {
 
     private static String language(String code) {
         if (code == null || code.isEmpty() || code.equals("und")) return null;
-        String d = Locale.forLanguageTag(code).getDisplayLanguage(new Locale("tr"));
+        String d = Locale.forLanguageTag(code).getDisplayLanguage(Label.locale());
         if (d.isEmpty() || d.equalsIgnoreCase(code)) return code.toUpperCase(Locale.ROOT);
-        return d.substring(0, 1).toUpperCase(new Locale("tr")) + d.substring(1);
+        return d.substring(0, 1).toUpperCase(Label.locale()) + d.substring(1);
     }
 
     private void flash(String s) {
@@ -814,7 +814,7 @@ final class PlayerScreen extends Screen {
                 lp.screenBrightness = Math.max(0.01f, v);
                 w.setAttributes(lp);
                 c.ui.removeCallbacks(hideBadge);
-                badge.setText("Parlaklık %" + Math.round(v * 100));
+                badge.setText(Label.BRIGHTNESS.text() + Math.round(v * 100));
                 badge.setVisibility(View.VISIBLE);
             } else if (gesture == G_VOLUME) {
                 int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
@@ -822,7 +822,7 @@ final class PlayerScreen extends Screen {
                 try { am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(v * max), 0); }
                 catch (SecurityException e) { return true; }   // Do Not Disturb may refuse volume changes
                 c.ui.removeCallbacks(hideBadge);
-                badge.setText("Ses %" + Math.round(v * 100));
+                badge.setText(Label.VOLUME.text() + Math.round(v * 100));
                 badge.setVisibility(View.VISIBLE);
             }
             return true;

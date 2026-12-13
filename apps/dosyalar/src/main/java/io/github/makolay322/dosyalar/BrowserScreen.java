@@ -38,13 +38,13 @@ import java.util.function.Function;
  * until the location opened from home. Long-press starts multi-select. Listing, search and operations run off the UI thread.
  */
 final class BrowserScreen extends Screen {
-    private static final String[] SORTS = {"Ad", "Tarih", "Boyut", "Tür"};
+    private final String[] SORTS = {Label.NAME.text(), Label.DATE.text(), Label.SIZE.text(), Label.TYPE.text()};
 
     private final FileSource src;
     private final String rootLabel;                       // a Samba server's name (its "/" lists the shares); null for the phone
     private final String fixedTitle;                      // non-null in list mode
     private final Function<Context, List<FileItem>> loader;
-    private final AtomicBoolean loaderStop;               // "Büyük dosyalar": stops the storage walk; the list is size-sorted and not reloaded on resume
+    private final AtomicBoolean loaderStop;               // Label.LARGE_FILES.text(): stops the storage walk; the list is size-sorted and not reloaded on resume
     private String path;
     private String entryRoot;
     private boolean apkList;
@@ -56,7 +56,7 @@ final class BrowserScreen extends Screen {
     private final Map<String, Integer> scroll = new HashMap<>();
     private volatile int gen, filterGeneration;
     private boolean readOnly;
-    private boolean loading;   // a listing is running (the delayed "Yükleniyor…" state only shows while it is)
+    private boolean loading;   // a listing is running (the delayed Label.LOADING.text() state only shows while it is)
     private Integer jumpTo = 0;   // list position to show after the next load (new folder); null keeps the current scroll
     private String error;
 
@@ -93,7 +93,7 @@ final class BrowserScreen extends Screen {
     private BrowserScreen(FileSource source, String label) {
         src = source;
         rootLabel = label;
-        fixedTitle = "APK'lar";
+        fixedTitle = Label.APKS.text();
         apkList = true;
         loaderStop = new AtomicBoolean();
         loader = ctx -> ApkIndex.scan(src, vols, hidden, loaderStop);
@@ -164,20 +164,20 @@ final class BrowserScreen extends Screen {
         View trailing;
         LinearLayout t = new LinearLayout(c.a);
         if (!sel.isEmpty()) {
-            t.addView(Ui.iconButton(c, Icon.Kind.CHECK, "Tümünü seç", this::selectAll));
+            t.addView(Ui.iconButton(c, Icon.Kind.CHECK, Label.SELECT_ALL.text(), this::selectAll));
         } else {
             if (searchStop != null && !searchStop.get()) {
-                TextView stop = Ui.button(c, "Durdur", Ui.Style.GHOST, null);
+                TextView stop = Ui.button(c, Label.STOP.text(), Ui.Style.GHOST, null);
                 stop.setTextSize(14);
                 stop.setOnClickListener(v -> stopSearch());
                 t.addView(stop, new LinearLayout.LayoutParams(-2, c.dp(48)));
             }
-            t.addView(gap(Ui.iconButton(c, Icon.Kind.SEARCH, "Ara", this::openSearch)));
-            t.addView(gap(Ui.iconButton(c, Icon.Kind.MORE, "Seçenekler", this::folderMenu)));
+            t.addView(gap(Ui.iconButton(c, Icon.Kind.SEARCH, Label.SEARCH.text(), this::openSearch)));
+            t.addView(gap(Ui.iconButton(c, Icon.Kind.MORE, Label.OPTIONS.text(), this::folderMenu)));
         }
         trailing = t;
         t.setLayoutParams(new LinearLayout.LayoutParams(-2, -2));
-        String title = !sel.isEmpty() ? sel.size() + " seçildi" : fixedTitle != null ? fixedTitle : folderTitle();
+        String title = !sel.isEmpty() ? sel.size() + Label.SELECTED.text() : fixedTitle != null ? fixedTitle : folderTitle();
         Header h = new Header(c, title, subtitle(), () -> { if (!onBack()) c.nav.pop(); }, trailing);
         headSlot.removeAllViews();
         headSlot.addView(h.view);
@@ -193,10 +193,10 @@ final class BrowserScreen extends Screen {
     }
 
     private String subtitle() {
-        if (!sel.isEmpty()) { long b = 0; for (FileItem it : shown) if (sel.contains(it.path) && !it.dir) b += it.size; return b > 0 ? Files.size(b) : "Klasörler seçili"; }
-        if (searching && recursive) return (searchStop != null && !searchStop.get() ? "Aranıyor… " : "") + hits.size() + " sonuç";
-        if (error != null) return "Okunamadı";
-        return shown.size() + " öğe" + (readOnly ? " · Salt okunur" : "") + (loading ? " · Yükleniyor…" : "") + (searching && !query.isEmpty() ? " (süzülmüş)" : "");
+        if (!sel.isEmpty()) { long b = 0; for (FileItem it : shown) if (sel.contains(it.path) && !it.dir) b += it.size; return b > 0 ? Files.size(b) : Label.FOLDERS_SELECTED.text(); }
+        if (searching && recursive) return (searchStop != null && !searchStop.get() ? Label.SEARCHING.text() : "") + hits.size() + Label.RESULTS.text();
+        if (error != null) return Label.COULD_NOT_READ.text();
+        return shown.size() + Label.ITEMS.text() + (readOnly ? Label.READ_ONLY.text() : "") + (loading ? Label.LOADING_SUFFIX.text() : "") + (searching && !query.isEmpty() ? Label.FILTERED.text() : "");
     }
 
     private void crumbs() {
@@ -235,24 +235,24 @@ final class BrowserScreen extends Screen {
         if (!sel.isEmpty()) {
             LinearLayout row = new LinearLayout(c.a);
             boolean packages = apkList;
-            if (!packages) row.addView(action(Icon.Kind.COPY, "Kopyala", () -> toClip(false)), new LinearLayout.LayoutParams(0, -2, 1));
-            if (!packages && !readOnly) row.addView(action(Icon.Kind.CUT, "Taşı", () -> toClip(true)), new LinearLayout.LayoutParams(0, -2, 1));
-            row.addView(action(Icon.Kind.SHARE, "Paylaş", () -> Files.share(c, src, selected())), new LinearLayout.LayoutParams(0, -2, 1));
-            if (!readOnly) row.addView(action(Icon.Kind.TRASH, "Sil", this::askDelete), new LinearLayout.LayoutParams(0, -2, 1));
-            row.addView(action(Icon.Kind.MORE, packages ? "Ayrıntı" : "Diğer", this::selectionMenu), new LinearLayout.LayoutParams(0, -2, 1));
+            if (!packages) row.addView(action(Icon.Kind.COPY, Label.COPY.text(), () -> toClip(false)), new LinearLayout.LayoutParams(0, -2, 1));
+            if (!packages && !readOnly) row.addView(action(Icon.Kind.CUT, Label.MOVE.text(), () -> toClip(true)), new LinearLayout.LayoutParams(0, -2, 1));
+            row.addView(action(Icon.Kind.SHARE, Label.SHARE.text(), () -> Files.share(c, src, selected())), new LinearLayout.LayoutParams(0, -2, 1));
+            if (!readOnly) row.addView(action(Icon.Kind.TRASH, Label.DELETE.text(), this::askDelete), new LinearLayout.LayoutParams(0, -2, 1));
+            row.addView(action(Icon.Kind.MORE, packages ? Label.DETAILS.text() : Label.MORE.text(), this::selectionMenu), new LinearLayout.LayoutParams(0, -2, 1));
             row.setPadding(c.dp(6), c.dp(4), c.dp(6), c.dp(4));
             Ui.surface(c, row, c.p.surface, 22);   // floating action bar over the list
             row.setClickable(false);
             bottom.addView(row);
             bottom.setVisibility(View.VISIBLE);
         } else if (!Files.clip.isEmpty() && !atServerRoot()) {
-            String what = Files.clip.size() + " öğe " + (Files.clipCut ? "taşınacak" : "kopyalanacak");
-            TextView info = Ui.text(c, dirMode() ? what : "Yapıştırmak için bir klasör aç", 13, c.p.muted, 500);
+            String what = Files.clip.size() + Label.ITEMS_PENDING.text() + (Files.clipCut ? Label.TO_MOVE.text() : Label.TO_COPY.text());
+            TextView info = Ui.text(c, dirMode() ? what : Label.OPEN_A_FOLDER_TO_PASTE.text(), 13, c.p.muted, 500);
             bottom.addView(info, Ui.lp(-1, -2, c.dp(4), 0, 0, c.dp(8)));
-            TextView cancel = Ui.button(c, "Vazgeç", Ui.Style.GHOST, null);
+            TextView cancel = Ui.button(c, Label.CANCEL.text(), Ui.Style.GHOST, null);
             cancel.setOnClickListener(v -> { Files.clip.clear(); bottomBar(); });
             if (dirMode() && !readOnly) {
-                TextView paste = Ui.button(c, "Buraya yapıştır", Ui.Style.PRIMARY, Icon.Kind.PASTE);
+                TextView paste = Ui.button(c, Label.PASTE_HERE.text(), Ui.Style.PRIMARY, Icon.Kind.PASTE);
                 paste.setOnClickListener(v -> paste());
                 bottom.addView(Ui.pair(c, cancel, paste, Ui.H_GHOST));
             } else bottom.addView(cancel, Ui.lp(-1, c.dp(Ui.H_GHOST)));
@@ -304,7 +304,7 @@ final class BrowserScreen extends Screen {
         filterGeneration++;
         String p = path;
         loading = true;
-        c.ui.postDelayed(() -> { if (g == gen && loading && items.isEmpty()) showState(Ui.busy(c, loaderStop != null ? "Depolama taranıyor…" : "Yükleniyor…", null)); }, 250);
+        c.ui.postDelayed(() -> { if (g == gen && loading && items.isEmpty()) showState(Ui.busy(c, loaderStop != null ? Label.SCANNING_STORAGE.text() : Label.LOADING.text(), null)); }, 250);
         c.io.execute(() -> {
             List<FileItem> got; String err = null;
             try {
@@ -351,7 +351,7 @@ final class BrowserScreen extends Screen {
             if (!hidden && it.hidden()) continue;
             if (query.isEmpty() || Ops.matches(it.name, query)) result.add(it);
         }
-        Collator col = Collator.getInstance(new Locale("tr"));
+        Collator col = Collator.getInstance(Label.locale());
         col.setStrength(Collator.SECONDARY);
         Comparator<FileItem> byName = (a, b) -> col.compare(a.name, b.name);
         Comparator<FileItem> key;
@@ -373,14 +373,14 @@ final class BrowserScreen extends Screen {
         if (!sel.isEmpty()) sel.retainAll(new java.util.HashSet<>(pathsOf(shown)));
         adapter.notifyDataSetChanged();
         if (error != null && shown.isEmpty() && src instanceof SafSource) {
-            showState(Ui.state(c, Icon.Kind.FOLDER, "Klasör okunamadı",
-                "Klasör taşınmış veya erişim izni kaldırılmış olabilir. Ana sayfadan klasörü yeniden seç.",
-                "Ana sayfaya dön", c.nav::pop));
-        } else if (error != null && shown.isEmpty()) showState(!(src instanceof SmbSource) ? Ui.state(c, Icon.Kind.FOLDER, "Klasör okunamadı", "Bu klasöre erişim yok ya da artık mevcut değil.", null, null)
-            : Ui.state(c, Icon.Kind.NETSCAN, "Sunucuya erişilemedi", error.isEmpty() ? "Bağlantı kurulamadı." : error, "Tekrar dene", this::load));
+            showState(Ui.state(c, Icon.Kind.FOLDER, Label.CANNOT_READ_FOLDER.text(),
+                Label.THE_FOLDER_MAY_HAVE_MOVED_OR.text(),
+                Label.BACK_TO_HOME.text(), c.nav::pop));
+        } else if (error != null && shown.isEmpty()) showState(!(src instanceof SmbSource) ? Ui.state(c, Icon.Kind.FOLDER, Label.CANNOT_READ_FOLDER.text(), Label.THIS_FOLDER_IS_UNAVAILABLE_OR_NO.text(), null, null)
+            : Ui.state(c, Icon.Kind.NETSCAN, Label.SERVER_UNREACHABLE.text(), error.isEmpty() ? Label.CONNECTION_FAILED.text() : error, Label.RETRY.text(), this::load));
         else if (shown.isEmpty() && !(searching && recursive && searchStop != null && !searchStop.get()))
-            showState(Ui.state(c, searching ? Icon.Kind.SEARCH : Icon.Kind.FOLDER, searching ? "Sonuç yok" : apkList ? "APK bulunamadı" : "Boş klasör",
-                searching ? "Bu ada uyan dosya bulunamadı." : apkList ? "Erişilebilen klasörlerde .apk dosyası yok." : hidden || items.isEmpty() ? null : "Gizli dosyalar var; Seçenekler → Sırala ve görünüm → Gizli dosyaları göster.", null, null));
+            showState(Ui.state(c, searching ? Icon.Kind.SEARCH : Icon.Kind.FOLDER, searching ? Label.NO_RESULTS.text() : apkList ? Label.NO_APKS_FOUND.text() : Label.EMPTY_FOLDER.text(),
+                searching ? Label.NO_MATCHING_FILES.text() : apkList ? Label.NO_APK_FILES_IN_ACCESSIBLE_FOLDERS.text() : hidden || items.isEmpty() ? null : Label.HIDDEN_FILES_AVAILABLE_GO_TO_OPTIONS.text(), null, null));
         else showState(null);
         if (!loading && jumpTo != null) { list.setSelection(jumpTo); jumpTo = null; }
         updateSubSearch();
@@ -406,9 +406,9 @@ final class BrowserScreen extends Screen {
         if (ApkIndex.matches(it.name)) {
             Sheet info = new Sheet(c, it.name);
             info.text(Files.size(it.size) + " · " + Files.date(it.modified) + "\n" + where(it.path));
-            info.row("Paylaş", Icon.Kind.SHARE, false, () -> Files.share(c, src, Collections.singletonList(it)));
-            if (!readOnly) info.row("Sil", Icon.Kind.TRASH, true, () -> askDelete(Collections.singletonList(it), false));
-            info.row("Özellikler", Icon.Kind.SETTINGS, false, () -> properties(Collections.singletonList(it)));
+            info.row(Label.SHARE.text(), Icon.Kind.SHARE, false, () -> Files.share(c, src, Collections.singletonList(it)));
+            if (!readOnly) info.row(Label.DELETE.text(), Icon.Kind.TRASH, true, () -> askDelete(Collections.singletonList(it), false));
+            info.row(Label.PROPERTIES.text(), Icon.Kind.SETTINGS, false, () -> properties(Collections.singletonList(it)));
             info.show();
             return;
         }
@@ -418,24 +418,24 @@ final class BrowserScreen extends Screen {
 
     private void archive(FileItem item) {
         Sheet sh = new Sheet(c, item.name);
-        TextView content = sh.text("Arşiv okunuyor…");
+        TextView content = sh.text(Label.READING_ARCHIVE.text());
         AtomicBoolean stop = new AtomicBoolean();
         sh.d.setOnDismissListener(d -> stop.set(true));
-        sh.row("Birlikte aç", Icon.Kind.LINK, false, () -> Files.openWith(c, src, item));
-        if (!readOnly) sh.row("Buraya çıkart", Icon.Kind.DOWNLOAD, false, () -> extract(item, FileSource.parent(item.path)));
+        sh.row(Label.OPEN_WITH.text(), Icon.Kind.LINK, false, () -> Files.openWith(c, src, item));
+        if (!readOnly) sh.row(Label.EXTRACT_HERE.text(), Icon.Kind.DOWNLOAD, false, () -> extract(item, FileSource.parent(item.path)));
         sh.show();
         c.io.execute(() -> {
             try {
                 String preview = Ops.preview(src, item.path, stop::get);
                 c.ui.post(() -> { if (!stop.get()) content.setText(preview); });
             } catch (IOException | RuntimeException e) {
-                c.ui.post(() -> { if (!stop.get()) content.setText("Arşiv okunamadı. Dosyayı ve bağlantıyı kontrol et."); });
+                c.ui.post(() -> { if (!stop.get()) content.setText(Label.CANNOT_READ_ARCHIVE_CHECK_THE_FILE.text()); });
             }
         });
     }
 
     private void toggle(FileItem it) {
-        if (atServerRoot()) { Files.toast(c, "Paylaşımlar seçilemez; birini açıp içinde çalış"); return; }
+        if (atServerRoot()) { Files.toast(c, Label.OPEN_A_SHARE_TO_SELECT_ITS.text()); return; }
         if (!sel.remove(it.path)) sel.add(it.path);
         adapter.notifyDataSetChanged();
         header();
@@ -485,37 +485,37 @@ final class BrowserScreen extends Screen {
     private void folderMenu() {
         List<String> labels = new ArrayList<>(); List<Icon.Kind> icons = new ArrayList<>(); List<Runnable> acts = new ArrayList<>();
         if (apkList || src instanceof SmbSource) {
-            labels.add("Yenile"); icons.add(Icon.Kind.REFRESH); acts.add(this::load);
+            labels.add(Label.REFRESH.text()); icons.add(Icon.Kind.REFRESH); acts.add(this::load);
         }
-        if (dirMode() && !atServerRoot() && !readOnly) { labels.add("Yeni…"); icons.add(Icon.Kind.PLUS); acts.add(this::newMenu); }
-        labels.add("Sırala ve görünüm"); icons.add(Icon.Kind.SETTINGS); acts.add(this::viewMenu);
+        if (dirMode() && !atServerRoot() && !readOnly) { labels.add(Label.NEW.text()); icons.add(Icon.Kind.PLUS); acts.add(this::newMenu); }
+        labels.add(Label.SORT_AND_VIEW.text()); icons.add(Icon.Kind.SETTINGS); acts.add(this::viewMenu);
         if (dirMode() && local()) {
             boolean marked = Files.bookmarks(c.a).contains(path);
-            labels.add(marked ? "Sık kullanılanlardan çıkar" : "Sık kullanılanlara ekle"); icons.add(Icon.Kind.STAR);
-            acts.add(() -> { Files.setBookmark(c.a, path, !marked); Files.toast(c, marked ? "Sık kullanılanlardan kaldırıldı" : "Sık kullanılanlara eklendi"); });
+            labels.add(marked ? Label.REMOVE_FROM_FAVORITES.text() : Label.ADD_TO_FAVORITES.text()); icons.add(Icon.Kind.STAR);
+            acts.add(() -> { Files.setBookmark(c.a, path, !marked); Files.toast(c, marked ? Label.REMOVED_FROM_FAVORITES.text() : Label.ADDED_TO_FAVORITES.text()); });
         }
         Sheet.menu(c, null, labels.toArray(new String[0]), icons.toArray(new Icon.Kind[0]), k -> acts.get(k).run());
     }
 
     private void newMenu() {
-        Sheet.menu(c, "Yeni", new String[]{"Klasör", "Boş metin dosyası"}, new Icon.Kind[]{Icon.Kind.FOLDER, Icon.Kind.DOC}, k -> { if (k == 0) newFolder(); else newTextFile(); });
+        Sheet.menu(c, Label.NEW_TITLE.text(), new String[]{Label.FOLDER.text(), Label.EMPTY_TEXT_FILE.text()}, new Icon.Kind[]{Icon.Kind.FOLDER, Icon.Kind.DOC}, k -> { if (k == 0) newFolder(); else newTextFile(); });
     }
 
     /** Sort key, direction, list/grid and hidden files in one sheet. */
     private void viewMenu() {
-        Sheet s = new Sheet(c, "Sırala ve görünüm");
+        Sheet s = new Sheet(c, Label.SORT_AND_VIEW.text());
         for (int i = 0; i < SORTS.length; i++) {
             final int k = i;
             s.row(SORTS[i], i == sort ? Icon.Kind.CHECK : null, false, () -> { sort = k; saveSort(); apply(); });
         }
-        s.toggle("Azalan sıra", !asc, v -> { asc = !v; saveSort(); apply(); });
-        s.body.addView(Ui.segmented(c, new String[]{"Liste", "Izgara"}, new Icon.Kind[]{Icon.Kind.LIST, Icon.Kind.GRID}, grid ? 1 : 0, k -> {
+        s.toggle(Label.DESCENDING.text(), !asc, v -> { asc = !v; saveSort(); apply(); });
+        s.body.addView(Ui.segmented(c, new String[]{Label.LIST.text(), Label.GRID.text()}, new Icon.Kind[]{Icon.Kind.LIST, Icon.Kind.GRID}, grid ? 1 : 0, k -> {
             grid = k == 1;
             Files.prefs(c.a).edit().putBoolean("grid", grid).apply();
             applyLayoutMode();
             s.dismiss();
         }), Ui.lp(-1, c.dp(48), 0, c.dp(8), 0, c.dp(4)));
-        s.toggle("Gizli dosyaları göster", hidden, v -> { hidden = v; Files.prefs(c.a).edit().putBoolean("hidden", hidden).apply(); if (apkList) load(); else apply(); });
+        s.toggle(Label.SHOW_HIDDEN_FILES.text(), hidden, v -> { hidden = v; Files.prefs(c.a).edit().putBoolean("hidden", hidden).apply(); if (apkList) load(); else apply(); });
         s.show();
     }
 
@@ -528,28 +528,28 @@ final class BrowserScreen extends Screen {
         boolean one = s.size() == 1;
         FileItem f = s.get(0);
         List<String> labels = new ArrayList<>(); List<Icon.Kind> icons = new ArrayList<>(); List<Runnable> acts = new ArrayList<>();
-        labels.add("Klasöre kopyala…"); icons.add(Icon.Kind.COPY); acts.add(() -> transferTo(s, false));
+        labels.add(Label.COPY_TO_FOLDER.text()); icons.add(Icon.Kind.COPY); acts.add(() -> transferTo(s, false));
         if (!readOnly) {
-            labels.add("Klasöre taşı…"); icons.add(Icon.Kind.CUT); acts.add(() -> transferTo(s, true));
+            labels.add(Label.MOVE_TO_FOLDER.text()); icons.add(Icon.Kind.CUT); acts.add(() -> transferTo(s, true));
         }
-        if (one && !readOnly) { labels.add("Yeniden adlandır"); icons.add(Icon.Kind.DOC); acts.add(() -> rename(f)); }
-        if (one && !f.dir && !ApkIndex.matches(f.name)) { labels.add("Birlikte aç"); icons.add(Icon.Kind.LINK); acts.add(() -> Files.openWith(c, src, f)); }
-        if (!readOnly) { labels.add("Sıkıştır (ZIP)"); icons.add(Icon.Kind.LAYERS); acts.add(() -> zip(s)); }
+        if (one && !readOnly) { labels.add(Label.RENAME.text()); icons.add(Icon.Kind.DOC); acts.add(() -> rename(f)); }
+        if (one && !f.dir && !ApkIndex.matches(f.name)) { labels.add(Label.OPEN_WITH.text()); icons.add(Icon.Kind.LINK); acts.add(() -> Files.openWith(c, src, f)); }
+        if (!readOnly) { labels.add(Label.COMPRESS_ZIP.text()); icons.add(Icon.Kind.LAYERS); acts.add(() -> zip(s)); }
         if (one && !f.dir && !readOnly && Files.isZip(f.name)) {
-            labels.add("Buraya çıkart"); icons.add(Icon.Kind.DOWNLOAD); acts.add(() -> extract(f, FileSource.parent(f.path)));
+            labels.add(Label.EXTRACT_HERE.text()); icons.add(Icon.Kind.DOWNLOAD); acts.add(() -> extract(f, FileSource.parent(f.path)));
             if (local()) {
-                labels.add("Başka klasöre çıkart…"); icons.add(Icon.Kind.FOLDER);
-                acts.add(() -> c.nav.push(new FolderPicker("Çıkartılacak klasör", "Buraya çıkart", FileSource.parent(f.path), d -> extract(f, d))));
+                labels.add(Label.EXTRACT_TO_ANOTHER_FOLDER.text()); icons.add(Icon.Kind.FOLDER);
+                acts.add(() -> c.nav.push(new FolderPicker(Label.EXTRACT_TO.text(), Label.EXTRACT_HERE.text(), FileSource.parent(f.path), d -> extract(f, d))));
             }
         }
         if (one && f.dir && local()) {
             boolean marked = Files.bookmarks(c.a).contains(f.path);
-            labels.add(marked ? "Sık kullanılanlardan çıkar" : "Sık kullanılanlara ekle"); icons.add(Icon.Kind.STAR);
-            acts.add(() -> { Files.setBookmark(c.a, f.path, !marked); Files.toast(c, marked ? "Sık kullanılanlardan kaldırıldı" : "Sık kullanılanlara eklendi"); });
+            labels.add(marked ? Label.REMOVE_FROM_FAVORITES.text() : Label.ADD_TO_FAVORITES.text()); icons.add(Icon.Kind.STAR);
+            acts.add(() -> { Files.setBookmark(c.a, f.path, !marked); Files.toast(c, marked ? Label.REMOVED_FROM_FAVORITES.text() : Label.ADDED_TO_FAVORITES.text()); });
         }
-        if (!dirMode() || (searching && recursive)) { labels.add("Bulunduğu klasörü aç"); icons.add(Icon.Kind.FOLDER); acts.add(() -> openParent(f)); }
-        labels.add("Özellikler"); icons.add(Icon.Kind.SETTINGS); acts.add(() -> properties(s));
-        Sheet.menu(c, one ? f.name : s.size() + " öğe", labels.toArray(new String[0]), icons.toArray(new Icon.Kind[0]), k -> acts.get(k).run());
+        if (!dirMode() || (searching && recursive)) { labels.add(Label.OPEN_CONTAINING_FOLDER.text()); icons.add(Icon.Kind.FOLDER); acts.add(() -> openParent(f)); }
+        labels.add(Label.PROPERTIES.text()); icons.add(Icon.Kind.SETTINGS); acts.add(() -> properties(s));
+        Sheet.menu(c, one ? f.name : s.size() + Label.ITEMS.text(), labels.toArray(new String[0]), icons.toArray(new Icon.Kind[0]), k -> acts.get(k).run());
     }
 
     private void openParent(FileItem f) {
@@ -566,9 +566,9 @@ final class BrowserScreen extends Screen {
 
     private void transferTo(List<FileItem> items, boolean move) {
         List<String> paths = pathsOf(items);
-        c.nav.push(new FolderPicker("Hedef klasör", move ? "Taşı" : "Kopyala", LocalSource.INSTANCE, null,
+        c.nav.push(new FolderPicker(Label.DESTINATION_FOLDER.text(), move ? Label.MOVE.text() : Label.COPY.text(), LocalSource.INSTANCE, null,
             (dst, dir) -> Jobs.run(c, new JobStore.Task(move ? JobStore.Kind.MOVE : JobStore.Kind.COPY,
-                src, paths, dst, dir), this::done)).summary(paths.size() + " öğe"));
+                src, paths, dst, dir), this::done)).summary(paths.size() + Label.ITEMS.text()));
     }
 
     private void toClip(boolean cut) {
@@ -579,7 +579,7 @@ final class BrowserScreen extends Screen {
         sel.clear();
         adapter.notifyDataSetChanged();
         header();
-        Files.toast(c, "Hedef klasörde Yapıştır'a dokun");
+        Files.toast(c, Label.TAP_PASTE_IN_THE_DESTINATION_FOLDER.text());
     }
 
     private void paste() {
@@ -596,9 +596,9 @@ final class BrowserScreen extends Screen {
         if (what.isEmpty()) return;
         LinkedHashSet<String> folders = new LinkedHashSet<>();
         for (String file : what) folders.add(where(FileSource.parent(file)));
-        String location = what.size() + " öğe · " + (what.size() == 1 ? FileSource.name(what.get(0)) + "\n" : "")
-            + "Konum: " + String.join("\n", folders);
-        Runnable permanent = () -> Sheet.confirm(c, "Kalıcı olarak silinsin mi?", location + "\nBu işlem geri alınamaz.", "Sil", true,
+        String location = what.size() + Label.ITEMS_SEPARATOR.text() + (what.size() == 1 ? FileSource.name(what.get(0)) + "\n" : "")
+            + Label.LOCATION.text() + String.join("\n", folders);
+        Runnable permanent = () -> Sheet.confirm(c, Label.DELETE_PERMANENTLY.text(), location + Label.THIS_CANNOT_BE_UNDONE.text(), Label.DELETE.text(), true,
             () -> Jobs.run(c, new JobStore.Task(JobStore.Kind.DELETE, src, what, src, null), this::done));
         if (android.os.Build.VERSION.SDK_INT < 30 || !local() || choice.stream().anyMatch(f -> f.dir)) {
             permanent.run();
@@ -609,13 +609,13 @@ final class BrowserScreen extends Screen {
             c.ui.post(() -> {
                 if (c.nav.top() != this || (fromSelection && !sel.equals(new LinkedHashSet<>(what)))) return;
                 if (media.isEmpty()) { permanent.run(); return; }
-                Sheet sheet = new Sheet(c, "Dosyaları kaldır");
+                Sheet sheet = new Sheet(c, Label.REMOVE_FILES.text());
                 sheet.text(location);
-                sheet.row("Çöp kutusuna taşı", Icon.Kind.TRASH, false, () -> {
+                sheet.row(Label.MOVE_TO_TRASH.text(), Icon.Kind.TRASH, false, () -> {
                     trashed = media;
                     MediaTrash.request(c, media, true);
                 });
-                sheet.row("Kalıcı olarak sil…", Icon.Kind.TRASH, true, permanent);
+                sheet.row(Label.DELETE_PERMANENTLY_ACTION.text(), Icon.Kind.TRASH, true, permanent);
                 sheet.show();
             });
         });
@@ -627,8 +627,8 @@ final class BrowserScreen extends Screen {
         done();
         if (request == MediaTrash.TRASH && !trashed.isEmpty()) {
             List<android.net.Uri> items = trashed;
-            Sheet undo = new Sheet(c, "Çöp kutusuna taşındı");
-            undo.row("Geri al", Icon.Kind.REFRESH, false, () -> MediaTrash.request(c, items, false));
+            Sheet undo = new Sheet(c, Label.MOVED_TO_TRASH.text());
+            undo.row(Label.UNDO.text(), Icon.Kind.REFRESH, false, () -> MediaTrash.request(c, items, false));
             undo.show();
         }
         trashed = Collections.emptyList();
@@ -658,16 +658,16 @@ final class BrowserScreen extends Screen {
     }
 
     private void rename(FileItem f) {
-        Sheet.input(c, "Yeniden adlandır", f.name, "Kaydet", name -> {
+        Sheet.input(c, Label.RENAME.text(), f.name, Label.SAVE.text(), name -> {
             String bad = Ops.badName(name);
             if (bad != null) return bad;
             if (name.equals(f.name)) return null;
             String to = FileSource.child(FileSource.parent(f.path), name);
             return step(() -> {
-                if (src.stat(to) != null) return "Bu adda bir öğe zaten var";
+                if (src.stat(to) != null) return Label.AN_ITEM_WITH_THIS_NAME_ALREADY.text();
                 src.rename(f.path, to);
                 return null;
-            }, "Yeniden adlandırılamadı", () -> {
+            }, Label.RENAME_FAILED.text(), () -> {
                 List<String> changed = new ArrayList<>(); changed.add(f.path); changed.add(to);
                 Files.rescan(c.a, Paste.localOnly(src, changed));
                 done();
@@ -676,35 +676,35 @@ final class BrowserScreen extends Screen {
     }
 
     private void newFolder() {
-        Sheet.input(c, "Yeni klasör", "Yeni klasör", "Oluştur", name -> {
+        Sheet.input(c, Label.NEW_FOLDER.text(), Label.NEW_FOLDER.text(), Label.CREATE.text(), name -> {
             String bad = Ops.badName(name);
             if (bad != null) return bad;
             String to = FileSource.child(path, name);
             return step(() -> {
-                if (src.stat(to) != null) return "Bu adda bir öğe zaten var";
+                if (src.stat(to) != null) return Label.AN_ITEM_WITH_THIS_NAME_ALREADY.text();
                 src.mkdir(to);
                 return null;
-            }, "Klasör oluşturulamadı", this::load);
+            }, Label.CANNOT_CREATE_FOLDER.text(), this::load);
         });
     }
 
     private void newTextFile() {
-        unique(path, "Yeni metin.txt", name -> {
+        unique(path, Label.NEW_TEXT_TXT.text(), name -> {
             String to = FileSource.child(path, name);
-            step(() -> { src.openWrite(to).close(); return null; }, "Dosya oluşturulamadı", () -> { Files.rescan(c.a, Paste.localOnly(src, Collections.singletonList(to))); load(); });
+            step(() -> { src.openWrite(to).close(); return null; }, Label.CANNOT_CREATE_FILE.text(), () -> { Files.rescan(c.a, Paste.localOnly(src, Collections.singletonList(to))); load(); });
         });
     }
 
     private void zip(List<FileItem> s) {
         String dir = workDir();
-        String base = s.size() == 1 ? s.get(0).name.replaceFirst("\\.[^.]+$", "") : (dirMode() ? folderTitle() : "Arşiv");
+        String base = s.size() == 1 ? s.get(0).name.replaceFirst("\\.[^.]+$", "") : (dirMode() ? folderTitle() : Label.ARCHIVE.text());
         List<String> what = pathsOf(s);
-        unique(dir, base + ".zip", suggestion -> Sheet.input(c, "ZIP olarak sıkıştır", suggestion, "Sıkıştır", name -> {
+        unique(dir, base + ".zip", suggestion -> Sheet.input(c, Label.COMPRESS_AS_ZIP.text(), suggestion, Label.COMPRESS.text(), name -> {
             String n = name.toLowerCase(Locale.ROOT).endsWith(".zip") ? name : name + ".zip";
             String bad = Ops.badName(n);
             if (bad != null) return bad;
             String to = FileSource.child(dir, n);
-            if (local()) { try { if (src.stat(to) != null) return "Bu adda bir dosya zaten var"; } catch (IOException e) { return "Klasör okunamadı"; } }
+            if (local()) { try { if (src.stat(to) != null) return Label.A_FILE_WITH_THIS_NAME_ALREADY.text(); } catch (IOException e) { return Label.CANNOT_READ_FOLDER.text(); } }
             // network: the final rename refuses an existing name, so nothing is overwritten
             Jobs.run(c, new JobStore.Task(JobStore.Kind.ZIP, src, what, src, to), this::done);
             return null;
@@ -733,18 +733,18 @@ final class BrowserScreen extends Screen {
     }
 
     private void properties(List<FileItem> s) {
-        Sheet sh = new Sheet(c, s.size() == 1 ? s.get(0).name : s.size() + " öğe");
+        Sheet sh = new Sheet(c, s.size() == 1 ? s.get(0).name : s.size() + Label.ITEMS.text());
         FileItem f = s.get(0);
         boolean anyDir = false; long bytes = 0;
         for (FileItem it : s) { anyDir |= it.dir; bytes += it.size; }
         StringBuilder b = new StringBuilder();
         if (s.size() == 1) {
-            b.append("Tür: ").append(f.dir ? "Klasör" : Files.mime(f.name)).append('\n');
-            b.append("Konum: ").append(where(FileSource.parent(f.path))).append('\n');
-            b.append("Değiştirilme: ").append(Files.date(f.modified)).append('\n');
-        } else b.append("Konum: ").append(where(FileSource.parent(f.path))).append('\n');
+            b.append(Label.TYPE_PREFIX.text()).append(f.dir ? Label.FOLDER.text() : Files.mime(f.name)).append('\n');
+            b.append(Label.LOCATION.text()).append(where(FileSource.parent(f.path))).append('\n');
+            b.append(Label.MODIFIED.text()).append(Files.date(f.modified)).append('\n');
+        } else b.append(Label.LOCATION.text()).append(where(FileSource.parent(f.path))).append('\n');
         String head = b.toString();
-        TextView t = sh.text(head + "Boyut: " + (anyDir ? "hesaplanıyor…" : Files.size(bytes) + " (" + bytes + " bayt)"));
+        TextView t = sh.text(head + Label.SIZE_PREFIX.text() + (anyDir ? Label.CALCULATING.text() : Files.size(bytes) + " (" + bytes + Label.BYTES.text()));
         t.setTextIsSelectable(true);
         AtomicBoolean stop = new AtomicBoolean();
         sh.d.setOnDismissListener(d -> stop.set(true));
@@ -755,14 +755,14 @@ final class BrowserScreen extends Screen {
                 try {
                     for (String p : what) { long[] m = Ops.measure(src, p, stop::get); for (int i = 0; i < 3; i++) tot[i] += m[i]; }
                 } catch (IOException e) { return; }
-                String txt = head + "Boyut: " + Files.size(tot[0]) + " (" + tot[0] + " bayt)\nİçerik: " + tot[1] + " dosya, " + Math.max(0, tot[2] - countDirs(s)) + " klasör";
+                String txt = head + Label.SIZE_PREFIX.text() + Files.size(tot[0]) + " (" + tot[0] + Label.BYTES_CONTENTS.text() + tot[1] + Label.FILES.text() + Math.max(0, tot[2] - countDirs(s)) + Label.FOLDERS.text();
                 c.ui.post(() -> { if (!stop.get()) t.setText(txt); });
             });
         }
         String full = where(s.size() == 1 ? f.path : FileSource.parent(f.path));
-        sh.row("Yolu kopyala", Icon.Kind.COPY, false, () -> {
+        sh.row(Label.COPY_PATH.text(), Icon.Kind.COPY, false, () -> {
             ((ClipboardManager) c.a.getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("yol", full));
-            Files.toast(c, "Yol kopyalandı");
+            Files.toast(c, Label.PATH_COPIED.text());
         });
         sh.show();
     }
@@ -780,7 +780,7 @@ final class BrowserScreen extends Screen {
         LinearLayout bar = new LinearLayout(c.a);
         bar.setOrientation(LinearLayout.VERTICAL);
         bar.setPadding(c.dp(Ui.GUTTER), 0, c.dp(Ui.GUTTER), c.dp(6));
-        EditText e = Ui.input(c, "Bu klasörde ara", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        EditText e = Ui.input(c, Label.SEARCH_THIS_FOLDER.text(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         e.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         bar.addView(e, Ui.lp(-1, -2));
         e.addTextChangedListener(new TextWatcher() {
@@ -815,7 +815,7 @@ final class BrowserScreen extends Screen {
         if (subSearch == null) return;
         boolean on = searching && dirMode() && !recursive && !query.isEmpty();
         subSearch.setVisibility(on ? View.VISIBLE : View.GONE);
-        if (on) ((TextView) subSearch.getChildAt(1)).setText("Alt klasörlerde ara: “" + query + "”");
+        if (on) ((TextView) subSearch.getChildAt(1)).setText(Label.SEARCH_SUBFOLDERS.text() + query + "”");
     }
 
     private void openSearch() {
@@ -823,7 +823,7 @@ final class BrowserScreen extends Screen {
         searching = true;
         searchBar.setVisibility(View.VISIBLE);
         EditText e = (EditText) searchBar.getTag();
-        e.setHint(dirMode() ? "Bu klasörde ara" : "Listede ara");
+        e.setHint(dirMode() ? Label.SEARCH_THIS_FOLDER.text() : Label.SEARCH_LIST.text());
         e.requestFocus();
         android.view.inputmethod.InputMethodManager im = c.a.getSystemService(android.view.inputmethod.InputMethodManager.class);
         if (im != null) im.showSoftInput(e, 0);

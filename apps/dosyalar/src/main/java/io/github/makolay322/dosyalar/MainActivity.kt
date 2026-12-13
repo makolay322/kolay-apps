@@ -22,6 +22,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Label.use(getString(io.github.makolay322.core.ui.R.string.core_ui_language_tag))
         enableEdgeToEdge()
         val dark = when (appearance.darkMode) {
             DarkModeChoice.DARK -> true
@@ -93,6 +94,7 @@ class MainActivity : AppCompatActivity() {
 }
 
 class SettingsActivity : AppSettingsActivity() {
+    override val languageTags = setOf("en", "tr", "de")
     override val version = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
     override val privacy get() = getString(R.string.privacy_summary)
     override val licenses = "GPL-3.0 · Android Toolkit (MIT) · AndroidX, Media3, SMBJ, asn-one (Apache-2.0) · Bouncy Castle, MBassador, SLF4J (MIT)"

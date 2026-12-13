@@ -163,7 +163,7 @@ public class OpsTest {
         assertTrue(input.exists() && second.exists());
         assertArrayEquals(new byte[]{9}, Files.readAllBytes(target.toPath()));
         assertEquals(1, output.list().length);
-        assertTrue(SmbSource.wrap(new java.net.SocketTimeoutException()).getMessage().contains("zaman aşımı"));
+        assertTrue(SmbSource.wrap(new java.net.SocketTimeoutException()).getMessage().equals(Label.SERVER_NOT_RESPONDING_TIMEOUT.text()));
     }
 
     @Test public void searchCanStopAndDoesNotFollowLinks() throws Exception {

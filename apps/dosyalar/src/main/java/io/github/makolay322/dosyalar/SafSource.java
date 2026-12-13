@@ -61,7 +61,7 @@ final class SafSource implements FileSource {
     private Uri require(String path) throws IOException {
         if (!documents.containsKey(path)) stat(path);
         Uri result = uri(path);
-        if (result == null) throw new IOException("Öğe bulunamadı");
+        if (result == null) throw new IOException(Label.ITEM_NOT_FOUND.text());
         return result;
     }
 
@@ -73,7 +73,7 @@ final class SafSource implements FileSource {
         List<FileItem> items = new ArrayList<>();
         Map<String, Uri> found = new HashMap<>();
         try (Cursor rows = resolver.query(children, COLUMNS, null, null, null)) {
-            if (rows == null) throw new IOException("Klasör okunamadı");
+            if (rows == null) throw new IOException(Label.CANNOT_READ_FOLDER.text());
             while (rows.moveToNext()) {
                 if (stop.getAsBoolean()) throw new Ops.Cancelled();
                 if (first != null && items.size() == 96) {
@@ -81,14 +81,14 @@ final class SafSource implements FileSource {
                     first.accept(new ArrayList<>(items));
                 }
                 String name = rows.getString(1);
-                if (Ops.badName(name) != null) throw new IOException("Geçersiz dosya adı");
+                if (Ops.badName(name) != null) throw new IOException(Label.INVALID_FILE_NAME.text());
                 String path = FileSource.child(dir, name);
                 Uri u = DocumentsContract.buildDocumentUriUsingTree(tree, rows.getString(0));
-                if (found.put(path, u) != null) throw new IOException("Aynı adda birden çok belge var");
+                if (found.put(path, u) != null) throw new IOException(Label.MULTIPLE_DOCUMENTS_WITH_SAME_NAME.text());
                 boolean folder = Document.MIME_TYPE_DIR.equals(rows.getString(2));
                 items.add(new FileItem(path, folder, folder ? 0 : rows.isNull(3) ? -1 : rows.getLong(3), rows.getLong(4)));
             }
-        } catch (RuntimeException e) { throw new IOException("Klasör iznini yenile", e); }
+        } catch (RuntimeException e) { throw new IOException(Label.RENEW_FOLDER_PERMISSION.text(), e); }
         documents.putAll(found);
         return items;
     }
@@ -110,53 +110,53 @@ final class SafSource implements FileSource {
     @Override public InputStream openRead(String path) throws IOException {
         try {
             InputStream in = resolver.openInputStream(require(path));
-            if (in == null) throw new IOException("Belge okunamadı");
+            if (in == null) throw new IOException(Label.CANNOT_READ_DOCUMENT.text());
             return in;
-        } catch (RuntimeException e) { throw new IOException("Okuma izni yok", e); }
+        } catch (RuntimeException e) { throw new IOException(Label.NO_READ_PERMISSION.text(), e); }
     }
 
     private void verify(String path, Uri result) throws IOException {
         if (result == null || stat(path) == null || !result.equals(uri(path)))
-            throw new IOException("Sağlayıcı istenen adı doğrulayamadı");
+            throw new IOException(Label.PROVIDER_COULD_NOT_CONFIRM_REQUESTED_NAME.text());
     }
 
     private Uri create(String path, String mime) throws IOException {
-        if (Ops.badName(FileSource.name(path)) != null || stat(path) != null) throw new IOException("Ad kullanılamıyor");
+        if (Ops.badName(FileSource.name(path)) != null || stat(path) != null) throw new IOException(Label.DOCUMENT_NAME_UNAVAILABLE.text());
         try {
             Uri created = DocumentsContract.createDocument(resolver, require(FileSource.parent(path)), mime, FileSource.name(path));
             verify(path, created);
             return created;
-        } catch (RuntimeException e) { throw new IOException("Belge oluşturulamadı", e); }
+        } catch (RuntimeException e) { throw new IOException(Label.CANNOT_CREATE_DOCUMENT.text(), e); }
     }
 
     @Override public OutputStream openWrite(String path) throws IOException {
         try {
             Uri target = create(path, Files.mime(path));
             OutputStream out = resolver.openOutputStream(target, "wt");
-            if (out == null) throw new IOException("Belge yazılamadı");
+            if (out == null) throw new IOException(Label.CANNOT_WRITE_DOCUMENT.text());
             return out;
-        } catch (RuntimeException e) { throw new IOException("Yazma izni yok", e); }
+        } catch (RuntimeException e) { throw new IOException(Label.NO_WRITE_PERMISSION.text(), e); }
     }
 
     @Override public void mkdir(String path) throws IOException { create(path, Document.MIME_TYPE_DIR); }
 
     @Override public void delete(String path) throws IOException {
         FileItem item = stat(path);
-        if (path.equals("/") || item == null || (item.dir && !list(path).isEmpty())) throw new IOException("Silinemedi");
+        if (path.equals("/") || item == null || (item.dir && !list(path).isEmpty())) throw new IOException(Label.DELETE_ERROR.text());
         try {
-            if (!DocumentsContract.deleteDocument(resolver, require(path))) throw new IOException("Silinemedi");
+            if (!DocumentsContract.deleteDocument(resolver, require(path))) throw new IOException(Label.DELETE_ERROR.text());
             documents.remove(path);
-        } catch (RuntimeException e) { throw new IOException("Silme izni yok", e); }
+        } catch (RuntimeException e) { throw new IOException(Label.NO_DELETE_PERMISSION.text(), e); }
     }
 
     @Override public void rename(String from, String to) throws IOException {
         // Cross-directory moves fall back to Ops' verified copy before removing the source.
         if (from.equals("/") || !FileSource.parent(from).equals(FileSource.parent(to)) ||
-                Ops.badName(FileSource.name(to)) != null || stat(to) != null) throw new IOException("Ad değiştirilemedi");
+                Ops.badName(FileSource.name(to)) != null || stat(to) != null) throw new IOException(Label.CANNOT_RENAME.text());
         try {
             Uri result = DocumentsContract.renameDocument(resolver, require(from), FileSource.name(to));
             documents.keySet().removeIf(path -> FileSource.within(path, from));
             verify(to, result);
-        } catch (RuntimeException e) { throw new IOException("Ad değiştirme desteklenmiyor", e); }
+        } catch (RuntimeException e) { throw new IOException(Label.RENAMING_UNSUPPORTED.text(), e); }
     }
 }

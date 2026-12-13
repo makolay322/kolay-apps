@@ -16,7 +16,7 @@ public final class Header {
         view = new LinearLayout(c.a);
         view.setGravity(Gravity.CENTER_VERTICAL);
         view.setPadding(c.dp(Ui.GUTTER), c.dp(12), c.dp(Ui.GUTTER), c.dp(14));
-        view.addView(Ui.iconButton(c, Icon.Kind.BACK, "Geri", onBack));
+        view.addView(Ui.iconButton(c, Icon.Kind.BACK, Label.BACK.text(), onBack));
         LinearLayout t = new LinearLayout(c.a);
         t.setOrientation(LinearLayout.VERTICAL);
         this.title = Ui.text(c, title, Ui.T_TITLE, c.p.ink, 800);

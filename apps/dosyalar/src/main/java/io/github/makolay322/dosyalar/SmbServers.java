@@ -46,7 +46,7 @@ final class SmbServers {
             boolean newHost = !prior.host.equalsIgnoreCase(host) || prior.port != port;
             if (newHost || prior.guest != guest || !prior.user.equals(user) || !prior.domain.equals(domain)) {
                 if (!guest && password == null) {
-                    if (newHost) throw new IllegalStateException("Yeni sunucu için parola gerekli");
+                    if (newHost) throw new IllegalStateException(Label.PASSWORD_REQUIRED_FOR_NEW_SERVER.text());
                     password = prior.password;
                 }
                 id = null;
@@ -82,7 +82,7 @@ final class SmbServers {
                 if (id.equals(server.getString("id"))) return "SMB · " + server.getString("name");
             }
         } catch (JSONException ignored) { }
-        return "SMB · Sunucu bulunamadı";
+        return Label.SMB_SERVER_NOT_FOUND.text();
     }
 
     static void delete(Ctx c, String id) {
