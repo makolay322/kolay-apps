@@ -212,7 +212,7 @@ fun KolayListRow(
         .background(k.surface)
         .border(1.dp, k.line, RoundedCornerShape(16.dp))
         .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-        .padding(horizontal = 12.dp, vertical = 10.dp)
+        .padding(horizontal = 12.dp, vertical = 8.dp)
 
     Row(
         modifier = rowModifier,
@@ -349,33 +349,33 @@ fun KolayEmptyState(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 28.dp, vertical = 32.dp),
+            .padding(horizontal = 24.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Box(
             modifier = Modifier
-                .size(72.dp)
-                .clip(RoundedCornerShape(24.dp))
+                .size(64.dp)
+                .clip(RoundedCornerShape(20.dp))
                 .background(k.primarySoft),
             contentAlignment = Alignment.Center,
         ) {
             KolayIcon(
                 spec = icon,
                 contentDescription = null,
-                size = 34.dp,
+                size = 32.dp,
                 tint = k.onPrimarySoft,
                 accentActive = true,
             )
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
             color = k.ink,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
         Text(
             text = message,
             style = MaterialTheme.typography.bodyLarge,
@@ -383,7 +383,7 @@ fun KolayEmptyState(
             textAlign = TextAlign.Center,
         )
         if (actionLabel != null && onAction != null) {
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(16.dp))
             KolayPrimaryButton(text = actionLabel, onClick = onAction)
         }
     }
@@ -425,7 +425,7 @@ fun KolaySectionTitle(
         text = text,
         style = MaterialTheme.typography.titleMedium,
         color = k.ink2,
-        modifier = modifier.padding(start = 4.dp, top = 8.dp, bottom = 6.dp),
+        modifier = modifier.padding(start = 4.dp, top = 8.dp, bottom = 4.dp),
     )
 }
 
@@ -507,7 +507,7 @@ fun KolayBottomSheet(
         dragHandle = {
             Box(
                 modifier = Modifier
-                    .padding(top = 12.dp, bottom = 8.dp)
+                    .padding(top = 10.dp, bottom = 6.dp)
                     .width(40.dp)
                     .height(4.dp)
                     .clip(CircleShape)
@@ -519,8 +519,8 @@ fun KolayBottomSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 24.dp),
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 16.dp),
             content = content,
         )
     }
@@ -541,7 +541,7 @@ fun KolaySheetContent(
     val k = KolayThemeTokens.colors
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -550,15 +550,15 @@ fun KolaySheetContent(
             if (icon != null) {
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(14.dp))
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(12.dp))
                         .background(if (destructive) k.danger.copy(alpha = 0.14f) else k.primarySoft),
                     contentAlignment = Alignment.Center,
                 ) {
                     KolayIcon(
                         spec = icon,
                         contentDescription = null,
-                        size = 22.dp,
+                        size = 20.dp,
                         tint = if (destructive) k.danger else k.onPrimarySoft,
                         accentActive = !destructive,
                     )
@@ -576,7 +576,6 @@ fun KolaySheetContent(
             style = MaterialTheme.typography.bodyLarge,
             color = k.ink2,
         )
-        Spacer(Modifier.height(4.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),

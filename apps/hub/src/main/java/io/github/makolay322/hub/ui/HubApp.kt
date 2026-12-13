@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -47,12 +49,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.makolay322.core.ui.components.KolayBottomBar
 import io.github.makolay322.core.ui.components.KolayBottomSheet
-import io.github.makolay322.core.ui.components.KolayCard
 import io.github.makolay322.core.ui.components.KolayEmptyState
 import io.github.makolay322.core.ui.components.KolayNavItem
 import io.github.makolay322.core.ui.components.KolayPrimaryButton
 import io.github.makolay322.core.ui.components.KolaySheetContent
-import io.github.makolay322.core.ui.components.KolayStatusTag
 import io.github.makolay322.core.ui.components.KolaySwitchRow
 import io.github.makolay322.core.ui.components.KolayTonalButton
 import io.github.makolay322.core.ui.icons.KolayIcon
@@ -192,6 +192,10 @@ fun AppsScreen(
     modifier: Modifier = Modifier,
 ) {
     val k = KolayThemeTokens.colors
+    val sparse = state.rows.size <= 6
+    // Keep room for scaled labels without forcing a single column on a 360 dp phone.
+    val labelWidth = 84.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val minCell = if (sparse) maxOf(112.dp, labelWidth) else labelWidth
     Column(modifier.fillMaxSize().background(k.bg)) {
         Row(
             Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 8.dp),
@@ -220,7 +224,7 @@ fun AppsScreen(
                 message = stringResource(R.string.hub_empty_body),
             )
             else -> LazyVerticalGrid(
-                columns = GridCells.Adaptive(84.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)),
+                columns = GridCells.Adaptive(minCell),
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -229,6 +233,7 @@ fun AppsScreen(
                 items(state.rows, key = { it.app.packageName }) { row ->
                     AppTile(
                         row = row,
+                        iconSize = if (sparse) 48.dp else 40.dp,
                         working = state.workingPackage == row.app.packageName,
                         anyWorking = state.workingPackage != null,
                         onInstall = { onInstall(row) },
@@ -248,6 +253,7 @@ fun AppsScreen(
 @Composable
 private fun AppTile(
     row: HubRow,
+    iconSize: Dp,
     working: Boolean,
     anyWorking: Boolean,
     onInstall: () -> Unit,
@@ -268,6 +274,7 @@ private fun AppTile(
     Box(
         Modifier
             .fillMaxWidth()
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
             .aspectRatio(1f)
             .clip(shape)
             .background(k.surface)
@@ -282,7 +289,7 @@ private fun AppTile(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            AppIcon(row.app, size = 40.dp, dim = !row.compatible)
+            AppIcon(row.app, size = iconSize, dim = !row.compatible)
             Text(
                 row.app.name.removePrefix("Kolay").trim().ifEmpty { row.app.name },
                 style = MaterialTheme.typography.labelLarge,
@@ -321,14 +328,14 @@ private fun io.github.makolay322.hub.CatalogApp.minSdkLabel(): String = when (mi
 
 /** Rounded-square app icon from the disk cache; the first letter of the name while it is missing. */
 @Composable
-private fun AppIcon(app: CatalogApp, size: Dp = 48.dp, dim: Boolean = false) {
+private fun AppIcon(app: CatalogApp, size: Dp, dim: Boolean = false) {
     val k = KolayThemeTokens.colors
     val ctx = LocalContext.current.applicationContext
     val bitmap by produceState(IconCache.peek(app), app.iconUrl) {
         IconCache.load(ctx, app)?.let { value = it }
     }
     val shape = RoundedCornerShape(size / 4)
-    Box(Modifier.size(size).alpha(if (dim) 0.4f else 1f).clip(shape).background(k.surface2), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).testTag("appIcon").alpha(if (dim) 0.4f else 1f).clip(shape).background(k.surface2), contentAlignment = Alignment.Center) {
         val bmp = bitmap
         if (bmp != null) {
             Image(bitmap = bmp.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize())
