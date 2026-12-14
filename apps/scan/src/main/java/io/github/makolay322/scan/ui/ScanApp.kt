@@ -137,7 +137,8 @@ internal fun ScanApp(
                 autoCaptureEnabled = scanSettings.autoCaptureEnabled,
                 onToggleAutoCapture = scanPrefs::setAutoCaptureEnabled,
                 onOpenGallery = {
-                    galleryTargetEditor = null
+                    // While adding to an open document the picked images must join it, not replace it.
+                    if (!flow.appendToEditor) galleryTargetEditor = null
                     galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 },
                 onFinishedPages = { newPages ->
