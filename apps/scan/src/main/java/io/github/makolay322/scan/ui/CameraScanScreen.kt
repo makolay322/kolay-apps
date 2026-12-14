@@ -11,6 +11,7 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.SystemClock
 import android.view.HapticFeedbackConstants
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.Camera
@@ -284,6 +285,20 @@ fun CameraScanScreen(
     }
 
     var prevFrameSample by remember { mutableStateOf<IntArray?>(null) }
+
+    // System back must not leave the app: undo the ID card front, keep shot pages, or close.
+    BackHandler {
+        when {
+            mode == CameraScanMode.ID_CARD && idStep == 1 -> {
+                idStep = 0
+                idFrontFile = null
+                idFrontQuad = null
+                tracker.reset()
+            }
+            captured.isNotEmpty() -> onFinishedPages(captured.map { it.page })
+            else -> onClose()
+        }
+    }
 
     CameraScanContent(
         hasCameraPermission = hasCameraPermission,

@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -103,6 +104,17 @@ fun NetScanScreen(
         onDispose {
             discovery.stop()
             activeClient?.cancel()
+        }
+    }
+
+    BackHandler {
+        when {
+            scanning -> activeClient?.cancel()
+            activeClient != null -> {
+                activeClient = null
+                activeCaps = null
+            }
+            else -> onClose()
         }
     }
 
