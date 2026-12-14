@@ -80,11 +80,14 @@ import io.github.makolay322.core.ui.theme.KolayThemeTokens
 import io.github.makolay322.qr.R
 import io.github.makolay322.qr.domain.QrDecoder
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 import java.util.concurrent.Executors
 import kotlin.math.max
+
+private const val RESCAN_DELAY_MS = 1_500L
 
 @Composable
 fun ScanScreen(
@@ -148,10 +151,18 @@ fun ScanScreen(
     var maxZoom by remember { mutableFloatStateOf(5f) }
     var cameraError by remember { mutableStateOf<String?>(null) }
 
+    // The code is usually still in view when the result closes; wait before reading again.
+    var cooling by remember { mutableStateOf(false) }
     LaunchedEffect(scanningPaused) {
-        if (scanningPaused && torchOn) {
-            camera?.cameraControl?.enableTorch(false)
-            torchOn = false
+        if (scanningPaused) {
+            cooling = true
+            if (torchOn) {
+                camera?.cameraControl?.enableTorch(false)
+                torchOn = false
+            }
+        } else if (cooling) {
+            delay(RESCAN_DELAY_MS)
+            cooling = false
         }
     }
 
@@ -192,7 +203,7 @@ fun ScanScreen(
         onRetryCamera = { cameraError = null },
         cameraPreview = {
             CameraXPreview(
-                scanningPaused = scanningPaused,
+                scanningPaused = scanningPaused || cooling,
                 onCameraReady = { cam ->
                     camera = cam
                     hasFlash = cam.cameraInfo.hasFlashUnit()
