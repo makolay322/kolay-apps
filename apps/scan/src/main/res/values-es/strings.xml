@@ -27,6 +27,7 @@
     <string name="cam_hint_hold_steady">Mantén firme…</string>
     <string name="cam_hint_searching">Buscando página…</string>
     <string name="cam_id_back_hint">Ahora alinea el reverso del documento</string>
+    <string name="cam_id_merge_failed">No se pudieron combinar ambas caras. Vuelve a capturar el reverso.</string>
     <string name="cam_id_front_hint">Alinea el frente del documento</string>
     <string name="cam_mode_document">Documento</string>
     <string name="cam_mode_id_card">Tarjeta ID</string>

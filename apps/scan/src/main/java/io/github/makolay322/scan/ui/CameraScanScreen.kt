@@ -15,6 +15,7 @@ import android.net.Uri
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.HapticFeedbackConstants
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -249,26 +250,16 @@ fun CameraScanScreen(
                                 val frontF = idFrontFile
                                 val frontQ = idFrontQuad ?: QuadDetector.full()
                                 if (frontF != null) {
+                                    // A decode/OOM/disk failure must not crash; keep the front so only the back is retaken.
                                     val composedFile = withContext(Dispatchers.Default) {
-                                        val fb = PageImaging.render(frontF, frontQ, 0, PageFilter.ORIGINAL, 2_000_000L)
-                                        val bb = PageImaging.render(outFile, processed, 0, PageFilter.ORIGINAL, 2_000_000L)
-                                        val page = try {
-                                            PageImaging.composeIdCardA4(fb, bb)
-                                        } finally {
-                                            fb.recycle()
-                                            bb.recycle()
-                                        }
-                                        val merged = File(workDir, "id_${UUID.randomUUID().toString().take(8)}.jpg")
-                                        try {
-                                            FileOutputStream(merged).use { fos ->
-                                                page.compress(Bitmap.CompressFormat.JPEG, 92, fos)
-                                            }
-                                        } finally {
-                                            page.recycle()
-                                        }
-                                        merged
+                                        runCatching { composeIdCard(frontF, frontQ, outFile, processed, workDir) }.getOrNull()
                                     }
                                     shooting = false
+                                    if (composedFile == null) {
+                                        outFile.delete()
+                                        Toast.makeText(context, R.string.cam_id_merge_failed, Toast.LENGTH_SHORT).show()
+                                        return@launch
+                                    }
                                     onFinishedPages(
                                         listOf(
                                             EditorPage(
@@ -835,4 +826,31 @@ fun CameraScanContent(
             )
         }
     }
+}
+
+/** Renders both ID card sides onto one A4 page; every bitmap is recycled even when a step fails. */
+private fun composeIdCard(front: File, frontQuad: FloatArray, back: File, backQuad: FloatArray, workDir: File): File {
+    val fb = PageImaging.render(front, frontQuad, 0, PageFilter.ORIGINAL, 2_000_000L)
+    val page = try {
+        val bb = PageImaging.render(back, backQuad, 0, PageFilter.ORIGINAL, 2_000_000L)
+        try {
+            PageImaging.composeIdCardA4(fb, bb)
+        } finally {
+            bb.recycle()
+        }
+    } finally {
+        fb.recycle()
+    }
+    val merged = File(workDir, "id_${UUID.randomUUID().toString().take(8)}.jpg")
+    try {
+        FileOutputStream(merged).use { fos ->
+            check(page.compress(Bitmap.CompressFormat.JPEG, 92, fos)) { "JPEG encode failed" }
+        }
+    } catch (e: Throwable) {
+        merged.delete()
+        throw e
+    } finally {
+        page.recycle()
+    }
+    return merged
 }

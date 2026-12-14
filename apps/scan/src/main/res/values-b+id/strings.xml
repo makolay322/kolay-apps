@@ -27,6 +27,7 @@
     <string name="cam_hint_hold_steady">Tahan stabil…</string>
     <string name="cam_hint_searching">Mencari halaman…</string>
     <string name="cam_id_back_hint">Sekarang sejajarkan bagian belakang</string>
+    <string name="cam_id_merge_failed">Tidak dapat menggabungkan kedua sisi. Ambil ulang bagian belakang.</string>
     <string name="cam_id_front_hint">Sejajarkan bagian depan kartu ID</string>
     <string name="cam_mode_document">Dokumen</string>
     <string name="cam_mode_id_card">Kartu ID</string>

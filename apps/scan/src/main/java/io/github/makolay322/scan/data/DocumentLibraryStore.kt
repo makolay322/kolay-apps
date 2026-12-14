@@ -13,6 +13,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -66,6 +67,7 @@ class DocumentLibraryStore(private val rootDir: File) {
         prettyPrint = false
     }
     private val indexFile = File(rootDir, "documents.json")
+    private val tmpFile = File(rootDir, "documents.json.tmp")
     private val _documents = MutableStateFlow<List<SavedDocument>>(emptyList())
     val documents: StateFlow<List<SavedDocument>> = _documents.asStateFlow()
 
@@ -88,6 +90,7 @@ class DocumentLibraryStore(private val rootDir: File) {
         return "${prefix}_$stamp"
     }
 
+    @Synchronized
     fun saveDocument(
         docId: String? = null,
         title: String,
@@ -165,6 +168,7 @@ class DocumentLibraryStore(private val rootDir: File) {
         }
     }
 
+    @Synchronized
     fun rename(docId: String, newTitle: String) {
         val clean = newTitle.trim()
         if (clean.isEmpty()) return
@@ -176,6 +180,7 @@ class DocumentLibraryStore(private val rootDir: File) {
         _documents.value = next
     }
 
+    @Synchronized
     fun delete(docId: String) {
         val next = _documents.value.filterNot { it.id == docId }
         writeIndex(next)
@@ -184,19 +189,55 @@ class DocumentLibraryStore(private val rootDir: File) {
     }
 
     private fun readIndex(): List<SavedDocument> {
-        if (!indexFile.isFile) return emptyList()
-        return runCatching {
-            val raw = indexFile.readText(Charsets.UTF_8)
-            json.decodeFromString<DocumentLibraryIndex>(raw).documents
-                .sortedByDescending { it.updatedAtMs }
-        }.getOrElse { emptyList() }
+        // A crash between writing the temp file and the rename leaves only the temp file behind.
+        val source = indexFile.takeIf { it.isFile } ?: tmpFile.takeIf { it.isFile } ?: return emptyList()
+        val parsed = runCatching {
+            json.decodeFromString<DocumentLibraryIndex>(source.readText(Charsets.UTF_8)).documents
+        }.getOrNull()
+        if (parsed != null) return parsed.sortedByDescending { it.updatedAtMs }
+        // Never let the next save overwrite an unreadable index: keep a copy and list the folders instead.
+        preserveCorrupt(source)
+        return recoverFromFolders()
+    }
+
+    private fun preserveCorrupt(source: File) {
+        val backup = File(rootDir, "documents.corrupt-${System.currentTimeMillis()}.json")
+        if (!source.renameTo(backup)) runCatching { source.copyTo(backup, overwrite = false) }
+    }
+
+    /** Rebuilds minimal entries (pages in capture order, full-frame crop) from the document folders. */
+    private fun recoverFromFolders(): List<SavedDocument> {
+        val dirs = rootDir.listFiles { f -> f.isDirectory }.orEmpty()
+        return dirs.mapNotNull { dir ->
+            val pageFiles = dir.listFiles { f -> f.isFile && f.name.startsWith("page_") && f.name.endsWith(".jpg") }
+                .orEmpty()
+                .sortedWith(compareBy<File>({ it.lastModified() }, { it.name }))
+            if (pageFiles.isEmpty()) return@mapNotNull null
+            val stamp = pageFiles.maxOf { it.lastModified() }
+            SavedDocument(
+                id = dir.name,
+                title = "Recovered_" + SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date(stamp)),
+                createdAtMs = pageFiles.minOf { it.lastModified() },
+                updatedAtMs = stamp,
+                pages = pageFiles.map { f ->
+                    SavedPageMeta(
+                        id = f.name.removePrefix("page_").removeSuffix(".jpg"),
+                        sourceFileName = f.name,
+                        quad = QuadDetector.full().toList(),
+                    )
+                },
+                thumbFileName = if (File(dir, "thumb.jpg").isFile) "thumb.jpg" else null,
+            )
+        }.sortedByDescending { it.updatedAtMs }
     }
 
     private fun writeIndex(docs: List<SavedDocument>) {
         rootDir.mkdirs()
-        val tmp = File(rootDir, "documents.json.tmp")
-        tmp.writeText(json.encodeToString(DocumentLibraryIndex(docs)), Charsets.UTF_8)
-        tmp.renameTo(indexFile)
+        FileOutputStream(tmpFile).use { out ->
+            out.write(json.encodeToString(DocumentLibraryIndex(docs)).toByteArray(Charsets.UTF_8))
+            out.fd.sync()
+        }
+        if (!tmpFile.renameTo(indexFile)) throw IOException("Could not replace ${indexFile.name}")
     }
 }
 

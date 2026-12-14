@@ -27,6 +27,7 @@
     <string name="cam_hint_hold_steady">Hold steady…</string>
     <string name="cam_hint_searching">Looking for page…</string>
     <string name="cam_id_back_hint">Now align the back of the ID card</string>
+    <string name="cam_id_merge_failed">Could not combine both sides. Capture the back again.</string>
     <string name="cam_id_front_hint">Align the front of the ID card</string>
     <string name="cam_mode_document">Document</string>
     <string name="cam_mode_id_card">ID card</string>

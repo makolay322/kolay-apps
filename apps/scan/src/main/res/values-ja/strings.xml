@@ -27,6 +27,7 @@
     <string name="cam_hint_hold_steady">そのまま静止してください…</string>
     <string name="cam_hint_searching">ページを探しています…</string>
     <string name="cam_id_back_hint">次に裏面を合わせてください</string>
+    <string name="cam_id_merge_failed">両面を結合できませんでした。裏面をもう一度撮影してください。</string>
     <string name="cam_id_front_hint">身分証の表面を合わせてください</string>
     <string name="cam_mode_document">書類</string>
     <string name="cam_mode_id_card">身分証</string>

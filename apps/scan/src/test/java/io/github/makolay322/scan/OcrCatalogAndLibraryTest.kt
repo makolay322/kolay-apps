@@ -96,4 +96,34 @@ class OcrCatalogAndLibraryTest {
         store.delete(d1.id)
         assertEquals(1, store.documents.value.size)
     }
+
+    @Test
+    fun corruptIndexIsKeptAndDocumentsAreRecoveredInsteadOfOverwritten() {
+        val root = tmp.newFolder("docs-corrupt")
+        val src = tmp.newFile("c1.jpg").apply { writeBytes(byteArrayOf(7, 8, 9)) }
+        val saved = DocumentLibraryStore(root).saveDocument(title = "Tax 2026", pages = listOf(EditorPage(sourceFile = src)))
+        val index = java.io.File(root, "documents.json")
+        index.writeText("{\"documents\": [ truncated")
+
+        val reopened = DocumentLibraryStore(root)
+        assertEquals(listOf(saved.id), reopened.documents.value.map { it.id })
+        assertEquals(1, reopened.documents.value.single().pages.size)
+        val backups = root.listFiles { f -> f.name.startsWith("documents.corrupt-") }.orEmpty()
+        assertEquals(1, backups.size)
+        assertTrue(backups.single().readText().contains("truncated"))
+
+        // A later save must keep the recovered document next to the new one.
+        reopened.saveDocument(title = "New", pages = listOf(EditorPage(sourceFile = src)))
+        assertEquals(2, DocumentLibraryStore(root).documents.value.size)
+    }
+
+    @Test
+    fun savingTwiceWithTheSameIdUpdatesOneDocument() {
+        val store = DocumentLibraryStore(tmp.newFolder("docs-twice"))
+        val src = tmp.newFile("t1.jpg").apply { writeBytes(byteArrayOf(1)) }
+        val pages = listOf(EditorPage(sourceFile = src))
+        store.saveDocument(docId = "fixed-id", title = "A", pages = pages)
+        store.saveDocument(docId = "fixed-id", title = "B", pages = pages)
+        assertEquals(listOf("B"), store.documents.value.map { it.title })
+    }
 }

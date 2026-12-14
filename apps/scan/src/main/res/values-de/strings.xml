@@ -27,6 +27,7 @@
     <string name="cam_hint_hold_steady">Ruhig halten…</string>
     <string name="cam_hint_searching">Suche Seite…</string>
     <string name="cam_id_back_hint">Jetzt die Rückseite ausrichten</string>
+    <string name="cam_id_merge_failed">Beide Seiten konnten nicht zusammengeführt werden. Rückseite erneut aufnehmen.</string>
     <string name="cam_id_front_hint">Vorderseite des Ausweises ausrichten</string>
     <string name="cam_mode_document">Dokument</string>
     <string name="cam_mode_id_card">Ausweis</string>

@@ -27,6 +27,7 @@
     <string name="cam_hint_hold_steady">Ne bougez plus…</string>
     <string name="cam_hint_searching">Recherche de la page…</string>
     <string name="cam_id_back_hint">Alignez maintenant le verso</string>
+    <string name="cam_id_merge_failed">Impossible de combiner les deux faces. Reprenez le verso.</string>
     <string name="cam_id_front_hint">Alignez le recto de la carte</string>
     <string name="cam_mode_document">Document</string>
     <string name="cam_mode_id_card">Pièce d\'ID</string>
