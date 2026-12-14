@@ -69,6 +69,7 @@ public class MainActivity extends Activity {
     private String lastUrl = "";
     private final AtomicBoolean picking = new AtomicBoolean();
     private long lastAutoRepick;
+    private boolean clearHistoryOnLoad;
 
     Dl dl;
     View customView; WebChromeClient.CustomViewCallback customCb;
@@ -379,6 +380,7 @@ public class MainActivity extends Activity {
         remoteMode = false;
         lanDown = false;
         try { web.stopLoading(); web.clearHistory(); web.loadUrl("about:blank"); } catch (Exception ignored) {}
+        clearHistoryOnLoad = true;
         err.setVisibility(View.GONE);
         remoteFab.setVisibility(View.GONE);
         settings.reloadFromStore();
@@ -651,7 +653,7 @@ public class MainActivity extends Activity {
         if (kolay.getVisibility() == View.VISIBLE && !isUnconfigured()) { hideIme(); kolay.setVisibility(View.GONE); return; }
         if (kolay.getVisibility() == View.VISIBLE) { super.onBackPressed(); return; }
         if (settings.getVisibility() == View.VISIBLE) { closeSettings(); return; }
-        if (web != null && web.canGoBack()) { web.goBack(); return; }
+        if (web != null && web.canGoBack()) { err.setVisibility(View.GONE); web.goBack(); return; }
         super.onBackPressed();
     }
 
@@ -685,6 +687,8 @@ public class MainActivity extends Activity {
         @Override public void onPageFinished(WebView v, String url) {
             if (url != null && !url.isEmpty()) lastUrl = url;
             prog.setVisibility(View.GONE);
+            // sıfırlamadan sonra geri tuşu eski oturumun sayfalarına dönmesin
+            if (clearHistoryOnLoad && !"about:blank".equals(url)) { clearHistoryOnLoad = false; v.clearHistory(); }
             v.evaluateJavascript("document.documentElement.style.setProperty('--sai-t','0px','important')", null);
             v.evaluateJavascript(Dl.BLOB_SHIM, null);
         }
