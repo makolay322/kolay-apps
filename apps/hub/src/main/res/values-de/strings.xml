@@ -34,4 +34,7 @@
     <string name="hub_auto_update_desc">Prüft installierte Apps einschließlich Hub und meldet verfügbare Updates.</string>
     <string name="hub_updates_available">Updates verfügbar</string>
     <string name="hub_installed">%1$s installiert</string>
+    <string name="hub_offline_body">Keine Internetverbindung. Verbinde dich und versuche es erneut.</string>
+    <string name="hub_offline_cached">Offline. Die gespeicherte Liste wird angezeigt.</string>
+    <string name="hub_refresh_failed">Liste konnte nicht aktualisiert werden: %1$s</string>
 </resources>

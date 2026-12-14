@@ -16,6 +16,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -201,11 +204,18 @@ fun AppsScreen(
                 enabled = !state.loading,
             )
         }
+        val error = state.error
+        if (error != null && state.rows.isNotEmpty()) {
+            RefreshErrorBanner(
+                if (state.offline) stringResource(R.string.hub_offline_cached)
+                else stringResource(R.string.hub_refresh_failed, error),
+            )
+        }
         when {
-            state.rows.isEmpty() && state.error != null -> KolayEmptyState(
+            state.rows.isEmpty() && error != null -> KolayEmptyState(
                 icon = KolayIcons.Warning,
                 title = stringResource(R.string.hub_error_title),
-                message = state.error,
+                message = if (state.offline) stringResource(R.string.hub_offline_body) else error,
                 actionLabel = stringResource(R.string.hub_retry),
                 onAction = onRefresh,
             )
@@ -232,6 +242,22 @@ fun AppsScreen(
                 }
             }
         }
+    }
+}
+
+/** Shown above a cached list when the latest refresh failed, so stale data is not mistaken for current. */
+@Composable
+private fun RefreshErrorBanner(text: String) {
+    val k = KolayThemeTokens.colors
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(16.dp))
+            .background(k.surface2).padding(horizontal = 12.dp, vertical = 10.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        KolayIcon(spec = KolayIcons.Warning, contentDescription = null, tint = k.warn, size = 18.dp)
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = k.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
