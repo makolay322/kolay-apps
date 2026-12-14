@@ -68,7 +68,8 @@ fun TodayScreen(
     val context = LocalContext.current
     val zone = settings.zoneId
     val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
-    val schedule = remember(settings) { settings.schedule() }
+    // The zone is part of the key: it follows the phone when travelling.
+    val schedule = remember(settings, zone) { settings.schedule() }
     val upcoming = remember(today, settings.hijriOffset, settings.showKandil) {
         HijriCalendar.next(today, settings.hijriOffset, settings.showKandil)
     }
