@@ -8,8 +8,6 @@
      "description": "Prayer times, Qibla and a daily hadith, fully offline."},
     {"id": "hub", "name": "Kolay Hub", "package": "io.github.makolay322.hub", "tagPrefix": "hub", "pubkeyPath": "apps/hub/update_pubkey.pem", "minSdk": 26,
      "description": "Installs and updates the Kolay apps from their verified GitHub releases."},
-    {"id": "fit", "name": "Kolay Fit", "package": "app.kolay.fit", "tagPrefix": "fit", "pubkeyPath": "apps/fit/update_pubkey.pem", "minSdk": 26,
-     "description": "Offline adaptive fitness app: workouts, progressive overload, calorie and weight tracking."},
     {"id": "portal", "name": "Kolay Portal", "package": "app.kolay.panel", "tagPrefix": "portal", "pubkeyPath": "apps/portal/update_pubkey.pem", "minSdk": 24,
      "description": "Fullscreen WebWrapper for a personal home server dashboard, with an ntfy notification client."},
     {"id": "dosyalar", "name": "Kolay Dosyalar", "package": "io.github.makolay322.dosyalar", "tagPrefix": "files", "pubkeyPath": "apps/dosyalar/update_pubkey.pem", "minSdk": 26,
