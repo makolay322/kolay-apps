@@ -22,7 +22,6 @@ import io.github.makolay322.prayer.data.WidgetTone
 import io.github.makolay322.prayer.domain.Prayer
 import io.github.makolay322.prayer.notify.Alarms
 import io.github.makolay322.prayer.notify.prayerName
-import java.time.Instant
 
 /**
  * Resizable home-screen widget: next prayer with a live countdown and, where it fits, all six times.
@@ -154,7 +153,7 @@ class PrayerWidget : AppWidgetProvider() {
                 v.setChronometerCountDown(R.id.left, true)
             }
             if (layout == R.layout.widget_row || layout == R.layout.widget_list) {
-                val day = schedule.day(Instant.ofEpochMilli(next.at).atZone(zone).toLocalDate())
+                val day = schedule.day(schedule.nextDay(now))
                 Prayer.entries.forEach { p ->
                     val i = p.ordinal
                     val color = if (p == next.prayer) ink else soft
