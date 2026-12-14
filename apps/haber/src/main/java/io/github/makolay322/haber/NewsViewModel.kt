@@ -89,7 +89,7 @@ internal class NewsViewModel(app: Application) : AndroidViewModel(app) {
     fun selectGroup(category: String, enabled: Boolean) {
         viewModelScope.launch { dao.selectGroup(category, enabled) }
     }
-    fun favorite(id: Long) { viewModelScope.launch { dao.favorite(id) } }
+    fun favorite(ids: LongArray) { viewModelScope.launch { dao.toggleSaved(ids.toList()) } }
     fun read(ids: LongArray, seen: Boolean) {
         viewModelScope.launch { ids.toList().chunked(900).forEach { dao.readGroup(it, seen) } }
     }

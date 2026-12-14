@@ -222,7 +222,7 @@ private fun Reader(model: NewsViewModel, settings: () -> Unit) {
                                         selected = ids
                                         model.read(ids, true)
                                     },
-                                    save = { model.favorite(group.savedId ?: group.main.id) },
+                                    save = { model.favorite(group.members.map { it.id }.toLongArray()) },
                                 )
                             }
                         }
@@ -292,7 +292,7 @@ private fun Details(model: NewsViewModel, ids: LongArray, saved: Boolean, back: 
             TextButton(onClick = { model.read(ids, !row.seen) }) {
                 Text(stringResource(if (row.seen) R.string.mark_unread else R.string.mark_seen))
             }
-            SaveAction(row.saved) { model.favorite(id) }
+            SaveAction(saved) { model.favorite(ids) }
         }
     }
     val row = story ?: return
