@@ -1,5 +1,6 @@
 package io.github.makolay322.scan.ui
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -186,8 +187,13 @@ internal fun ScanApp(
                 },
                 onSaveToLibrary = { saveTitle, savePages ->
                     scope.launch(Dispatchers.IO) {
-                        val saved = docStore.saveDocument(flow.docId, saveTitle, savePages)
+                        // A full disk or a purged cache file must not crash the app.
+                        val saved = runCatching { docStore.saveDocument(flow.docId, saveTitle, savePages) }.getOrNull()
                         withContext(Dispatchers.Main) {
+                            if (saved == null) {
+                                Toast.makeText(context, R.string.export_failed, Toast.LENGTH_SHORT).show()
+                                return@withContext
+                            }
                             val cur = activeFlow
                             if (cur is ActiveFlow.Editor) {
                                 activeFlow = cur.copy(docId = saved.id, title = saved.title)
