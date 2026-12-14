@@ -212,6 +212,7 @@ fun CameraScanScreen(
         if (shooting) return
         shooting = true
         val hintQuad = liveQuad?.copyOf()
+        view.display?.let { cap.targetRotation = it.rotation }
         tracker.markShotStarted(hintQuad, SystemClock.uptimeMillis())
         view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
 
@@ -414,6 +415,8 @@ fun CameraScanScreen(
                                             nowMs = now,
                                         )
                                         pv.post {
+                                            // The activity is not recreated on rotation; follow the display.
+                                            pv.display?.let { analysis.targetRotation = it.rotation }
                                             liveQuad = res.smoothQuad
                                             steadyProgress = res.steadyProgress
                                             if (res.shouldCapture) {
