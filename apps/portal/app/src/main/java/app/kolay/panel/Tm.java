@@ -102,6 +102,17 @@ final class Tm {
         return best;
     }
 
+    /** WebView'ın kendisinin açtığı http dışı şemalar. */
+    static boolean isWebViewScheme(String scheme) {
+        return "about".equals(scheme) || "data".equals(scheme) || "blob".equals(scheme) || "javascript".equals(scheme);
+    }
+
+    /** Başka uygulamaya devredilebilecek şema (mailto, tel, …); yerel dosya ve intent adresleri hiç açılmaz. */
+    static boolean isExternalScheme(String scheme) {
+        return scheme != null && !scheme.isEmpty() && !isWebViewScheme(scheme) && !"file".equals(scheme)
+            && !"content".equals(scheme) && !"intent".equals(scheme) && !"android-app".equals(scheme);
+    }
+
     static boolean isInternalHost(String host, List<String> configuredUrls) {
         if (host == null || host.isEmpty() || configuredUrls == null) return false;
         String h = host.toLowerCase(Locale.US);

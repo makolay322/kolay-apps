@@ -655,11 +655,23 @@ public class MainActivity extends Activity {
         super.onBackPressed();
     }
 
+    private void openExternal(Uri u) {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE)); }
+        catch (Exception e) { toast(Language.text("No app can open this link", "Bu bağlantıyı açacak uygulama yok")); }
+    }
+
     private final class Client extends WebViewClient {
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
             Uri u = r.getUrl();
-            String sc = u.getScheme(), h = u.getHost();
-            if (h == null || (!"http".equals(sc) && !"https".equals(sc))) return false;
+            String sc = u.getScheme() == null ? "" : u.getScheme().toLowerCase(java.util.Locale.US), h = u.getHost();
+            if (!"http".equals(sc) && !"https".equals(sc)) {
+                if (Tm.isWebViewScheme(sc)) return false;
+                // mailto:, tel: vb. WebView'da hata sayfasına ve yeniden bağlanmaya yol açıyordu
+                if (r.isForMainFrame() && r.hasGesture() && Tm.isExternalScheme(sc)) openExternal(u);
+                return true;
+            }
+            // gömülü çerçeve gezintisi tarayıcıyı açmaz
+            if (!r.isForMainFrame() || h == null) return false;
             List<String> allUrls = allConfiguredUrls();
             if (Tm.isInternalHost(h, allUrls) || Tm.isAuthUrl(h, u.getPath(), allUrls)) return false;
             try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { return false; }
