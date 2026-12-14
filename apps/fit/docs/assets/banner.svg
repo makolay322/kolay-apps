@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="Kolay Fit">
-  <rect width="1200" height="360" fill="#8FD3B5"/>
-  <g transform="translate(110 59) scale(1.934)"><path fill="#1F6149" d="M0 41A8 8 0 0 1 16 41V81A8 8 0 0 1 0 81Z"/><path fill="#1F6149" d="M24 20A11 11 0 0 1 46 20V102A11 11 0 0 1 24 102Z"/><path fill="#1F6149" d="M76 20A11 11 0 0 1 98 20V102A11 11 0 0 1 76 102Z"/><path fill="#1F6149" d="M106 41A8 8 0 0 1 122 41V81A8 8 0 0 1 106 81Z"/><path fill="#A04F2C" d="M46 49H76V73H46Z"/></g>
-  <text x="440" y="180" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="88" font-weight="700" fill="#1F6149">Kolay Fit</text>
-  <text x="444" y="236" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" fill="#1F6149">Adaptive workouts · calories · streak</text>
-  <text x="444" y="280" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="22" fill="#1F6149" fill-opacity=".8">Kişisel programlar, sade kalori/protein takibi ve seri motivasyonu (TR / EN)</text>
-</svg>

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds, signs, and publishes a Kolay app github-flavor APK + manifest.json as GitHub Releases.
-# Usage: tools/release.sh [qr|scan|prayer|hub|fit|portal|dosyalar|haber]
+# Usage: tools/release.sh [qr|scan|prayer|hub|portal|dosyalar|haber]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -52,15 +52,6 @@ case "$APP" in
     ASSEMBLE_TASK="assembleRelease"
     APK_GLOB="build/outputs/apk/release"
     ;;
-  fit)
-    MODULE=":apps:fit"
-    APP_DIR="apps/fit"
-    APK_NAME="Kolay-Fit.apk"
-    TITLE_PREFIX="Kolay Fit"
-    TAG_PREFIX="fit"
-    ASSEMBLE_TASK="assembleRelease"
-    APK_GLOB="build/outputs/apk/release"
-    ;;
   portal)
     # Plain aapt2/javac build (no Gradle): apps/portal/build.sh signs with the shared keystore.
     MODULE=""
@@ -70,7 +61,7 @@ case "$APP" in
     TAG_PREFIX="portal"
     ;;
   *)
-    echo "Unknown app: $APP (expected: qr, scan, prayer, hub, fit, portal, dosyalar, haber)" >&2
+    echo "Unknown app: $APP (expected: qr, scan, prayer, hub, portal, dosyalar, haber)" >&2
     exit 2
     ;;
 esac

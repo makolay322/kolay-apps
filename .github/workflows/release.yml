@@ -8,7 +8,6 @@ on:
       - 'apps/scan/**'
       - 'apps/prayer/**'
       - 'apps/hub/**'
-      - 'apps/fit/**'
       - 'apps/portal/**'
       - 'apps/dosyalar/**'
       - 'apps/haber/**'
@@ -20,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       app:
-        description: 'App to release (all, qr, scan, prayer, hub, fit, portal, dosyalar, or haber)'
+        description: 'App to release (all, qr, scan, prayer, hub, portal, dosyalar, or haber)'
         required: false
         default: 'all'
         type: choice
@@ -30,7 +29,6 @@ on:
           - scan
           - prayer
           - hub
-          - fit
           - portal
           - dosyalar
           - haber
@@ -93,7 +91,6 @@ jobs:
             :apps:haber:testGithubDebugUnitTest \
             :apps:dosyalar:testGithubDebugUnitTest \
             :apps:hub:testDebugUnitTest \
-            :apps:fit:testDebugUnitTest \
             :apps:qr:lintGithubDebug \
             :apps:qr:lintPlayDebug \
             :apps:scan:lintGithubDebug \
@@ -109,8 +106,7 @@ jobs:
             :apps:prayer:assembleGithubRelease \
             :apps:haber:assembleGithubRelease \
             :apps:dosyalar:assembleGithubRelease \
-            :apps:hub:assembleRelease \
-            :apps:fit:assembleRelease
+            :apps:hub:assembleRelease
 
       - name: Verify play manifests exclude restricted permissions
         run: |
@@ -183,7 +179,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$TARGET_APP" = "all" ]; then
-            APPS=(dosyalar haber qr scan prayer fit portal hub)
+            APPS=(dosyalar haber qr scan prayer portal hub)
           else
             APPS=("$TARGET_APP")
           fi
@@ -208,7 +204,7 @@ jobs:
         run: |
           for tag in $(gh release list --limit 200 --json tagName --jq '.[].tagName'); do
             case "$tag" in
-              qr-*|scan-*|prayer-*|fit-*|portal-*|files-*|haber-*) gh release edit "$tag" --prerelease ;;
+              qr-*|scan-*|prayer-*|portal-*|files-*|haber-*) gh release edit "$tag" --prerelease ;;
             esac
           done
           if gh release view hub-latest >/dev/null 2>&1; then
