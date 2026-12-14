@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.runtime.CompositionLocalProvider
@@ -177,5 +178,12 @@ class HubScreenTest {
         assertTrue(isOffline(java.net.SocketTimeoutException()))
         assertEquals(false, isOffline(java.io.IOException("HTTP 404")))
         assertEquals(false, isOffline(SecurityException("Untrusted host")))
+    }
+
+    @Test
+    fun firstLoadShowsProgressNotABlankGrid() {
+        composeRule.setContent { KolayTheme { AppsScreen(HubUiState(loading = true), {}, {}, {}) } }
+        composeRule.onNodeWithTag("catalogLoading").assertIsDisplayed()
+        composeRule.onNodeWithText("No apps listed").assertDoesNotExist()
     }
 }
