@@ -37,4 +37,5 @@
     <string name="hub_offline_body">इंटरनेट कनेक्शन नहीं है। कनेक्ट करके फिर से कोशिश करें।</string>
     <string name="hub_offline_cached">ऑफ़लाइन। सहेजी गई सूची दिखाई जा रही है।</string>
     <string name="hub_refresh_failed">सूची रीफ़्रेश नहीं हो सकी: %1$s</string>
+    <string name="hub_msg_not_listed">%1$s अब Hub में उपलब्ध नहीं है</string>
 </resources>

@@ -37,4 +37,5 @@
     <string name="hub_offline_body">لا يوجد اتصال بالإنترنت. اتصل ثم حاول مجددًا.</string>
     <string name="hub_offline_cached">غير متصل. يتم عرض القائمة المحفوظة.</string>
     <string name="hub_refresh_failed">تعذّر تحديث القائمة: %1$s</string>
+    <string name="hub_msg_not_listed">لم يعد %1$s متاحًا في Hub</string>
 </resources>

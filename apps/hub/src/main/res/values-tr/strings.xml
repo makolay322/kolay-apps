@@ -37,4 +37,5 @@
     <string name="hub_offline_body">İnternet bağlantısı yok. Bağlanıp tekrar deneyin.</string>
     <string name="hub_offline_cached">Çevrimdışı. Kayıtlı liste gösteriliyor.</string>
     <string name="hub_refresh_failed">Liste yenilenemedi: %1$s</string>
+    <string name="hub_msg_not_listed">%1$s artık Hub’da sunulmuyor</string>
 </resources>

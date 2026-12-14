@@ -37,4 +37,5 @@
     <string name="hub_offline_body">Tidak ada koneksi internet. Sambungkan lalu coba lagi.</string>
     <string name="hub_offline_cached">Offline. Menampilkan daftar tersimpan.</string>
     <string name="hub_refresh_failed">Daftar gagal diperbarui: %1$s</string>
+    <string name="hub_msg_not_listed">%1$s tidak lagi tersedia di Hub</string>
 </resources>

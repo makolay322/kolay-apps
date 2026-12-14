@@ -37,4 +37,5 @@
     <string name="hub_offline_body">Нет подключения к интернету. Подключитесь и повторите попытку.</string>
     <string name="hub_offline_cached">Нет сети. Показан сохранённый список.</string>
     <string name="hub_refresh_failed">Не удалось обновить список: %1$s</string>
+    <string name="hub_msg_not_listed">%1$s больше не доступно в Hub</string>
 </resources>
