@@ -60,9 +60,10 @@ public final class Ops {
     public static Result transfer(FileSource src, List<String> paths, FileSource dst, String dstDir, boolean move, Resolver r, Progress p) {
         Ops o = new Ops(p);
         try {
-            for (String s : paths) o.total += measure(src, s, p::cancelled)[0];
+            for (String s : paths) if (!(move && inside(paths, s))) o.total += measure(src, s, p::cancelled)[0];
             for (String s : paths) {
                 o.check();
+                if (move && inside(paths, s)) { p.completed(++o.processed); continue; }   // moves with its selected folder
                 FileItem it = src.stat(s);
                 if (it == null) { o.res.errors.add(FileSource.name(s) + Label.NOT_FOUND.text()); break; }
                 if (it.dir && containsTarget(src, it.path, dst, dstDir)) {
@@ -367,17 +368,29 @@ public final class Ops {
     public static Result delete(FileSource s, List<String> paths, Progress p) {
         Ops o = new Ops(p);
         try {
-            for (String path : paths) { long[] m = measure(s, path, p::cancelled); o.total += m[1] + m[2]; }
             for (String path : paths) {
+                if (inside(paths, path)) continue;
+                long[] m = measure(s, path, p::cancelled); o.total += m[1] + m[2];
+            }
+            int processed = 0;
+            for (String path : paths) {
+                if (inside(paths, path)) { p.completed(++processed); continue; }   // goes with its selected folder
                 FileItem it = s.stat(path);
                 if (it == null && s.isLink(path)) { it = new FileItem(path, false, 0, 0); o.total++; }   // broken link: stat() follows it and finds nothing
                 if (it == null) { o.res.errors.add(Label.ITEM_NOT_FOUND.text()); break; }
                 if (!o.deleteTree(s, it, 0)) break;
-                p.completed(++o.res.done);
+                o.res.done++;
+                p.completed(++processed);
             }
         } catch (Cancelled e) { o.res.cancelled = true; }
         catch (IOException e) { o.res.errors.add(String.valueOf(e.getMessage())); }
         return o.res;
+    }
+
+    /** True if another selected path is a folder containing {@code path} (a recursive search can select both). */
+    private static boolean inside(List<String> paths, String path) {
+        for (String other : paths) if (!other.equals(path) && FileSource.within(path, other)) return true;
+        return false;
     }
 
     private boolean deleteTree(FileSource s, FileItem it, int depth) throws Cancelled {
