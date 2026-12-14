@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -35,6 +36,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -219,7 +221,15 @@ fun AppsScreen(
                 actionLabel = stringResource(R.string.hub_retry),
                 onAction = onRefresh,
             )
-            state.rows.isEmpty() && !state.loading -> KolayEmptyState(
+            state.rows.isEmpty() && state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                val label = stringResource(R.string.hub_loading)
+                CircularProgressIndicator(
+                    color = k.primary,
+                    trackColor = k.surface2,
+                    modifier = Modifier.testTag("catalogLoading").semantics { contentDescription = label },
+                )
+            }
+            state.rows.isEmpty() -> KolayEmptyState(
                 icon = KolayIcons.Info,
                 title = stringResource(R.string.hub_empty_title),
                 message = stringResource(R.string.hub_empty_body),
