@@ -117,4 +117,12 @@ class QrClassifierTest {
         val plain = QrClassifier.classify("Just a plain note")
         assertTrue(plain is QrContent.PlainText)
     }
+
+    @Test
+    fun shownHostIsTheOneABrowserOpens() {
+        fun host(url: String) = (QrClassifier.classify(url) as QrContent.WebLink).host
+        assertEquals("evil.example", host("https://evil.example\\@bank.example/login"))
+        assertEquals("evil.example", host("https://a@bank.example@evil.example/"))
+        assertEquals("[::1]", host("http://[::1]:8080/"))
+    }
 }
