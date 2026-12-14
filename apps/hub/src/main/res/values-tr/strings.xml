@@ -34,4 +34,7 @@
     <string name="hub_auto_update_desc">Hub dahil kurulu uygulamaları kontrol eder. Güncelleme varsa tek bildirim gönderir.</string>
     <string name="hub_updates_available">Güncellemeler var</string>
     <string name="hub_installed">%1$s kuruldu</string>
+    <string name="hub_offline_body">İnternet bağlantısı yok. Bağlanıp tekrar deneyin.</string>
+    <string name="hub_offline_cached">Çevrimdışı. Kayıtlı liste gösteriliyor.</string>
+    <string name="hub_refresh_failed">Liste yenilenemedi: %1$s</string>
 </resources>

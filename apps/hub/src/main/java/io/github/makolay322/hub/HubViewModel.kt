@@ -13,6 +13,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.net.SocketException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 
 data class HubRow(
     val app: CatalogApp,
@@ -27,12 +30,18 @@ data class HubRow(
 data class HubUiState(
     val loading: Boolean = true,
     val error: String? = null,
+    /** The last catalog fetch failed for lack of a network connection (not a server or format error). */
+    val offline: Boolean = false,
     val rows: List<HubRow> = emptyList(),
     val confirm: HubRow? = null,
     val workingPackage: String? = null,
     val message: String? = null,
     val autoUpdate: Boolean = true,
 )
+
+/** No route to the catalog host at all, as opposed to an HTTP, TLS or parse failure. */
+internal fun isOffline(e: Throwable): Boolean =
+    e is UnknownHostException || e is SocketException || e is SocketTimeoutException
 
 class HubViewModel(application: Application) : AndroidViewModel(application) {
     private val _state = MutableStateFlow(HubUiState())
@@ -63,12 +72,13 @@ class HubViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun load(force: Boolean) {
         if (loading?.isActive == true) return
-        _state.update { it.copy(loading = true, error = null) }
+        _state.update { it.copy(loading = true, error = null, offline = false) }
         loading = viewModelScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { DailyUpdates.check(context, force) } }
             result.onSuccess { catalog = it }
-            val error = result.exceptionOrNull()?.let { it.message ?: it.javaClass.simpleName }
-            _state.update { it.copy(loading = false, error = error) }
+            val failure = result.exceptionOrNull()
+            val error = failure?.let { it.message ?: it.javaClass.simpleName }
+            _state.update { it.copy(loading = false, error = error, offline = failure != null && isOffline(failure)) }
             rebuild()
         }
     }
