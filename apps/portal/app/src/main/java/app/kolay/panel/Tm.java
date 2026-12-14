@@ -116,15 +116,18 @@ final class Tm {
     static boolean isInternalHost(String host, List<String> configuredUrls) {
         if (host == null || host.isEmpty() || configuredUrls == null) return false;
         String h = host.toLowerCase(Locale.US);
-        boolean allowTs = false;
         for (String u : configuredUrls) {
             String cfg = hostOf(u);
             if (cfg.isEmpty()) continue;
-            if (cfg.endsWith(".ts.net")) allowTs = true;
             if (h.equals(cfg)) return true;
             if (!isIpOrLocal(cfg) && cfg.indexOf('.') >= 0 && h.endsWith("." + cfg)) return true;
+            // yalnız aynı tailnet'teki makineler; başka birinin *.ts.net adresi iç sayılmaz
+            if (cfg.endsWith(".ts.net")) {
+                String[] p = cfg.split("\\.");
+                if (p.length >= 4 && h.endsWith("." + p[p.length - 3] + ".ts.net")) return true;
+            }
         }
-        return allowTs && h.endsWith(".ts.net");
+        return false;
     }
 
     static boolean isAuthUrl(String host, String path, List<String> configuredUrls) {
