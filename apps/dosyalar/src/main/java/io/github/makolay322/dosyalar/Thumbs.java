@@ -1,6 +1,11 @@
 package io.github.makolay322.dosyalar;
 
+import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.pdf.PdfRenderer;
+import android.media.MediaMetadataRetriever;
+import android.os.ParcelFileDescriptor;
 import android.media.ThumbnailUtils;
 import android.os.CancellationSignal;
 import android.os.Handler;
@@ -16,7 +21,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Lazy image/video thumbnails with a memory LRU cache and a disk tier (cacheDir/thumbs, JPEG, trimmed to 40 MB once per process). A request is tied to its ImageView by tag, so a recycled row never
+ * Lazy PDF/image/video thumbnails with a memory LRU cache and a disk tier (cacheDir/thumbs, JPEG, trimmed to 40 MB once per process). A request is tied to its ImageView by tag, so a recycled row never
  * shows another file's picture; rows scrolled away before their turn are skipped.
  */
 final class Thumbs {
@@ -31,26 +36,70 @@ final class Thumbs {
 
     private Thumbs() {}
 
-    /** A tree provider may offer thumbnails even for cloud documents. Never download an entire file for a row. */
-    static void loadTree(ImageView view, android.net.Uri uri, FileItem item, int px, Runnable loaded) {
-        if (uri == null) return;
-        String key = uri + "|" + item.modified + "|" + px;
+    /** Prefer provider thumbnails. For SMB, read through the seekable proxy without creating share links. */
+    static void remote(ImageView view, FileSource source, FileItem item, int px, Runnable loaded) {
+        android.net.Uri uri = source instanceof SafSource ? ((SafSource) source).uri(item.path) : null;
+        if (uri == null && !(source instanceof SmbSource)) return;
+        String key = (uri != null ? uri.toString() : source + "|" + item.path) + "|" + item.modified + "|" + item.size + "|" + px;
         view.setTag(key);
         Bitmap hit = CACHE.get(key);
         if (hit != null) { view.setImageBitmap(hit); loaded.run(); return; }
-        android.content.ContentResolver resolver = view.getContext().getContentResolver();
+        Context context = view.getContext().getApplicationContext();
         POOL.execute(() -> {
             if (!key.equals(view.getTag())) return;
             try {
-                Bitmap bitmap = android.provider.DocumentsContract.getDocumentThumbnail(
-                    resolver, uri, new android.graphics.Point(px, px), null);
-                if (bitmap == null) return;
+                Bitmap result = null;
+                if (uri != null) {
+                    try {
+                        result = android.provider.DocumentsContract.getDocumentThumbnail(
+                            context.getContentResolver(), uri, new android.graphics.Point(px, px), null);
+                    } catch (Exception ignored) { }
+                }
+                if (result == null && key.equals(view.getTag())) {
+                    try (ParcelFileDescriptor fd = uri == null
+                            ? ShareProvider.descriptor(context, (SmbSource) source, item.path, item.size)
+                            : context.getContentResolver().openFileDescriptor(uri, "r")) {
+                        if (fd == null || fd.getStatSize() < 0) return;
+                        result = decode(fd, item.name, px);
+                    }
+                }
+                if (result == null) return;
+                Bitmap bitmap = result;
                 CACHE.put(key, bitmap);
                 UI.post(() -> {
                     if (key.equals(view.getTag())) { view.setImageBitmap(bitmap); loaded.run(); }
                 });
             } catch (Exception | OutOfMemoryError unavailable) { /* leave the file-type icon */ }
         });
+    }
+
+    private static Bitmap decode(ParcelFileDescriptor fd, String name, int px) throws Exception {
+        if (Files.ext(name).equals("pdf")) {
+            try (PdfRenderer pdf = new PdfRenderer(fd); PdfRenderer.Page page = pdf.openPage(0)) {
+                float scale = (float) px / Math.max(page.getWidth(), page.getHeight());
+                Bitmap bitmap = Bitmap.createBitmap(Math.max(1, Math.round(page.getWidth() * scale)),
+                    Math.max(1, Math.round(page.getHeight() * scale)), Bitmap.Config.ARGB_8888);
+                bitmap.eraseColor(android.graphics.Color.WHITE);
+                page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                return bitmap;
+            }
+        }
+        if (Files.mime(name).startsWith("video/")) {
+            MediaMetadataRetriever video = new MediaMetadataRetriever();
+            try {
+                video.setDataSource(fd.getFileDescriptor());
+                if (android.os.Build.VERSION.SDK_INT >= 27)
+                    return video.getScaledFrameAtTime(-1, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, px, px);
+                return video.getFrameAtTime();
+            } finally { video.release(); }
+        }
+        BitmapFactory.Options opts = new BitmapFactory.Options();
+        opts.inJustDecodeBounds = true;
+        BitmapFactory.decodeFileDescriptor(fd.getFileDescriptor(), null, opts);
+        opts.inJustDecodeBounds = false;
+        opts.inSampleSize = 1;
+        while (Math.max(opts.outWidth, opts.outHeight) / opts.inSampleSize > 2 * px) opts.inSampleSize *= 2;
+        return BitmapFactory.decodeFileDescriptor(fd.getFileDescriptor(), null, opts);
     }
 
     private static File diskFile(File dir, String key) throws Exception {
@@ -104,13 +153,19 @@ final class Thumbs {
         Bitmap b = null;
         try {
             File f = new File(it.path);
-            if (android.os.Build.VERSION.SDK_INT < 29)
+            if (Files.ext(it.name).equals("pdf")) {
+                try (ParcelFileDescriptor fd = ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY)) {
+                    b = decode(fd, it.name, px);
+                }
+            } else if (android.os.Build.VERSION.SDK_INT < 29)
                 return Files.mime(it.name).startsWith("video/")
                     ? ThumbnailUtils.createVideoThumbnail(it.path, android.provider.MediaStore.Video.Thumbnails.MINI_KIND)
                     : ImageScreen.sample(f, px);
-            Size s = new Size(px, px);
-            CancellationSignal cs = new CancellationSignal();
-            b = Files.mime(it.name).startsWith("video/") ? ThumbnailUtils.createVideoThumbnail(f, s, cs) : ThumbnailUtils.createImageThumbnail(f, s, cs);
+            else {
+                Size s = new Size(px, px);
+                CancellationSignal cs = new CancellationSignal();
+                b = Files.mime(it.name).startsWith("video/") ? ThumbnailUtils.createVideoThumbnail(f, s, cs) : ThumbnailUtils.createImageThumbnail(f, s, cs);
+            }
         } catch (Exception | OutOfMemoryError ignored) { }
         if (b != null && df != null) {
             try (FileOutputStream o = new FileOutputStream(df)) { b.compress(Bitmap.CompressFormat.JPEG, 80, o); }

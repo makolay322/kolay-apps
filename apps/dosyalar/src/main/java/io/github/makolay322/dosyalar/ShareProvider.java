@@ -137,14 +137,19 @@ public final class ShareProvider extends ContentProvider {
     @Override public ParcelFileDescriptor openFile(Uri u, String mode) throws FileNotFoundException {
         if (!"r".equals(mode)) throw new FileNotFoundException("read-only");
         Remote rm = remote(u);
-        if (rm != null) {
-            SmbSource.RandomRead r;
-            try { r = rm.src.openRandom(rm.path); } catch (IOException e) { throw new FileNotFoundException(); }
-            try {
-                return getContext().getSystemService(StorageManager.class).openProxyFileDescriptor(ParcelFileDescriptor.MODE_READ_ONLY, new Proxy(r, rm.size), handler());
-            } catch (IOException | RuntimeException e) { r.close(); throw new FileNotFoundException(); }
-        }
+        if (rm != null) return descriptor(getContext(), rm.src, rm.path, rm.size);
         return ParcelFileDescriptor.open(file(u), ParcelFileDescriptor.MODE_READ_ONLY);
+    }
+
+    // Thumbnail reads must not evict links already granted to other apps.
+    static ParcelFileDescriptor descriptor(android.content.Context context, SmbSource source, String path, long size)
+            throws FileNotFoundException {
+        SmbSource.RandomRead read;
+        try { read = source.openRandom(path); } catch (IOException e) { throw new FileNotFoundException(); }
+        try {
+            return context.getSystemService(StorageManager.class).openProxyFileDescriptor(
+                ParcelFileDescriptor.MODE_READ_ONLY, new Proxy(read, size), handler());
+        } catch (IOException | RuntimeException e) { read.close(); throw new FileNotFoundException(); }
     }
 
     @Override public Uri insert(Uri u, ContentValues v) { throw new UnsupportedOperationException(); }

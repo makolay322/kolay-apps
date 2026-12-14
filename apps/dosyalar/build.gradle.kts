@@ -108,6 +108,8 @@ android {
 
 dependencies {
     implementation(project(":core:ui"))
+    // PDF outline navigation in the Toolkit reader.
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0") { exclude(group = "org.bouncycastle") }
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)

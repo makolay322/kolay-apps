@@ -322,6 +322,8 @@ final class BrowserScreen extends Screen {
                 if (g != gen) return;
                 loading = false;
                 items = fg; error = fe;
+                if (fe == null && dirMode() && !"/".equals(p) && c.nav.top() == this)
+                    RecentFolders.update(c, RecentFolders.HISTORY, JobStore.key(src), p, true);
                 apply();
             });
         });
@@ -461,12 +463,19 @@ final class BrowserScreen extends Screen {
         }
         if (dirMode() && !atServerRoot() && !readOnly) { labels.add(Label.NEW.text()); icons.add(Icon.Kind.PLUS); acts.add(this::newMenu); }
         labels.add(Label.SORT_AND_VIEW.text()); icons.add(Icon.Kind.SETTINGS); acts.add(this::viewMenu);
-        if (dirMode() && local()) {
-            boolean marked = Files.bookmarks(c.a).contains(path);
-            labels.add(marked ? Label.REMOVE_FROM_FAVORITES.text() : Label.ADD_TO_FAVORITES.text()); icons.add(Icon.Kind.STAR);
-            acts.add(() -> { Files.setBookmark(c.a, path, !marked); Files.toast(c, marked ? Label.REMOVED_FROM_FAVORITES.text() : Label.ADDED_TO_FAVORITES.text()); });
-        }
+        if (dirMode() && !atServerRoot() && !"/".equals(path)) favoriteAction(path, labels, icons, acts);
         Sheet.menu(c, null, labels.toArray(new String[0]), icons.toArray(new Icon.Kind[0]), k -> acts.get(k).run());
+    }
+
+    private void favoriteAction(String folder, List<String> labels, List<Icon.Kind> icons, List<Runnable> acts) {
+        boolean marked = RecentFolders.favorite(c, src, folder);
+        labels.add(marked ? Label.REMOVE_FROM_FAVORITES.text() : Label.ADD_TO_FAVORITES.text());
+        icons.add(Icon.Kind.STAR);
+        acts.add(() -> {
+            if (local()) Files.setBookmark(c.a, folder, !marked);
+            else RecentFolders.update(c, RecentFolders.FAVORITES, JobStore.key(src), folder, !marked);
+            Files.toast(c, marked ? Label.REMOVED_FROM_FAVORITES.text() : Label.ADDED_TO_FAVORITES.text());
+        });
     }
 
     private void newMenu() {
@@ -511,7 +520,15 @@ final class BrowserScreen extends Screen {
         if (!readOnly) {
             labels.add(Label.MOVE_TO_FOLDER.text()); icons.add(Icon.Kind.CUT); acts.add(() -> transferTo(s, true));
         }
-        if (one && !readOnly) { labels.add(Label.RENAME.text()); icons.add(Icon.Kind.DOC); acts.add(() -> rename(f)); }
+        if (!readOnly) {
+            labels.add(Label.RENAME.text());
+            icons.add(Icon.Kind.DOC);
+            acts.add(() -> { if (one) rename(f); else renameMany(s); });
+        }
+        if (one && !f.dir && (Files.ext(f.name).equals("docx") || Files.ext(f.name).equals("xlsx"))) {
+            labels.add(Label.TEXT_PREVIEW.text()); icons.add(Icon.Kind.DOC);
+            acts.add(() -> c.nav.push(new PreviewScreen(src, f, false)));
+        }
         if (one && !f.dir) { labels.add(Label.OPEN_WITH.text()); icons.add(Icon.Kind.LINK); acts.add(() -> Files.openWith(c, src, f)); }
         if (!readOnly) { labels.add(Label.COMPRESS_ZIP.text()); icons.add(Icon.Kind.LAYERS); acts.add(() -> zip(s)); }
         if (one && !f.dir && !readOnly && Files.isZip(f.name)) {
@@ -521,11 +538,7 @@ final class BrowserScreen extends Screen {
                 acts.add(() -> c.nav.push(new FolderPicker(Label.EXTRACT_TO.text(), Label.EXTRACT_HERE.text(), FileSource.parent(f.path), d -> extract(f, d))));
             }
         }
-        if (one && f.dir && local()) {
-            boolean marked = Files.bookmarks(c.a).contains(f.path);
-            labels.add(marked ? Label.REMOVE_FROM_FAVORITES.text() : Label.ADD_TO_FAVORITES.text()); icons.add(Icon.Kind.STAR);
-            acts.add(() -> { Files.setBookmark(c.a, f.path, !marked); Files.toast(c, marked ? Label.REMOVED_FROM_FAVORITES.text() : Label.ADDED_TO_FAVORITES.text()); });
-        }
+        if (one && f.dir) favoriteAction(f.path, labels, icons, acts);
         if (!dirMode() || (searching && recursive)) { labels.add(Label.OPEN_CONTAINING_FOLDER.text()); icons.add(Icon.Kind.FOLDER); acts.add(() -> openParent(f)); }
         labels.add(Label.PROPERTIES.text()); icons.add(Icon.Kind.SETTINGS); acts.add(() -> properties(s));
         Sheet.menu(c, one ? f.name : s.size() + Label.ITEMS.text(), labels.toArray(new String[0]), icons.toArray(new Icon.Kind[0]), k -> acts.get(k).run());
@@ -634,6 +647,28 @@ final class BrowserScreen extends Screen {
             c.ui.post(() -> { if (fe != null) Files.toast(c, fe); else ok.run(); });
         });
         return null;
+    }
+
+    private void renameMany(List<FileItem> batch) {
+        Sheet.input(c, Label.NUMBERED_NAMES.text(), "", Label.RENAME.text(), base -> {
+            String error = Ops.badName(base);
+            if (error != null) return error;
+            List<String> targets = BatchRename.targets(batch, base);
+            String preview = FileSource.name(targets.get(0)) + " … " + FileSource.name(targets.get(targets.size() - 1));
+            Sheet.confirm(c, batch.size() + Label.ITEMS.text(), preview, Label.RENAME.text(), false, () -> {
+                c.io.execute(() -> {
+                    List<String> changed = new ArrayList<>();
+                    boolean success = BatchRename.run(src, batch, targets, changed);
+                    Files.rescan(c.a, Paste.localOnly(src, changed));
+                    c.ui.post(() -> {
+                        if (c.nav.top() != this) return;
+                        done();
+                        if (!success) Files.toast(c, Label.RENAME_FAILED.text() + " (" + changed.size() / 2 + "/" + batch.size() + ")");
+                    });
+                });
+            });
+            return null;
+        });
     }
 
     private void rename(FileItem f) {
@@ -940,7 +975,7 @@ final class BrowserScreen extends Screen {
             if (!on && Files.thumbable(it)) {
                 int px = c.dp(grid ? 72 : 40);
                 if (local()) Thumbs.load(thumb, it, px, () -> icon.setVisibility(INVISIBLE));
-                else if (src instanceof SafSource) Thumbs.loadTree(thumb, ((SafSource) src).uri(it.path), it, px,
+                else Thumbs.remote(thumb, src, it, px,
                     () -> icon.setVisibility(INVISIBLE));
             }
         }
