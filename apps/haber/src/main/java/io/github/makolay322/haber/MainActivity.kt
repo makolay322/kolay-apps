@@ -273,18 +273,20 @@ internal fun categoryLabel(category: String): String = when (category) {
 }
 
 @Composable
-private fun Details(model: NewsViewModel, ids: LongArray, saved: Boolean, back: () -> Unit) {
+private fun Details(model: NewsViewModel, ids: LongArray, savedTab: Boolean, back: () -> Unit) {
     val id = ids.first()
     val coverage by remember(ids) {
-        model.news.dao.coverage(ids.take(900), saved)
+        model.news.dao.coverage(ids.take(900), savedTab)
     }.collectAsStateWithLifecycle(emptyList())
     val k = KolayThemeTokens.colors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val story by remember(id) { model.news.dao.story(id) }.collectAsStateWithLifecycle(null)
     var loading by remember { mutableStateOf(false) }
-    var summary by remember { mutableStateOf<String?>(null) }
-    var failed by remember { mutableStateOf(false) }
+    // Survives rotation, so a fetched summary does not vanish.
+    var summary by rememberSaveable(id) { mutableStateOf<String?>(null) }
+    var failed by rememberSaveable(id) { mutableStateOf(false) }
+    val saved by remember(ids) { model.news.dao.anySaved(ids.take(900)) }.collectAsStateWithLifecycle(false)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Action(KolayIcons.Back, R.string.back, click = back)
         Spacer(Modifier.weight(1f))
