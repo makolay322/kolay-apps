@@ -9,3 +9,14 @@
 -dontwarn javax.security.auth.kerberos.**
 -dontwarn javax.el.**
 -dontwarn org.slf4j.**
+
+# Public ABI of the optional, hash-pinned Toolkit Office reader.
+-keep public class app.kolay.app.viewer.LegacyOffice** { public *; }
+-keep public interface app.kolay.app.viewer.LegacyOffice$Provider { *; }
+-keep public class app.kolay.app.viewer.Docx** { public *; }
+-keep public class app.kolay.app.viewer.Sheet { public *; }
+-keep class * extends com.tom_roush.pdfbox.pdmodel.encryption.SecurityHandler { public <init>(...); }
+# Optional PDFBox certificate encryption and JPEG 2000 decoders, unused by text and outline reads.
+-dontwarn org.bouncycastle.cert.X509CertificateHolder
+-dontwarn org.bouncycastle.cms.**
+-dontwarn com.gemalto.jp2.JP2Decoder

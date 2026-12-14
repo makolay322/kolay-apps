@@ -1,11 +1,7 @@
 package io.github.makolay322.dosyalar;
 
 import android.content.Intent;
-import android.graphics.Bitmap;
-import android.graphics.Color;
-import android.graphics.pdf.PdfRenderer;
 import android.net.Uri;
-import android.os.ParcelFileDescriptor;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
@@ -30,7 +26,7 @@ final class PreviewScreen extends Screen {
     private File file;
 
     static boolean supports(String name) {
-        return Arrays.asList("pdf","epub","zip","rar","docx","xlsx","odt","ods").contains(Files.ext(name));
+        return Arrays.asList("epub","zip","rar","docx","xlsx","odt","ods").contains(Files.ext(name));
     }
 
     PreviewScreen(FileSource src, FileItem item, boolean chooser) {
@@ -57,7 +53,6 @@ final class PreviewScreen extends Screen {
             if (chooser) external();
             else switch (type) {
                 case "apk": install(); break;
-                case "pdf": render(0); break;
                 case "zip": case "rar": run(() -> new ArchivePreview(file, type.equals("rar")), this::archive); break;
                 default: run(() -> Documents.read(file, type), this::document);
             }
@@ -163,35 +158,6 @@ final class PreviewScreen extends Screen {
         text.setTextIsSelectable(true);
         scroll.addView(text);
         page.addView(scroll);
-    }
-
-    private void render(int index) {
-        run(() -> {
-            try (ParcelFileDescriptor fd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);
-                 PdfRenderer pdf = new PdfRenderer(fd);
-                 PdfRenderer.Page p = pdf.openPage(index)) {
-                float scale = 2048f / Math.max(p.getWidth(), p.getHeight());
-                Bitmap bitmap = Bitmap.createBitmap(Math.max(1, Math.round(p.getWidth() * scale)),
-                    Math.max(1, Math.round(p.getHeight() * scale)), Bitmap.Config.ARGB_8888);
-                bitmap.eraseColor(Color.WHITE);
-                p.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
-                int count = pdf.getPageCount();
-                return (Runnable) () -> showPage(bitmap, index, count);
-            }
-        }, Runnable::run);
-    }
-
-    private void showPage(Bitmap bitmap, int index, int count) {
-        page.removeViews(2, page.getChildCount() - 2);
-        ImageView image = new ImageView(c.a);
-        image.setImageBitmap(bitmap);
-        page.addView(image, new LinearLayout.LayoutParams(-1, 0, 1));
-        LinearLayout bar = new LinearLayout(c.a);
-        bar.setGravity(Gravity.CENTER);
-        if (index > 0) bar.addView(Ui.iconButton(c, Icon.Kind.BACK, Label.PREVIOUS.text(), () -> render(index - 1)));
-        bar.addView(Ui.text(c, (index + 1) + " / " + count, 16, c.p.ink, 500));
-        if (index + 1 < count) bar.addView(Ui.iconButton(c, Icon.Kind.CHEVRON, Label.NEXT.text(), () -> render(index + 1)));
-        page.addView(bar);
     }
 
     private void archive(ArchivePreview archive) {

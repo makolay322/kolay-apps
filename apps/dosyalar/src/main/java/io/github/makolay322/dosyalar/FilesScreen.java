@@ -75,6 +75,54 @@ final class FilesScreen extends Screen {
         } catch (SecurityException e) { Files.toast(c, Label.CANNOT_SAVE_PERMISSION_SELECT_THE_FOLDER.text()); }
     }
 
+    private void locations() {
+        for (RecentFolders f : RecentFolders.read(c, RecentFolders.FAVORITES)) {
+            if (!visible(f)) continue;
+            LinearLayout row = Ui.navRow(c, Icon.Kind.STAR, FileSource.name(f.path),
+                JobStore.Task.label(c, f.source) + " · " + f.path, 1, () -> openFolder(f));
+            trailing(c, row, Icon.Kind.MORE, Label.FAVORITE_OPTIONS.text(), () ->
+                Sheet.menu(c, f.path, new String[]{Label.OPEN.text(), Label.REMOVE_FROM_FAVORITES.text()},
+                    new Icon.Kind[]{Icon.Kind.FOLDER, Icon.Kind.STAR}, i -> {
+                        if (i == 0) openFolder(f);
+                        else { RecentFolders.update(c, RecentFolders.FAVORITES, f.source, f.path, false); build(); }
+                    }));
+            col.addView(row, Ui.lp(-1, c.dp(56)));
+        }
+        List<RecentFolders> history = RecentFolders.read(c, RecentFolders.HISTORY);
+        history.removeIf(f -> !visible(f));
+        if (!history.isEmpty()) {
+            TextView recentFolders = Ui.button(c, Label.RECENT_FOLDERS.text(), Ui.Style.GHOST, Icon.Kind.CLOCK);
+            recentFolders.setOnClickListener(v -> {
+                Sheet sheet = new Sheet(c, Label.RECENT_FOLDERS.text());
+                for (RecentFolders f : history)
+                    sheet.row(JobStore.Task.label(c, f.source) + " · " + f.path, Icon.Kind.FOLDER, false, () -> openFolder(f));
+                sheet.row(Label.CLEAR_HISTORY.text(), Icon.Kind.TRASH, false, () -> {
+                    Files.prefs(c.a).edit().remove(RecentFolders.HISTORY).apply();
+                    build();
+                });
+                sheet.show();
+            });
+            col.addView(recentFolders, Ui.lp(-1, c.dp(48)));
+        }
+        SmbUi.section(c, col, this::build);
+    }
+
+    private boolean visible(RecentFolders f) {
+        if (f.source.startsWith("smb:")) return true;
+        if (Files.hasAccess(c.a)) return f.source.equals("local");
+        if (!f.source.startsWith("tree:")) return false;
+        for (android.content.UriPermission grant : c.a.getContentResolver().getPersistedUriPermissions())
+            if (grant.isReadPermission() && f.source.equals("tree:" + grant.getUri())) return true;
+        return false;
+    }
+
+    private void openFolder(RecentFolders f) {
+        try {
+            FileSource source = JobStore.resolve(c, f.source);
+            c.nav.push(new BrowserScreen(source, f.path, JobStore.Task.label(c, f.source)));
+        } catch (java.io.IOException e) { Files.toast(c, Label.LOCATION_UNAVAILABLE_SELECT_THE_FOLDER_AGAIN.text()); }
+    }
+
     private void build() {
         // The two local access modes can expose the same file under unrelated paths.
         if (Files.clipSrc instanceof SafSource && Files.hasAccess(c.a)
@@ -113,7 +161,7 @@ final class FilesScreen extends Screen {
                     col.addView(packages, Ui.lp(-1, c.dp(48)));
                 }
             }
-            SmbUi.section(c, col, this::build);
+            locations();
             return;
         }
 
@@ -157,7 +205,7 @@ final class FilesScreen extends Screen {
             }
         }
 
-        SmbUi.section(c, col, this::build);
+        locations();
 
         col.addView(Ui.label(c, Label.RECENTLY_ADDED.text()), Ui.lp(-1, -2, c.dp(4), c.dp(12), 0, c.dp(8)));
         recent = Ui.card(c, c.p.surface, 6);

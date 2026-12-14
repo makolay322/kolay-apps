@@ -141,7 +141,7 @@ final class Files {
     static boolean thumbable(FileItem it) {
         if (it.dir) return false;
         String m = mime(it.name);
-        return m.startsWith("image/") || m.startsWith("video/");
+        return m.startsWith("image/") || m.startsWith("video/") || ext(it.name).equals("pdf");
     }
 
     static String size(long b) {
@@ -191,7 +191,11 @@ final class Files {
     static void openWith(Ctx c, FileSource src, FileItem it) { open(c, src, it, null, true); }
 
     private static void open(Ctx c, FileSource src, FileItem it, List<FileItem> siblings, boolean chooser) {
-        if (ApkIndex.matches(it.name) || (!chooser && PreviewScreen.supports(it.name))) {
+        if (!chooser && app.kolay.app.viewer.Viewer.canOpen(it.name)) {
+            Uri document = uri(c, src, it);
+            if (document == null) toast(c, Label.REOPEN_FOLDER.text());
+            else app.kolay.app.viewer.Viewer.open(c, document, mime(it.name));
+        } else if (ApkIndex.matches(it.name) || (!chooser && PreviewScreen.supports(it.name))) {
             c.nav.push(new PreviewScreen(src, it, chooser));
         } else if (chooser) {
             openExternal(c, src, it);

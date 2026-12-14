@@ -1,5 +1,6 @@
 package io.github.makolay322.dosyalar
 
+import app.kolay.app.viewer.Viewer
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -34,7 +35,13 @@ class MainActivity : AppCompatActivity() {
         context = Ctx(this, palette)
         nav = Nav(context, root)
         setContentView(root)
-        nav.push(FilesScreen())
+        val uri = intent.data
+        if (intent.action == Intent.ACTION_VIEW && uri?.scheme == "content" &&
+            !uri.authority.isNullOrEmpty() && '@' !in uri.authority.orEmpty() &&
+            uri.authority != ShareProvider.AUTHORITY && uri.authority != "$packageName.preview"
+        ) {
+            nav.push(Viewer.external(uri, intent.type))
+        } else nav.push(FilesScreen())
         if (savedInstanceState == null || savedInstanceState.getBoolean("pickingShare")) receive(intent)
         onBackPressedDispatcher.addCallback(this) {
             if (nav.top()?.onBack() != true && !nav.pop()) finish()
@@ -96,7 +103,7 @@ class SettingsActivity : AppSettingsActivity() {
     override val languageTags = setOf("en", "tr", "de")
     override val version = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
     override val privacy get() = getString(R.string.privacy_summary)
-    override val licenses = "GPL-3.0 · Android Toolkit (MIT) · AndroidX, Media3, SMBJ, asn-one (Apache-2.0) · junrar (UnRAR) · Bouncy Castle, MBassador, SLF4J (MIT)"
+    override val licenses = "GPL-3.0 · Android Toolkit (MIT) · AndroidX, Media3, PDFBox-Android, Apache POI, SMBJ, asn-one (Apache-2.0) · junrar (UnRAR) · Bouncy Castle, MBassador, SLF4J (MIT)"
 }
 
 internal class ViewColors(colors: KolayColors) {
