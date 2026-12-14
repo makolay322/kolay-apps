@@ -108,6 +108,8 @@ final class ViewerScreen extends Screen {
         String label = Viewer.label(kind);
         docName = name;
         if (kind != Viewer.Kind.PDF) post(() -> {
+            if (menuAdded) return;                       // load() runs again after the plugin download
+            menuAdded = true;
             View more = Ui.iconButton(c, Icon.Kind.MORE, Label.MORE.text(), () -> io.github.makolay322.dosyalar.Sheet.menu(c, null, new String[]{Label.OPEN_WITH.text(), Label.SHARE.text()},
                 new Icon.Kind[]{Icon.Kind.LINK, Icon.Kind.SHARE}, i -> { if (i == 0) openWith(); else shareDoc(); }));
             header.view.addView(more);
@@ -178,6 +180,7 @@ final class ViewerScreen extends Screen {
     }
 
     private String docName = "";
+    private boolean menuAdded;
 
     private String docMime() {
         String m = mime;

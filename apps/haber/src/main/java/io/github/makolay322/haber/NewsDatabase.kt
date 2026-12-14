@@ -126,7 +126,8 @@ internal abstract class NewsDao {
         WHERE (CASE WHEN :favorites THEN s.saved ELSE f.enabled END)
           AND (:category = '' OR f.category = :category)
           AND (NOT :unread OR NOT s.seen)
-          AND (:query = '' OR instr(s.keywords, :query) OR instr(lower(f.name), :query))
+          AND (:query = '' OR instr(s.keywords, :query) OR instr(lower(replace(replace(replace(replace(replace(replace(replace(f.name,
+              'İ', 'i'), 'ı', 'i'), 'Ç', 'ç'), 'Ğ', 'ğ'), 'Ö', 'ö'), 'Ş', 'ş'), 'Ü', 'ü')), :query))
         GROUP BY s.id ORDER BY s.published DESC, s.id DESC
     """)
     abstract fun headlines(favorites: Boolean, category: String, unread: Boolean, query: String): Flow<List<Headline>>
@@ -146,6 +147,18 @@ internal abstract class NewsDao {
 
     @Query("UPDATE Story SET saved = NOT saved WHERE id = :id")
     abstract suspend fun favorite(id: Long)
+
+    @Query("SELECT EXISTS(SELECT 1 FROM Story WHERE id IN (:ids) AND saved)")
+    abstract fun anySaved(ids: List<Long>): Flow<Boolean>
+
+    @Query("UPDATE Story SET saved = 0 WHERE saved AND id IN (:ids)")
+    protected abstract suspend fun unsave(ids: List<Long>): Int
+
+    // A grouped headline is pinned if any member is: unpin them all, else pin the first (shown) one.
+    @Transaction
+    open suspend fun toggleSaved(ids: List<Long>) {
+        if (unsave(ids.take(900)) == 0) favorite(ids.first())
+    }
 
     @Query("UPDATE Story SET seen = :seen WHERE id = :id")
     abstract suspend fun read(id: Long, seen: Boolean)
