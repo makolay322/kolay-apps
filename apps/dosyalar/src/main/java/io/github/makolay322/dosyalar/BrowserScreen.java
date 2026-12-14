@@ -380,10 +380,11 @@ final class BrowserScreen extends Screen {
                 Label.BACK_TO_HOME.text(), c.nav::pop));
         } else if (error != null && shown.isEmpty()) showState(!(src instanceof SmbSource) ? Ui.state(c, Icon.Kind.FOLDER, Label.CANNOT_READ_FOLDER.text(), Label.THIS_FOLDER_IS_UNAVAILABLE_OR_NO.text(), null, null)
             : Ui.state(c, Icon.Kind.NETSCAN, Label.SERVER_UNREACHABLE.text(), error.isEmpty() ? Label.CONNECTION_FAILED.text() : error, Label.RETRY.text(), this::load));
-        else if (shown.isEmpty() && !(searching && recursive && searchStop != null && !searchStop.get()))
-            showState(Ui.state(c, searching ? Icon.Kind.SEARCH : Icon.Kind.FOLDER, searching ? Label.NO_RESULTS.text() : apkList ? Label.NO_APKS_FOUND.text() : Label.EMPTY_FOLDER.text(),
-                searching ? Label.NO_MATCHING_FILES.text() : apkList ? Label.NO_APK_FILES_IN_ACCESSIBLE_FOLDERS.text() : hidden || items.isEmpty() ? null : Label.HIDDEN_FILES_AVAILABLE_GO_TO_OPTIONS.text(), null, null));
-        else showState(null);
+        else if (shown.isEmpty() && !(searching && recursive && searchStop != null && !searchStop.get())) {
+            boolean filtering = searching && !query.isEmpty();   // an empty folder stays "empty" while nothing is typed
+            showState(Ui.state(c, filtering ? Icon.Kind.SEARCH : Icon.Kind.FOLDER, filtering ? Label.NO_RESULTS.text() : apkList ? Label.NO_APKS_FOUND.text() : Label.EMPTY_FOLDER.text(),
+                filtering ? Label.NO_MATCHING_FILES.text() : apkList ? Label.NO_APK_FILES_IN_ACCESSIBLE_FOLDERS.text() : hidden || items.isEmpty() ? null : Label.HIDDEN_FILES_AVAILABLE_GO_TO_OPTIONS.text(), null, null));
+        } else showState(null);
         if (!loading && jumpTo != null) { list.setSelection(jumpTo); jumpTo = null; }
         updateSubSearch();
         header();
