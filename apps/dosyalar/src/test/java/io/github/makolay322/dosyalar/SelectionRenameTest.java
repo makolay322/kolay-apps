@@ -45,4 +45,27 @@ public class SelectionRenameTest {
         assertTrue(new File(out, "other.txt").isFile());
         assertFalse(f[0].exists());
     }
+
+    @Test public void caseOnlyRenameWorksOnCaseInsensitiveVolume() throws Exception {
+        File file = temp.newFile("photo.jpg");
+        String to = new File(file.getParentFile(), "Photo.jpg").getPath();
+        FileSource insensitive = new ForwardingSource() {
+            @Override public FileItem stat(String path) throws IOException {
+                File[] all = new File(path).getParentFile().listFiles();
+                if (all != null) for (File f : all)
+                    if (f.getName().equalsIgnoreCase(new File(path).getName())) return super.stat(f.getPath());
+                return null;
+            }
+            @Override public boolean sameItem(String path, FileSource other, String otherPath) { return path.equalsIgnoreCase(otherPath); }
+        };
+        assertTrue(Ops.rename(insensitive, file.getPath(), to));
+        assertArrayEquals(new String[]{"Photo.jpg"}, temp.getRoot().list());
+    }
+
+    @Test public void renameNeverReplacesAnotherFile() throws Exception {
+        File a = temp.newFile("a.txt"), b = temp.newFile("b.txt");
+        assertFalse(Ops.rename(local, a.getPath(), b.getPath()));
+        assertTrue(a.exists());
+        assertTrue(b.exists());
+    }
 }

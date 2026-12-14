@@ -677,11 +677,7 @@ final class BrowserScreen extends Screen {
             if (bad != null) return bad;
             if (name.equals(f.name)) return null;
             String to = FileSource.child(FileSource.parent(f.path), name);
-            return step(() -> {
-                if (src.stat(to) != null) return Label.AN_ITEM_WITH_THIS_NAME_ALREADY.text();
-                src.rename(f.path, to);
-                return null;
-            }, Label.RENAME_FAILED.text(), () -> {
+            return step(() -> Ops.rename(src, f.path, to) ? null : Label.AN_ITEM_WITH_THIS_NAME_ALREADY.text(), Label.RENAME_FAILED.text(), () -> {
                 List<String> changed = new ArrayList<>(); changed.add(f.path); changed.add(to);
                 Files.rescan(c.a, Paste.localOnly(src, changed));
                 done();
