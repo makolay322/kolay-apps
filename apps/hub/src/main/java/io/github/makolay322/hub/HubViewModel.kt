@@ -77,7 +77,10 @@ class HubViewModel(application: Application) : AndroidViewModel(application) {
         _state.update { it.copy(loading = true, error = null, offline = false) }
         loading = viewModelScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { DailyUpdates.check(context, force) } }
-            result.onSuccess { catalog = it }
+            result.onSuccess {
+                catalog = it
+                queue.sync(it)
+            }
             val failure = result.exceptionOrNull()
             val error = failure?.let { it.message ?: it.javaClass.simpleName }
             _state.update { it.copy(loading = false, error = error, offline = failure != null && isOffline(failure)) }

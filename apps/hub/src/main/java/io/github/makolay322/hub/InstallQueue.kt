@@ -63,6 +63,25 @@ class InstallQueue(private val context: Context) {
         state.value = QueueStatus(items.firstOrNull()?.packageName, message)
     }
 
+    internal val queued: List<CatalogApp> get() = items
+
+    /**
+     * A persisted queue can outlive the catalog it was built from. Drop queued apps the catalog no
+     * longer lists and take the current entry (version, key) for the rest, so a newer release does
+     * not fail the versionCode check. The item already downloading or committed is left alone.
+     */
+    fun sync(catalog: List<CatalogApp>) {
+        if (items.isEmpty()) return
+        val listed = catalog.associateBy { it.packageName }
+        val active = busy || session >= 0
+        val next = items.mapIndexedNotNull { i, app -> if (i == 0 && active) app else listed[app.packageName] }
+        if (next == items) return
+        items = next
+        store.edit().putString("items", Json.encodeToString(items)).commit()
+        state.value = state.value.copy(current = items.firstOrNull()?.packageName)
+        if (!active) advance()
+    }
+
     fun consumeMessage() {
         store.edit().remove("message").apply()
         state.value = state.value.copy(message = null)
