@@ -58,6 +58,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -160,6 +161,9 @@ fun CameraScanScreen(
     val tracker = remember { AutoCaptureTracker() }
     val analysisExec = remember { Executors.newSingleThreadExecutor() }
 
+    val binding = remember { CameraBinding() }
+    // The analyzer is created once, so it must read the current switch value through state.
+    val autoCapture by rememberUpdatedState(autoCaptureEnabled)
     var boundCamera by remember { mutableStateOf<Camera?>(null) }
     var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
 
@@ -180,7 +184,11 @@ fun CameraScanScreen(
         }
         onDispose {
             if (gyro != null) sm.unregisterListener(listener)
-            detector.close()
+            // The camera is bound to the activity, so leaving this screen has to release it.
+            binding.disposed = true
+            runCatching { binding.provider?.unbindAll() }
+            // Close after a frame that is still being analysed.
+            analysisExec.execute { detector.close() }
             analysisExec.shutdown()
         }
     }
@@ -349,8 +357,9 @@ fun CameraScanScreen(
                     val future = ProcessCameraProvider.getInstance(ctx)
                     future.addListener(
                         {
-                            runCatching {
+                            if (!binding.disposed) runCatching {
                                 val provider = future.get()
+                                binding.provider = provider
                                 val preview = Preview.Builder().build().also {
                                     it.surfaceProvider = pv.surfaceProvider
                                 }
@@ -374,7 +383,7 @@ fun CameraScanScreen(
                                         val res = tracker.onFrame(
                                             rawQuad = rotated,
                                             frameMotion = motion,
-                                            autoEnabled = autoCaptureEnabled && mode == CameraScanMode.DOCUMENT,
+                                            autoEnabled = autoCapture && mode == CameraScanMode.DOCUMENT,
                                             shooting = shooting,
                                             nowMs = now,
                                         )
@@ -412,6 +421,11 @@ fun CameraScanScreen(
             )
         },
     )
+}
+
+private class CameraBinding {
+    var provider: ProcessCameraProvider? = null
+    var disposed = false
 }
 
 private fun analyzeFrame(
