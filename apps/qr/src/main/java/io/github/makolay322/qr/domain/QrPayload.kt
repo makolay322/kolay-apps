@@ -25,6 +25,16 @@ object QrPayload {
         return sb.append(';').toString()
     }
 
+    /**
+     * Whether Android accepts these as a network suggestion: open, or WPA with an 8-63 character ASCII passphrase.
+     * Anything else (WEP, non-ASCII) is rejected by the platform builder.
+     */
+    fun canSuggestWifi(security: WifiSecurity, password: String): Boolean = when (security) {
+        WifiSecurity.OPEN -> true
+        WifiSecurity.WPA -> password.length in 8..63 && password.all { it.code in 32..126 }
+        WifiSecurity.WEP -> false
+    }
+
     /** vCard 3.0 with name, phone, email, and organization; empty parts omitted. */
     fun vcard(name: String, phone: String, email: String, org: String): String {
         val trimmedName = name.trim()

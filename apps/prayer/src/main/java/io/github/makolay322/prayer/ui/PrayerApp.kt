@@ -227,7 +227,7 @@ fun PrayerApp(
                 tab == PrayerTab.CARDS.id -> CardsScreen(
                     hadiths = hadiths,
                     greeting = run {
-                        val times = remember(today, settings) { settings.schedule()?.day(today) }
+                        val times = remember(today, settings, settings.zoneId) { settings.schedule()?.day(today) }
                         // Without a location there is no solar timetable.
                         val fajr = times?.get(Prayer.FAJR.ordinal)
                             ?: today.atTime(6, 0).atZone(settings.zoneId).toInstant().toEpochMilli()

@@ -1,7 +1,9 @@
 package io.github.makolay322.scan.ui
 
 import android.Manifest
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -9,8 +11,11 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.net.Uri
 import android.os.SystemClock
+import android.provider.Settings
 import android.view.HapticFeedbackConstants
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.Camera
@@ -57,6 +62,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,7 +83,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.makolay322.core.ui.components.KolayEmptyState
 import io.github.makolay322.core.ui.components.KolayPrimaryButton
@@ -130,10 +139,17 @@ fun CameraScanScreen(
         )
     }
     var permissionRequested by remember { mutableStateOf(false) }
+    var permissionDenied by remember { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
         hasCameraPermission = granted
+        permissionDenied = !granted
+    }
+    // Picks up a permission granted in system settings.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        hasCameraPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+            PackageManager.PERMISSION_GRANTED
     }
     LaunchedEffect(Unit) {
         if (!hasCameraPermission && !permissionRequested) {
@@ -159,6 +175,9 @@ fun CameraScanScreen(
     val tracker = remember { AutoCaptureTracker() }
     val analysisExec = remember { Executors.newSingleThreadExecutor() }
 
+    val binding = remember { CameraBinding() }
+    // The analyzer is created once, so it must read the current switch value through state.
+    val autoCapture by rememberUpdatedState(autoCaptureEnabled)
     var boundCamera by remember { mutableStateOf<Camera?>(null) }
     var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
 
@@ -179,7 +198,11 @@ fun CameraScanScreen(
         }
         onDispose {
             if (gyro != null) sm.unregisterListener(listener)
-            detector.close()
+            // The camera is bound to the activity, so leaving this screen has to release it.
+            binding.disposed = true
+            runCatching { binding.provider?.unbindAll() }
+            // Close after a frame that is still being analysed.
+            analysisExec.execute { detector.close() }
             analysisExec.shutdown()
         }
     }
@@ -189,6 +212,7 @@ fun CameraScanScreen(
         if (shooting) return
         shooting = true
         val hintQuad = liveQuad?.copyOf()
+        view.display?.let { cap.targetRotation = it.rotation }
         tracker.markShotStarted(hintQuad, SystemClock.uptimeMillis())
         view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
 
@@ -285,6 +309,20 @@ fun CameraScanScreen(
 
     var prevFrameSample by remember { mutableStateOf<IntArray?>(null) }
 
+    // System back must not leave the app: undo the ID card front, keep shot pages, or close.
+    BackHandler {
+        when {
+            mode == CameraScanMode.ID_CARD && idStep == 1 -> {
+                idStep = 0
+                idFrontFile = null
+                idFrontQuad = null
+                tracker.reset()
+            }
+            captured.isNotEmpty() -> onFinishedPages(captured.map { it.page })
+            else -> onClose()
+        }
+    }
+
     CameraScanContent(
         hasCameraPermission = hasCameraPermission,
         cameraError = cameraError,
@@ -322,7 +360,19 @@ fun CameraScanScreen(
             }
         },
         onClose = onClose,
-        onRequestPermission = { permissionLauncher.launch(Manifest.permission.CAMERA) },
+        onRequestPermission = {
+            val activity = context as? Activity
+            val blocked = permissionDenied && activity != null &&
+                !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA)
+            if (blocked) {
+                // Android no longer shows the dialog; only settings can grant it.
+                context.startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+                )
+            } else {
+                permissionLauncher.launch(Manifest.permission.CAMERA)
+            }
+        },
         cameraPreview = {
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
@@ -334,8 +384,9 @@ fun CameraScanScreen(
                     val future = ProcessCameraProvider.getInstance(ctx)
                     future.addListener(
                         {
-                            runCatching {
+                            if (!binding.disposed) runCatching {
                                 val provider = future.get()
+                                binding.provider = provider
                                 val preview = Preview.Builder().build().also {
                                     it.surfaceProvider = pv.surfaceProvider
                                 }
@@ -359,11 +410,13 @@ fun CameraScanScreen(
                                         val res = tracker.onFrame(
                                             rawQuad = rotated,
                                             frameMotion = motion,
-                                            autoEnabled = autoCaptureEnabled && mode == CameraScanMode.DOCUMENT,
+                                            autoEnabled = autoCapture && mode == CameraScanMode.DOCUMENT,
                                             shooting = shooting,
                                             nowMs = now,
                                         )
                                         pv.post {
+                                            // The activity is not recreated on rotation; follow the display.
+                                            pv.display?.let { analysis.targetRotation = it.rotation }
                                             liveQuad = res.smoothQuad
                                             steadyProgress = res.steadyProgress
                                             if (res.shouldCapture) {
@@ -397,6 +450,11 @@ fun CameraScanScreen(
             )
         },
     )
+}
+
+private class CameraBinding {
+    var provider: ProcessCameraProvider? = null
+    var disposed = false
 }
 
 private fun analyzeFrame(

@@ -1,6 +1,7 @@
 package io.github.makolay322.qr.ui
 
 import android.app.Activity
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -64,6 +65,8 @@ fun QrApp(
         KolayNavItem(QrTab.HISTORY.id, stringResource(R.string.nav_history), KolayIcons.History),
         KolayNavItem(QrTab.SETTINGS.id, stringResource(R.string.nav_settings), KolayIcons.Settings),
     )
+
+    BackHandler(enabled = selectedTab != QrTab.SCAN.id) { selectedTab = QrTab.SCAN.id }
 
     Scaffold(
         containerColor = k.bg,
