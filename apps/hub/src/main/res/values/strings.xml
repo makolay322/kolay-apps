@@ -35,4 +35,8 @@
     <string name="hub_auto_update_desc">Checks installed apps, including Hub, and sends one notification when updates are available.</string>
     <string name="hub_updates_available">Updates available</string>
     <string name="hub_installed">%1$s installed</string>
+    <string name="hub_offline_body">No internet connection. Connect and try again.</string>
+    <string name="hub_offline_cached">Offline. Showing the saved list.</string>
+    <string name="hub_refresh_failed">Could not refresh the list: %1$s</string>
+    <string name="hub_msg_not_listed">%1$s is no longer offered in Hub</string>
 </resources>

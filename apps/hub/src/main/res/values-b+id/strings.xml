@@ -34,4 +34,8 @@
     <string name="hub_auto_update_desc">Memeriksa aplikasi terpasang termasuk Hub dan memberi tahu jika ada pembaruan.</string>
     <string name="hub_updates_available">Pembaruan tersedia</string>
     <string name="hub_installed">%1$s terpasang</string>
+    <string name="hub_offline_body">Tidak ada koneksi internet. Sambungkan lalu coba lagi.</string>
+    <string name="hub_offline_cached">Offline. Menampilkan daftar tersimpan.</string>
+    <string name="hub_refresh_failed">Daftar gagal diperbarui: %1$s</string>
+    <string name="hub_msg_not_listed">%1$s tidak lagi tersedia di Hub</string>
 </resources>
