@@ -432,11 +432,11 @@ private fun copySensitive(context: Context, text: String) {
 }
 
 private fun connectWifi(context: Context, wifi: QrContent.Wifi, copiedToast: String) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && QrPayload.canSuggestWifi(wifi.security, wifi.password)) {
         val builder = WifiNetworkSuggestion.Builder()
             .setSsid(wifi.ssid)
             .setIsHiddenSsid(wifi.hidden)
-        if (wifi.security != QrPayload.WifiSecurity.OPEN && wifi.password.isNotEmpty()) {
+        if (wifi.security != QrPayload.WifiSecurity.OPEN) {
             builder.setWpa2Passphrase(wifi.password)
         }
         val suggestions = arrayListOf(builder.build())
