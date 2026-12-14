@@ -124,4 +124,26 @@ class PrayerCalcTest {
         // A time that no longer exists in the table (place or method changed) is not replayed.
         assertTrue(arm(pending = due + 60_000L, delivered = 0) > late)
     }
+
+    @Test
+    fun widgetTableStaysOnTheEveningWhenIshaFallsAfterMidnight() {
+        val zone = ZoneId.of("UTC")
+        // Synthetic high-latitude day: Isha at 00:30 of the following calendar day.
+        val hours = doubleArrayOf(2.0, 4.0, 12.0, 15.0, 22.0, 24.5)
+        val schedule = Schedule(zone) { d ->
+            val start = d.atStartOfDay(zone).toInstant().toEpochMilli()
+            LongArray(6) { start + (hours[it] * 3_600_000).toLong() }
+        }
+        val d = LocalDate.of(2026, 6, 20)
+        val ishaD = schedule.day(d)[Prayer.ISHA.ordinal]
+        // 23:00 on D and 00:10 on D+1: next is D's Isha, so the widget shows D's table.
+        for (now in listOf(ishaD - 90 * 60_000L, ishaD - 20 * 60_000L)) {
+            assertEquals(Prayer.ISHA, schedule.next(now).prayer)
+            assertEquals(ishaD, schedule.next(now).at)
+            assertEquals(d, schedule.nextDay(now))
+        }
+        // After that Isha, the next is D+1's Fajr and its table.
+        assertEquals(Prayer.FAJR, schedule.next(ishaD + 60_000).prayer)
+        assertEquals(d.plusDays(1), schedule.nextDay(ishaD + 60_000))
+    }
 }

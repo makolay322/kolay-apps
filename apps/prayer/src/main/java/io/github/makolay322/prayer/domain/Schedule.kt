@@ -13,17 +13,26 @@ class Schedule(
 ) {
     fun day(date: LocalDate): LongArray = timesFor(date)
 
-    private fun around(now: Long): List<PrayerMoment> {
+    private fun around(now: Long): List<PrayerMoment> = dated(now).map { it.second }
+
+    private fun dated(now: Long): List<Pair<LocalDate, PrayerMoment>> {
         val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         // Yesterday matters: at high latitudes Isha falls after midnight.
         return (-1L..2L).flatMap { offset ->
-            val t = timesFor(today.plusDays(offset))
-            Prayer.entries.map { PrayerMoment(it, t[it.ordinal]) }
-        }.sortedBy { it.at }
+            val date = today.plusDays(offset)
+            val t = timesFor(date)
+            Prayer.entries.map { date to PrayerMoment(it, t[it.ordinal]) }
+        }.sortedBy { it.second.at }
     }
 
     /** The next time strictly after [now], sunrise included. */
     fun next(now: Long): PrayerMoment = around(now).first { it.at > now }
+
+    /**
+     * The table day [next] belongs to. Not the calendar date of the moment: an Isha after midnight
+     * still belongs to the evening before.
+     */
+    fun nextDay(now: Long): LocalDate = dated(now).first { it.second.at > now }.first
 
     /** The next time after [now] whose notification is switched on, or null when all are off. */
     fun nextNotification(now: Long, mask: Int): PrayerMoment? =
