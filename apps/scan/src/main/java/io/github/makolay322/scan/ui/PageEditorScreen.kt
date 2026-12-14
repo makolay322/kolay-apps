@@ -7,6 +7,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -243,6 +244,13 @@ fun PageEditorScreen(
         }
     }
 
+    fun leave() {
+        if (pages.isNotEmpty()) onSaveToLibrary(title, pages)
+        onBack()
+    }
+
+    BackHandler { if (activeTool != EditorTool.PREVIEW) activeTool = EditorTool.PREVIEW else leave() }
+
     PageEditorContent(
         title = title,
         pages = pages,
@@ -252,10 +260,7 @@ fun PageEditorScreen(
         rawCropBitmap = rawCropBitmap,
         ocrRunning = ocrRunning,
         ocrProgressText = ocrProgressText,
-        onBack = {
-            if (pages.isNotEmpty()) onSaveToLibrary(title, pages)
-            onBack()
-        },
+        onBack = { leave() },
         onTapTitle = { showRenameSheet = true },
         onSelectPage = { selectedIdx = it },
         onMovePageLeft = {

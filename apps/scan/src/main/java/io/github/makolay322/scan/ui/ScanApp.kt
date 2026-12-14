@@ -1,5 +1,6 @@
 package io.github.makolay322.scan.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -216,6 +217,7 @@ internal fun ScanApp(
                 KolayNavItem(ScanTab.PDF_TOOLS.id, stringResource(R.string.nav_pdf_tools), KolayIcons.PdfMerge),
                 KolayNavItem(ScanTab.SETTINGS.id, stringResource(R.string.nav_settings), KolayIcons.Settings),
             )
+            BackHandler(enabled = selectedTab != ScanTab.DOCUMENTS.id) { selectedTab = ScanTab.DOCUMENTS.id }
             Scaffold(
                 containerColor = k.bg,
                 bottomBar = {
