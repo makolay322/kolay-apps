@@ -34,6 +34,7 @@ final class TextScreen extends Screen {
                     result.append(buf, 0, n);
                     if (result.length() >= 128 * 1024) { result.append("\n…"); break; }
                 }
+                if (result.length() == 0) result.append(Label.READER_NO_FILE.text());
             } catch (IOException | RuntimeException e) { result.append(Label.CANNOT_READ_DOCUMENT.text()); }
             c.ui.post(() -> { if (!closed) text.setText(result); });
         });
