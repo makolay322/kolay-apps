@@ -35,7 +35,7 @@ class MainActivity : AppCompatActivity() {
         historyStore = HistoryStore(this)
         currentLanguageTag = AppLanguageManager.currentTag()
 
-        if (intent?.action == QrTileService.ACTION_QR_SCAN) {
+        if (savedInstanceState == null && intent?.action == QrTileService.ACTION_QR_SCAN) {
             scanRequestSeq++
         }
 
