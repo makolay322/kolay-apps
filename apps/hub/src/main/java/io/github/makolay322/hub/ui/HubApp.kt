@@ -16,6 +16,10 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +36,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -201,15 +206,30 @@ fun AppsScreen(
                 enabled = !state.loading,
             )
         }
+        val error = state.error
+        if (error != null && state.rows.isNotEmpty()) {
+            RefreshErrorBanner(
+                if (state.offline) stringResource(R.string.hub_offline_cached)
+                else stringResource(R.string.hub_refresh_failed, error),
+            )
+        }
         when {
-            state.rows.isEmpty() && state.error != null -> KolayEmptyState(
+            state.rows.isEmpty() && error != null -> KolayEmptyState(
                 icon = KolayIcons.Warning,
                 title = stringResource(R.string.hub_error_title),
-                message = state.error,
+                message = if (state.offline) stringResource(R.string.hub_offline_body) else error,
                 actionLabel = stringResource(R.string.hub_retry),
                 onAction = onRefresh,
             )
-            state.rows.isEmpty() && !state.loading -> KolayEmptyState(
+            state.rows.isEmpty() && state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                val label = stringResource(R.string.hub_loading)
+                CircularProgressIndicator(
+                    color = k.primary,
+                    trackColor = k.surface2,
+                    modifier = Modifier.testTag("catalogLoading").semantics { contentDescription = label },
+                )
+            }
+            state.rows.isEmpty() -> KolayEmptyState(
                 icon = KolayIcons.Info,
                 title = stringResource(R.string.hub_empty_title),
                 message = stringResource(R.string.hub_empty_body),
@@ -232,6 +252,22 @@ fun AppsScreen(
                 }
             }
         }
+    }
+}
+
+/** Shown above a cached list when the latest refresh failed, so stale data is not mistaken for current. */
+@Composable
+private fun RefreshErrorBanner(text: String) {
+    val k = KolayThemeTokens.colors
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(16.dp))
+            .background(k.surface2).padding(horizontal = 12.dp, vertical = 10.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        KolayIcon(spec = KolayIcons.Warning, contentDescription = null, tint = k.warn, size = 18.dp)
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = k.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 

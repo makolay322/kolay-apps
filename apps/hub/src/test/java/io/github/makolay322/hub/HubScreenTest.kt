@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.runtime.CompositionLocalProvider
@@ -146,5 +147,43 @@ class HubScreenTest {
         }
         composeRule.onNodeWithText("Could not load the app list").assertIsDisplayed()
         composeRule.onNodeWithText("Try again").assertIsDisplayed()
+    }
+
+    @Test
+    fun offlineWithoutCacheExplainsConnection() {
+        composeRule.setContent {
+            KolayTheme {
+                AppsScreen(HubUiState(loading = false, error = "Unable to resolve host", offline = true), {}, {}, {})
+            }
+        }
+        composeRule.onNodeWithText("No internet connection. Connect and try again.").assertIsDisplayed()
+        composeRule.onNodeWithText("Try again").assertIsDisplayed()
+    }
+
+    @Test
+    fun failedRefreshKeepsCachedListAndSaysSo() {
+        val rows = listOf(HubRow(app("qr", "QR", 2), "1.0.2", 2, isSelf = false))
+        val state = mutableStateOf(HubUiState(loading = false, rows = rows, error = "x", offline = true))
+        composeRule.setContent { KolayTheme { AppsScreen(state.value, {}, {}, {}) } }
+        composeRule.onNodeWithText("Offline. Showing the saved list.").assertIsDisplayed()
+        composeRule.onNodeWithText("QR").assertIsDisplayed()
+        composeRule.runOnIdle { state.value = state.value.copy(error = "HTTP 503", offline = false) }
+        composeRule.onNodeWithText("Could not refresh the list: HTTP 503").assertIsDisplayed()
+    }
+
+    @Test
+    fun networkFailuresAreClassifiedAsOffline() {
+        assertTrue(isOffline(java.net.UnknownHostException("h")))
+        assertTrue(isOffline(java.net.ConnectException()))
+        assertTrue(isOffline(java.net.SocketTimeoutException()))
+        assertEquals(false, isOffline(java.io.IOException("HTTP 404")))
+        assertEquals(false, isOffline(SecurityException("Untrusted host")))
+    }
+
+    @Test
+    fun firstLoadShowsProgressNotABlankGrid() {
+        composeRule.setContent { KolayTheme { AppsScreen(HubUiState(loading = true), {}, {}, {}) } }
+        composeRule.onNodeWithTag("catalogLoading").assertIsDisplayed()
+        composeRule.onNodeWithText("No apps listed").assertDoesNotExist()
     }
 }
