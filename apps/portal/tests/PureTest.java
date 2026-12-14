@@ -230,6 +230,9 @@ public class PureTest {
         ok(Tm.isExternalScheme("mailto") && Tm.isExternalScheme("tel") && !Tm.isExternalScheme("intent")
             && !Tm.isExternalScheme("file") && !Tm.isExternalScheme("about") && !Tm.isExternalScheme("https".substring(5)),
             "Tm.isExternalScheme");
+        java.util.List<String> ts = Arrays.asList("http://box.tail123.ts.net");
+        ok(Tm.isInternalHost("nas.tail123.ts.net", ts) && !Tm.isInternalHost("evil.tail999.ts.net", ts),
+            "Tm.isInternalHost tailnet sınırı");
         ok(Tm.cookie("atlas", "192.168.1.10", shared).equals("tema=sistem; path=/; max-age=31536000; SameSite=Lax")
             && Tm.cookie("takimyildiz", "192.168.1.10", shared).equals("tema=takimyildiz; path=/; max-age=31536000; SameSite=Lax")
             && Tm.cookie("sistem", "example.com", shared).endsWith("; domain=.example.com")
