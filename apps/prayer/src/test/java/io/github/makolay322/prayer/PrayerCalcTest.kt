@@ -108,4 +108,20 @@ class PrayerCalcTest {
         assertTrue(!NotificationMask.shouldShow(onlyMaghrib, Prayer.MAGHRIB, 1_000_000, 1_000_000 + 25 * 60_000))
         assertTrue(!NotificationMask.shouldShow(onlyMaghrib, Prayer.FAJR, 1_000_000, 1_000_000))
     }
+
+    @Test
+    fun aDueButUndeliveredNotificationIsNotDropped() {
+        val zone = ZoneId.of("Europe/Istanbul")
+        val schedule = Schedule(zone) { PrayerCalc.times(41.01, 28.98, it, zone, CalcMethod.DIYANET, AsrSchool.STANDARD) }
+        val due = schedule.day(LocalDate.of(2026, 12, 14))[Prayer.DHUHR.ordinal]
+        val late = due + 5 * 60_000L
+        fun arm(pending: Long, delivered: Long, now: Long = late) =
+            schedule.nextToArm(now, NotificationMask.ALL, pending, delivered)!!.at
+        assertEquals(due, arm(pending = due, delivered = 0))
+        assertTrue(arm(pending = due, delivered = due) > late)
+        assertTrue(arm(pending = 0, delivered = 0) > late)
+        assertTrue(arm(pending = due, delivered = 0, now = due + 60 * 60_000L) > due)
+        // A time that no longer exists in the table (place or method changed) is not replayed.
+        assertTrue(arm(pending = due + 60_000L, delivered = 0) > late)
+    }
 }

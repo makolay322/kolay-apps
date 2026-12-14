@@ -145,6 +145,15 @@ class PrayerPrefs(context: Context) {
     fun hasConsent(host: String) = prefs.getBoolean("consent_$host", false)
     fun giveConsent(host: String) = prefs.edit().putBoolean("consent_$host", true).apply()
 
+    /** Time of the notification alarm currently armed, and of the last one delivered; 0 = none. */
+    var armedAlarmAt: Long
+        get() = prefs.getLong("alarm_armed", 0)
+        set(value) = prefs.edit().putLong("alarm_armed", value).apply()
+
+    var deliveredAlarmAt: Long
+        get() = prefs.getLong("alarm_delivered", 0)
+        set(value) = prefs.edit().putLong("alarm_delivered", value).apply()
+
     /** The in-app language, mirrored here for receivers on Android 12 and older. */
     var languageTag: String
         get() = prefs.getString("lang", "").orEmpty()
