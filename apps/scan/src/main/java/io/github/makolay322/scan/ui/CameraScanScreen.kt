@@ -1,7 +1,9 @@
 package io.github.makolay322.scan.ui
 
 import android.Manifest
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -9,7 +11,9 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.net.Uri
 import android.os.SystemClock
+import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -79,7 +83,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.makolay322.core.ui.components.KolayEmptyState
 import io.github.makolay322.core.ui.components.KolayPrimaryButton
@@ -132,10 +139,17 @@ fun CameraScanScreen(
         )
     }
     var permissionRequested by remember { mutableStateOf(false) }
+    var permissionDenied by remember { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
         hasCameraPermission = granted
+        permissionDenied = !granted
+    }
+    // Picks up a permission granted in system settings.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        hasCameraPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+            PackageManager.PERMISSION_GRANTED
     }
     LaunchedEffect(Unit) {
         if (!hasCameraPermission && !permissionRequested) {
@@ -345,7 +359,19 @@ fun CameraScanScreen(
             }
         },
         onClose = onClose,
-        onRequestPermission = { permissionLauncher.launch(Manifest.permission.CAMERA) },
+        onRequestPermission = {
+            val activity = context as? Activity
+            val blocked = permissionDenied && activity != null &&
+                !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA)
+            if (blocked) {
+                // Android no longer shows the dialog; only settings can grant it.
+                context.startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+                )
+            } else {
+                permissionLauncher.launch(Manifest.permission.CAMERA)
+            }
+        },
         cameraPreview = {
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
