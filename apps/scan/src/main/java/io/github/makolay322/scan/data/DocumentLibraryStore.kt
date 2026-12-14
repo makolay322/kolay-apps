@@ -197,7 +197,8 @@ class DocumentLibraryStore(private val rootDir: File) {
         if (parsed != null) return parsed.sortedByDescending { it.updatedAtMs }
         // Never let the next save overwrite an unreadable index: keep a copy and list the folders instead.
         preserveCorrupt(source)
-        return recoverFromFolders()
+        // Persist at once: otherwise the next launch finds no index and shows an empty library.
+        return recoverFromFolders().also { runCatching { writeIndex(it) } }
     }
 
     private fun preserveCorrupt(source: File) {

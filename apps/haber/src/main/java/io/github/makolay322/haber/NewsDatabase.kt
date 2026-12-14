@@ -157,6 +157,7 @@ internal abstract class NewsDao {
     // A grouped headline is pinned if any member is: unpin them all, else pin the first (shown) one.
     @Transaction
     open suspend fun toggleSaved(ids: List<Long>) {
+        if (ids.isEmpty()) return
         if (unsave(ids.take(900)) == 0) favorite(ids.first())
     }
 

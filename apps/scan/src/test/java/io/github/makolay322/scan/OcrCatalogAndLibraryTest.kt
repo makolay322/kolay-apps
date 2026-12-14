@@ -112,6 +112,9 @@ class OcrCatalogAndLibraryTest {
         assertEquals(1, backups.size)
         assertTrue(backups.single().readText().contains("truncated"))
 
+        // The recovered list survives a relaunch even when nothing was saved in between.
+        assertEquals(listOf(saved.id), DocumentLibraryStore(root).documents.value.map { it.id })
+
         // A later save must keep the recovered document next to the new one.
         reopened.saveDocument(title = "New", pages = listOf(EditorPage(sourceFile = src)))
         assertEquals(2, DocumentLibraryStore(root).documents.value.size)
