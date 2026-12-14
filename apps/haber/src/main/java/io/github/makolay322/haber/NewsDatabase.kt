@@ -126,7 +126,8 @@ internal abstract class NewsDao {
         WHERE (CASE WHEN :favorites THEN s.saved ELSE f.enabled END)
           AND (:category = '' OR f.category = :category)
           AND (NOT :unread OR NOT s.seen)
-          AND (:query = '' OR instr(s.keywords, :query) OR instr(lower(f.name), :query))
+          AND (:query = '' OR instr(s.keywords, :query) OR instr(lower(replace(replace(replace(replace(replace(replace(replace(f.name,
+              'İ', 'i'), 'ı', 'i'), 'Ç', 'ç'), 'Ğ', 'ğ'), 'Ö', 'ö'), 'Ş', 'ş'), 'Ü', 'ü')), :query))
         GROUP BY s.id ORDER BY s.published DESC, s.id DESC
     """)
     abstract fun headlines(favorites: Boolean, category: String, unread: Boolean, query: String): Flow<List<Headline>>
