@@ -353,6 +353,22 @@ class NewsTest {
         Unit
     }
 
+    @Test fun sourceSearchFoldsTurkishCapitalsAndGroupPinTogglesAsOne() = runBlocking {
+        val feed = source.copy(name = "Çağdaş Işık")
+        dao.seed(listOf(feed))
+        val second = entry.copy(guid = "two", canonical = "two", title = "Another")
+        dao.accept(feed, Batch(listOf(entry, second), null, null), 100)
+        val rows = dao.headlines(false, "", false, searchable("çağdaş ışık")).first()
+        assertEquals(2, rows.size)
+        val ids = rows.map { it.id }
+        dao.favorite(ids[1])
+        assertTrue(dao.anySaved(ids).first())
+        dao.toggleSaved(ids)
+        assertFalse(dao.anySaved(ids).first())
+        dao.toggleSaved(ids)
+        assertEquals(listOf(ids[0]), dao.headlines(true, "", false, "").first().map { it.id })
+    }
+
     @Test fun groupDisabledDuringRefreshSkipsRemainingRequests() = runBlocking {
         val feeds = List(8) { source.copy(url = "https://example.org/$it") }
         dao.seed(feeds)
