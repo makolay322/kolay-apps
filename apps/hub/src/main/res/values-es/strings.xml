@@ -37,4 +37,5 @@
     <string name="hub_offline_body">Sin conexión a internet. Conéctate y vuelve a intentarlo.</string>
     <string name="hub_offline_cached">Sin conexión. Se muestra la lista guardada.</string>
     <string name="hub_refresh_failed">No se pudo actualizar la lista: %1$s</string>
+    <string name="hub_msg_not_listed">%1$s ya no se ofrece en Hub</string>
 </resources>

@@ -37,4 +37,5 @@
     <string name="hub_offline_body">インターネットに接続されていません。接続してからもう一度お試しください。</string>
     <string name="hub_offline_cached">オフラインです。保存済みの一覧を表示しています。</string>
     <string name="hub_refresh_failed">一覧を更新できませんでした: %1$s</string>
+    <string name="hub_msg_not_listed">%1$s は Hub で提供されなくなりました</string>
 </resources>

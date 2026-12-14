@@ -51,13 +51,15 @@ class HubViewModel(application: Application) : AndroidViewModel(application) {
     private val queue = (application as HubApplication).queue
     private var catalog = DailyUpdates.cached(context).orEmpty()
     private var loading: Job? = null
+    /** Package whose install waits for the catalog re-check, before the queue owns it. */
+    private var checking: String? = null
 
     init {
         DailyUpdates.schedule(context)
         _state.update { it.copy(autoUpdate = DailyUpdates.enabled(context)) }
         viewModelScope.launch {
             queue.state.collect { status ->
-                _state.update { it.copy(workingPackage = status.current, message = status.message) }
+                _state.update { it.copy(workingPackage = status.current ?: checking, message = status.message) }
                 rebuild()
             }
         }
@@ -87,12 +89,39 @@ class HubViewModel(application: Application) : AndroidViewModel(application) {
 
     fun dismissConfirm() = _state.update { it.copy(confirm = null) }
 
-    fun consumeMessage() = queue.consumeMessage()
+    fun consumeMessage() {
+        queue.consumeMessage()
+        _state.update { it.copy(message = null) }
+    }
 
+    /**
+     * The shown catalog can be a day old. Re-check it first: a newer release would fail the
+     * manifest versionCode check, and an app dropped from the catalog must not be installed from
+     * a stale copy. If the re-check fails (offline), the cached entry is used as before.
+     */
     fun confirmInstall() {
         val row = _state.value.confirm ?: return
         dismissConfirm()
-        queue.begin(listOf(row.app), updateOnly = row.installedCode != null)
+        if (checking != null || queue.state.value.current != null) return
+        val pkg = row.app.packageName
+        checking = pkg
+        _state.update { it.copy(workingPackage = pkg) }
+        viewModelScope.launch {
+            try {
+                loading?.join()
+                load(force = true)
+                loading?.join()
+                val listed = catalog.find { it.packageName == pkg }
+                if (listed != null) {
+                    queue.begin(listOf(listed), updateOnly = RemoteInstaller.installedVersionCode(context, pkg) != null)
+                } else {
+                    _state.update { it.copy(message = context.getString(R.string.hub_msg_not_listed, row.app.name)) }
+                }
+            } finally {
+                checking = null
+                _state.update { it.copy(workingPackage = queue.state.value.current) }
+            }
+        }
     }
 
     fun setAutoUpdate(enabled: Boolean) {
