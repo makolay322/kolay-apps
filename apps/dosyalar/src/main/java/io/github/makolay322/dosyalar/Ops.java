@@ -647,6 +647,21 @@ public final class Ops {
         }
     }
 
+    /**
+     * Renames {@code from} to {@code to} in the same folder; false if another item already has that name. On a
+     * case-insensitive volume or share a case-only change finds itself, so it goes through a temporary name.
+     */
+    public static boolean rename(FileSource s, String from, String to) throws IOException {
+        if (s.stat(to) == null) { s.rename(from, to); return true; }
+        if (from.equals(to) || !from.equalsIgnoreCase(to) || !s.sameItem(from, s, to)) return false;
+        String dir = FileSource.parent(from);
+        String aside = FileSource.child(dir, uniqueName(s, dir, FileSource.name(from) + ".rename"));
+        s.rename(from, aside);
+        try { s.rename(aside, to); }
+        catch (IOException e) { s.rename(aside, from); throw e; }
+        return true;
+    }
+
     /** Null if {@code name} is usable as a file name, else the reason. */
     public static String badName(String name) {
         if (name == null || name.trim().isEmpty()) return Label.NAME_REQUIRED.text();
