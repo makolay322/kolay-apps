@@ -55,4 +55,13 @@ class QrPayloadTest {
         assertFalse(out.contains("EMAIL"))
         assertFalse(out.contains("ORG"))
     }
+
+    @Test
+    fun onlyPlatformAcceptedNetworksAreSuggested() {
+        assertTrue(QrPayload.canSuggestWifi(QrPayload.WifiSecurity.OPEN, ""))
+        assertTrue(QrPayload.canSuggestWifi(QrPayload.WifiSecurity.WPA, "password1"))
+        assertFalse(QrPayload.canSuggestWifi(QrPayload.WifiSecurity.WPA, "\u015fifre-123"))
+        assertFalse(QrPayload.canSuggestWifi(QrPayload.WifiSecurity.WPA, "short"))
+        assertFalse(QrPayload.canSuggestWifi(QrPayload.WifiSecurity.WEP, "password1"))
+    }
 }

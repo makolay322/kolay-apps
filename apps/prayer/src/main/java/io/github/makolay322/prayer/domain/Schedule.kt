@@ -29,6 +29,17 @@ class Schedule(
     fun nextNotification(now: Long, mask: Int): PrayerMoment? =
         if (mask and NotificationMask.ALL == 0) null
         else around(now).firstOrNull { it.at > now && NotificationMask.isOn(mask, it.prayer) }
+
+    /**
+     * The notification to arm. An alarm that is due but was never delivered (inexact alarms can be late) is kept,
+     * because re-arming from [now] would cancel and lose it.
+     */
+    fun nextToArm(now: Long, mask: Int, pendingAt: Long, deliveredAt: Long): PrayerMoment? {
+        if (pendingAt > deliveredAt && now - pendingAt in 0..NotificationMask.STALE_AFTER_MS) {
+            nextNotification(pendingAt - 1, mask)?.takeIf { it.at == pendingAt }?.let { return it }
+        }
+        return nextNotification(now, mask)
+    }
 }
 
 object NotificationMask {

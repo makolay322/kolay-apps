@@ -1,5 +1,7 @@
 package io.github.makolay322.scan.ui
 
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -136,7 +138,8 @@ internal fun ScanApp(
                 autoCaptureEnabled = scanSettings.autoCaptureEnabled,
                 onToggleAutoCapture = scanPrefs::setAutoCaptureEnabled,
                 onOpenGallery = {
-                    galleryTargetEditor = null
+                    // While adding to an open document the picked images must join it, not replace it.
+                    if (!flow.appendToEditor) galleryTargetEditor = null
                     galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 },
                 onFinishedPages = { newPages ->
@@ -184,8 +187,13 @@ internal fun ScanApp(
                 },
                 onSaveToLibrary = { saveTitle, savePages ->
                     scope.launch(Dispatchers.IO) {
-                        val saved = docStore.saveDocument(flow.docId, saveTitle, savePages)
+                        // A full disk or a purged cache file must not crash the app.
+                        val saved = runCatching { docStore.saveDocument(flow.docId, saveTitle, savePages) }.getOrNull()
                         withContext(Dispatchers.Main) {
+                            if (saved == null) {
+                                Toast.makeText(context, R.string.export_failed, Toast.LENGTH_SHORT).show()
+                                return@withContext
+                            }
                             val cur = activeFlow
                             if (cur is ActiveFlow.Editor) {
                                 activeFlow = cur.copy(docId = saved.id, title = saved.title)
@@ -216,6 +224,7 @@ internal fun ScanApp(
                 KolayNavItem(ScanTab.PDF_TOOLS.id, stringResource(R.string.nav_pdf_tools), KolayIcons.PdfMerge),
                 KolayNavItem(ScanTab.SETTINGS.id, stringResource(R.string.nav_settings), KolayIcons.Settings),
             )
+            BackHandler(enabled = selectedTab != ScanTab.DOCUMENTS.id) { selectedTab = ScanTab.DOCUMENTS.id }
             Scaffold(
                 containerColor = k.bg,
                 bottomBar = {

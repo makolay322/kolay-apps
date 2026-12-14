@@ -135,7 +135,9 @@ object QrClassifier {
             }
 
             if ((scheme == "https" || scheme == "http") && !hasWhitespace) {
-                val host = extractHost(normalized)
+                // Browsers read "\" as "/", so do the same before showing the user which host will open.
+                val webUrl = normalizeSlashes(normalized)
+                val host = extractHost(webUrl)
                 if (host.isNotEmpty()) {
                     if (isPlayStoreAppUrl(host, normalized)) {
                         val pkg = extractQueryParam(normalized, "id")?.takeIf { PACKAGE_REGEX.matches(it) }
@@ -150,7 +152,7 @@ object QrClassifier {
                             )
                         }
                     }
-                    return QrContent.WebLink(raw = raw, url = normalized, host = host)
+                    return QrContent.WebLink(raw = raw, url = webUrl, host = host)
                 }
             }
 
@@ -402,8 +404,14 @@ object QrClassifier {
         val afterScheme = url.substringAfter("://", "")
         if (afterScheme.isEmpty()) return ""
         val authority = afterScheme.substringBefore('/').substringBefore('?').substringBefore('#')
-        val withoutUser = authority.substringAfter('@')
+        val withoutUser = authority.substringAfterLast('@')
+        if (withoutUser.startsWith("[") && ']' in withoutUser) return withoutUser.substringBefore(']') + "]"
         return withoutUser.substringBefore(':').trim()
+    }
+
+    private fun normalizeSlashes(url: String): String {
+        val end = url.indexOfAny(charArrayOf('?', '#')).let { if (it < 0) url.length else it }
+        return url.substring(0, end).replace('\\', '/') + url.substring(end)
     }
 
     private fun extractQueryParam(url: String, key: String): String? {

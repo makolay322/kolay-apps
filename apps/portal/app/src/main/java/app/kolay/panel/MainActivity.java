@@ -68,7 +68,11 @@ public class MainActivity extends Activity {
     private String pendingPath = "/ev";
     private String lastUrl = "";
     private final AtomicBoolean picking = new AtomicBoolean();
+    /** Süren bir yoklama sırasında gelen "sayfayı yükle" isteği (bildirim dokunuşu, yeniden dene). */
+    private boolean loadRequested;
+    private final Runnable retryLan = () -> connect(pendingPath, false);
     private long lastAutoRepick;
+    private boolean clearHistoryOnLoad;
 
     Dl dl;
     View customView; WebChromeClient.CustomViewCallback customCb;
@@ -379,6 +383,7 @@ public class MainActivity extends Activity {
         remoteMode = false;
         lanDown = false;
         try { web.stopLoading(); web.clearHistory(); web.loadUrl("about:blank"); } catch (Exception ignored) {}
+        clearHistoryOnLoad = true;
         err.setVisibility(View.GONE);
         remoteFab.setVisibility(View.GONE);
         settings.reloadFromStore();
@@ -428,9 +433,10 @@ public class MainActivity extends Activity {
 
     void connect(final String path, final boolean loadTarget) {
         pendingPath = normalizePath(path);
-        if (!picking.compareAndSet(false, true)) return;
+        if (!picking.compareAndSet(false, true)) { loadRequested |= loadTarget; return; }
         final String prev = activePanel;
         new Thread(() -> {
+            boolean posted = false;
             ExecutorService ex = Executors.newFixedThreadPool(2);
             try {
                 final List<String> panelUrls = Store.urls(this, Store.PANEL_URLS);
@@ -449,13 +455,18 @@ public class MainActivity extends Activity {
                 lanDown = down;
                 activePanel = p != null ? p : "";
 
+                posted = true;
                 runOnUiThread(() -> {
+                    picking.set(false);
+                    if (isDestroyed()) return;
+                    final boolean load = loadTarget || loadRequested;
+                    loadRequested = false;
                     settings.refreshActive();
                     boolean errShowing = err.getVisibility() == View.VISIBLE;
                     if (p != null) {
                         // ağ değişti (Wi-Fi <-> mobil/Tailscale): açık sayfa eski adreste kalmasın, aynı yolu yeni adreste aç
                         boolean moved = !prev.isEmpty() && !p.equals(prev) && !remoteMode && lastUrl.startsWith(prev);
-                        if (loadTarget || errShowing || TextUtils.isEmpty(lastUrl)) {
+                        if (load || errShowing || TextUtils.isEmpty(lastUrl)) {
                             loadWebUrl(p + pendingPath, false);
                         } else if (moved) {
                             String rest = lastUrl.substring(prev.length());
@@ -464,20 +475,21 @@ public class MainActivity extends Activity {
                             Toast.makeText(this, Language.text("Connected to home network. Switch to Panel in Settings.", "Ev ağına bağlanıldı (Ayarlar'dan Panel'e geçebilirsiniz)"), Toast.LENGTH_SHORT).show();
                         }
                     } else if (hasRemote()) {
-                        if (loadTarget || errShowing || !remoteMode) {
+                        if (load || errShowing || !remoteMode) {
                             openRemoteUrl(false);
                         }
-                    } else if (loadTarget || errShowing || TextUtils.isEmpty(lastUrl)) {
+                    } else if (load || errShowing || TextUtils.isEmpty(lastUrl)) {
                         String msg = panelUrls.isEmpty()
                             ? Language.text("Panel address missing\n\nEnter a Panel or Family Portal address in Settings.", "Sunucu paneli adresi henüz ayarlanmadı\n\nAyarlar'dan Panel (veya Aile Portalı) adresini girin.")
                             : Language.text("Server currently unreachable\n\nRetrying when the network returns or you refresh.\n\n", "Sunucuya şu an ulaşılamıyor\n\nAğ gelince veya yenileyince yeniden denenir.\n\n") + String.join("\n", panelUrls);
                         showError(msg);
                     }
-                    if (down) root.postDelayed(() -> connect(pendingPath, false), 15000);
+                    root.removeCallbacks(retryLan);
+                    if (down && visible) root.postDelayed(retryLan, 15000);
                 });
             } finally {
                 ex.shutdownNow();
-                picking.set(false);
+                if (!posted) picking.set(false);
             }
         }).start();
     }
@@ -608,10 +620,12 @@ public class MainActivity extends Activity {
         lastNetwork = cm != null ? cm.getActiveNetwork() : null;
         NtfyJob.schedule(this, lastNetwork == null);
         NtfySync.start(this);
+        if (lanDown) root.post(retryLan);
     }
 
     @Override protected void onStop() {
         visible = false;
+        root.removeCallbacks(retryLan);
         NtfySync.stop();
         super.onStop();
     }
@@ -651,15 +665,27 @@ public class MainActivity extends Activity {
         if (kolay.getVisibility() == View.VISIBLE && !isUnconfigured()) { hideIme(); kolay.setVisibility(View.GONE); return; }
         if (kolay.getVisibility() == View.VISIBLE) { super.onBackPressed(); return; }
         if (settings.getVisibility() == View.VISIBLE) { closeSettings(); return; }
-        if (web != null && web.canGoBack()) { web.goBack(); return; }
+        if (web != null && web.canGoBack()) { err.setVisibility(View.GONE); web.goBack(); return; }
         super.onBackPressed();
+    }
+
+    private void openExternal(Uri u) {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE)); }
+        catch (Exception e) { toast(Language.text("No app can open this link", "Bu bağlantıyı açacak uygulama yok")); }
     }
 
     private final class Client extends WebViewClient {
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
             Uri u = r.getUrl();
-            String sc = u.getScheme(), h = u.getHost();
-            if (h == null || (!"http".equals(sc) && !"https".equals(sc))) return false;
+            String sc = u.getScheme() == null ? "" : u.getScheme().toLowerCase(java.util.Locale.US), h = u.getHost();
+            if (!"http".equals(sc) && !"https".equals(sc)) {
+                if (Tm.isWebViewScheme(sc)) return false;
+                // mailto:, tel: vb. WebView'da hata sayfasına ve yeniden bağlanmaya yol açıyordu
+                if (r.isForMainFrame() && r.hasGesture() && Tm.isExternalScheme(sc)) openExternal(u);
+                return true;
+            }
+            // gömülü çerçeve gezintisi tarayıcıyı açmaz
+            if (!r.isForMainFrame() || h == null) return false;
             List<String> allUrls = allConfiguredUrls();
             if (Tm.isInternalHost(h, allUrls) || Tm.isAuthUrl(h, u.getPath(), allUrls)) return false;
             try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { return false; }
@@ -673,6 +699,8 @@ public class MainActivity extends Activity {
         @Override public void onPageFinished(WebView v, String url) {
             if (url != null && !url.isEmpty()) lastUrl = url;
             prog.setVisibility(View.GONE);
+            // sıfırlamadan sonra geri tuşu eski oturumun sayfalarına dönmesin
+            if (clearHistoryOnLoad && !"about:blank".equals(url)) { clearHistoryOnLoad = false; v.clearHistory(); }
             v.evaluateJavascript("document.documentElement.style.setProperty('--sai-t','0px','important')", null);
             v.evaluateJavascript(Dl.BLOB_SHIM, null);
         }

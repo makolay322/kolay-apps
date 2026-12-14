@@ -92,7 +92,10 @@ object AppLinkResolver {
     }
 
     fun openInBrowser(context: Context, url: String): Boolean {
-        val intent = safeViewIntent(url.toUri())
+        val intent = safeViewIntent(url.toUri()).apply {
+            // Resolve as a plain web page so a verified app link does not reopen the app.
+            selector = safeViewIntent(Uri.fromParts("http", "", null))
+        }
         return try {
             context.startActivity(intent)
             true

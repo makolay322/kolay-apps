@@ -60,9 +60,12 @@ object Alarms {
         val am = c.getSystemService(AlarmManager::class.java) ?: return
         am.cancel(broadcast(c, 1, Intent(c, PrayerReceiver::class.java).setAction(ACTION_NOTIFY)))
         am.cancel(broadcast(c, 2, Intent(c, PrayerReceiver::class.java).setAction(ACTION_TICK)))
-        val settings = PrayerPrefs(c).current
+        val prefs = PrayerPrefs(c)
+        val settings = prefs.current
         val schedule = settings.schedule() ?: return
-        schedule.nextNotification(from, settings.notifyMask)?.let { next ->
+        val armed = schedule.nextToArm(from, settings.notifyMask, prefs.armedAlarmAt, prefs.deliveredAlarmAt)
+        prefs.armedAlarmAt = armed?.at ?: 0
+        armed?.let { next ->
             val intent = Intent(c, PrayerReceiver::class.java).setAction(ACTION_NOTIFY)
                 .putExtra(EXTRA_PRAYER, next.prayer.ordinal)
                 .putExtra(EXTRA_AT, next.at)
@@ -150,7 +153,9 @@ class PrayerReceiver : BroadcastReceiver() {
         if (intent.action == Alarms.ACTION_NOTIFY) {
             val prayer = Prayer.entries.getOrNull(intent.getIntExtra(Alarms.EXTRA_PRAYER, -1)) ?: return
             val at = intent.getLongExtra(Alarms.EXTRA_AT, 0)
-            if (NotificationMask.shouldShow(PrayerPrefs(context).current.notifyMask, prayer, at, now)) {
+            val prefs = PrayerPrefs(context)
+            prefs.deliveredAlarmAt = at
+            if (NotificationMask.shouldShow(prefs.current.notifyMask, prayer, at, now)) {
                 Alarms.show(context, prayer, at)
             }
             Alarms.refresh(context, NotificationMask.searchFrom(at, now))

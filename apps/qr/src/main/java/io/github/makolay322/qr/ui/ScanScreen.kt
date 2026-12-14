@@ -51,6 +51,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +69,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.makolay322.core.ui.components.KolayEmptyState
 import io.github.makolay322.core.ui.components.KolayTonalButton
@@ -77,11 +80,14 @@ import io.github.makolay322.core.ui.theme.KolayThemeTokens
 import io.github.makolay322.qr.R
 import io.github.makolay322.qr.domain.QrDecoder
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 import java.util.concurrent.Executors
 import kotlin.math.max
+
+private const val RESCAN_DELAY_MS = 1_500L
 
 @Composable
 fun ScanScreen(
@@ -98,13 +104,19 @@ fun ScanScreen(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED,
         )
     }
-    var permissionRequested by remember { mutableStateOf(false) }
+    var permissionRequested by rememberSaveable { mutableStateOf(false) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
         permissionRequested = true
         hasCameraPermission = granted
+    }
+
+    // Picks up a permission granted in system settings.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        hasCameraPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+            PackageManager.PERMISSION_GRANTED
     }
 
     LaunchedEffect(Unit) {
@@ -139,10 +151,18 @@ fun ScanScreen(
     var maxZoom by remember { mutableFloatStateOf(5f) }
     var cameraError by remember { mutableStateOf<String?>(null) }
 
+    // The code is usually still in view when the result closes; wait before reading again.
+    var cooling by remember { mutableStateOf(false) }
     LaunchedEffect(scanningPaused) {
-        if (scanningPaused && torchOn) {
-            camera?.cameraControl?.enableTorch(false)
-            torchOn = false
+        if (scanningPaused) {
+            cooling = true
+            if (torchOn) {
+                camera?.cameraControl?.enableTorch(false)
+                torchOn = false
+            }
+        } else if (cooling) {
+            delay(RESCAN_DELAY_MS)
+            cooling = false
         }
     }
 
@@ -183,7 +203,7 @@ fun ScanScreen(
         onRetryCamera = { cameraError = null },
         cameraPreview = {
             CameraXPreview(
-                scanningPaused = scanningPaused,
+                scanningPaused = scanningPaused || cooling,
                 onCameraReady = { cam ->
                     camera = cam
                     hasFlash = cam.cameraInfo.hasFlashUnit()
@@ -478,8 +498,11 @@ private fun CameraXPreview(
         val mainExecutor = ContextCompat.getMainExecutor(context)
         val decoder = QrDecoder()
         var provider: ProcessCameraProvider? = null
+        var disposed = false
 
         cameraProviderFuture.addListener({
+            // The screen may be gone already; binding now would leave the camera on.
+            if (disposed) return@addListener
             try {
                 provider = cameraProviderFuture.get()
                 val preview = Preview.Builder().build().also {
@@ -524,6 +547,7 @@ private fun CameraXPreview(
         }, mainExecutor)
 
         onDispose {
+            disposed = true
             runCatching { provider?.unbindAll() }
             analysisExecutor.shutdown()
         }

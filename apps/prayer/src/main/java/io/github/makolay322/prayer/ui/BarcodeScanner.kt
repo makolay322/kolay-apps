@@ -37,7 +37,10 @@ fun BarcodeCamera(onCode: (String) -> Unit, onError: () -> Unit) {
         val decoder = BarcodeDecoder()
         var provider: ProcessCameraProvider? = null
         var done = false
+        var disposed = false
         future.addListener({
+            // The screen may be gone already; binding now would leave the camera on.
+            if (disposed) return@addListener
             try {
                 val p = future.get()
                 provider = p
@@ -70,6 +73,7 @@ fun BarcodeCamera(onCode: (String) -> Unit, onError: () -> Unit) {
             }
         }, main)
         onDispose {
+            disposed = true
             runCatching { provider?.unbindAll() }
             executor.shutdown()
         }
