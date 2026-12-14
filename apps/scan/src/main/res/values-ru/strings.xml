@@ -27,6 +27,7 @@
     <string name="cam_hint_hold_steady">Держите ровно…</string>
     <string name="cam_hint_searching">Поиск страницы…</string>
     <string name="cam_id_back_hint">Теперь наведите на обратную сторону</string>
+    <string name="cam_id_merge_failed">Не удалось объединить обе стороны. Снимите обратную сторону ещё раз.</string>
     <string name="cam_id_front_hint">Наведите на лицевую сторону</string>
     <string name="cam_mode_document">Документ</string>
     <string name="cam_mode_id_card">Карта ID</string>

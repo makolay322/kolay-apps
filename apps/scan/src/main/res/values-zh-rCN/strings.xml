@@ -27,6 +27,7 @@
     <string name="cam_hint_hold_steady">请保持稳定…</string>
     <string name="cam_hint_searching">正在寻找页面…</string>
     <string name="cam_id_back_hint">现在请对准证件背面</string>
+    <string name="cam_id_merge_failed">无法合并两面。请重新拍摄背面。</string>
     <string name="cam_id_front_hint">请对准证件正面</string>
     <string name="cam_mode_document">文档</string>
     <string name="cam_mode_id_card">证件</string>

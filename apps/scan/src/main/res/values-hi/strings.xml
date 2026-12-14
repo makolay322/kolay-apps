@@ -27,6 +27,7 @@
     <string name="cam_hint_hold_steady">स्थिर रखें…</string>
     <string name="cam_hint_searching">पृष्ठ खोजा जा रहा है…</string>
     <string name="cam_id_back_hint">अब पिछला भाग रखें</string>
+    <string name="cam_id_merge_failed">दोनों भाग जोड़े नहीं जा सके। पिछला भाग फिर से लें।</string>
     <string name="cam_id_front_hint">आईडी कार्ड का अगला भाग रखें</string>
     <string name="cam_mode_document">दस्तावेज़</string>
     <string name="cam_mode_id_card">आईडी कार्ड</string>

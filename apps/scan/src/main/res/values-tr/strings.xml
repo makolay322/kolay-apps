@@ -27,6 +27,7 @@
     <string name="cam_hint_hold_steady">Sabit tut…</string>
     <string name="cam_hint_searching">Sayfa aranıyor…</string>
     <string name="cam_id_back_hint">Şimdi kimliğin arka yüzünü hizala</string>
+    <string name="cam_id_merge_failed">İki yüz birleştirilemedi. Arka yüzü yeniden çek.</string>
     <string name="cam_id_front_hint">Kimliğin ön yüzünü hizala</string>
     <string name="cam_mode_document">Belge</string>
     <string name="cam_mode_id_card">Kimlik</string>

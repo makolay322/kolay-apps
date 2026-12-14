@@ -186,9 +186,14 @@ internal fun ScanApp(
                     galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 },
                 onSaveToLibrary = { saveTitle, savePages ->
+                    // Fix the document id before the background save so a second quick save
+                    // (rename, export, back) updates the same document instead of creating a copy.
+                    val current = activeFlow as? ActiveFlow.Editor ?: flow
+                    val saveId = current.docId ?: UUID.randomUUID().toString()
+                    if (current.docId == null) activeFlow = current.copy(docId = saveId)
                     scope.launch(Dispatchers.IO) {
                         // A full disk or a purged cache file must not crash the app.
-                        val saved = runCatching { docStore.saveDocument(flow.docId, saveTitle, savePages) }.getOrNull()
+                        val saved = runCatching { docStore.saveDocument(saveId, saveTitle, savePages) }.getOrNull()
                         withContext(Dispatchers.Main) {
                             if (saved == null) {
                                 Toast.makeText(context, R.string.export_failed, Toast.LENGTH_SHORT).show()

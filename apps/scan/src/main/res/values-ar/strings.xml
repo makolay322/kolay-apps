@@ -27,6 +27,7 @@
     <string name="cam_hint_hold_steady">أبقِ الجهاز ثابتاً…</string>
     <string name="cam_hint_searching">جارٍ البحث عن الصفحة…</string>
     <string name="cam_id_back_hint">الآن ضع الوجه الخلفي للبطاقة</string>
+    <string name="cam_id_merge_failed">تعذّر دمج الوجهين. التقط الوجه الخلفي مرة أخرى.</string>
     <string name="cam_id_front_hint">ضع الوجه الأمامي للبطاقة داخل الإطار</string>
     <string name="cam_mode_document">مستند</string>
     <string name="cam_mode_id_card">هوية</string>
