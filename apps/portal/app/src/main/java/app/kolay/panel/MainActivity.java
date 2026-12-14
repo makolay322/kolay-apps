@@ -68,6 +68,9 @@ public class MainActivity extends Activity {
     private String pendingPath = "/ev";
     private String lastUrl = "";
     private final AtomicBoolean picking = new AtomicBoolean();
+    /** Süren bir yoklama sırasında gelen "sayfayı yükle" isteği (bildirim dokunuşu, yeniden dene). */
+    private boolean loadRequested;
+    private final Runnable retryLan = () -> connect(pendingPath, false);
     private long lastAutoRepick;
     private boolean clearHistoryOnLoad;
 
@@ -430,9 +433,10 @@ public class MainActivity extends Activity {
 
     void connect(final String path, final boolean loadTarget) {
         pendingPath = normalizePath(path);
-        if (!picking.compareAndSet(false, true)) return;
+        if (!picking.compareAndSet(false, true)) { loadRequested |= loadTarget; return; }
         final String prev = activePanel;
         new Thread(() -> {
+            boolean posted = false;
             ExecutorService ex = Executors.newFixedThreadPool(2);
             try {
                 final List<String> panelUrls = Store.urls(this, Store.PANEL_URLS);
@@ -451,13 +455,18 @@ public class MainActivity extends Activity {
                 lanDown = down;
                 activePanel = p != null ? p : "";
 
+                posted = true;
                 runOnUiThread(() -> {
+                    picking.set(false);
+                    if (isDestroyed()) return;
+                    final boolean load = loadTarget || loadRequested;
+                    loadRequested = false;
                     settings.refreshActive();
                     boolean errShowing = err.getVisibility() == View.VISIBLE;
                     if (p != null) {
                         // ağ değişti (Wi-Fi <-> mobil/Tailscale): açık sayfa eski adreste kalmasın, aynı yolu yeni adreste aç
                         boolean moved = !prev.isEmpty() && !p.equals(prev) && !remoteMode && lastUrl.startsWith(prev);
-                        if (loadTarget || errShowing || TextUtils.isEmpty(lastUrl)) {
+                        if (load || errShowing || TextUtils.isEmpty(lastUrl)) {
                             loadWebUrl(p + pendingPath, false);
                         } else if (moved) {
                             String rest = lastUrl.substring(prev.length());
@@ -466,20 +475,21 @@ public class MainActivity extends Activity {
                             Toast.makeText(this, Language.text("Connected to home network. Switch to Panel in Settings.", "Ev ağına bağlanıldı (Ayarlar'dan Panel'e geçebilirsiniz)"), Toast.LENGTH_SHORT).show();
                         }
                     } else if (hasRemote()) {
-                        if (loadTarget || errShowing || !remoteMode) {
+                        if (load || errShowing || !remoteMode) {
                             openRemoteUrl(false);
                         }
-                    } else if (loadTarget || errShowing || TextUtils.isEmpty(lastUrl)) {
+                    } else if (load || errShowing || TextUtils.isEmpty(lastUrl)) {
                         String msg = panelUrls.isEmpty()
                             ? Language.text("Panel address missing\n\nEnter a Panel or Family Portal address in Settings.", "Sunucu paneli adresi henüz ayarlanmadı\n\nAyarlar'dan Panel (veya Aile Portalı) adresini girin.")
                             : Language.text("Server currently unreachable\n\nRetrying when the network returns or you refresh.\n\n", "Sunucuya şu an ulaşılamıyor\n\nAğ gelince veya yenileyince yeniden denenir.\n\n") + String.join("\n", panelUrls);
                         showError(msg);
                     }
-                    if (down) root.postDelayed(() -> connect(pendingPath, false), 15000);
+                    root.removeCallbacks(retryLan);
+                    if (down && visible) root.postDelayed(retryLan, 15000);
                 });
             } finally {
                 ex.shutdownNow();
-                picking.set(false);
+                if (!posted) picking.set(false);
             }
         }).start();
     }
@@ -610,10 +620,12 @@ public class MainActivity extends Activity {
         lastNetwork = cm != null ? cm.getActiveNetwork() : null;
         NtfyJob.schedule(this, lastNetwork == null);
         NtfySync.start(this);
+        if (lanDown) root.post(retryLan);
     }
 
     @Override protected void onStop() {
         visible = false;
+        root.removeCallbacks(retryLan);
         NtfySync.stop();
         super.onStop();
     }
