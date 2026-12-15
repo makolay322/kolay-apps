@@ -19,6 +19,8 @@
     <string name="action_wifi_scanner">Wi-Fiスキャナー</string>
     <string name="app_name">Scan</string>
     <string name="cam_auto_off">自動撮影：オフ</string>
+    <string name="cam_crop_off">自動トリミング：オフ</string>
+    <string name="cam_crop_on">自動トリミング：オン</string>
     <string name="cam_auto_on">自動撮影：オン</string>
     <string name="cam_done_count">完了 (%1$d)</string>
     <string name="cam_error_title">カメラを使用できません</string>

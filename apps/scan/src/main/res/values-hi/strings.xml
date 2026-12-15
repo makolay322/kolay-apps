@@ -19,6 +19,8 @@
     <string name="action_wifi_scanner">Wi-Fi स्कैनर</string>
     <string name="app_name">Scan</string>
     <string name="cam_auto_off">ऑटो कैप्चर: बंद</string>
+    <string name="cam_crop_off">ऑटो क्रॉप: बंद</string>
+    <string name="cam_crop_on">ऑटो क्रॉप: चालू</string>
     <string name="cam_auto_on">ऑटो कैप्चर: चालू</string>
     <string name="cam_done_count">पूर्ण (%1$d)</string>
     <string name="cam_error_title">कैमरा उपलब्ध नहीं</string>

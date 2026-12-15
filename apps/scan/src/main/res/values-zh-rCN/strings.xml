@@ -19,6 +19,8 @@
     <string name="action_wifi_scanner">Wi-Fi 扫描仪</string>
     <string name="app_name">Scan</string>
     <string name="cam_auto_off">自动拍摄：关</string>
+    <string name="cam_crop_off">自动裁剪：关</string>
+    <string name="cam_crop_on">自动裁剪：开</string>
     <string name="cam_auto_on">自动拍摄：开</string>
     <string name="cam_done_count">完成 (%1$d)</string>
     <string name="cam_error_title">相机不可用</string>

@@ -19,6 +19,8 @@
     <string name="action_wifi_scanner">Scanner Wi-Fi</string>
     <string name="app_name">Scan</string>
     <string name="cam_auto_off">Captura automática: desligada</string>
+    <string name="cam_crop_off">Corte automático: desligado</string>
+    <string name="cam_crop_on">Corte automático: ligado</string>
     <string name="cam_auto_on">Captura automática: ligada</string>
     <string name="cam_done_count">Concluir (%1$d)</string>
     <string name="cam_error_title">Câmera indisponível</string>

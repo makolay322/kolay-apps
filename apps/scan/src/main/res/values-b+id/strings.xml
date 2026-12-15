@@ -19,6 +19,8 @@
     <string name="action_wifi_scanner">Pemindai Wi-Fi</string>
     <string name="app_name">Scan</string>
     <string name="cam_auto_off">Potret otomatis: nonaktif</string>
+    <string name="cam_crop_off">Pangkas otomatis: nonaktif</string>
+    <string name="cam_crop_on">Pangkas otomatis: aktif</string>
     <string name="cam_auto_on">Potret otomatis: aktif</string>
     <string name="cam_done_count">Selesai (%1$d)</string>
     <string name="cam_error_title">Kamera tidak tersedia</string>
