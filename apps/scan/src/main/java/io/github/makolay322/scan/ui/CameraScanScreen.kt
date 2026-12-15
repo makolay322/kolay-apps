@@ -124,6 +124,8 @@ fun CameraScanScreen(
     aiEdgeEnabled: Boolean,
     autoCaptureEnabled: Boolean,
     onToggleAutoCapture: (Boolean) -> Unit,
+    autoCropEnabled: Boolean,
+    onToggleAutoCrop: (Boolean) -> Unit,
     onOpenGallery: () -> Unit,
     onFinishedPages: (List<EditorPage>) -> Unit,
     onClose: () -> Unit,
@@ -213,6 +215,7 @@ fun CameraScanScreen(
         if (shooting) return
         shooting = true
         val hintQuad = liveQuad?.copyOf()
+        val cropOn = autoCropEnabled
         view.display?.let { cap.targetRotation = it.rotation }
         tracker.markShotStarted(hintQuad, SystemClock.uptimeMillis())
         view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
@@ -228,7 +231,10 @@ fun CameraScanScreen(
                     scope.launch {
                         val processed = withContext(Dispatchers.Default) {
                             val bmp = runCatching { PageImaging.decode(outFile, PageImaging.PREVIEW_PIXELS) }.getOrNull()
-                            val detected = if (bmp != null) {
+                            val detected = if (!cropOn) {
+                                bmp?.recycle()
+                                QuadDetector.full()
+                            } else if (bmp != null) {
                                 try {
                                     detector.detectStill(aiEdgeEnabled, bmp, hintQuad) ?: QuadDetector.full()
                                 } finally {
@@ -320,6 +326,7 @@ fun CameraScanScreen(
         mode = mode,
         idStep = idStep,
         autoCaptureEnabled = autoCaptureEnabled,
+        autoCropEnabled = autoCropEnabled,
         hasFlash = hasFlash,
         torchOn = torchOn,
         liveQuad = liveQuad,
@@ -338,6 +345,7 @@ fun CameraScanScreen(
             onToggleAutoCapture(!autoCaptureEnabled)
             tracker.reset()
         },
+        onToggleAutoCrop = { onToggleAutoCrop(!autoCropEnabled) },
         onToggleTorch = {
             val next = !torchOn
             torchOn = next
@@ -515,6 +523,7 @@ fun CameraScanContent(
     mode: CameraScanMode,
     idStep: Int,
     autoCaptureEnabled: Boolean,
+    autoCropEnabled: Boolean,
     hasFlash: Boolean,
     torchOn: Boolean,
     liveQuad: FloatArray?,
@@ -524,6 +533,7 @@ fun CameraScanContent(
     shooting: Boolean,
     onSelectMode: (CameraScanMode) -> Unit,
     onToggleAutoCapture: () -> Unit,
+    onToggleAutoCrop: () -> Unit,
     onToggleTorch: () -> Unit,
     onShutter: () -> Unit,
     onOpenGallery: () -> Unit,
@@ -681,6 +691,29 @@ fun CameraScanContent(
                                 },
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (autoCaptureEnabled) k.onPrimary else Color.White,
+                            )
+                        }
+                    }
+
+                    // Auto crop chip (below auto capture chip)
+                    if (mode == CameraScanMode.DOCUMENT) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopStart)
+                                .padding(start = 12.dp, top = 56.dp)
+                                .clip(CircleShape)
+                                .background(if (autoCropEnabled) k.primary else Color(0xAA000000))
+                                .clickable(onClick = onToggleAutoCrop)
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                        ) {
+                            Text(
+                                text = if (autoCropEnabled) {
+                                    stringResource(R.string.cam_crop_on)
+                                } else {
+                                    stringResource(R.string.cam_crop_off)
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (autoCropEnabled) k.onPrimary else Color.White,
                             )
                         }
                     }

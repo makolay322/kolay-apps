@@ -137,6 +137,8 @@ internal fun ScanApp(
                 aiEdgeEnabled = scanSettings.aiEdgeEnabled,
                 autoCaptureEnabled = scanSettings.autoCaptureEnabled,
                 onToggleAutoCapture = scanPrefs::setAutoCaptureEnabled,
+                autoCropEnabled = scanSettings.autoCropEnabled,
+                onToggleAutoCrop = scanPrefs::setAutoCropEnabled,
                 onOpenGallery = {
                     // While adding to an open document the picked images must join it, not replace it.
                     if (!flow.appendToEditor) galleryTargetEditor = null

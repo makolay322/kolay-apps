@@ -19,6 +19,8 @@
     <string name="action_wifi_scanner">WLAN-Scanner</string>
     <string name="app_name">Scan</string>
     <string name="cam_auto_off">Auto-Aufnahme: aus</string>
+    <string name="cam_crop_off">Auto-Zuschnitt: aus</string>
+    <string name="cam_crop_on">Auto-Zuschnitt: an</string>
     <string name="cam_auto_on">Auto-Aufnahme: an</string>
     <string name="cam_done_count">Fertig (%1$d)</string>
     <string name="cam_error_title">Kamera nicht verfügbar</string>
