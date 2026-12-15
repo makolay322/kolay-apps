@@ -19,7 +19,9 @@ import java.nio.channels.FileChannel
  */
 class AiEdgeDetector(private val context: Context) : Closeable {
     private var interpreter: Interpreter? = null
-    private var loadFailed = false
+    @Volatile
+    var hasLoadFailed: Boolean = false
+        private set
     private var inputWidth = 256
     private var inputHeight = 256
     private var outputWidth = 256
@@ -31,7 +33,7 @@ class AiEdgeDetector(private val context: Context) : Closeable {
     private val lock = Any()
 
     private fun ensureLoaded(): Interpreter? {
-        if (loadFailed) return null
+        if (hasLoadFailed) return null
         interpreter?.let { return it }
         return try {
             val mapped = loadModelBuffer(context)
@@ -58,7 +60,7 @@ class AiEdgeDetector(private val context: Context) : Closeable {
             interpreter = interp
             interp
         } catch (_: Throwable) {
-            loadFailed = true
+            hasLoadFailed = true
             null
         }
     }
@@ -99,7 +101,14 @@ class AiEdgeDetector(private val context: Context) : Closeable {
             interp.run(inBuf, outBuf)
             outBuf.rewind()
             outBuf.asFloatBuffer().get(outArr)
-            MaskToQuad.extractQuad(outArr, outputWidth, outputHeight, threshold = 0f)
+            MaskToQuad.extractQuad(
+                outArr,
+                outputWidth,
+                outputHeight,
+                threshold = 0f,
+                frameWidth = bitmap.width,
+                frameHeight = bitmap.height,
+            )
         } catch (_: Throwable) {
             null
         }
@@ -159,7 +168,14 @@ class AiEdgeDetector(private val context: Context) : Closeable {
             interp.run(inBuf, outBuf)
             outBuf.rewind()
             outBuf.asFloatBuffer().get(outArr)
-            MaskToQuad.extractQuad(outArr, outputWidth, outputHeight, threshold = 0f)
+            MaskToQuad.extractQuad(
+                outArr,
+                outputWidth,
+                outputHeight,
+                threshold = 0f,
+                frameWidth = width,
+                frameHeight = height,
+            )
         } catch (_: Throwable) {
             null
         }

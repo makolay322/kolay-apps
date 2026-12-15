@@ -43,6 +43,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -92,8 +93,12 @@ import io.github.makolay322.scan.imaging.PageImaging
 import io.github.makolay322.scan.ocr.OcrEngine
 import io.github.makolay322.scan.ocr.OcrLanguage
 import io.github.makolay322.scan.ocr.OcrPage
+import io.github.makolay322.scan.ocr.OcrQualityMode
 import io.github.makolay322.scan.ocr.TessDataManager
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.hypot
@@ -114,6 +119,7 @@ fun PageEditorScreen(
     onAddFromGallery: () -> Unit,
     onSaveToLibrary: (title: String, pages: List<EditorPage>) -> Unit,
     onBack: () -> Unit,
+    ocrQualityMode: OcrQualityMode = OcrQualityMode.AUTO,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -131,7 +137,18 @@ fun PageEditorScreen(
 
     var ocrRunning by remember { mutableStateOf(false) }
     var ocrProgressText by remember { mutableStateOf("") }
+    var ocrJob by remember { mutableStateOf<Job?>(null) }
+    var activeOcrEngine by remember { mutableStateOf<OcrEngine?>(null) }
     var ocrResultsByPageId by remember { mutableStateOf<Map<String, OcrPage>>(emptyMap()) }
+
+    fun cancelOcr() {
+        activeOcrEngine?.cancel()
+        ocrJob?.cancel()
+    }
+
+    DisposableEffect(Unit) {
+        onDispose { cancelOcr() }
+    }
     var exporting by remember { mutableStateOf(false) }
     var pendingSafQuality by remember { mutableStateOf(ExportQuality.MEDIUM) }
     var pendingSafSearchable by remember { mutableStateOf(true) }
@@ -204,29 +221,56 @@ fun PageEditorScreen(
 
     fun runOcrAllPages(langCodes: List<String>, forDesk: Boolean = false) {
         if (ocrRunning || pages.isEmpty()) return
-        scope.launch {
+        ocrJob = scope.launch {
             ocrRunning = true
             val recognized = LinkedHashMap<String, OcrPage>()
             val updatedPages = pages.toMutableList()
-            val result = withContext(Dispatchers.Default) {
-                runCatching {
-                    OcrEngine(tessManager, langCodes).use { engine ->
-                        pages.forEachIndexed { idx, pg ->
-                            ocrProgressText = "${idx + 1} / ${pages.size}"
-                            val bmp = PageImaging.render(pg.sourceFile, pg.quad, pg.rotationDeg, pg.filter, 4_000_000L)
-                            try {
-                                val res = engine.recognizePage(bmp)
-                                recognized[pg.id] = res
-                                updatedPages[idx] = pg.copy(ocrText = res.text)
-                            } finally {
-                                bmp.recycle()
+            val result = try {
+                withContext(Dispatchers.Default) {
+                    OcrEngine(tessManager, langCodes, ocrQualityMode).use { engine ->
+                        activeOcrEngine = engine
+                        try {
+                            pages.forEachIndexed { idx, pg ->
+                                ensureActive()
+                                val pageNum = idx + 1
+                                val totalPages = pages.size
+                                withContext(Dispatchers.Main.immediate) {
+                                    ocrProgressText = "$pageNum / $totalPages"
+                                }
+                                // Render without display filter (ORIGINAL) to avoid redundant pixel passes and
+                                // harsh BW clipping; OcrEngine applies its own OCR-optimal preprocessing.
+                                val bmp = PageImaging.render(pg.sourceFile, pg.quad, pg.rotationDeg, PageFilter.ORIGINAL, 4_500_000L)
+                                try {
+                                    val res = engine.recognizePage(bmp) { passIdx, passCount ->
+                                        val label = if (passCount > 1) {
+                                            context.getString(R.string.ocr_pass_progress, pageNum, totalPages, passIdx, passCount)
+                                        } else {
+                                            "$pageNum / $totalPages"
+                                        }
+                                        scope.launch(Dispatchers.Main.immediate) {
+                                            if (ocrRunning) ocrProgressText = label
+                                        }
+                                    }
+                                    recognized[pg.id] = res
+                                    updatedPages[idx] = pg.copy(ocrText = res.text)
+                                } finally {
+                                    bmp.recycle()
+                                }
                             }
+                        } finally {
+                            activeOcrEngine = null
                         }
                     }
                 }
+                Result.success(Unit)
+            } catch (ce: CancellationException) {
+                Result.failure(ce)
+            } catch (t: Throwable) {
+                Result.failure(t)
             }
             ocrRunning = false
             ocrProgressText = ""
+            ocrJob = null
             if (result.isSuccess && forDesk) {
                 onDesk?.invoke(title, updatedPages.joinToString("\n\n") { it.ocrText })
             } else if (result.isSuccess) {
@@ -234,6 +278,12 @@ fun PageEditorScreen(
                 onPagesChanged(updatedPages)
                 onSaveToLibrary(title, updatedPages)
                 showOcrResultSheet = true
+            } else if (result.exceptionOrNull() is CancellationException) {
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.ocr_cancelled),
+                    Toast.LENGTH_SHORT,
+                ).show()
             } else {
                 Toast.makeText(
                     context,
@@ -249,7 +299,13 @@ fun PageEditorScreen(
         onBack()
     }
 
-    BackHandler { if (activeTool != EditorTool.PREVIEW) activeTool = EditorTool.PREVIEW else leave() }
+    BackHandler {
+        when {
+            ocrRunning -> cancelOcr()
+            activeTool != EditorTool.PREVIEW -> activeTool = EditorTool.PREVIEW
+            else -> leave()
+        }
+    }
 
     PageEditorContent(
         title = title,
@@ -260,6 +316,7 @@ fun PageEditorScreen(
         rawCropBitmap = rawCropBitmap,
         ocrRunning = ocrRunning,
         ocrProgressText = ocrProgressText,
+        onCancelOcr = ::cancelOcr,
         onBack = { leave() },
         onTapTitle = { showRenameSheet = true },
         onSelectPage = { selectedIdx = it },
@@ -423,7 +480,9 @@ fun PageEditorScreen(
                         scope.launch {
                             downloading = true
                             errMsg = null
-                            val dl = tessManager.download(suggested) { progress = it }
+                            val dl = tessManager.download(suggested) { p ->
+                                scope.launch(Dispatchers.Main.immediate) { progress = p }
+                            }
                             downloading = false
                             if (dl.isSuccess) {
                                 showOcrLangSuggestSheet = false
@@ -668,6 +727,7 @@ fun PageEditorContent(
     onTapExport: () -> Unit,
     modifier: Modifier = Modifier,
     onTapDesk: (() -> Unit)? = null,
+    onCancelOcr: (() -> Unit)? = null,
 ) {
     val k = KolayThemeTokens.colors
     val currentPage = pages.getOrNull(selectedIndex)
@@ -737,13 +797,23 @@ fun PageEditorContent(
         ) {
             when {
                 ocrRunning -> {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
                         CircularProgressIndicator(color = k.primary)
                         Text(
                             text = "${stringResource(R.string.ocr_running)} $ocrProgressText",
                             style = MaterialTheme.typography.bodyLarge,
                             color = k.ink,
                         )
+                        if (onCancelOcr != null) {
+                            KolayTonalButton(
+                                text = stringResource(R.string.action_cancel),
+                                onClick = onCancelOcr,
+                            )
+                        }
                     }
                 }
                 activeTool == EditorTool.CROP && currentPage != null && rawCropBitmap != null -> {

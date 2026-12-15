@@ -157,4 +157,11 @@
     <string name="desk_invalid">Vérifiez le titre et le texte.</string>
     <string name="desk_failed">Résultat incertain. Vérifiez Desk avant de réessayer.</string>
     <string name="desk_sent">Note envoyée</string>
+    <string name="settings_ocr_quality_title">Qualité OCR</string>
+    <string name="ocr_quality_auto">Automatique</string>
+    <string name="ocr_quality_auto_sub">Par défaut · passes supplémentaires si confiance &lt;80</string>
+    <string name="ocr_quality_fast">Rapide</string>
+    <string name="ocr_quality_fast_sub">Toujours une seule passe</string>
+    <string name="ocr_pass_progress">Page %1$d/%2$d · passe %3$d/%4$d</string>
+    <string name="ocr_cancelled">Reconnaissance de texte annulée</string>
 </resources>

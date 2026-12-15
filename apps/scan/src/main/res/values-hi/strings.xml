@@ -156,4 +156,11 @@
     <string name="desk_invalid">शीर्षक और टेक्स्ट जाँचें।</string>
     <string name="desk_failed">नतीजे की पुष्टि नहीं हुई। फिर कोशिश करने से पहले Desk जाँचें।</string>
     <string name="desk_sent">नोट भेजा गया</string>
+    <string name="settings_ocr_quality_title">OCR गुणवत्ता</string>
+    <string name="ocr_quality_auto">स्वचालित</string>
+    <string name="ocr_quality_auto_sub">डिफ़ॉल्ट · विश्वसनीयता &lt;80 होने पर अतिरिक्त पास</string>
+    <string name="ocr_quality_fast">तेज़</string>
+    <string name="ocr_quality_fast_sub">हमेशा एकल पास</string>
+    <string name="ocr_pass_progress">पृष्ठ %1$d/%2$d · पास %3$d/%4$d</string>
+    <string name="ocr_cancelled">टेक्स्ट पहचान रद्द की गई</string>
 </resources>

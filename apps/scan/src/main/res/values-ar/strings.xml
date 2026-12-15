@@ -160,4 +160,11 @@
     <string name="desk_invalid">تحقق من العنوان والنص.</string>
     <string name="desk_failed">تعذر تأكيد النتيجة. تحقق من Desk قبل المحاولة مجددًا.</string>
     <string name="desk_sent">تم إرسال الملاحظة</string>
+    <string name="settings_ocr_quality_title">جودة OCR</string>
+    <string name="ocr_quality_auto">تلقائي</string>
+    <string name="ocr_quality_auto_sub">افتراضي · تمريرات إضافية عند انخفاض الثقة عن 80</string>
+    <string name="ocr_quality_fast">سريع</string>
+    <string name="ocr_quality_fast_sub">تمريرة واحدة دائماً</string>
+    <string name="ocr_pass_progress">صفحة %1$d/%2$d · تمريرة %3$d/%4$d</string>
+    <string name="ocr_cancelled">تم إلغاء التعرف على النص</string>
 </resources>

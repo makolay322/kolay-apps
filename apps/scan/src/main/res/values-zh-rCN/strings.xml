@@ -155,4 +155,11 @@
     <string name="desk_invalid">请检查标题和正文。</string>
     <string name="desk_failed">无法确认结果，请先检查 Desk 再重试。</string>
     <string name="desk_sent">笔记已发送</string>
+    <string name="settings_ocr_quality_title">OCR 质量</string>
+    <string name="ocr_quality_auto">自动</string>
+    <string name="ocr_quality_auto_sub">默认 · 置信度 &lt;80 时执行额外识别</string>
+    <string name="ocr_quality_fast">快速</string>
+    <string name="ocr_quality_fast_sub">始终单次识别</string>
+    <string name="ocr_pass_progress">第 %1$d/%2$d 页 · 第 %3$d/%4$d 次</string>
+    <string name="ocr_cancelled">已取消文字识别</string>
 </resources>

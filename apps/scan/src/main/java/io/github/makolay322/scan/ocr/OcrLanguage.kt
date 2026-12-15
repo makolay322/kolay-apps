@@ -2,6 +2,19 @@ package io.github.makolay322.scan.ocr
 
 import java.util.Locale
 
+enum class OcrQualityMode(val id: String) {
+    AUTO("auto"),
+    FAST("fast"),
+    ;
+
+    companion object {
+        fun fromId(id: String?): OcrQualityMode = when (id?.trim()?.lowercase(Locale.ROOT)) {
+            FAST.id -> FAST
+            else -> AUTO
+        }
+    }
+}
+
 data class OcrLanguage(
     val code: String,
     val appLocalePrefix: String,

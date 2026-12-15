@@ -29,6 +29,7 @@ class EdgeDetectorController(context: Context) : Closeable {
     private val classic = QuadDetector()
     private val ai = AiEdgeDetector(context.applicationContext)
     private val lock = Any()
+    private var consecutiveAiMisses = 0
 
     fun detectYuv(
         useAi: Boolean,
@@ -43,9 +44,22 @@ class EdgeDetectorController(context: Context) : Closeable {
     ): FloatArray? = synchronized(lock) {
         if (useAi) {
             val aiQuad = ai.detectYuv(yPlane, yStride, uPlane, vPlane, uvRowStride, uvPixelStride, width, height)
-            if (aiQuad != null) return aiQuad
+            if (aiQuad != null) {
+                consecutiveAiMisses = 0
+                return aiQuad
+            }
+            if (!ai.hasLoadFailed) {
+                // Avoid ping-ponging between AI and classic on transient 1..4-frame misses.
+                consecutiveAiMisses++
+                if (consecutiveAiMisses < AI_FALLBACK_MISS_THRESHOLD) {
+                    return null
+                }
+            }
+        } else {
+            consecutiveAiMisses = 0
         }
-        return classic.detect(yPlane, yStride, uPlane, vPlane, uvRowStride, uvPixelStride, width, height)
+        val classicQuad = classic.detect(yPlane, yStride, uPlane, vPlane, uvRowStride, uvPixelStride, width, height)
+        return if (QuadStabilizer.isPlausibleDocument(classicQuad, width, height)) classicQuad else null
     }
 
     fun detectStill(useAi: Boolean, bitmap: Bitmap, hint: FloatArray?): FloatArray? = synchronized(lock) {
@@ -70,5 +84,9 @@ class EdgeDetectorController(context: Context) : Closeable {
 
     override fun close() = synchronized(lock) {
         ai.close()
+    }
+
+    companion object {
+        private const val AI_FALLBACK_MISS_THRESHOLD = 5
     }
 }

@@ -156,4 +156,11 @@
     <string name="desk_invalid">Check the title and text.</string>
     <string name="desk_failed">Could not confirm the result. Check Desk before trying again.</string>
     <string name="desk_sent">Note sent</string>
+    <string name="settings_ocr_quality_title">OCR quality</string>
+    <string name="ocr_quality_auto">Auto</string>
+    <string name="ocr_quality_auto_sub">Default · runs extra passes when confidence &lt;80</string>
+    <string name="ocr_quality_fast">Fast</string>
+    <string name="ocr_quality_fast_sub">Always single pass</string>
+    <string name="ocr_pass_progress">Page %1$d/%2$d · pass %3$d/%4$d</string>
+    <string name="ocr_cancelled">Text recognition cancelled</string>
 </resources>

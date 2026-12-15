@@ -166,4 +166,121 @@ class EdgeDetectorTest {
         front.recycle()
         back.recycle()
     }
+
+    @Test
+    fun stabilizerSuppressesJitterRejectsSpikesAndHoldsDropouts() {
+        val stabilizer = QuadStabilizer()
+        // Realistic portrait A4 quad inside a 3:4 portrait frame (aspect = 0.75)
+        val base = floatArrayOf(0.14f, 0.12f, 0.86f, 0.13f, 0.85f, 0.88f, 0.15f, 0.87f)
+        val rng = java.util.Random(42L)
+        var t = 1_000L
+        val outputs = mutableListOf<FloatArray>()
+
+        // 40 frames of noisy detections (±0.014 jitter), cyclic corner rotations, brief dropouts, and single-frame spikes
+        for (frame in 0 until 40) {
+            t += 33L
+            val input: FloatArray? = when {
+                frame in listOf(12, 13, 25) -> null // transient dropouts: must stay locked
+                frame in listOf(18, 30) -> floatArrayOf(0.05f, 0.05f, 0.55f, 0.06f, 0.54f, 0.55f, 0.06f, 0.54f) // sudden jump spike
+                else -> {
+                    val noisy = FloatArray(8) { i -> base[i] + (rng.nextFloat() * 2f - 1f) * 0.014f }
+                    // Randomly rotate corner order cyclically on every 3rd frame to test order consistency
+                    if (frame % 3 == 0) {
+                        val shift = (frame % 4) * 2
+                        FloatArray(8) { i -> noisy[(i + shift) % 8] }
+                    } else {
+                        noisy
+                    }
+                }
+            }
+            val out = stabilizer.update(input, t, frameAspect = 0.75f)
+            if (frame >= 2) {
+                assertNotNull("Stabilizer must stay locked on frame $frame", out)
+                outputs.add(out!!)
+            }
+        }
+
+        // Measure frame-to-frame step magnitude & coordinate standard deviation
+        var maxStep = 0f
+        var sumSqDiff = 0.0
+        var nSamples = 0
+        for (k in 1 until outputs.size) {
+            val step = QuadStabilizer.dist(outputs[k], outputs[k - 1])
+            if (step > maxStep) maxStep = step
+        }
+        val means = DoubleArray(8)
+        for (q in outputs) for (i in 0 until 8) means[i] += q[i]
+        for (i in 0 until 8) means[i] /= outputs.size
+        for (q in outputs) {
+            for (i in 0 until 8) {
+                val d = q[i] - means[i]
+                sumSqDiff += d * d
+                nSamples++
+            }
+        }
+        val stdDev = kotlin.math.sqrt(sumSqDiff / nSamples)
+
+        assertTrue("Max frame-to-frame jump too large: $maxStep", maxStep < 0.015f)
+        assertTrue("Output coordinate stdDev too high: $stdDev", stdDev < 0.008)
+        // Output corners remain close to true base quad
+        for (i in 0 until 8) {
+            assertTrue(
+                "Corner $i drifted from base: mean=${means[i]} base=${base[i]}",
+                abs(means[i] - base[i]) < 0.025,
+            )
+        }
+    }
+
+    @Test
+    fun stabilizerValidatesDocumentAspectRatioAndConvexity() {
+        // Plausible portrait A4 inside 3:4 portrait frame
+        val a4 = floatArrayOf(0.12f, 0.10f, 0.88f, 0.10f, 0.88f, 0.90f, 0.12f, 0.90f)
+        assertTrue(QuadStabilizer.isPlausibleDocument(a4, frameAspect = 0.75f))
+
+        // Implausible narrow sliver (~4.5:1 aspect ratio) must be rejected
+        val sliver = floatArrayOf(0.42f, 0.05f, 0.58f, 0.05f, 0.58f, 0.95f, 0.42f, 0.95f)
+        assertFalse(QuadStabilizer.isPlausibleDocument(sliver, frameAspect = 0.75f))
+
+        // Non-convex bow-tie / self-intersecting quad must be rejected
+        val bowtie = floatArrayOf(0.15f, 0.15f, 0.85f, 0.85f, 0.85f, 0.15f, 0.15f, 0.85f)
+        assertFalse(QuadStabilizer.isPlausibleDocument(bowtie, frameAspect = 0.75f))
+
+        // Tiny quad (<8% area) must be rejected
+        val tiny = floatArrayOf(0.40f, 0.40f, 0.60f, 0.40f, 0.60f, 0.60f, 0.40f, 0.60f)
+        assertFalse(QuadStabilizer.isPlausibleDocument(tiny, frameAspect = 0.75f))
+    }
+
+    @Test
+    fun stabilizerRelocatesSmoothlyOnSustainedMoveAndDropsAfterHold() {
+        val stabilizer = QuadStabilizer()
+        val pageA = floatArrayOf(0.15f, 0.15f, 0.85f, 0.15f, 0.85f, 0.85f, 0.15f, 0.85f)
+        val pageB = floatArrayOf(0.08f, 0.08f, 0.68f, 0.08f, 0.68f, 0.72f, 0.08f, 0.72f)
+        var t = 5_000L
+        repeat(4) {
+            t += 40L
+            stabilizer.update(pageA, t)
+        }
+        val lockedA = stabilizer.update(pageA, t + 40L)
+        assertNotNull(lockedA)
+
+        // Single jump frame is rejected
+        t += 80L
+        val afterSpike = stabilizer.update(pageB, t)
+        assertNotNull(afterSpike)
+        assertTrue(QuadStabilizer.dist(afterSpike!!, pageA) < 0.02f)
+
+        // Sustained 4 frames at pageB smoothly relocates without returning null
+        var last: FloatArray? = null
+        repeat(4) {
+            t += 40L
+            last = stabilizer.update(pageB, t)
+            assertNotNull("Must not blink to null during relocation", last)
+        }
+        assertTrue("Expected relocation to pageB", QuadStabilizer.dist(last!!, pageB) < 0.02f)
+
+        // Prolonged absence past HOLD_MS unlocks to null
+        t += 700L
+        val lost = stabilizer.update(null, t)
+        assertEquals(null, lost)
+    }
 }
