@@ -19,6 +19,8 @@
     <string name="action_wifi_scanner">Wi-Fi tarayıcı</string>
     <string name="app_name">Scan</string>
     <string name="cam_auto_off">Otomatik çekim: kapalı</string>
+    <string name="cam_crop_off">Otomatik kırpma: kapalı</string>
+    <string name="cam_crop_on">Otomatik kırpma: açık</string>
     <string name="cam_auto_on">Otomatik çekim: açık</string>
     <string name="cam_done_count">Bitti (%1$d)</string>
     <string name="cam_error_title">Kamera kullanılamıyor</string>

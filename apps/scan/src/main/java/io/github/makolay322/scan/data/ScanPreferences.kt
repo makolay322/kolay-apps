@@ -10,6 +10,7 @@ data class ScanSettingsState(
     val aiEdgeEnabled: Boolean,
     val isWeakDevice: Boolean,
     val autoCaptureEnabled: Boolean,
+    val autoCropEnabled: Boolean,
 )
 
 class ScanPreferences(context: Context) {
@@ -26,6 +27,7 @@ class ScanPreferences(context: Context) {
             aiEdgeEnabled = prefs.getBoolean(KEY_AI_EDGE, aiDefault),
             isWeakDevice = weakDevice,
             autoCaptureEnabled = prefs.getBoolean(KEY_AUTO_CAPTURE, true),
+            autoCropEnabled = prefs.getBoolean(KEY_AUTO_CROP, true),
         )
     }
 
@@ -39,7 +41,13 @@ class ScanPreferences(context: Context) {
         _state.value = _state.value.copy(autoCaptureEnabled = enabled)
     }
 
+    fun setAutoCropEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_AUTO_CROP, enabled).apply()
+        _state.value = _state.value.copy(autoCropEnabled = enabled)
+    }
+
     companion object {
+        private const val KEY_AUTO_CROP = "auto_crop_enabled"
         private const val KEY_AI_EDGE = "ai_edge_enabled"
         private const val KEY_AUTO_CAPTURE = "auto_capture_enabled"
     }
