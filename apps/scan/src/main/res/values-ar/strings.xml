@@ -19,6 +19,8 @@
     <string name="action_wifi_scanner">ماسح Wi-Fi</string>
     <string name="app_name">Scan</string>
     <string name="cam_auto_off">التقاط تلقائي: متوقف</string>
+    <string name="cam_crop_off">الاقتصاص التلقائي: متوقف</string>
+    <string name="cam_crop_on">الاقتصاص التلقائي: مفعّل</string>
     <string name="cam_auto_on">التقاط تلقائي: مفعّل</string>
     <string name="cam_done_count">تم (%1$d)</string>
     <string name="cam_error_title">الكاميرا غير متاحة</string>
