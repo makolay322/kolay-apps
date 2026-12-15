@@ -42,6 +42,7 @@ import io.github.makolay322.core.ui.theme.KolayThemeTokens
 import io.github.makolay322.scan.R
 import io.github.makolay322.scan.ocr.OcrLanguage
 import io.github.makolay322.scan.ocr.TessDataManager
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -148,7 +149,9 @@ fun OcrLanguagesSheet(
                                         progressByCode[lang.code] = 0.02f
                                         scope.launch {
                                             val res = tessManager.download(lang) { p ->
-                                                progressByCode[lang.code] = p
+                                                scope.launch(Dispatchers.Main.immediate) {
+                                                    progressByCode[lang.code] = p
+                                                }
                                             }
                                             progressByCode.remove(lang.code)
                                             if (res.isSuccess) {

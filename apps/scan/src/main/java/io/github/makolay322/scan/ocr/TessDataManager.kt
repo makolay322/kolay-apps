@@ -1,7 +1,10 @@
 package io.github.makolay322.scan.ocr
 
 import android.content.Context
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
@@ -12,7 +15,7 @@ import java.security.MessageDigest
 import java.util.Locale
 
 /**
- * Manages on-demand Tesseract language models in `filesDir/tesseract/tessdata/`.
+ * Manages on-demand Tesseract fast language models in `filesDir/tesseract/tessdata/`.
  * No traineddata is bundled in the APK. Downloads are verified against pinned SHA-256 digests
  * before being committed atomically.
  */
@@ -48,31 +51,33 @@ class TessDataManager(private val baseDir: File) {
         lang: OcrLanguage,
         onProgress: (Float) -> Unit = {},
     ): Result<File> = withContext(Dispatchers.IO) {
-        runCatching {
-            tessDataDir.mkdirs()
-            val tmp = File(tessDataDir, "${lang.code}.traineddata.part")
-            val target = fileFor(lang.code)
-            try {
-                val actualSha = streamAndHash(lang.downloadUrl, lang.sizeBytes, tmp, onProgress)
-                if (!verifySha256(actualSha, lang.sha256)) {
-                    throw IOException("SHA-256 mismatch for ${lang.code}")
-                }
-                if (target.exists() && !target.delete()) {
-                    throw IOException("Cannot replace existing traineddata")
-                }
-                if (!tmp.renameTo(target)) {
-                    throw IOException("Cannot finalize traineddata")
-                }
-                onProgress(1f)
-                target
-            } catch (t: Throwable) {
-                tmp.delete()
-                throw t
+        tessDataDir.mkdirs()
+        val tmp = File(tessDataDir, "${lang.code}.traineddata.part")
+        val target = fileFor(lang.code)
+        try {
+            currentCoroutineContext().ensureActive()
+            val actualSha = streamAndHash(lang.downloadUrl, lang.sizeBytes, tmp, onProgress)
+            if (!verifySha256(actualSha, lang.sha256)) {
+                throw IOException("SHA-256 mismatch for ${lang.code}")
             }
+            if (target.exists() && !target.delete()) {
+                throw IOException("Cannot replace existing traineddata")
+            }
+            if (!tmp.renameTo(target)) {
+                throw IOException("Cannot finalize traineddata")
+            }
+            onProgress(1f)
+            Result.success(target)
+        } catch (ce: CancellationException) {
+            tmp.delete()
+            throw ce
+        } catch (t: Throwable) {
+            tmp.delete()
+            Result.failure(t)
         }
     }
 
-    private fun streamAndHash(
+    private suspend fun streamAndHash(
         startUrl: String,
         expectedSize: Long,
         outFile: File,
@@ -81,6 +86,7 @@ class TessDataManager(private val baseDir: File) {
         var currentUrl = startUrl
         var redirects = 0
         while (true) {
+            currentCoroutineContext().ensureActive()
             val url = URL(currentUrl)
             require(url.protocol.equals("https", ignoreCase = true)) { "HTTPS required" }
             require(isAllowedHost(url.host)) { "Disallowed host: ${url.host}" }
@@ -110,6 +116,7 @@ class TessDataManager(private val baseDir: File) {
                 conn.inputStream.use { input ->
                     FileOutputStream(outFile).use { output ->
                         while (true) {
+                            currentCoroutineContext().ensureActive()
                             val n = input.read(buf)
                             if (n < 0) break
                             md.update(buf, 0, n)

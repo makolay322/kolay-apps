@@ -179,8 +179,9 @@ fun CameraScanScreen(
     val analysisExec = remember { Executors.newSingleThreadExecutor() }
 
     val binding = remember { CameraBinding() }
-    // The analyzer is created once, so it must read the current switch value through state.
+    // The analyzer is created once, so it must read the current switch values through state.
     val autoCapture by rememberUpdatedState(autoCaptureEnabled)
+    val useAiEdge by rememberUpdatedState(aiEdgeEnabled)
     var boundCamera by remember { mutableStateOf<Camera?>(null) }
     var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
 
@@ -400,18 +401,23 @@ fun CameraScanScreen(
                                         val (quad, motion) = analyzeFrame(
                                             image = image,
                                             detector = detector,
-                                            useAi = aiEdgeEnabled,
+                                            useAi = useAiEdge,
                                             prevSample = prevFrameSample,
                                             onNewSample = { prevFrameSample = it },
                                         )
                                         val now = SystemClock.uptimeMillis()
-                                        val rotated = QuadDetector.rotate(quad, image.imageInfo.rotationDegrees)
+                                        val rotDeg = image.imageInfo.rotationDegrees
+                                        val rotated = QuadDetector.rotate(quad, rotDeg)
+                                        val uprightW = if (rotDeg % 180 != 0) image.height else image.width
+                                        val uprightH = if (rotDeg % 180 != 0) image.width else image.height
+                                        val uprightAspect = if (uprightH > 0) uprightW.toFloat() / uprightH.toFloat() else 0f
                                         val res = tracker.onFrame(
                                             rawQuad = rotated,
                                             frameMotion = motion,
                                             autoEnabled = autoCapture && mode == CameraScanMode.DOCUMENT,
                                             shooting = shooting,
                                             nowMs = now,
+                                            frameAspect = uprightAspect,
                                         )
                                         pv.post {
                                             // The activity is not recreated on rotation; follow the display.

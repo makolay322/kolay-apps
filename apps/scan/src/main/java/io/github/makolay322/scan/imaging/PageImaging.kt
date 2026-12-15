@@ -12,6 +12,7 @@ import android.os.Build
 import androidx.exifinterface.media.ExifInterface
 import java.io.File
 import java.io.IOException
+import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
@@ -141,9 +142,23 @@ object PageImaging {
         }
     }
 
+    internal fun quadAreaFraction(quadN: FloatArray): Float {
+        if (quadN.size != 8) return 1f
+        var area2 = 0f
+        for (i in 0 until 4) {
+            val a = i * 2
+            val b = ((i + 1) % 4) * 2
+            area2 += quadN[a] * quadN[b + 1] - quadN[b] * quadN[a + 1]
+        }
+        return (abs(area2) * 0.5f).coerceIn(0.15f, 1f)
+    }
+
     @Throws(IOException::class)
     private fun renderOnce(src: File, quad: FloatArray, rotation: Int, filter: PageFilter, maxPixels: Long): Bitmap {
-        val decoded = decode(src, maxPixels)
+        // Account for quad crop fraction so decode() does not prematurely downsample the document region.
+        val areaFrac = quadAreaFraction(quad)
+        val decodePixels = min(FULL_PIXELS, (maxPixels.toDouble() / areaFrac.toDouble()).toLong())
+        val decoded = decode(src, decodePixels)
         val warped = try {
             warp(decoded, quad, maxPixels)
         } finally {

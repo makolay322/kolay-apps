@@ -155,4 +155,11 @@
     <string name="desk_invalid">タイトルと本文を確認してください。</string>
     <string name="desk_failed">結果を確認できません。再試行の前に Desk を確認してください。</string>
     <string name="desk_sent">ノートを送信しました</string>
+    <string name="settings_ocr_quality_title">OCR 品質</string>
+    <string name="ocr_quality_auto">自動</string>
+    <string name="ocr_quality_auto_sub">既定 · 信頼度 &lt;80 の場合に追加パスを実行</string>
+    <string name="ocr_quality_fast">高速</string>
+    <string name="ocr_quality_fast_sub">常に単一パス</string>
+    <string name="ocr_pass_progress">ページ %1$d/%2$d · パス %3$d/%4$d</string>
+    <string name="ocr_cancelled">テキスト認識をキャンセルしました</string>
 </resources>

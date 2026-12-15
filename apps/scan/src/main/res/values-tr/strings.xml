@@ -156,4 +156,11 @@
     <string name="desk_invalid">Başlığı ve metni kontrol edin.</string>
     <string name="desk_failed">Sonuç doğrulanamadı. Tekrar denemeden önce Desk\'i kontrol edin.</string>
     <string name="desk_sent">Not gönderildi</string>
+    <string name="settings_ocr_quality_title">OCR kalitesi</string>
+    <string name="ocr_quality_auto">Otomatik</string>
+    <string name="ocr_quality_auto_sub">Varsayılan · güven &lt;80 ise ek geçişler uygular</string>
+    <string name="ocr_quality_fast">Hızlı</string>
+    <string name="ocr_quality_fast_sub">Her zaman tek geçiş</string>
+    <string name="ocr_pass_progress">Sayfa %1$d/%2$d · geçiş %3$d/%4$d</string>
+    <string name="ocr_cancelled">Metin tanıma iptal edildi</string>
 </resources>

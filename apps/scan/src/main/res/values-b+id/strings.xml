@@ -155,4 +155,11 @@
     <string name="desk_invalid">Periksa judul dan teks.</string>
     <string name="desk_failed">Hasil belum pasti. Periksa Desk sebelum mencoba lagi.</string>
     <string name="desk_sent">Catatan terkirim</string>
+    <string name="settings_ocr_quality_title">Kualitas OCR</string>
+    <string name="ocr_quality_auto">Otomatis</string>
+    <string name="ocr_quality_auto_sub">Bawaan · tahap tambahan jika keyakinan &lt;80</string>
+    <string name="ocr_quality_fast">Cepat</string>
+    <string name="ocr_quality_fast_sub">Selalu satu tahap</string>
+    <string name="ocr_pass_progress">Halaman %1$d/%2$d · tahap %3$d/%4$d</string>
+    <string name="ocr_cancelled">Pengenalan teks dibatalkan</string>
 </resources>

@@ -2,6 +2,7 @@ package io.github.makolay322.scan.data
 
 import android.content.Context
 import io.github.makolay322.scan.edge.DeviceEdgeCapability
+import io.github.makolay322.scan.ocr.OcrQualityMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,6 +12,7 @@ data class ScanSettingsState(
     val isWeakDevice: Boolean,
     val autoCaptureEnabled: Boolean,
     val autoCropEnabled: Boolean,
+    val ocrQualityMode: OcrQualityMode = OcrQualityMode.AUTO,
 )
 
 class ScanPreferences(context: Context) {
@@ -28,6 +30,7 @@ class ScanPreferences(context: Context) {
             isWeakDevice = weakDevice,
             autoCaptureEnabled = prefs.getBoolean(KEY_AUTO_CAPTURE, true),
             autoCropEnabled = prefs.getBoolean(KEY_AUTO_CROP, true),
+            ocrQualityMode = OcrQualityMode.fromId(prefs.getString(KEY_OCR_QUALITY_MODE, null)),
         )
     }
 
@@ -46,9 +49,15 @@ class ScanPreferences(context: Context) {
         _state.value = _state.value.copy(autoCropEnabled = enabled)
     }
 
+    fun setOcrQualityMode(mode: OcrQualityMode) {
+        prefs.edit().putString(KEY_OCR_QUALITY_MODE, mode.id).apply()
+        _state.value = _state.value.copy(ocrQualityMode = mode)
+    }
+
     companion object {
         private const val KEY_AUTO_CROP = "auto_crop_enabled"
         private const val KEY_AI_EDGE = "ai_edge_enabled"
         private const val KEY_AUTO_CAPTURE = "auto_capture_enabled"
+        internal const val KEY_OCR_QUALITY_MODE = "ocr_quality_mode"
     }
 }

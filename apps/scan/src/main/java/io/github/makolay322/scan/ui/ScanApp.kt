@@ -175,6 +175,7 @@ internal fun ScanApp(
                 initialTitle = flow.title,
                 pages = flow.pages,
                 aiEdgeEnabled = scanSettings.aiEdgeEnabled,
+                ocrQualityMode = scanSettings.ocrQualityMode,
                 tessManager = tessManager,
                 onPagesChanged = { updated ->
                     activeFlow = flow.copy(pages = updated)
@@ -285,6 +286,7 @@ internal fun ScanApp(
                             onSelectLanguage = onSelectLanguage,
                             scanSettings = scanSettings,
                             onToggleAiEdge = scanPrefs::setAiEdgeEnabled,
+                            onSelectOcrQuality = scanPrefs::setOcrQualityMode,
                             tessManager = tessManager,
                             installedOcrCount = tessManager.installedCodes().size,
                             installedOcrBytes = tessManager.totalInstalledBytes(),
