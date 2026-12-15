@@ -39,7 +39,19 @@ fi
 mkdir -p out
 WORK=$(mktemp -d out/build.XXXXXXXX)
 trap 'find "$WORK" -depth -delete' EXIT
-mkdir "$WORK/cls" "$WORK/gen"
+mkdir -p "$WORK/cls" "$WORK/gen/app/kolay/panel"
+
+PUBKEY_B64=$(grep -v '^-----' update_pubkey.pem | tr -d '\r\n ')
+cat > "$WORK/gen/app/kolay/panel/UpdateBuild.java" <<EOF
+package app.kolay.panel;
+final class UpdateBuild {
+    private UpdateBuild() {}
+    static final String REPO_OWNER = "makolay322";
+    static final String REPO_NAME = "kolay-apps";
+    static final String TAG_PREFIX = "portal";
+    static final String PUBKEY_B64 = "$PUBKEY_B64";
+}
+EOF
 
 "$BT/aapt2" compile --dir app/src/main/res -o "$WORK"/res.zip
 "$BT/aapt2" link -o "$WORK"/base.apk "$WORK"/res.zip -I "$JAR" \

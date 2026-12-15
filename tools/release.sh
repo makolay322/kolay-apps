@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds, signs, and publishes a Kolay app github-flavor APK + manifest.json as GitHub Releases.
-# Usage: tools/release.sh [qr|scan|prayer|hub|portal|dosyalar|haber]
+# Builds, signs, and publishes a Kolay app release APK + manifest.json as GitHub Releases.
+# Usage: tools/release.sh [qr|scan|prayer|portal|dosyalar|haber]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -43,15 +43,6 @@ case "$APP" in
     HADITH_COUNT=$(grep -o '"id"' apps/prayer/src/main/assets/hadiths.json | wc -l)
     [ "$HADITH_COUNT" -ge 100 ] || { echo "hadiths.json has only $HADITH_COUNT entries" >&2; exit 1; }
     ;;
-  hub)
-    MODULE=":apps:hub"
-    APP_DIR="apps/hub"
-    APK_NAME="Kolay-Hub.apk"
-    TITLE_PREFIX="Kolay Hub"
-    TAG_PREFIX="hub"
-    ASSEMBLE_TASK="assembleRelease"
-    APK_GLOB="build/outputs/apk/release"
-    ;;
   portal)
     # Plain aapt2/javac build (no Gradle): apps/portal/build.sh signs with the shared keystore.
     MODULE=""
@@ -61,7 +52,7 @@ case "$APP" in
     TAG_PREFIX="portal"
     ;;
   *)
-    echo "Unknown app: $APP (expected: qr, scan, prayer, hub, portal, dosyalar, haber)" >&2
+    echo "Unknown app: $APP (expected: qr, scan, prayer, portal, dosyalar, haber)" >&2
     exit 2
     ;;
 esac
@@ -87,7 +78,7 @@ fi
 
 tools/check-icons.sh
 
-# versionCode must keep growing: Android (and Hub) never install a lower or equal one over the old app.
+# versionCode must keep growing: Android never installs a lower or equal one over the old app.
 if gh release download "$LATEST_TAG" --pattern manifest.json --output "$TMP/published.json" 2>/dev/null; then
   PUB_VC=$(sed -n 's/.*"versionCode":\([0-9]*\).*/\1/p' "$TMP/published.json")
   if [ -n "$PUB_VC" ] && [ "$VC" -ne "$((PUB_VC + 1))" ]; then
@@ -165,8 +156,8 @@ if [ "$APP" = portal ]; then
   OUT_APK="$PWD/$APP_DIR/out/$APK_NAME" "./$APP_DIR/build.sh"
   BUILT_APK="$APP_DIR/out/$APK_NAME"
 else
-  ./gradlew --no-daemon "${MODULE}:${ASSEMBLE_TASK:-assembleGithubRelease}"
-  BUILT_APK=$(ls -t "$APP_DIR"/${APK_GLOB:-build/outputs/apk/github/release}/*.apk 2>/dev/null | head -1)
+  ./gradlew --no-daemon "${MODULE}:${ASSEMBLE_TASK:-assembleRelease}"
+  BUILT_APK=$(ls -t "$APP_DIR"/${APK_GLOB:-build/outputs/apk/release}/*.apk 2>/dev/null | head -1)
 fi
 [ -n "$BUILT_APK" ] || { echo "Built APK not found" >&2; exit 1; }
 
@@ -190,31 +181,19 @@ cat > out/manifest.json <<JSON
 {"versionCode":$VC,"versionName":"$VN","size":$SIZE,"sha256":"$SHA","signature":"$SIG","url":"$URL"}
 JSON
 
-# Release marking on the repo page: only Kolay Hub is the repo's "Latest" release (its `hub-latest`);
-# every other app's releases are pre-releases. Never draft: manifest download URLs must keep working.
-if [ "$APP" = hub ]; then
-  VERSION_FLAGS=(--latest=false)   # hub-vX.Y.Z is a normal release but must not steal "Latest"
-  LATEST_FLAGS=(--latest)
-else
-  VERSION_FLAGS=(--prerelease)
-  LATEST_FLAGS=(--prerelease)
-fi
-
 gh release create "$TAG" "$APK" out/manifest.json \
   --target "$SHA_HEAD" \
   --title "$TITLE_PREFIX $VN" \
-  --notes "$TITLE_PREFIX $VN (versionCode $VC) — commit ${SHA_HEAD:0:7}" \
-  "${VERSION_FLAGS[@]}"
+  --notes "$TITLE_PREFIX $VN (versionCode $VC) — commit ${SHA_HEAD:0:7}"
 
 if gh release view "$LATEST_TAG" >/dev/null 2>&1; then
   gh release upload "$LATEST_TAG" out/manifest.json "$APK" --clobber
-  gh release edit "$LATEST_TAG" --target "$SHA_HEAD" --notes "Latest $TITLE_PREFIX release: $VN (versionCode $VC)" "${LATEST_FLAGS[@]}"
+  gh release edit "$LATEST_TAG" --target "$SHA_HEAD" --notes "Latest $TITLE_PREFIX release: $VN (versionCode $VC)"
 else
   gh release create "$LATEST_TAG" out/manifest.json "$APK" \
     --target "$SHA_HEAD" \
     --title "$TITLE_PREFIX Latest" \
-    --notes "Latest $TITLE_PREFIX release: $VN (versionCode $VC)" \
-    "${LATEST_FLAGS[@]}"
+    --notes "Latest $TITLE_PREFIX release: $VN (versionCode $VC)"
 fi
 
 echo "Released $TAG (versionCode $VC) and refreshed $LATEST_TAG"

@@ -8,4 +8,9 @@
     <string name="upd_err_vc">バージョンコードが一致しません</string>
     <string name="upd_err_cert">署名証明書が一致しません</string>
     <string name="upd_err_install">インストールに失敗しました: %1$s</string>
+    <string name="upd_installing">アップデート %1$s をインストール中…</string>
+    <string name="upd_perm_title">アップデートの準備完了 (%1$s)</string>
+    <string name="upd_perm_body">続行するには、このアプリからの更新インストールを許可してください。</string>
+    <string name="upd_perm_allow">許可</string>
+    <string name="upd_perm_later">後で</string>
 </resources>

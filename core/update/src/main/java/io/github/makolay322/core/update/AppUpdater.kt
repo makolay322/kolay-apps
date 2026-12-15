@@ -15,12 +15,17 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Download and install primitives used by Kolay Hub: trusted-host HTTPS fetches, archive checks
- * (package, versionCode, signing certificate) and PackageInstaller sessions. Hub is the only app
- * that updates itself or installs other Kolay apps; the other apps carry no updater.
+ * Download and install primitives for self-updating Kolay apps: trusted-host HTTPS fetches,
+ * archive checks (package, versionCode, signing certificate), and PackageInstaller sessions.
  */
 object AppUpdater {
     const val ACTION_RESULT = "io.github.makolay322.core.update.INSTALL_RESULT"
+
+    @Suppress("DEPRECATION")
+    fun installedVersionCode(c: Context): Long {
+        val p = c.packageManager.getPackageInfo(c.packageName, 0)
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) p.longVersionCode else p.versionCode.toLong()
+    }
 
     /** Streams [apk] into a PackageInstaller session for [packageName]; the result goes to [UpdateReceiver]. */
     fun commitInstall(

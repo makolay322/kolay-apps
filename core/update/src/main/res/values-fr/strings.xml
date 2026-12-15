@@ -8,4 +8,9 @@
     <string name="upd_err_vc">Code de version différent</string>
     <string name="upd_err_cert">Certificat de signature différent</string>
     <string name="upd_err_install">Échec d\'installation : %1$s</string>
+    <string name="upd_installing">Installation de la mise à jour %1$s…</string>
+    <string name="upd_perm_title">Mise à jour prête (%1$s)</string>
+    <string name="upd_perm_body">Autorisez l\'installation de mises à jour depuis cette application pour continuer.</string>
+    <string name="upd_perm_allow">Autoriser</string>
+    <string name="upd_perm_later">Plus tard</string>
 </resources>

@@ -22,7 +22,7 @@ Direct RSS, RDF, and Atom news reader with on-device deduplication, local cachin
 
 ## First use
 
-1. Install **Kolay Haber** from [Kolay Hub](../hub/README.md).
+1. Download and install `Kolay-Haber.apk` from [GitHub Releases](https://github.com/makolay322/kolay-apps/releases/tag/haber-latest).
 2. Open **Haber** to fetch the default feeds, or open the **Sources** tab to pick the categories and publishers you want.
 3. Optionally enable notifications for background updates or configure Data Saver / Gemini API key in **Settings**.
 
@@ -30,8 +30,9 @@ Direct RSS, RDF, and Atom news reader with on-device deduplication, local cachin
 
 | Permission | Reason |
 |---|---|
-| `INTERNET` | Fetch enabled public RSS/RDF/Atom feeds, HTTPS thumbnails, and optional on-demand Gemini summaries |
+| `INTERNET` | Fetch enabled public RSS/RDF/Atom feeds, HTTPS thumbnails, optional on-demand Gemini summaries, and signed update checks |
 | `POST_NOTIFICATIONS` | Notify when scheduled background refreshes bring new stories |
+| `REQUEST_INSTALL_PACKAGES` | Hand verified self-updates to Android's `PackageInstaller` |
 
 ## Privacy & data handling
 
@@ -41,13 +42,13 @@ Direct RSS, RDF, and Atom news reader with on-device deduplication, local cachin
 
 ## Installation & updates
 
-Install and update Kolay Haber through **[Kolay Hub](../hub/README.md)**. Kolay Haber has no built-in updater; Hub verifies SHA-256, ECDSA P-256 signature, package ID, increasing `versionCode`, and APK signing certificate before installing updates (`YYYY.MM.NN`).
+Kolay Haber is distributed exclusively via GitHub Releases. Download `Kolay-Haber.apk` from [`haber-latest`](https://github.com/makolay322/kolay-apps/releases/tag/haber-latest). On launch (at most once every 6 hours, toggleable in **Settings**), the app checks GitHub Releases (`haber-latest/manifest.json`) and automatically downloads and installs signed updates after verifying SHA-256, ECDSA P-256 signature, package ID, increasing `versionCode`, and APK signing certificate (`YYYY.MM.NN`).
 
 ## Development
 
 ```bash
-./gradlew :apps:haber:testGithubDebugUnitTest
-./gradlew :apps:haber:assembleGithubRelease
+./gradlew :apps:haber:testDebugUnitTest
+./gradlew :apps:haber:assembleRelease
 ```
 
 Key libraries: `jsoup` (MIT), AndroidX `Room` (Apache-2.0), `OkHttp` (Apache-2.0), `Coil` (Apache-2.0).

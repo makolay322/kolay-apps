@@ -15,6 +15,11 @@ val versionProps = Properties().apply {
         file.inputStream().use { load(it) }
     }
 }
+val updatePubKeyB64 = project.file("update_pubkey.pem")
+    .readLines()
+    .map { it.trim() }
+    .filter { it.isNotEmpty() && !it.startsWith("-----") }
+    .joinToString("")
 
 val releaseKeystorePath = System.getenv("KEYSTORE_PATH")
 val releaseKeystorePass = System.getenv("KEYSTORE_PASSWORD")
@@ -34,16 +39,10 @@ android {
         targetSdk = 36
         versionCode = versionProps.getProperty("VERSION_CODE", "1").toInt()
         versionName = versionProps.getProperty("VERSION_NAME", "1.0.0")
-    }
-
-    flavorDimensions += "distribution"
-    productFlavors {
-        create("github") {
-            dimension = "distribution"
-        }
-        create("play") {
-            dimension = "distribution"
-        }
+        buildConfigField("String", "UPDATE_REPO_OWNER", "\"makolay322\"")
+        buildConfigField("String", "UPDATE_REPO_NAME", "\"kolay-apps\"")
+        buildConfigField("String", "UPDATE_TAG_PREFIX", "\"prayer\"")
+        buildConfigField("String", "UPDATE_PUBKEY_B64", "\"$updatePubKeyB64\"")
     }
 
     signingConfigs {
@@ -117,6 +116,7 @@ android {
 
 dependencies {
     implementation(project(":core:ui"))
+    implementation(project(":core:update"))
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)

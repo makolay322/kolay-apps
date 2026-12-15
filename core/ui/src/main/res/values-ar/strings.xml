@@ -21,4 +21,5 @@
     <string name="core_settings_report_bug">الإبلاغ عن خطأ</string>
     <string name="core_settings_report_bug_sub">يفتح نموذجًا قصيرًا في المتصفح</string>
     <string name="core_bug_no_browser">لم يتم العثور على متصفح</string>
+    <string name="core_settings_auto_update">التحقق من التحديثات تلقائيًا</string>
 </resources>

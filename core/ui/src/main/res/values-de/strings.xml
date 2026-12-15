@@ -21,4 +21,5 @@
     <string name="core_settings_report_bug">Fehler melden</string>
     <string name="core_settings_report_bug_sub">Öffnet ein kurzes Formular im Browser</string>
     <string name="core_bug_no_browser">Kein Browser gefunden</string>
+    <string name="core_settings_auto_update">Automatisch nach Updates suchen</string>
 </resources>

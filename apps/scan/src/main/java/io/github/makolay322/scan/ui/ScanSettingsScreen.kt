@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -38,6 +39,7 @@ import io.github.makolay322.core.ui.theme.AppearanceSettings
 import io.github.makolay322.core.ui.theme.DarkModeChoice
 import io.github.makolay322.core.ui.theme.KolayThemeTokens
 import io.github.makolay322.core.ui.theme.ThemePreset
+import io.github.makolay322.core.update.SelfUpdater
 import io.github.makolay322.scan.BuildConfig
 import io.github.makolay322.scan.R
 import io.github.makolay322.scan.data.ScanSettingsState
@@ -63,6 +65,8 @@ fun ScanSettingsScreen(
     onSelectOcrQuality: (OcrQualityMode) -> Unit = {},
 ) {
     val k = KolayThemeTokens.colors
+    val context = LocalContext.current
+    var autoUpdate by remember { mutableStateOf(SelfUpdater.isAutoUpdateEnabled(context)) }
     var showOcrSheet by remember { mutableStateOf(false) }
     var showQualitySheet by remember { mutableStateOf(false) }
 
@@ -88,6 +92,11 @@ fun ScanSettingsScreen(
         versionLabel = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
         privacySummary = stringResource(R.string.scan_privacy_text),
         licensesText = stringResource(R.string.scan_licenses_text),
+        autoUpdateEnabled = autoUpdate,
+        onToggleAutoUpdate = { enabled ->
+            autoUpdate = enabled
+            SelfUpdater.setAutoUpdateEnabled(context, enabled)
+        },
         modifier = modifier,
         extraAppSection = {
             KolaySectionTitle(stringResource(R.string.settings_scanner_section))

@@ -8,4 +8,9 @@
     <string name="upd_err_vc">Version code mismatch</string>
     <string name="upd_err_cert">Signing certificate mismatch</string>
     <string name="upd_err_install">Install failed: %1$s</string>
+    <string name="upd_installing">Installing update %1$s…</string>
+    <string name="upd_perm_title">Update ready (%1$s)</string>
+    <string name="upd_perm_body">Allow installing updates from this app to continue.</string>
+    <string name="upd_perm_allow">Allow</string>
+    <string name="upd_perm_later">Later</string>
 </resources>

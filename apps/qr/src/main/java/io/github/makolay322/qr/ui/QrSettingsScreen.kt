@@ -7,7 +7,12 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.github.makolay322.core.ui.components.KolayListRow
 import io.github.makolay322.core.ui.icons.KolayIcons
@@ -15,6 +20,7 @@ import io.github.makolay322.core.ui.settings.SettingsScaffold
 import io.github.makolay322.core.ui.theme.AppearanceSettings
 import io.github.makolay322.core.ui.theme.DarkModeChoice
 import io.github.makolay322.core.ui.theme.ThemePreset
+import io.github.makolay322.core.update.SelfUpdater
 import io.github.makolay322.qr.BuildConfig
 import io.github.makolay322.qr.QrTileService
 import io.github.makolay322.qr.R
@@ -29,6 +35,8 @@ fun QrSettingsScreen(
     onSelectLanguage: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    var autoUpdate by remember { mutableStateOf(SelfUpdater.isAutoUpdateEnabled(context)) }
     val tileAddedMsg = stringResource(R.string.qs_tile_added)
     val tileAlreadyMsg = stringResource(R.string.qs_tile_already_added)
     val tileLabel = stringResource(R.string.qs_tile_label)
@@ -43,6 +51,11 @@ fun QrSettingsScreen(
         versionLabel = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
         privacySummary = stringResource(R.string.qr_privacy_text),
         licensesText = stringResource(R.string.qr_licenses_text),
+        autoUpdateEnabled = autoUpdate,
+        onToggleAutoUpdate = { enabled ->
+            autoUpdate = enabled
+            SelfUpdater.setAutoUpdateEnabled(context, enabled)
+        },
         modifier = modifier,
         extraAppSection = {
             if (activity != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

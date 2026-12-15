@@ -8,4 +8,9 @@
     <string name="upd_err_vc">Sürüm numarası uyuşmuyor</string>
     <string name="upd_err_cert">İmza sertifikası uyuşmuyor</string>
     <string name="upd_err_install">Kurulum başarısız: %1$s</string>
+    <string name="upd_installing">Güncelleme kuruluyor: %1$s…</string>
+    <string name="upd_perm_title">Güncelleme hazır (%1$s)</string>
+    <string name="upd_perm_body">Devam etmek için bu uygulamadan güncelleme kurulumuna izin verin.</string>
+    <string name="upd_perm_allow">İzin ver</string>
+    <string name="upd_perm_later">Sonra</string>
 </resources>

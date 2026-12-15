@@ -24,10 +24,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -71,6 +74,8 @@ fun SettingsScaffold(
     modifier: Modifier = Modifier,
     languageTags: Set<String>? = null,
     showResolvedLanguage: Boolean = false,
+    autoUpdateEnabled: Boolean? = null,
+    onToggleAutoUpdate: ((Boolean) -> Unit)? = null,
     extraAppSection: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val k = KolayThemeTokens.colors
@@ -169,6 +174,15 @@ fun SettingsScaffold(
                     }
                 },
             )
+            if (autoUpdateEnabled != null && onToggleAutoUpdate != null) {
+                HorizontalDivider(Modifier.padding(start = 44.dp), color = k.line)
+                SettingsSwitchRow(
+                    title = stringResource(R.string.core_settings_auto_update),
+                    icon = KolayIcons.Refresh,
+                    checked = autoUpdateEnabled,
+                    onCheckedChange = onToggleAutoUpdate,
+                )
+            }
             HorizontalDivider(Modifier.padding(start = 44.dp), color = k.line)
             SettingsRow(
                 title = stringResource(R.string.core_settings_version),
@@ -377,6 +391,45 @@ private fun SettingsRow(
         if (onClick != null) {
             KolayIcon(KolayIcons.Forward, null, size = 16.dp, tint = k.ink3)
         }
+    }
+}
+
+@Composable
+private fun SettingsSwitchRow(
+    title: String,
+    icon: KolayIconSpec,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    val k = KolayThemeTokens.colors
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        KolayIcon(icon, null, size = 20.dp, tint = k.primary)
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            color = k.ink,
+            modifier = Modifier.weight(1f),
+        )
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = k.onPrimary,
+                checkedTrackColor = k.primary,
+                checkedBorderColor = k.primary,
+                uncheckedThumbColor = k.ink3,
+                uncheckedTrackColor = k.surface2,
+                uncheckedBorderColor = k.line,
+            ),
+        )
     }
 }
 

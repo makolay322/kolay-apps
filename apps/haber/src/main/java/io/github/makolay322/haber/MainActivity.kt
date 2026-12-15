@@ -36,6 +36,8 @@ import io.github.makolay322.core.ui.icons.KolayIcons
 import io.github.makolay322.core.ui.theme.KolayTheme
 import io.github.makolay322.core.ui.theme.KolayThemeTokens
 import io.github.makolay322.core.ui.theme.ThemePreferences
+import io.github.makolay322.core.update.SelfUpdateConfig
+import io.github.makolay322.core.update.SelfUpdater
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -47,9 +49,16 @@ import io.github.makolay322.core.ui.R as CoreR
 class MainActivity : AppCompatActivity() {
     private val appearance by lazy { ThemePreferences(this).state.value }
     private val model by viewModels<NewsViewModel>()
+    private val updateConfig = SelfUpdateConfig(
+        repoOwner = BuildConfig.UPDATE_REPO_OWNER,
+        repoName = BuildConfig.UPDATE_REPO_NAME,
+        tagPrefix = BuildConfig.UPDATE_TAG_PREFIX,
+        publicKeyB64 = BuildConfig.UPDATE_PUBKEY_B64,
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        SelfUpdater.checkOnLaunch(this, updateConfig)
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) { model.refreshWhileVisible() }
         }
@@ -60,6 +69,11 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        SelfUpdater.onResume(this)
     }
 
     override fun onRestart() {

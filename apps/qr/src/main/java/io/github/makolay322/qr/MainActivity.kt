@@ -18,9 +18,10 @@ import io.github.makolay322.core.ui.i18n.AppLanguageManager
 import io.github.makolay322.core.ui.theme.DarkModeChoice
 import io.github.makolay322.core.ui.theme.KolayTheme
 import io.github.makolay322.core.ui.theme.ThemePreferences
+import io.github.makolay322.core.update.SelfUpdateConfig
+import io.github.makolay322.core.update.SelfUpdater
 import io.github.makolay322.qr.data.HistoryStore
 import io.github.makolay322.qr.ui.QrApp
-import java.io.File
 
 class MainActivity : AppCompatActivity() {
 
@@ -28,6 +29,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var historyStore: HistoryStore
     private var scanRequestSeq by mutableIntStateOf(0)
     private var currentLanguageTag by mutableStateOf("")
+    private val updateConfig = SelfUpdateConfig(
+        repoOwner = BuildConfig.UPDATE_REPO_OWNER,
+        repoName = BuildConfig.UPDATE_REPO_NAME,
+        tagPrefix = BuildConfig.UPDATE_TAG_PREFIX,
+        publicKeyB64 = BuildConfig.UPDATE_PUBKEY_B64,
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,9 +46,7 @@ class MainActivity : AppCompatActivity() {
             scanRequestSeq++
         }
 
-        // The in-app updater was removed (updates come from Kolay Hub); drop what it left behind.
-        File(filesDir, "upd").deleteRecursively()
-        deleteSharedPreferences("kolay_upd")
+        SelfUpdater.checkOnLaunch(this, updateConfig)
 
         setContent {
             val appearance by themePrefs.state.collectAsState()
@@ -88,5 +93,6 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         currentLanguageTag = AppLanguageManager.currentTag()
+        SelfUpdater.onResume(this)
     }
 }

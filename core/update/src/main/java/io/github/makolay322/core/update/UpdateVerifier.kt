@@ -29,8 +29,27 @@ data class UpdateManifest(
  */
 object UpdateVerifier {
     const val DEFAULT_MAX_APK_BYTES: Long = 50L shl 20
+    const val DEFAULT_CHECK_INTERVAL_MS: Long = 6L * 60L * 60L * 1000L
     private val HEX_64 = Regex("^[0-9a-f]{64}$")
     private val json = Json { ignoreUnknownKeys = true }
+
+    fun manifestUrl(repoOwner: String, repoName: String, tagPrefix: String): String =
+        "https://github.com/$repoOwner/$repoName/releases/download/${tagPrefix}-latest/manifest.json"
+
+    fun allowedDownloadPrefix(repoOwner: String, repoName: String, tagPrefix: String): String =
+        "https://github.com/$repoOwner/$repoName/releases/download/${tagPrefix}-"
+
+    fun shouldCheckNow(
+        nowMs: Long,
+        lastCheckMs: Long,
+        intervalMs: Long = DEFAULT_CHECK_INTERVAL_MS,
+    ): Boolean = lastCheckMs <= 0L || nowMs < lastCheckMs || (nowMs - lastCheckMs) >= intervalMs
+
+    fun normalizePemKey(pemOrB64: String): String = pemOrB64
+        .lineSequence()
+        .map { it.trim() }
+        .filter { it.isNotEmpty() && !it.startsWith("-----") }
+        .joinToString("")
 
     fun trustedHost(host: String?): Boolean {
         if (host.isNullOrBlank()) return false

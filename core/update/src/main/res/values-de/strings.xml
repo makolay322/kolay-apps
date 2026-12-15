@@ -8,4 +8,9 @@
     <string name="upd_err_vc">Versionscode stimmt nicht überein</string>
     <string name="upd_err_cert">Signaturzertifikat stimmt nicht überein</string>
     <string name="upd_err_install">Installation fehlgeschlagen: %1$s</string>
+    <string name="upd_installing">Update %1$s wird installiert…</string>
+    <string name="upd_perm_title">Update bereit (%1$s)</string>
+    <string name="upd_perm_body">Erlaube dieser App das Installieren von Updates, um fortzufahren.</string>
+    <string name="upd_perm_allow">Erlauben</string>
+    <string name="upd_perm_later">Später</string>
 </resources>

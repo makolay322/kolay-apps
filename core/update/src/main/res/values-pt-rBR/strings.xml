@@ -8,4 +8,9 @@
     <string name="upd_err_vc">Código de versão não confere</string>
     <string name="upd_err_cert">Certificado de assinatura não confere</string>
     <string name="upd_err_install">Falha na instalação: %1$s</string>
+    <string name="upd_installing">Instalando atualização %1$s…</string>
+    <string name="upd_perm_title">Atualização pronta (%1$s)</string>
+    <string name="upd_perm_body">Permita instalar atualizações deste aplicativo para continuar.</string>
+    <string name="upd_perm_allow">Permitir</string>
+    <string name="upd_perm_later">Depois</string>
 </resources>

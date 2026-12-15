@@ -47,58 +47,37 @@ jobs:
           ./gradlew --no-daemon \
             :core:ui:testDebugUnitTest \
             :core:update:testDebugUnitTest \
-            :apps:qr:testGithubDebugUnitTest \
-            :apps:qr:testPlayDebugUnitTest \
-            :apps:scan:testGithubDebugUnitTest \
-            :apps:scan:testPlayDebugUnitTest \
-            :apps:prayer:testGithubDebugUnitTest \
-            :apps:haber:testGithubDebugUnitTest \
-            :apps:dosyalar:testGithubDebugUnitTest \
-            :apps:hub:testDebugUnitTest \
-            :apps:qr:lintGithubDebug \
-            :apps:qr:lintPlayDebug \
-            :apps:scan:lintGithubDebug \
-            :apps:scan:lintPlayDebug \
-            :apps:prayer:lintGithubDebug \
-            :apps:haber:lintGithubDebug \
-            :apps:dosyalar:lintGithubDebug \
-            :apps:hub:lintDebug \
-            :apps:qr:assembleGithubRelease \
-            :apps:qr:assemblePlayRelease \
-            :apps:scan:assembleGithubRelease \
-            :apps:scan:assemblePlayRelease \
-            :apps:prayer:assembleGithubRelease \
-            :apps:haber:assembleGithubRelease \
-            :apps:dosyalar:assembleGithubRelease \
-            :apps:hub:assembleRelease
+            :apps:qr:testDebugUnitTest \
+            :apps:scan:testDebugUnitTest \
+            :apps:prayer:testDebugUnitTest \
+            :apps:haber:testDebugUnitTest \
+            :apps:dosyalar:testDebugUnitTest \
+            :apps:qr:lintDebug \
+            :apps:scan:lintDebug \
+            :apps:prayer:lintDebug \
+            :apps:haber:lintDebug \
+            :apps:dosyalar:lintDebug \
+            :apps:qr:assembleRelease \
+            :apps:scan:assembleRelease \
+            :apps:prayer:assembleRelease \
+            :apps:haber:assembleRelease \
+            :apps:dosyalar:assembleRelease
 
-      - name: Verify play manifests exclude restricted permissions
-        run: |
-          QR_MANIFEST="apps/qr/build/intermediates/merged_manifests/playRelease/processPlayReleaseManifest/AndroidManifest.xml"
-          test -f "$QR_MANIFEST"
-          if grep -qE 'android\.permission\.(INTERNET|REQUEST_INSTALL_PACKAGES)' "$QR_MANIFEST"; then
-            echo "::error::qr play flavor manifest must not declare INTERNET or REQUEST_INSTALL_PACKAGES"
-            exit 1
-          fi
-
-          SCAN_PLAY_MANIFEST="apps/scan/build/intermediates/merged_manifests/playRelease/processPlayReleaseManifest/AndroidManifest.xml"
-          test -f "$SCAN_PLAY_MANIFEST"
-          if grep -qE 'android\.permission\.(REQUEST_INSTALL_PACKAGES|WRITE_EXTERNAL_STORAGE|READ_EXTERNAL_STORAGE|READ_MEDIA_IMAGES)' "$SCAN_PLAY_MANIFEST"; then
-            echo "::error::scan play flavor manifest declares forbidden permission"
-            exit 1
-          fi
-
-      - name: Verify updater restrictions
+      - name: Verify release manifests include self-updater permissions
         run: |
           for app in qr scan prayer dosyalar haber; do
-            M="apps/$app/build/intermediates/merged_manifests/githubRelease/processGithubReleaseManifest/AndroidManifest.xml"
+            M="apps/$app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml"
             test -f "$M"
-            # Dosyalar hands user-selected APKs to the system installer.
-            if grep -q 'core\.update' "$M" || { [ "$app" != dosyalar ] && grep -q REQUEST_INSTALL_PACKAGES "$M"; }; then
-              echo "::error::$app must not carry an updater (updates come from Kolay Hub)"
+            if ! grep -q 'core\.update\.UpdateReceiver' "$M" || ! grep -q 'android\.permission\.REQUEST_INSTALL_PACKAGES' "$M" || ! grep -q 'android\.permission\.INTERNET' "$M"; then
+              echo "::error::$app release manifest must include self-updater receiver and permissions"
               exit 1
             fi
           done
+          SCAN_MANIFEST="apps/scan/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml"
+          if grep -qE 'android\.permission\.(WRITE_EXTERNAL_STORAGE|READ_EXTERNAL_STORAGE|READ_MEDIA_IMAGES)' "$SCAN_MANIFEST"; then
+            echo "::error::scan release manifest must not declare storage permissions"
+            exit 1
+          fi
 
       - name: Build Portal APK (aapt2/javac, debug-signed)
         run: apps/portal/build.sh
@@ -108,11 +87,10 @@ jobs:
         with:
           name: kolay-release-apks
           path: |
-            apps/qr/build/outputs/apk/*/release/*.apk
-            apps/scan/build/outputs/apk/*/release/*.apk
-            apps/prayer/build/outputs/apk/*/release/*.apk
-            apps/haber/build/outputs/apk/*/release/*.apk
-            apps/dosyalar/build/outputs/apk/*/release/*.apk
-            apps/hub/build/outputs/apk/release/*.apk
+            apps/qr/build/outputs/apk/release/*.apk
+            apps/scan/build/outputs/apk/release/*.apk
+            apps/prayer/build/outputs/apk/release/*.apk
+            apps/haber/build/outputs/apk/release/*.apk
+            apps/dosyalar/build/outputs/apk/release/*.apk
             apps/portal/out/*.apk
           if-no-files-found: error

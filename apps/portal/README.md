@@ -21,7 +21,7 @@ Lightweight, zero-dependency fullscreen Android WebWrapper for a self-hosted hom
 
 ## First use
 
-1. Install **Kolay Portal** from [Kolay Hub](../hub/README.md).
+1. Download and install `Kolay-Portal.apk` from [GitHub Releases](https://github.com/makolay322/kolay-apps/releases/tag/portal-latest).
 2. On the first screen, enter your self-hosted panel address (for example `panel.example.invalid`) and password for Easy Setup, or scan/paste a `kolayportal1:` setup code.
 3. Grant notification permission (Android 13+) to receive `acil` and `bilgi` alerts from your `ntfy` server.
 
@@ -29,7 +29,8 @@ Lightweight, zero-dependency fullscreen Android WebWrapper for a self-hosted hom
 
 | Permission | Reason |
 |---|---|
-| `INTERNET` | Connect to your user-configured self-hosted dashboard and `ntfy` server |
+| `INTERNET` | Connect to your user-configured self-hosted dashboard, `ntfy` server, and GitHub Releases for signed update checks |
+| `REQUEST_INSTALL_PACKAGES` | Hand verified self-updates to Android's `PackageInstaller` |
 | `ACCESS_NETWORK_STATE` | Detect network changes to re-select LAN/Tailscale routes and trigger notification sync |
 | `POST_NOTIFICATIONS` | Display `acil` and `bilgi` notifications |
 | `RECEIVE_BOOT_COMPLETED` | Reschedule `NtfyJob` after device reboot or app update |
@@ -44,7 +45,7 @@ Lightweight, zero-dependency fullscreen Android WebWrapper for a self-hosted hom
 
 ## Installation & updates
 
-Install and update Kolay Portal through **[Kolay Hub](../hub/README.md)**. Kolay Portal has no built-in updater; Hub verifies SHA-256, ECDSA P-256 signature, package ID, increasing `versionCode`, and APK signing certificate before installing updates (`YYYY.MM.NN`).
+Kolay Portal is distributed exclusively via GitHub Releases. Download `Kolay-Portal.apk` from [`portal-latest`](https://github.com/makolay322/kolay-apps/releases/tag/portal-latest). On launch (at most once every 6 hours, toggleable in **Settings**), the app checks GitHub Releases (`portal-latest/manifest.json`) and automatically downloads and installs signed updates after verifying SHA-256, ECDSA P-256 signature, package ID, increasing `versionCode`, and APK signing certificate (`YYYY.MM.NN`).
 
 ## Development
 

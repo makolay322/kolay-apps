@@ -38,7 +38,7 @@ final class SettingsView extends LinearLayout {
     private final Map<String, Boolean> cleared = new HashMap<>();
     private final Map<String, Boolean> revealed = new HashMap<>();
     private final Map<String, TextView> toggleBtns = new HashMap<>();
-    private final TextView act, verTv;
+    private final TextView act, verTv, autoUpdBtn;
     private final TextView jumpSec, jEv, jBeyin, jPortal, jRequests, jDesk;
     private final HorizontalScrollView jumpRow;
     private final LinearLayout adv;   // misafir (ev rolü) görmez: kurulum kodu, adresler, ntfy
@@ -152,6 +152,28 @@ final class SettingsView extends LinearLayout {
         }
         b.addView(th);
 
+        sec(b, Language.text("Updates", "Güncellemeler"));
+        LinearLayout updRow = new LinearLayout(a);
+        updRow.setOrientation(HORIZONTAL);
+        updRow.setGravity(Gravity.CENTER_VERTICAL);
+        updRow.setBackground(Th.box(Th.surface, 12, Th.line));
+        updRow.setPadding(Ui.dp(12), Ui.dp(10), Ui.dp(12), Ui.dp(10));
+        TextView updLabel = Ui.tv(a, Language.text("Check for updates automatically", "Güncellemeleri otomatik kontrol et"), 14, Th.ink, false);
+        updRow.addView(updLabel, new LayoutParams(0, -2, 1));
+        autoUpdBtn = Ui.chip(a, "", false);
+        autoUpdBtn.setMinHeight(Ui.dp(40));
+        autoUpdBtn.setPadding(Ui.dp(14), Ui.dp(6), Ui.dp(14), Ui.dp(6));
+        LayoutParams abp = new LayoutParams(-2, -2); abp.leftMargin = Ui.dp(10);
+        updRow.addView(autoUpdBtn, abp);
+        View.OnClickListener toggleUpd = v -> {
+            boolean next = !SelfUpdate.isAutoUpdateEnabled(a);
+            SelfUpdate.setAutoUpdateEnabled(a, next);
+            refreshAutoUpdate();
+        };
+        updRow.setOnClickListener(toggleUpd);
+        autoUpdBtn.setOnClickListener(toggleUpd);
+        b.addView(updRow);
+
         verTv = Ui.tv(a, "", 12, Th.ink3, false);
         verTv.setGravity(Gravity.CENTER);
         verTv.setPadding(0, Ui.dp(14), 0, 0);
@@ -185,6 +207,12 @@ final class SettingsView extends LinearLayout {
 
     private void refreshVersion() {
         verTv.setText(versionLine());
+    }
+
+    private void refreshAutoUpdate() {
+        boolean on = SelfUpdate.isAutoUpdateEnabled(a);
+        autoUpdBtn.setText(on ? Language.text("On", "Açık") : Language.text("Off", "Kapalı"));
+        Ui.styleChip(autoUpdBtn, on);
     }
 
     private void sec(LinearLayout b, String t) {
@@ -350,6 +378,7 @@ final class SettingsView extends LinearLayout {
             + (guest ? "" : "\nntfy: " + show("ntfy") + tok)
             + (a.lanDown ? Language.text("\n⚠ Local server unreachable", "\n⚠ Yerel sunucuya ulaşılamıyor") : ""));
         refreshVersion();
+        refreshAutoUpdate();
     }
 
     private String show(String n) {

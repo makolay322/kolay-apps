@@ -6,8 +6,9 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Barcode scanning and label photos for the halal check. -->
     <uses-permission android:name="android.permission.CAMERA" />
-    <!-- Halal check only (Open Food Facts and the AI provider the user chose). -->
+    <!-- Optional halal check (Open Food Facts and the AI provider the user chose) and signed self-updates. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- User-granted special access; see notify/Alarms.kt for why USE_EXACT_ALARM is not used. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />

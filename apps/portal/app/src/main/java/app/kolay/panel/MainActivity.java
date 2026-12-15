@@ -170,6 +170,7 @@ public class MainActivity extends Activity {
         }
         watchNetwork();
         handleSetupIntent(getIntent());
+        SelfUpdate.checkOnLaunch(this);
     }
 
     /** kolayportal://kur#kod derin bağlantısı ya da "Paylaş" ile gelen metin → kurulum kodu kutusu (onaysız kaydetmez). */
@@ -634,6 +635,7 @@ public class MainActivity extends Activity {
         super.onResume();
         foreground = true;
         if (web != null) web.onResume();
+        SelfUpdate.onResume(this);
     }
     @Override protected void onPause() {
         foreground = false;

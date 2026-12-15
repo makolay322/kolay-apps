@@ -23,12 +23,15 @@ import io.github.makolay322.core.ui.theme.KolayTheme
 import io.github.makolay322.core.ui.theme.KolayThemeTokens
 import io.github.makolay322.core.ui.theme.ThemePreferences
 
-/** Shared settings for standalone apps with no update controls. */
+/** Shared settings for standalone apps. */
 abstract class AppSettingsActivity : AppCompatActivity() {
     protected open val languageTags: Set<String>? = null
     protected abstract val version: String
     protected abstract val privacy: String
     protected abstract val licenses: String
+    protected open val autoUpdateSupported: Boolean get() = false
+    protected open fun isAutoUpdateEnabled(): Boolean = true
+    protected open fun setAutoUpdateEnabled(enabled: Boolean) {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,6 +39,7 @@ abstract class AppSettingsActivity : AppCompatActivity() {
         setContentView(ComposeView(this).apply {
             setContent {
                 var language by remember { mutableStateOf(AppLanguageManager.currentTag()) }
+                var autoUpdate by remember { mutableStateOf(if (autoUpdateSupported) isAutoUpdateEnabled() else true) }
                 val appearance by preferences.state.collectAsState()
                 val isDark = when (appearance.darkMode) {
                     DarkModeChoice.SYSTEM -> isSystemInDarkTheme()
@@ -65,6 +69,13 @@ abstract class AppSettingsActivity : AppCompatActivity() {
                         versionLabel = version,
                         privacySummary = privacy,
                         licensesText = licenses,
+                        autoUpdateEnabled = if (autoUpdateSupported) autoUpdate else null,
+                        onToggleAutoUpdate = if (autoUpdateSupported) {
+                            { enabled ->
+                                autoUpdate = enabled
+                                setAutoUpdateEnabled(enabled)
+                            }
+                        } else null,
                         modifier = Modifier
                             .fillMaxSize()
                             .background(KolayThemeTokens.colors.bg)
