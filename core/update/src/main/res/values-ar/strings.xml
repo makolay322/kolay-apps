@@ -8,4 +8,9 @@
     <string name="upd_err_vc">عدم تطابق رقم الإصدار</string>
     <string name="upd_err_cert">عدم تطابق شهادة التوقيع</string>
     <string name="upd_err_install">فشل التثبيت: %1$s</string>
+    <string name="upd_installing">جارٍ تثبيت التحديث %1$s…</string>
+    <string name="upd_perm_title">التحديث جاهز (%1$s)</string>
+    <string name="upd_perm_body">اسمح بتثبيت التحديثات من هذا التطبيق للمتابعة.</string>
+    <string name="upd_perm_allow">سماح</string>
+    <string name="upd_perm_later">لاحقًا</string>
 </resources>

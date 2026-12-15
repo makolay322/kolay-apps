@@ -17,11 +17,12 @@ import io.github.makolay322.core.ui.i18n.AppLanguageManager
 import io.github.makolay322.core.ui.theme.DarkModeChoice
 import io.github.makolay322.core.ui.theme.KolayTheme
 import io.github.makolay322.core.ui.theme.ThemePreferences
+import io.github.makolay322.core.update.SelfUpdateConfig
+import io.github.makolay322.core.update.SelfUpdater
 import io.github.makolay322.prayer.data.PrayerPrefs
 import io.github.makolay322.prayer.data.SecretStore
 import io.github.makolay322.prayer.notify.Alarms
 import io.github.makolay322.prayer.ui.PrayerApp
-import java.io.File
 
 class MainActivity : AppCompatActivity() {
 
@@ -30,6 +31,12 @@ class MainActivity : AppCompatActivity() {
     private var currentLanguageTag by mutableStateOf("")
     /** Bumped on every resume so permission-dependent UI re-reads the system state. */
     private var resumeCount by mutableIntStateOf(0)
+    private val updateConfig = SelfUpdateConfig(
+        repoOwner = BuildConfig.UPDATE_REPO_OWNER,
+        repoName = BuildConfig.UPDATE_REPO_NAME,
+        tagPrefix = BuildConfig.UPDATE_TAG_PREFIX,
+        publicKeyB64 = BuildConfig.UPDATE_PUBKEY_B64,
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,9 +45,7 @@ class MainActivity : AppCompatActivity() {
         val secrets = SecretStore(this)
         currentLanguageTag = AppLanguageManager.currentTag()
 
-        // The in-app updater was removed (updates come from Kolay Hub); drop what it left behind.
-        File(filesDir, "upd").deleteRecursively()
-        deleteSharedPreferences("kolay_upd")
+        SelfUpdater.checkOnLaunch(this, updateConfig)
 
         setContent {
             val appearance by themePrefs.state.collectAsState()
@@ -84,5 +89,6 @@ class MainActivity : AppCompatActivity() {
         prefs.languageTag = currentLanguageTag
         resumeCount++
         Alarms.refresh(this)
+        SelfUpdater.onResume(this)
     }
 }

@@ -29,7 +29,7 @@ import java.util.TimeZone
  * next prayer change. Each firing arms the following one.
  *
  * Exactness uses SCHEDULE_EXACT_ALARM, which the user grants on Android 14+. USE_EXACT_ALARM is deliberately not
- * declared: Google Play reserves it for apps whose core function is an alarm clock, timer or calendar.
+ * declared so the user stays in control of exact-alarm access.
  * Without the grant, the alarm still fires but may be late by some minutes.
  */
 object Alarms {

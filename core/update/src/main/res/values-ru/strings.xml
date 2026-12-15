@@ -8,4 +8,9 @@
     <string name="upd_err_vc">Несовпадение кода версии</string>
     <string name="upd_err_cert">Несовпадение сертификата подписи</string>
     <string name="upd_err_install">Ошибка установки: %1$s</string>
+    <string name="upd_installing">Установка обновления %1$s…</string>
+    <string name="upd_perm_title">Обновление готово (%1$s)</string>
+    <string name="upd_perm_body">Разрешите установку обновлений из этого приложения, чтобы продолжить.</string>
+    <string name="upd_perm_allow">Разрешить</string>
+    <string name="upd_perm_later">Позже</string>
 </resources>

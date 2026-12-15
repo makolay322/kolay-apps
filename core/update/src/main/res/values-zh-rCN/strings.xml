@@ -8,4 +8,9 @@
     <string name="upd_err_vc">版本号不匹配</string>
     <string name="upd_err_cert">签名证书不匹配</string>
     <string name="upd_err_install">安装失败：%1$s</string>
+    <string name="upd_installing">正在安装更新 %1$s…</string>
+    <string name="upd_perm_title">更新已就绪 (%1$s)</string>
+    <string name="upd_perm_body">请允许从此应用安装更新以继续。</string>
+    <string name="upd_perm_allow">允许</string>
+    <string name="upd_perm_later">稍后</string>
 </resources>

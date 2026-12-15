@@ -70,6 +70,27 @@ class UpdateVerifierTest {
         assertFalse(UpdateVerifier.trustedHost(null))
     }
 
+    @Test
+    fun `check interval url helpers and pem normalization behave as expected`() {
+        val sixHours = UpdateVerifier.DEFAULT_CHECK_INTERVAL_MS
+        assertEquals(6L * 60L * 60L * 1000L, sixHours)
+        assertTrue(UpdateVerifier.shouldCheckNow(1000L, 0L))
+        assertFalse(UpdateVerifier.shouldCheckNow(sixHours, 1L))
+        assertTrue(UpdateVerifier.shouldCheckNow(sixHours + 1L, 1L))
+        assertTrue(UpdateVerifier.shouldCheckNow(500L, 1000L))
+
+        assertEquals(
+            "https://github.com/makolay322/kolay-apps/releases/download/files-latest/manifest.json",
+            UpdateVerifier.manifestUrl("makolay322", "kolay-apps", "files"),
+        )
+        assertEquals(
+            "https://github.com/makolay322/kolay-apps/releases/download/files-",
+            UpdateVerifier.allowedDownloadPrefix("makolay322", "kolay-apps", "files"),
+        )
+        val pem = "-----BEGIN PUBLIC KEY-----\nAAAA\nBBBB==\n-----END PUBLIC KEY-----\n"
+        assertEquals("AAAABBBB==", UpdateVerifier.normalizePemKey(pem))
+    }
+
     private fun assertThrowsSecurity(block: () -> Unit) {
         try {
             block()

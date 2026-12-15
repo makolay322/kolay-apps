@@ -21,4 +21,5 @@
     <string name="core_settings_report_bug">बग रिपोर्ट करें</string>
     <string name="core_settings_report_bug_sub">ब्राउज़र में एक छोटा फ़ॉर्म खोलता है</string>
     <string name="core_bug_no_browser">कोई ब्राउज़र नहीं मिला</string>
+    <string name="core_settings_auto_update">अपडेट अपने आप जांचें</string>
 </resources>

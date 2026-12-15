@@ -34,6 +34,7 @@ import io.github.makolay322.core.ui.settings.SettingsScaffold
 import io.github.makolay322.core.ui.theme.KolayTheme
 import io.github.makolay322.core.ui.theme.KolayThemeTokens
 import io.github.makolay322.core.ui.theme.ThemePreferences
+import io.github.makolay322.core.update.SelfUpdater
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -47,6 +48,7 @@ class SettingsActivity : AppCompatActivity() {
         val news = (application as HaberApplication).news
         setContent {
             val appearance by preferences.state.collectAsState()
+            var autoUpdate by remember { mutableStateOf(SelfUpdater.isAutoUpdateEnabled(this@SettingsActivity)) }
             KolayTheme(appearance.preset, appearance.darkMode) {
                 SettingsScaffold(
                     appearance = appearance,
@@ -57,6 +59,11 @@ class SettingsActivity : AppCompatActivity() {
                     versionLabel = BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")",
                     privacySummary = stringResource(R.string.privacy_summary),
                     licensesText = "GPL-3.0 · AndroidX, Compose, Coil, OkHttp (Apache-2.0) · jsoup (MIT)",
+                    autoUpdateEnabled = autoUpdate,
+                    onToggleAutoUpdate = { enabled ->
+                        autoUpdate = enabled
+                        SelfUpdater.setAutoUpdateEnabled(this@SettingsActivity, enabled)
+                    },
                     modifier = Modifier.safeDrawingPadding(),
                     extraAppSection = { ReaderSettings(news) },
                 )

@@ -22,7 +22,7 @@ Local and Samba (SMB 2/3) file manager with archives, background transfers, and 
 
 ## First use
 
-1. Install **Kolay Dosyalar** from [Kolay Hub](../hub/README.md).
+1. Download and install `Kolay-Dosyalar.apk` from [GitHub Releases](https://github.com/makolay322/kolay-apps/releases/tag/files-latest).
 2. Grant storage access when prompted to browse local folders (or pick individual folders via Android's folder picker).
 3. Optionally add a local/Tailscale SMB server under network shares to browse and stream remote files.
 
@@ -31,10 +31,10 @@ Local and Samba (SMB 2/3) file manager with archives, background transfers, and 
 | Permission | Reason |
 |---|---|
 | `MANAGE_EXTERNAL_STORAGE` (Android 11+) / `READ_EXTERNAL_STORAGE` & `WRITE_EXTERNAL_STORAGE` (Android 10 and below) | Full local file management (browse, copy, move, rename, archive, delete) |
-| `INTERNET` | Connect to SMB servers and download the optional legacy Office reader from GitHub |
+| `INTERNET` | Connect to SMB servers, download the optional legacy Office reader from GitHub, and check GitHub Releases for signed updates |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `WAKE_LOCK` | Keep long file copy/move transfers running reliably in the background |
 | `POST_NOTIFICATIONS` | Show transfer progress and completion notifications |
-| `REQUEST_INSTALL_PACKAGES` | Open a user-selected APK in the Android installer after source approval |
+| `REQUEST_INSTALL_PACKAGES` | Open user-selected APKs and verified self-updates in the Android installer after source approval |
 
 ## Privacy & data handling
 
@@ -44,13 +44,13 @@ Local and Samba (SMB 2/3) file manager with archives, background transfers, and 
 
 ## Installation & updates
 
-Install and update Kolay Dosyalar through **[Kolay Hub](../hub/README.md)**. Kolay Dosyalar has no built-in updater; Hub verifies SHA-256, ECDSA P-256 signature, package ID, increasing `versionCode`, and APK signing certificate before installing updates (`YYYY.MM.NN`).
+Kolay Dosyalar is distributed exclusively via GitHub Releases. Download `Kolay-Dosyalar.apk` from [`files-latest`](https://github.com/makolay322/kolay-apps/releases/tag/files-latest). On launch (at most once every 6 hours, toggleable in **Settings**), the app checks GitHub Releases (`files-latest/manifest.json`) and automatically downloads and installs signed updates after verifying SHA-256, ECDSA P-256 signature, package ID, increasing `versionCode`, and APK signing certificate (`YYYY.MM.NN`).
 
 ## Development
 
 ```bash
-./gradlew :apps:dosyalar:testGithubDebugUnitTest
-./gradlew :apps:dosyalar:assembleGithubRelease
+./gradlew :apps:dosyalar:testDebugUnitTest
+./gradlew :apps:dosyalar:assembleRelease
 ```
 
 ## License

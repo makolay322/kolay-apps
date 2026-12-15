@@ -6,8 +6,6 @@
      "description": "Document scanner with on-device OCR, PDF tools and Wi-Fi scanner support."},
     {"id": "prayer", "name": "Kolay Prayer", "package": "io.github.makolay322.prayer", "tagPrefix": "prayer", "pubkeyPath": "apps/prayer/update_pubkey.pem", "minSdk": 26,
      "description": "Prayer times, Qibla and a daily hadith, fully offline."},
-    {"id": "hub", "name": "Kolay Hub", "package": "io.github.makolay322.hub", "tagPrefix": "hub", "pubkeyPath": "apps/hub/update_pubkey.pem", "minSdk": 26,
-     "description": "Installs and updates the Kolay apps from their verified GitHub releases."},
     {"id": "portal", "name": "Kolay Portal", "package": "app.kolay.panel", "tagPrefix": "portal", "pubkeyPath": "apps/portal/update_pubkey.pem", "minSdk": 24,
      "description": "Fullscreen WebWrapper for a personal home server dashboard, with an ntfy notification client."},
     {"id": "dosyalar", "name": "Kolay Dosyalar", "package": "io.github.makolay322.dosyalar", "tagPrefix": "files", "pubkeyPath": "apps/dosyalar/update_pubkey.pem", "minSdk": 26,

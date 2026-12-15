@@ -22,7 +22,7 @@ Offline QR code scanner and creator with safe link inspection and local-only sca
 
 ## First use
 
-1. Install **Kolay QR** from [Kolay Hub](../hub/README.md).
+1. Download and install `Kolay-QR.apk` from [GitHub Releases](https://github.com/makolay322/kolay-apps/releases/tag/qr-latest).
 2. Open **QR** and grant camera access when prompted to start scanning.
 3. Optionally add the **QR** Quick Settings tile from Android's notification shade for one-tap scanning.
 
@@ -31,24 +31,26 @@ Offline QR code scanner and creator with safe link inspection and local-only sca
 | Permission | Reason |
 |---|---|
 | `CAMERA` | Live QR code scanning via CameraX |
+| `INTERNET` | Check GitHub Releases for signed updates |
+| `REQUEST_INSTALL_PACKAGES` | Hand verified self-updates to Android's `PackageInstaller` |
 
-Kolay QR requests **no `INTERNET` permission** and no storage permissions in either `github` or `play` flavors.
+No storage permissions are requested.
 
 ## Privacy & data handling
 
-- **100% offline:** Decoding, generation, link inspection, and history happen strictly on your device.
-- **No network access:** The app cannot send scans, images, or usage data anywhere because it has no network permission.
+- **Offline core:** Decoding, generation, link inspection, and history happen strictly on your device.
+- **No tracking or telemetry:** Network access is used strictly for signed self-update checks on GitHub Releases (can be disabled in **Settings**).
 - **Local history:** Scan history stays in app-private storage and can be cleared at any time.
 
 ## Installation & updates
 
-Install and update Kolay QR through **[Kolay Hub](../hub/README.md)**. Kolay QR has no built-in updater; Hub verifies SHA-256, ECDSA P-256 signature, package ID, increasing `versionCode`, and APK signing certificate before installing updates (`YYYY.MM.NN`).
+Kolay QR is distributed exclusively via GitHub Releases. Download `Kolay-QR.apk` from [`qr-latest`](https://github.com/makolay322/kolay-apps/releases/tag/qr-latest). On launch (at most once every 6 hours, toggleable in **Settings**), the app checks GitHub Releases (`qr-latest/manifest.json`) and automatically downloads and installs signed updates after verifying SHA-256, ECDSA P-256 signature, package ID, increasing `versionCode`, and APK signing certificate (`YYYY.MM.NN`).
 
 ## Development
 
 ```bash
-./gradlew :apps:qr:testGithubDebugUnitTest
-./gradlew :apps:qr:assembleGithubRelease
+./gradlew :apps:qr:testDebugUnitTest
+./gradlew :apps:qr:assembleRelease
 ```
 
 ## License

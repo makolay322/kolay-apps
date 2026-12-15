@@ -21,7 +21,7 @@ Offline prayer times, Qibla compass, daily hadith, Friday cards, and halal ingre
 
 ## First use
 
-1. Install **Kolay Prayer** from [Kolay Hub](../hub/README.md).
+1. Download and install `Kolay-Prayer.apk` from [GitHub Releases](https://github.com/makolay322/kolay-apps/releases/tag/prayer-latest).
 2. Choose your city from the offline list or allow coarse location access once to set coordinates automatically.
 3. Optionally enable prayer reminders, add the home screen widget, or add your own Gemini API key in **Settings** if you want AI-assisted halal label checks.
 
@@ -31,10 +31,11 @@ Offline prayer times, Qibla compass, daily hadith, Friday cards, and halal ingre
 |---|---|
 | `ACCESS_COARSE_LOCATION` | Optional automatic city/coordinate detection for prayer times and Qibla |
 | `CAMERA` | Optional barcode scanning and ingredient label capture in Halal Check |
-| `INTERNET` | Optional Open Food Facts barcode lookup and optional user-configured Gemini API requests |
+| `INTERNET` | Optional Open Food Facts barcode lookup, optional user-configured Gemini API requests, and signed update checks |
 | `POST_NOTIFICATIONS` | Deliver prayer time reminder notifications |
 | `SCHEDULE_EXACT_ALARM` | Schedule accurate prayer time reminders |
 | `RECEIVE_BOOT_COMPLETED` | Restore scheduled prayer reminders and widget updates after device reboot |
+| `REQUEST_INSTALL_PACKAGES` | Hand verified self-updates to Android's `PackageInstaller` |
 
 ## Privacy & data handling
 
@@ -44,13 +45,13 @@ Offline prayer times, Qibla compass, daily hadith, Friday cards, and halal ingre
 
 ## Installation & updates
 
-Install and update Kolay Prayer through **[Kolay Hub](../hub/README.md)**. Kolay Prayer has no built-in updater; Hub verifies SHA-256, ECDSA P-256 signature, package ID, increasing `versionCode`, and APK signing certificate before installing updates (`YYYY.MM.NN`).
+Kolay Prayer is distributed exclusively via GitHub Releases. Download `Kolay-Prayer.apk` from [`prayer-latest`](https://github.com/makolay322/kolay-apps/releases/tag/prayer-latest). On launch (at most once every 6 hours, toggleable in **Settings**), the app checks GitHub Releases (`prayer-latest/manifest.json`) and automatically downloads and installs signed updates after verifying SHA-256, ECDSA P-256 signature, package ID, increasing `versionCode`, and APK signing certificate (`YYYY.MM.NN`).
 
 ## Development
 
 ```bash
-./gradlew :apps:prayer:testGithubDebugUnitTest
-./gradlew :apps:prayer:assembleGithubRelease
+./gradlew :apps:prayer:testDebugUnitTest
+./gradlew :apps:prayer:assembleRelease
 ```
 
 ## License

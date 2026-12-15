@@ -8,4 +8,9 @@
     <string name="upd_err_vc">संस्करण कोड मेल नहीं खाता</string>
     <string name="upd_err_cert">हस्ताक्षर प्रमाणपत्र मेल नहीं खाता</string>
     <string name="upd_err_install">इंस्टॉल विफल: %1$s</string>
+    <string name="upd_installing">अपडेट %1$s इंस्टॉल हो रहा है…</string>
+    <string name="upd_perm_title">अपडेट तैयार है (%1$s)</string>
+    <string name="upd_perm_body">जारी रखने के लिए इस ऐप से अपडेट इंस्टॉल करने की अनुमति दें।</string>
+    <string name="upd_perm_allow">अनुमति दें</string>
+    <string name="upd_perm_later">बाद में</string>
 </resources>

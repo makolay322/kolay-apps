@@ -6,10 +6,6 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
 
-interface InstallResultHandler {
-    fun onInstallResult(sessionId: Int, status: Int, confirm: Intent?)
-}
-
 class UpdateReceiver : BroadcastReceiver() {
     @Suppress("DEPRECATION")
     override fun onReceive(context: Context, intent: Intent) {
@@ -23,6 +19,6 @@ class UpdateReceiver : BroadcastReceiver() {
                 intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
             else -> intent.getParcelableExtra(Intent.EXTRA_INTENT)
         }
-        (context.applicationContext as? InstallResultHandler)?.onInstallResult(id, status, confirm)
+        SelfUpdater.onInstallResult(context, id, status, confirm)
     }
 }

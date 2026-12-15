@@ -23,7 +23,7 @@ Document scanner with on-device OCR, PDF tools, and local Wi-Fi scanner (eSCL / 
 
 ## First use
 
-1. Install **Kolay Scan** from [Kolay Hub](../hub/README.md).
+1. Download and install `Kolay-Scan.apk` from [GitHub Releases](https://github.com/makolay322/kolay-apps/releases/tag/scan-latest).
 2. Grant camera permission to scan documents, or pick images/PDFs via Android's system picker.
 3. To use OCR, open **Settings** and download only the language packs you need.
 4. Optionally select **Sign in to Desk** in Settings and enter your HTTPS server and password. If you omit the scheme, Scan adds HTTPS. Open a new scan or a saved document and choose **Send to Desk**. Scan runs German OCR on all pages and offers to download the German pack if needed. Review and edit the title and text, then confirm. Shorten or manually split text longer than 100,000 characters. Titles can contain up to 300 characters.
@@ -33,7 +33,8 @@ Document scanner with on-device OCR, PDF tools, and local Wi-Fi scanner (eSCL / 
 | Permission | Reason |
 |---|---|
 | `CAMERA` | Capture document pages with live edge detection |
-| `INTERNET` | Download optional SHA-256-verified OCR language packs, connect to local eSCL/AirScan Wi-Fi scanners and use Desk over HTTPS |
+| `INTERNET` | Download optional SHA-256-verified OCR language packs, connect to local eSCL/AirScan Wi-Fi scanners, use Desk over HTTPS, and check GitHub Releases for signed updates |
+| `REQUEST_INSTALL_PACKAGES` | Hand verified self-updates to Android's `PackageInstaller` |
 
 No storage permissions are requested; exports use MediaStore, SAF, and `FileProvider`.
 
@@ -47,13 +48,13 @@ No storage permissions are requested; exports use MediaStore, SAF, and `FileProv
 
 ## Installation & updates
 
-Install and update Kolay Scan through **[Kolay Hub](../hub/README.md)**. Kolay Scan has no built-in updater; Hub verifies SHA-256, ECDSA P-256 signature, package ID, increasing `versionCode`, and APK signing certificate before installing updates (`YYYY.MM.NN`).
+Kolay Scan is distributed exclusively via GitHub Releases. Download `Kolay-Scan.apk` from [`scan-latest`](https://github.com/makolay322/kolay-apps/releases/tag/scan-latest). On launch (at most once every 6 hours, toggleable in **Settings**), the app checks GitHub Releases (`scan-latest/manifest.json`) and automatically downloads and installs signed updates after verifying SHA-256, ECDSA P-256 signature, package ID, increasing `versionCode`, and APK signing certificate (`YYYY.MM.NN`).
 
 ## Development
 
 ```bash
-./gradlew :apps:scan:testGithubDebugUnitTest
-./gradlew :apps:scan:assembleGithubRelease
+./gradlew :apps:scan:testDebugUnitTest
+./gradlew :apps:scan:assembleRelease
 ```
 
 ## License

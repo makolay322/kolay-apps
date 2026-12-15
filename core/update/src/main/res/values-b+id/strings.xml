@@ -8,4 +8,9 @@
     <string name="upd_err_vc">Kode versi tidak cocok</string>
     <string name="upd_err_cert">Sertifikat penandatanganan tidak cocok</string>
     <string name="upd_err_install">Pemasangan gagal: %1$s</string>
+    <string name="upd_installing">Memasang pembaruan %1$s…</string>
+    <string name="upd_perm_title">Pembaruan siap (%1$s)</string>
+    <string name="upd_perm_body">Izinkan pemasangan pembaruan dari aplikasi ini untuk melanjutkan.</string>
+    <string name="upd_perm_allow">Izinkan</string>
+    <string name="upd_perm_later">Nanti</string>
 </resources>

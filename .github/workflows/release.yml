@@ -7,7 +7,6 @@ on:
       - 'apps/qr/**'
       - 'apps/scan/**'
       - 'apps/prayer/**'
-      - 'apps/hub/**'
       - 'apps/portal/**'
       - 'apps/dosyalar/**'
       - 'apps/haber/**'
@@ -19,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       app:
-        description: 'App to release (all, qr, scan, prayer, hub, portal, dosyalar, or haber)'
+        description: 'App to release (all, qr, scan, prayer, portal, dosyalar, or haber)'
         required: false
         default: 'all'
         type: choice
@@ -28,7 +27,6 @@ on:
           - qr
           - scan
           - prayer
-          - hub
           - portal
           - dosyalar
           - haber
@@ -83,58 +81,37 @@ jobs:
           ./gradlew --no-daemon \
             :core:ui:testDebugUnitTest \
             :core:update:testDebugUnitTest \
-            :apps:qr:testGithubDebugUnitTest \
-            :apps:qr:testPlayDebugUnitTest \
-            :apps:scan:testGithubDebugUnitTest \
-            :apps:scan:testPlayDebugUnitTest \
-            :apps:prayer:testGithubDebugUnitTest \
-            :apps:haber:testGithubDebugUnitTest \
-            :apps:dosyalar:testGithubDebugUnitTest \
-            :apps:hub:testDebugUnitTest \
-            :apps:qr:lintGithubDebug \
-            :apps:qr:lintPlayDebug \
-            :apps:scan:lintGithubDebug \
-            :apps:scan:lintPlayDebug \
-            :apps:prayer:lintGithubDebug \
-            :apps:haber:lintGithubDebug \
-            :apps:dosyalar:lintGithubDebug \
-            :apps:hub:lintDebug \
-            :apps:qr:assembleGithubRelease \
-            :apps:qr:assemblePlayRelease \
-            :apps:scan:assembleGithubRelease \
-            :apps:scan:assemblePlayRelease \
-            :apps:prayer:assembleGithubRelease \
-            :apps:haber:assembleGithubRelease \
-            :apps:dosyalar:assembleGithubRelease \
-            :apps:hub:assembleRelease
+            :apps:qr:testDebugUnitTest \
+            :apps:scan:testDebugUnitTest \
+            :apps:prayer:testDebugUnitTest \
+            :apps:haber:testDebugUnitTest \
+            :apps:dosyalar:testDebugUnitTest \
+            :apps:qr:lintDebug \
+            :apps:scan:lintDebug \
+            :apps:prayer:lintDebug \
+            :apps:haber:lintDebug \
+            :apps:dosyalar:lintDebug \
+            :apps:qr:assembleRelease \
+            :apps:scan:assembleRelease \
+            :apps:prayer:assembleRelease \
+            :apps:haber:assembleRelease \
+            :apps:dosyalar:assembleRelease
 
-      - name: Verify play manifests exclude restricted permissions
-        run: |
-          QR_MANIFEST="apps/qr/build/intermediates/merged_manifests/playRelease/processPlayReleaseManifest/AndroidManifest.xml"
-          test -f "$QR_MANIFEST"
-          if grep -qE 'android\.permission\.(INTERNET|REQUEST_INSTALL_PACKAGES)' "$QR_MANIFEST"; then
-            echo "::error::qr play flavor manifest must not declare INTERNET or REQUEST_INSTALL_PACKAGES"
-            exit 1
-          fi
-
-          SCAN_PLAY_MANIFEST="apps/scan/build/intermediates/merged_manifests/playRelease/processPlayReleaseManifest/AndroidManifest.xml"
-          test -f "$SCAN_PLAY_MANIFEST"
-          if grep -qE 'android\.permission\.(REQUEST_INSTALL_PACKAGES|WRITE_EXTERNAL_STORAGE|READ_EXTERNAL_STORAGE|READ_MEDIA_IMAGES)' "$SCAN_PLAY_MANIFEST"; then
-            echo "::error::scan play flavor manifest declares forbidden permission"
-            exit 1
-          fi
-
-      - name: Verify updater restrictions
+      - name: Verify release manifests include self-updater permissions
         run: |
           for app in qr scan prayer dosyalar haber; do
-            M="apps/$app/build/intermediates/merged_manifests/githubRelease/processGithubReleaseManifest/AndroidManifest.xml"
+            M="apps/$app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml"
             test -f "$M"
-            # Dosyalar hands user-selected APKs to the system installer.
-            if grep -q 'core\.update' "$M" || { [ "$app" != dosyalar ] && grep -q REQUEST_INSTALL_PACKAGES "$M"; }; then
-              echo "::error::$app must not carry an updater (updates come from Kolay Hub)"
+            if ! grep -q 'core\.update\.UpdateReceiver' "$M" || ! grep -q 'android\.permission\.REQUEST_INSTALL_PACKAGES' "$M" || ! grep -q 'android\.permission\.INTERNET' "$M"; then
+              echo "::error::$app release manifest must include self-updater receiver and permissions"
               exit 1
             fi
           done
+          SCAN_MANIFEST="apps/scan/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml"
+          if grep -qE 'android\.permission\.(WRITE_EXTERNAL_STORAGE|READ_EXTERNAL_STORAGE|READ_MEDIA_IMAGES)' "$SCAN_MANIFEST"; then
+            echo "::error::scan release manifest must not declare storage permissions"
+            exit 1
+          fi
 
       - name: Build Portal APK (aapt2/javac, debug-signed)
         run: apps/portal/build.sh
@@ -168,7 +145,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build, sign, and publish Kolay releases sequentially (Hub last)
+      - name: Build, sign, and publish Kolay releases sequentially
         env:
           TARGET_APP: ${{ github.event_name == 'workflow_dispatch' && inputs.app || 'all' }}
           KOLAY_KEYSTORE_B64: ${{ secrets.KOLAY_KEYSTORE_B64 }}
@@ -179,7 +156,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$TARGET_APP" = "all" ]; then
-            APPS=(dosyalar haber qr scan prayer portal hub)
+            APPS=(dosyalar haber qr scan prayer portal)
           else
             APPS=("$TARGET_APP")
           fi
@@ -188,25 +165,3 @@ jobs:
             tools/release.sh "$app"
             echo "::endgroup::"
           done
-
-  mark-releases:
-    # Idempotent safety net: hub-latest is the repo's "Latest"; every other app's releases are pre-releases.
-    needs: [verify, release]
-    if: ${{ always() && !cancelled() && needs.verify.result == 'success' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Enforce release marking
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          for tag in $(gh release list --limit 200 --json tagName --jq '.[].tagName'); do
-            case "$tag" in
-              qr-*|scan-*|prayer-*|portal-*|files-*|haber-*) gh release edit "$tag" --prerelease ;;
-            esac
-          done
-          if gh release view hub-latest >/dev/null 2>&1; then
-            gh release edit hub-latest --latest
-          fi

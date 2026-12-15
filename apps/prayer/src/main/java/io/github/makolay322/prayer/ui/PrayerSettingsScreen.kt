@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.makolay322.core.ui.components.KolayCard
@@ -29,6 +30,7 @@ import io.github.makolay322.core.ui.theme.AppearanceSettings
 import io.github.makolay322.core.ui.theme.DarkModeChoice
 import io.github.makolay322.core.ui.theme.KolayThemeTokens
 import io.github.makolay322.core.ui.theme.ThemePreset
+import io.github.makolay322.core.update.SelfUpdater
 import io.github.makolay322.prayer.BuildConfig
 import io.github.makolay322.prayer.R
 import io.github.makolay322.prayer.data.PrayerSettings
@@ -58,6 +60,8 @@ fun PrayerSettingsScreen(
     actions: PrayerSettingsActions,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    var autoUpdate by remember { mutableStateOf(SelfUpdater.isAutoUpdateEnabled(context)) }
     var sheet by remember { mutableStateOf("") }
     val method = stringResource(methodName(settings.effectiveMethod))
     val auto = stringResource(R.string.method_auto)
@@ -72,6 +76,11 @@ fun PrayerSettingsScreen(
         versionLabel = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
         privacySummary = stringResource(R.string.prayer_privacy_text),
         licensesText = stringResource(R.string.prayer_licenses_text),
+        autoUpdateEnabled = autoUpdate,
+        onToggleAutoUpdate = { enabled ->
+            autoUpdate = enabled
+            SelfUpdater.setAutoUpdateEnabled(context, enabled)
+        },
         modifier = modifier,
         extraAppSection = {
             KolaySectionTitle(stringResource(R.string.settings_times))

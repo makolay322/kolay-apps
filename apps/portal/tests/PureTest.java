@@ -243,6 +243,31 @@ public class PureTest {
         ok(Arrays.equals("kolay-portal-test?>".getBytes("UTF-8"), Verify.decodeBase64(Base64.getEncoder().encodeToString("kolay-portal-test?>".getBytes("UTF-8"))))
             && Arrays.equals(new byte[]{(byte) 0xfb, (byte) 0xff}, Verify.decodeBase64("-_8")), "Verify.decodeBase64 (standart + URL-safe)");
 
+        String pref = SelfUpdateVerifier.allowedDownloadPrefix("makolay322", "kolay-apps", "portal");
+        String sha = "a".repeat(64);
+        String mfJson = "{\"versionCode\":35,\"versionName\":\"2026.12.10\",\"size\":1024,\"sha256\":\"" + sha + "\",\"signature\":\"MEUCIQ==\",\"url\":\"" + pref + "v2026.12.10/Kolay-Portal.apk\"}";
+        SelfUpdateVerifier.Manifest mf = SelfUpdateVerifier.parseAndValidateManifest(mfJson, pref, SelfUpdateVerifier.DEFAULT_MAX_APK_BYTES);
+        ok(mf.versionCode == 35 && SelfUpdateVerifier.isUpdateNewer(mf.versionCode, 34)
+            && !SelfUpdateVerifier.isUpdateNewer(34, 34)
+            && SelfUpdateVerifier.trustedHost("github.com")
+            && SelfUpdateVerifier.trustedHost("objects.githubusercontent.com")
+            && !SelfUpdateVerifier.trustedHost("evil.example")
+            && SelfUpdateVerifier.shouldCheckNow(1000L, 0L, SelfUpdateVerifier.CHECK_INTERVAL_MS)
+            && !SelfUpdateVerifier.shouldCheckNow(1000L, 500L, SelfUpdateVerifier.CHECK_INTERVAL_MS),
+            "SelfUpdateVerifier manifest/host/interval");
+        java.security.KeyPairGenerator kpg = java.security.KeyPairGenerator.getInstance("EC");
+        kpg.initialize(new java.security.spec.ECGenParameterSpec("secp256r1"));
+        KeyPair kp = kpg.generateKeyPair();
+        byte[] payload = "portal-apk".getBytes("UTF-8");
+        java.security.Signature signer = java.security.Signature.getInstance("SHA256withECDSA");
+        signer.initSign(kp.getPrivate());
+        signer.update(payload);
+        byte[] sigDer = signer.sign();
+        String pubB64 = Base64.getEncoder().encodeToString(kp.getPublic().getEncoded());
+        ok(SelfUpdateVerifier.verifySignature(payload, sigDer, pubB64)
+            && !SelfUpdateVerifier.verifySignature("tampered".getBytes("UTF-8"), sigDer, pubB64),
+            "SelfUpdateVerifier ECDSA P-256");
+
         kurTests();
         kolayTests();
 

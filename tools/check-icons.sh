@@ -20,10 +20,10 @@ for a in "$@"; do case "$a" in --update) MODE=update;; --external) EXTERNAL=1;; 
 # app|surface|repo path|Elifba file under <app>/ ("raster:N" = play-512.png resized to N px, "-" = hash-locked only)
 map() {
   local a r
-  for a in hub qr scan prayer portal dosyalar haber; do
+  for a in qr scan prayer portal dosyalar haber; do
     echo "$a|README icon|docs/assets/$a.png|play-512.png"
   done
-  for a in hub qr scan prayer dosyalar haber; do
+  for a in qr scan prayer dosyalar haber; do
     r=apps/$a/src/main/res
     local mm=mipmap-anydpi
     echo "$a|launcher adaptive|$r/$mm/ic_launcher.xml|android/res/mipmap-anydpi-v26/ic_launcher.xml"
@@ -66,11 +66,11 @@ bad() { fail=1; row "$1" "$2" "$3"; }
 for props in apps/*/version.properties; do
   appdir=${props%/version.properties}
   case ${appdir##*/} in
-    hub|qr|scan|prayer|portal|dosyalar|haber) ;;
+    qr|scan|prayer|portal|dosyalar|haber) ;;
     *) bad "${appdir##*/}" "icon mapping" "FAIL new app needs an Elifba mapping";;
   esac
 done
-for a in hub qr scan prayer portal dosyalar haber; do
+for a in qr scan prayer portal dosyalar haber; do
   base=apps/$a
   [ "$a" = portal ] && base=$base/app
   manifest=$base/src/main/AndroidManifest.xml
@@ -130,7 +130,7 @@ while IFS='|' read -r app surface path src; do
 done < <(map)
 
 # Stale leftovers: old icon file names and unmapped launcher files must not exist.
-for a in hub qr scan prayer portal dosyalar haber; do
+for a in qr scan prayer portal dosyalar haber; do
   while IFS= read -r f; do
     [ -n "${SEEN[$f]:-}" ] && continue
     bad "$a" "stale icon file" "FAIL $f"
@@ -140,7 +140,7 @@ done
 
 if [ "$EXTERNAL" = 1 ]; then
   [ "$HAVE_SRC" = 1 ] || { echo "--external needs the Elifba source" >&2; exit 2; }
-  for a in hub qr scan prayer portal; do
+  for a in qr scan prayer portal; do
     t="$CATALOG_ICONS/$a.png"
     if [ ! -f "$t" ]; then bad "$a" "catalog tile" "FAIL missing $t"
     elif cmp -s "$t" "$ELIFBA/$a/play-512.png"; then row "$a" "catalog tile (assets/icons)" ok
@@ -153,7 +153,7 @@ icons = Path(sys.argv[1])
 root = icons.parents[1]
 apps = {a["id"]: a for a in json.loads((root / "catalog.json").read_text())["apps"]}
 readme = (root / "README.md").read_text()
-for name in "hub qr scan prayer portal".split():
+for name in "qr scan prayer portal".split():
     entry = apps[name]
     source = icons / (name + ".png")
     revision = hashlib.sha256(source.read_bytes()).hexdigest()[:12]

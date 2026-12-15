@@ -8,4 +8,9 @@
     <string name="upd_err_vc">El código de versión no coincide</string>
     <string name="upd_err_cert">El certificado de firma no coincide</string>
     <string name="upd_err_install">Error de instalación: %1$s</string>
+    <string name="upd_installing">Instalando actualización %1$s…</string>
+    <string name="upd_perm_title">Actualización lista (%1$s)</string>
+    <string name="upd_perm_body">Permite instalar actualizaciones desde esta aplicación para continuar.</string>
+    <string name="upd_perm_allow">Permitir</string>
+    <string name="upd_perm_later">Más tarde</string>
 </resources>

@@ -15,11 +15,19 @@ import io.github.makolay322.core.ui.theme.DarkModeChoice
 import io.github.makolay322.core.ui.theme.KolayColors
 import io.github.makolay322.core.ui.theme.KolayPalettes
 import io.github.makolay322.core.ui.theme.ThemePreferences
+import io.github.makolay322.core.update.SelfUpdateConfig
+import io.github.makolay322.core.update.SelfUpdater
 
 class MainActivity : AppCompatActivity() {
     private lateinit var nav: Nav
     private lateinit var context: Ctx
     private val appearance by lazy { ThemePreferences(this).state.value }
+    private val updateConfig = SelfUpdateConfig(
+        repoOwner = BuildConfig.UPDATE_REPO_OWNER,
+        repoName = BuildConfig.UPDATE_REPO_NAME,
+        tagPrefix = BuildConfig.UPDATE_TAG_PREFIX,
+        publicKeyB64 = BuildConfig.UPDATE_PUBKEY_B64,
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,6 +54,7 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this) {
             if (nav.top()?.onBack() != true && !nav.pop()) finish()
         }
+        SelfUpdater.checkOnLaunch(this, updateConfig)
     }
 
     private fun receive(incoming: Intent?) {
@@ -73,6 +82,7 @@ class MainActivity : AppCompatActivity() {
         }
         Jobs.resumed(true)
         nav.top()?.onResume()
+        SelfUpdater.onResume(this)
     }
 
     override fun onPause() {
@@ -104,6 +114,9 @@ class SettingsActivity : AppSettingsActivity() {
     override val version = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
     override val privacy get() = getString(R.string.privacy_summary)
     override val licenses = "GPL-3.0 · Android Toolkit (MIT) · AndroidX, Media3, PDFBox-Android, Apache POI, SMBJ, asn-one (Apache-2.0) · junrar (UnRAR) · Bouncy Castle, MBassador, SLF4J (MIT)"
+    override val autoUpdateSupported = true
+    override fun isAutoUpdateEnabled() = SelfUpdater.isAutoUpdateEnabled(this)
+    override fun setAutoUpdateEnabled(enabled: Boolean) = SelfUpdater.setAutoUpdateEnabled(this, enabled)
 }
 
 internal class ViewColors(colors: KolayColors) {
