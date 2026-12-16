@@ -129,6 +129,17 @@ final class Kolay {
         return !TOPICS.equals(saved);
     }
 
+    static String defaultPath(boolean guest) {
+        return guest ? "/ev" : "/istatistik";
+    }
+
+    static String normalizePath(String p, boolean guest) {
+        if (p == null) return defaultPath(guest);
+        p = p.trim();
+        if (p.isEmpty() || !p.startsWith("/")) return defaultPath(guest);
+        return p;
+    }
+
     /** HTTP kodu + gövde → sade Türkçe sonuç. */
     static Result parse(int code, String body) {
         Result r = new Result();
