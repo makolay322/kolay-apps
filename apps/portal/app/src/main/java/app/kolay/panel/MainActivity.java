@@ -65,7 +65,7 @@ public class MainActivity extends Activity {
     volatile boolean lanDown;
     volatile boolean remoteMode;
     private String activePanel = "";
-    private String pendingPath = "/ev";
+    private String pendingPath = "/istatistik";
     private String lastUrl = "";
     private final AtomicBoolean picking = new AtomicBoolean();
     /** Süren bir yoklama sırasında gelen "sayfayı yükle" isteği (bildirim dokunuşu, yeniden dene). */
@@ -250,11 +250,12 @@ public class MainActivity extends Activity {
         return w;
     }
 
-    private static String normalizePath(String p) {
-        if (p == null) return "/ev";
-        p = p.trim();
-        if (p.isEmpty() || !p.startsWith("/")) return "/ev";
-        return p;
+    private String defaultPath() {
+        return Kolay.defaultPath(Store.guest(this));
+    }
+
+    private String normalizePath(String p) {
+        return Kolay.normalizePath(p, Store.guest(this));
     }
 
     private boolean isUnconfigured() {
@@ -380,6 +381,7 @@ public class MainActivity extends Activity {
     /** "Bağlantıyı sıfırla" sonrası: WebView boşaltılır, kolay kurulum ekranı açılır. */
     void afterReset(String lastAddress) {
         activePanel = "";
+        pendingPath = defaultPath();
         lastUrl = "";
         remoteMode = false;
         lanDown = false;
@@ -425,6 +427,7 @@ public class MainActivity extends Activity {
         if (visible) NtfySync.start(this);
         closeSettings();
         activePanel = "";
+        if (TextUtils.isEmpty(lastUrl) || Store.guest(this)) pendingPath = defaultPath();
         connect(pendingPath, true);
     }
 
@@ -714,7 +717,7 @@ public class MainActivity extends Activity {
                 if (!remoteMode && now - lastAutoRepick > 20000 && !Store.urls(MainActivity.this, Store.PANEL_URLS).isEmpty()) {
                     lastAutoRepick = now;
                     Uri u = r.getUrl();
-                    String path = u.getEncodedPath() == null ? "/ev" : u.getEncodedPath() + (u.getEncodedQuery() != null ? "?" + u.getEncodedQuery() : "");
+                    String path = u.getEncodedPath() == null ? defaultPath() : u.getEncodedPath() + (u.getEncodedQuery() != null ? "?" + u.getEncodedQuery() : "");
                     activePanel = "";
                     connect(path, true);
                     return;

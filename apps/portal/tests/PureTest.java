@@ -99,6 +99,10 @@ public class PureTest {
         ok(Kolay.netError(new java.net.UnknownHostException()).contains("bulunamadı") && Kolay.netError(new java.net.SocketTimeoutException()).contains("ulaşılamadı"), "Kolay.netError sade Turkce");
         ok(Kolay.needsRenew(1000 + 6 * 86400, 1000) && !Kolay.needsRenew(1000 + 8 * 86400, 1000) && !Kolay.needsRenew(0, 1000), "Kolay.needsRenew 7 gun esigi");
         ok(Kolay.cookie("TOK", 2000, 1000).equals("dash_s=TOK; Path=/; Max-Age=1000; HttpOnly; SameSite=Strict"), "Kolay.cookie bicimi");
+        ok("/istatistik".equals(Kolay.defaultPath(false)) && "/ev".equals(Kolay.defaultPath(true)), "Kolay.defaultPath yonetici/misafir");
+        ok("/istatistik".equals(Kolay.normalizePath(null, false)) && "/istatistik".equals(Kolay.normalizePath(" ", false))
+            && "/istatistik".equals(Kolay.normalizePath("ev", false)) && "/ev".equals(Kolay.normalizePath(null, true))
+            && "/bildirimler".equals(Kolay.normalizePath("/bildirimler", false)) && "/ev".equals(Kolay.normalizePath("/ev", false)), "Kolay.normalizePath varsayilan ve derin baglanti");
 
         // sahte panel: ilk aday olu, ikincisi yanit verir; baslik ve govde denetlenir
         final String[] seen = new String[3];

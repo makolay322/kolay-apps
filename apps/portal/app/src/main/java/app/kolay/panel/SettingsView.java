@@ -39,7 +39,7 @@ final class SettingsView extends LinearLayout {
     private final Map<String, Boolean> revealed = new HashMap<>();
     private final Map<String, TextView> toggleBtns = new HashMap<>();
     private final TextView act, verTv, autoUpdBtn;
-    private final TextView jumpSec, jEv, jBeyin, jPortal, jRequests, jDesk;
+    private final TextView jumpSec, jEv, jStats, jPortal, jRequests, jDesk;
     private final HorizontalScrollView jumpRow;
     private final LinearLayout adv;   // misafir (ev rolü) görmez: kurulum kodu, adresler, ntfy
 
@@ -80,7 +80,7 @@ final class SettingsView extends LinearLayout {
         LinearLayout jChips = new LinearLayout(a);
         jChips.setOrientation(HORIZONTAL);
         jEv = jumpChip(jChips, Language.text("Home", "Ev"), () -> { a.closeSettings(); a.openPanelPath("/ev"); }, false);
-        jBeyin = jumpChip(jChips, Language.text("Brain", "Beyin"), () -> { a.closeSettings(); a.openPanelPath("/"); }, true);
+        jStats = jumpChip(jChips, Language.text("Stats", "İstatistik"), () -> { a.closeSettings(); a.openPanelPath("/istatistik"); }, true);
         jPortal = jumpChip(jChips, Language.text("Family Portal", "Aile Portalı"), () -> { a.closeSettings(); a.openRemoteUrl(false); }, true);
         jRequests = jumpChip(jChips, Language.text("Requests", "İstekler"), () -> { a.closeSettings(); a.openRequests(); }, true);
         jDesk = jumpChip(jChips, "Desk", () -> { a.closeSettings(); a.openRemoteUrl(true); }, true);
@@ -362,7 +362,7 @@ final class SettingsView extends LinearLayout {
         boolean guest = Store.guest(a);
         adv.setVisibility(guest ? GONE : VISIBLE);
         jEv.setVisibility(hasPanel ? VISIBLE : GONE);
-        jBeyin.setVisibility(hasPanel && !guest ? VISIBLE : GONE);
+        jStats.setVisibility(hasPanel && !guest ? VISIBLE : GONE);
         jPortal.setVisibility(hasPortal && !guest ? VISIBLE : GONE);
         jRequests.setVisibility(hasPortal && !guest ? VISIBLE : GONE);
         jDesk.setVisibility(hasDesk && !guest ? VISIBLE : GONE);
