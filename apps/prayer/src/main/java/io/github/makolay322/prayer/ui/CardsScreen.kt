@@ -77,8 +77,14 @@ fun CardsScreen(
     var seed by rememberSaveable { mutableLongStateOf(LocalDate.now().toEpochDay()) }
     var includeArabic by rememberSaveable { mutableStateOf(true) }
 
-    val pool = remember(hadiths, occasion) { HadithSelector.forCard(hadiths, occasion.topics) }
-    val hadith = pinned ?: pool.getOrNull(Math.floorMod(seed, maxOf(pool.size, 1).toLong()).toInt())
+    val hadith = pinned ?: remember(hadiths, occasion, seed) {
+        HadithSelector.pickForCard(
+            all = hadiths,
+            topics = occasion.topics,
+            seed = seed,
+            preferSpecial = occasion != Occasion.GENERAL,
+        )
+    }
     val title = stringResource(cardTitle(greeting))
     val source = hadith?.let { hadithSource(it) }.orEmpty()
 

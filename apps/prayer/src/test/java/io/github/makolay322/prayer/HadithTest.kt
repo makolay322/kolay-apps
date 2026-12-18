@@ -1,5 +1,6 @@
 package io.github.makolay322.prayer
 
+import io.github.makolay322.prayer.cards.Occasion
 import io.github.makolay322.prayer.domain.Hadith
 import io.github.makolay322.prayer.domain.HadithData
 import io.github.makolay322.prayer.domain.HadithSelector
@@ -8,8 +9,10 @@ import io.github.makolay322.prayer.domain.Topics
 import java.io.File
 import java.time.LocalDate
 import java.util.Locale
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -94,5 +97,47 @@ class HadithTest {
         assertEquals("hello", r.single().translation)
         val h: Hadith = r.single()
         assertEquals("1", h.number)
+    }
+
+    @Test
+    fun pickForCardSpecialDayMixesTopicAndGeneralPools() {
+        val special = (1..10).map { Hadith("bukhari:$it", listOf("friday"), "ar", "friday $it") }
+        val general = (11..110).map { Hadith("muslim:$it", listOf("general"), "ar", "general $it") }
+        val all = special + general
+        val rng = Random(42)
+
+        val picks = (1..1000).map {
+            HadithSelector.pickForCard(all, listOf("friday"), it.toLong(), preferSpecial = true, random = rng)!!
+        }
+        val specialCount = picks.count { "friday" in it.topics }
+        // ~50% from topic pool + ~50% * (10/110) from general pool => ~54.5% expected.
+        assertTrue("Expected mixed special/general picks, got $specialCount/1000", specialCount in 450..650)
+        assertTrue(picks.any { "general" in it.topics })
+        assertTrue(picks.any { "friday" in it.topics })
+    }
+
+    @Test
+    fun pickForCardSpecialDayWithConsecutiveSeedsUsesGeneralAssetPool() {
+        val all = load("tr")
+        val topics = Occasion.FRIDAY.topics
+        val picks = (20_000L until 20_400L).map { seed ->
+            HadithSelector.pickForCard(all, topics, seed, preferSpecial = true)!!
+        }
+        val nonTopicCount = picks.count { h -> h.topics.none { it in topics } }
+        assertTrue("Expected ~46% non-Friday hadiths, got $nonTopicCount/400", nonTopicCount in 140..230)
+        assertTrue(picks.any { h -> h.topics.any { it in topics } })
+    }
+
+    @Test
+    fun pickForCardNonSpecialDayKeepsDeterministicBehavior() {
+        val all = load("tr")
+        val topics = Occasion.GENERAL.topics
+        val expectedPool = HadithSelector.forCard(all, topics)
+        for (seed in listOf(0L, 1L, 42L, 20_800L, 20_801L)) {
+            val expected = expectedPool[Math.floorMod(seed, expectedPool.size.toLong()).toInt()]
+            val actual = HadithSelector.pickForCard(all, topics, seed, preferSpecial = false)
+            assertEquals(expected, actual)
+        }
+        assertNull(HadithSelector.pickForCard(emptyList(), topics, 1L, preferSpecial = true))
     }
 }

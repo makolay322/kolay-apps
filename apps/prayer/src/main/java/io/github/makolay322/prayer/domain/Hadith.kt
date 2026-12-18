@@ -9,6 +9,7 @@ import java.io.InputStream
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.util.Locale
+import kotlin.random.Random
 
 /** One entry, already reduced to the Arabic original plus the single translation the UI needs. */
 data class Hadith(
@@ -107,5 +108,27 @@ object HadithSelector {
     fun forCard(all: List<Hadith>, topics: List<String>, maxChars: Int = 360): List<Hadith> {
         val pool = pool(all, topics)
         return pool.filter { it.text.length <= maxChars }.ifEmpty { pool }
+    }
+
+    /**
+     * Picks one hadith for a greeting card. On special occasions ([preferSpecial] = true),
+     * chooses from the topic-matched pool ~50% of the time and from the general card pool
+     * ~50% of the time. Otherwise keeps the deterministic topic-pool selection.
+     */
+    fun pickForCard(
+        all: List<Hadith>,
+        topics: List<String>,
+        seed: Long,
+        preferSpecial: Boolean = topics.isNotEmpty(),
+        maxChars: Int = 360,
+        random: Random = Random(seed),
+    ): Hadith? {
+        val topicPool = forCard(all, topics, maxChars)
+        if (topicPool.isEmpty()) return null
+        if (!preferSpecial) {
+            return topicPool[Math.floorMod(seed, topicPool.size.toLong()).toInt()]
+        }
+        val pool = if (random.nextBoolean()) topicPool else forCard(all, emptyList(), maxChars)
+        return pool[random.nextInt(pool.size)]
     }
 }
