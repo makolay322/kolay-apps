@@ -1,4 +1,5 @@
 <resources>
+    <string name="app_name">News</string>
     <string name="feed">Лента</string>
     <string name="saved">Избранное</string>
     <string name="sources">Источники</string>

@@ -1,4 +1,5 @@
 <resources>
+    <string name="app_name">Files</string>
     <string name="privacy_summary">Dateien werden nur an ausgewählte Ziele übertragen. SMB-Passwörter werden auf diesem Gerät verschlüsselt.</string>
     <string name="save_to_files">In Files speichern</string>
 </resources>

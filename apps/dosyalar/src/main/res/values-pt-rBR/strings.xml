@@ -1,4 +1,5 @@
 <resources>
+    <string name="app_name">Files</string>
     <string name="privacy_summary">Os arquivos são transferidos apenas para os destinos que você escolher. As senhas SMB são criptografadas neste dispositivo.</string>
     <string name="save_to_files">Salvar em Files</string>
 </resources>

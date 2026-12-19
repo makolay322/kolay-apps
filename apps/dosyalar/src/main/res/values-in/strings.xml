@@ -1,4 +1,5 @@
 <resources>
+    <string name="app_name">Files</string>
     <string name="privacy_summary">File hanya ditransfer ke tujuan pilihan Anda. Kata sandi SMB dienkripsi di perangkat ini.</string>
     <string name="save_to_files">Simpan ke Files</string>
 </resources>

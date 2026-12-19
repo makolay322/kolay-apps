@@ -1,4 +1,5 @@
 <resources>
+    <string name="app_name">News</string>
     <string name="feed">Noticias</string>
     <string name="saved">Guardados</string>
     <string name="sources">Fuentes</string>
