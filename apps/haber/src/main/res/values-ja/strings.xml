@@ -1,4 +1,5 @@
 <resources>
+    <string name="app_name">News</string>
     <string name="feed">ニュース</string>
     <string name="saved">保存済み</string>
     <string name="sources">配信元</string>

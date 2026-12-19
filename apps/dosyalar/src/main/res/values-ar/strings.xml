@@ -1,4 +1,5 @@
 <resources>
+    <string name="app_name">Files</string>
     <string name="privacy_summary">تُنقل الملفات إلى الوجهات التي تختارها فقط. تُشفّر كلمات مرور SMB على هذا الجهاز.</string>
     <string name="save_to_files">حفظ في Files</string>
 </resources>
