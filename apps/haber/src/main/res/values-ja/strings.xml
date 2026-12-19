@@ -51,5 +51,5 @@
     <string name="thumbnails">サムネイルを表示</string>
     <string name="data_saver">データ節約</string>
     <string name="cache_only">キャッシュ済みの画像のみ表示</string>
-    <string name="privacy_summary">Haber は選択した公開フィードに接続し、画像が有効な場合は画像配信元にも接続します。閲覧履歴は端末内に残ります。Gemini は初期設定でオフです。キーは端末内で暗号化されます。要約を依頼した場合のみ、公開された見出しだけがキーとともに Google に直接送信されます。Google には接続元の IP アドレスが見えます。</string>
+    <string name="privacy_summary">News は選択した公開フィードに接続し、画像が有効な場合は画像配信元にも接続します。閲覧履歴は端末内に残ります。Gemini は初期設定でオフです。キーは端末内で暗号化されます。要約を依頼した場合のみ、公開された見出しだけがキーとともに Google に直接送信されます。Google には接続元の IP アドレスが見えます。</string>
 </resources>

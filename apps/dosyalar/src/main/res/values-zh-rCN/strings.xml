@@ -1,4 +1,4 @@
 <resources>
     <string name="privacy_summary">文件仅传输到你选择的位置。SMB 密码在此设备上加密。</string>
-    <string name="save_to_files">保存到 Dosyalar</string>
+    <string name="save_to_files">保存到 Files</string>
 </resources>

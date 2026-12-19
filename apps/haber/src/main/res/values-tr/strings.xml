@@ -1,4 +1,5 @@
 <resources>
+    <string name="app_name">Haber</string>
     <string name="feed">Akış</string>
     <string name="saved">Kayıtlılar</string>
     <string name="sources">Kaynaklar</string>

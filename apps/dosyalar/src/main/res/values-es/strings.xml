@@ -1,4 +1,4 @@
 <resources>
     <string name="privacy_summary">Solo se transfieren archivos a los destinos que elijas. Las contraseñas SMB se cifran en este dispositivo.</string>
-    <string name="save_to_files">Guardar en Dosyalar</string>
+    <string name="save_to_files">Guardar en Files</string>
 </resources>

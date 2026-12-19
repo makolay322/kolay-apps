@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">Dosyalar</string>
+    <string name="app_name">Files</string>
     <string name="privacy_summary">Files are transferred only to destinations you choose. SMB passwords are encrypted on this device.</string>
-    <string name="save_to_files">Save to Dosyalar</string>
+    <string name="save_to_files">Save to Files</string>
 </resources>

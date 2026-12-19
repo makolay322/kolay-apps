@@ -51,5 +51,5 @@
     <string name="thumbnails">Tampilkan gambar mini</string>
     <string name="data_saver">Hemat data</string>
     <string name="cache_only">Hanya tampilkan gambar dalam cache</string>
-    <string name="privacy_summary">Haber mengakses sumber publik yang dipilih dan penyedia gambar jika gambar diaktifkan. Riwayat baca tetap di perangkat. Gemini nonaktif secara default. Kunci dienkripsi di perangkat. Hanya saat Anda meminta ringkasan, judul publik dikirim langsung ke Google dengan kunci Anda. Google melihat alamat IP Anda.</string>
+    <string name="privacy_summary">News mengakses sumber publik yang dipilih dan penyedia gambar jika gambar diaktifkan. Riwayat baca tetap di perangkat. Gemini nonaktif secara default. Kunci dienkripsi di perangkat. Hanya saat Anda meminta ringkasan, judul publik dikirim langsung ke Google dengan kunci Anda. Google melihat alamat IP Anda.</string>
 </resources>

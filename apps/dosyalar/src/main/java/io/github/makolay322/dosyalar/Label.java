@@ -275,7 +275,7 @@ public enum Label {
     UNSUPPORTED_OR_CORRUPT_IMAGE_TRY_ANOTHER("Unsupported or corrupt image. Try another app.", "Bild beschädigt oder Format nicht unterstützt. Andere App verwenden.", "Telefon bu resim biçimini çözemedi ya da dosya bozuk. Başka bir uygulamayla açmayı dene."),
     CANNOT_OPEN_IMAGE("Cannot open image", "Bild kann nicht geöffnet werden", "Resim açılamadı"),
     CANNOT_READ_SHARE_SHARE_THE_FILE("Cannot read share. Share the file or text again.", "Freigabe nicht lesbar. Datei oder Text erneut teilen.", "Paylaşım okunamadı. Dosyayı veya metni tekrar paylaş."),
-    SAVE_TO_DOSYALAR("Save to Dosyalar", "In Dosyalar speichern", "Dosyalar’a kaydet"),
+    SAVE_TO_DOSYALAR("Save to Files", "In Dosyalar speichern", "Dosyalar’a kaydet"),
     SHARED_TEXT_TXT("Shared text.txt", "Geteilter Text.txt", "Paylaşılan metin.txt"),
     SHARED_FILE("Shared file ", "Geteilte Datei ", "Paylaşılan dosya "),
     READ_ACCESS_DENIED_SHARE_THE_FILE("Read access denied. Share the file again.", "Kein Lesezugriff. Datei erneut teilen.", "Okuma izni alınamadı. Dosyayı tekrar paylaş."),

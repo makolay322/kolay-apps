@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">Haber</string>
+    <string name="app_name">News</string>
     <string name="feed">Feed</string>
     <string name="saved">Saved</string>
     <string name="sources">Sources</string>
@@ -52,5 +52,5 @@
     <string name="thumbnails">Show thumbnails</string>
     <string name="data_saver">Data saver</string>
     <string name="cache_only">Only show cached images</string>
-    <string name="privacy_summary">Haber contacts selected public feeds and, when enabled, image providers. Reading history stays on this device. Gemini is off by default. Your key is encrypted on this device. Only when you request a summary is the public headline sent directly to Google with your key. Google sees your connection IP.</string>
+    <string name="privacy_summary">News contacts selected public feeds and, when enabled, image providers. Reading history stays on this device. Gemini is off by default. Your key is encrypted on this device. Only when you request a summary is the public headline sent directly to Google with your key. Google sees your connection IP.</string>
 </resources>
