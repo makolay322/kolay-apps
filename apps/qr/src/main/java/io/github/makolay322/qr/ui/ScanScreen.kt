@@ -22,6 +22,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -248,8 +250,8 @@ fun ScanScreenContent(
         modifier = modifier
             .fillMaxSize()
             .background(k.bg)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -280,7 +282,7 @@ fun ScanScreenContent(
                     .border(1.dp, k.line, RoundedCornerShape(24.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                     KolayEmptyState(
                         icon = KolayIcons.Camera,
                         title = stringResource(R.string.scan_permission_title),
@@ -308,7 +310,7 @@ fun ScanScreenContent(
                     .border(1.dp, k.line, RoundedCornerShape(24.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                     KolayEmptyState(
                         icon = KolayIcons.Warning,
                         title = stringResource(R.string.scan_camera_error_title),
@@ -352,11 +354,12 @@ fun ScanScreenContent(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth()
-                            .padding(14.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                            .padding(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         CameraOverlayButton(
+                            modifier = Modifier.weight(1f, fill = false),
                             icon = KolayIcons.Gallery,
                             label = stringResource(R.string.scan_gallery_short),
                             active = false,
@@ -364,6 +367,7 @@ fun ScanScreenContent(
                         )
                         if (hasFlash) {
                             CameraOverlayButton(
+                                modifier = Modifier.weight(1f, fill = false),
                                 icon = KolayIcons.Flash,
                                 label = stringResource(R.string.scan_torch),
                                 active = torchOn,
@@ -381,7 +385,7 @@ fun ScanScreenContent(
                     .clip(RoundedCornerShape(16.dp))
                     .background(k.surface)
                     .border(1.dp, k.line, RoundedCornerShape(16.dp))
-                    .padding(horizontal = 14.dp, vertical = 6.dp),
+                    .padding(horizontal = 12.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -416,6 +420,7 @@ fun ScanScreenContent(
 
 @Composable
 private fun CameraOverlayButton(
+    modifier: Modifier,
     icon: io.github.makolay322.core.ui.icons.KolayIconSpec,
     label: String,
     active: Boolean,
@@ -425,16 +430,16 @@ private fun CameraOverlayButton(
     val bg = if (active) k.primary else Color(0xCC1F1824)
     val fg = if (active) k.onPrimary else Color(0xFFF3EDF5)
     Row(
-        modifier = Modifier
+        modifier = modifier
             .defaultMinSize(minHeight = 48.dp)
             .clip(CircleShape)
             .background(bg)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 10.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        KolayIcon(spec = icon, contentDescription = null, size = 18.dp, tint = fg)
+        KolayIcon(spec = icon, contentDescription = null, size = 24.dp, tint = fg)
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,

@@ -47,7 +47,7 @@ private fun Thumbnail(url: String, dataSaver: Boolean) {
     if (painter.state is AsyncImagePainter.State.Success) {
         Image(
             painter, null,
-            Modifier.padding(end = 12.dp).size(64.dp).clip(RoundedCornerShape(8.dp)),
+            Modifier.padding(end = 8.dp).size(68.dp).clip(RoundedCornerShape(8.dp)),
             contentScale = ContentScale.Crop,
         )
     }
@@ -76,7 +76,7 @@ internal fun StoryRow(group: StoryGroup, images: Boolean, dataSaver: Boolean, op
                 val byline = if (count > 1) stringResource(R.string.source_count, count) else group.publishers.first()
                 val status = if (group.seen) " · " + stringResource(R.string.seen) else ""
                 Text(
-                    byline + " · " + date(row.published) + status, style = MaterialTheme.typography.bodySmall,
+                    byline + " · " + date(row.published) + status, style = MaterialTheme.typography.bodyMedium,
                     color = if (count > 1) k.accentInk else k.ink3,
                 )
             }

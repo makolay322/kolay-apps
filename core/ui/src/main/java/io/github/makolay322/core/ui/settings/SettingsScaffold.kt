@@ -158,13 +158,13 @@ fun SettingsScaffold(
                 icon = KolayIcons.Lock,
                 onClick = { showPrivacySheet = true },
             )
-            HorizontalDivider(Modifier.padding(start = 44.dp), color = k.line)
+            HorizontalDivider(Modifier.padding(start = 48.dp), color = k.line)
             SettingsRow(
                 title = stringResource(R.string.core_settings_licenses),
                 icon = KolayIcons.Info,
                 onClick = { showLicensesSheet = true },
             )
-            HorizontalDivider(Modifier.padding(start = 44.dp), color = k.line)
+            HorizontalDivider(Modifier.padding(start = 48.dp), color = k.line)
             SettingsRow(
                 title = stringResource(R.string.core_settings_report_bug),
                 icon = KolayIcons.Mail,
@@ -175,7 +175,7 @@ fun SettingsScaffold(
                 },
             )
             if (autoUpdateEnabled != null && onToggleAutoUpdate != null) {
-                HorizontalDivider(Modifier.padding(start = 44.dp), color = k.line)
+                HorizontalDivider(Modifier.padding(start = 48.dp), color = k.line)
                 SettingsSwitchRow(
                     title = stringResource(R.string.core_settings_auto_update),
                     icon = KolayIcons.Refresh,
@@ -183,7 +183,7 @@ fun SettingsScaffold(
                     onCheckedChange = onToggleAutoUpdate,
                 )
             }
-            HorizontalDivider(Modifier.padding(start = 44.dp), color = k.line)
+            HorizontalDivider(Modifier.padding(start = 48.dp), color = k.line)
             SettingsRow(
                 title = stringResource(R.string.core_settings_version),
                 icon = KolayIcons.Check,
@@ -377,7 +377,7 @@ private fun SettingsRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        KolayIcon(icon, null, size = 20.dp, tint = k.primary)
+        KolayIcon(icon, null, size = 24.dp, tint = k.primary)
         FlowRow(
             modifier = Modifier.weight(1f),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -411,7 +411,7 @@ private fun SettingsSwitchRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        KolayIcon(icon, null, size = 20.dp, tint = k.primary)
+        KolayIcon(icon, null, size = 24.dp, tint = k.primary)
         Text(
             text = title,
             style = MaterialTheme.typography.labelLarge,

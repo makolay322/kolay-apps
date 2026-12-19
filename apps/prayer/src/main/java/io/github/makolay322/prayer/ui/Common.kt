@@ -165,7 +165,7 @@ fun IconTap(
         KolayIcon(
             spec = icon,
             contentDescription = description,
-            size = 20.dp,
+            size = 24.dp,
             tint = if (active) k.onPrimarySoft else k.ink3,
             accentActive = active,
             modifier = if (mirror && rtl) Modifier.flipHorizontally() else Modifier,
