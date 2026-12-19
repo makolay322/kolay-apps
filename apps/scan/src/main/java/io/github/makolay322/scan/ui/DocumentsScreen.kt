@@ -7,6 +7,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,8 +21,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.makolay322.core.ui.components.KolayBottomSheet
 import io.github.makolay322.core.ui.components.KolayEmptyState
+import io.github.makolay322.core.ui.components.KolayGridCells
 import io.github.makolay322.core.ui.components.KolayListRow
 import io.github.makolay322.core.ui.components.KolayPrimaryButton
 import io.github.makolay322.core.ui.components.KolaySheetContent
@@ -90,7 +93,7 @@ fun DocumentsScreen(
         Column(
             modifier = Modifier.fillMaxSize(),
         ) {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(4.dp))
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -126,18 +129,18 @@ fun DocumentsScreen(
                     )
                 },
                 leadingIcon = {
-                    KolayIcon(spec = KolayIcons.Search, contentDescription = null, size = 18.dp, tint = k.ink3)
+                    KolayIcon(spec = KolayIcons.Search, contentDescription = null, size = 24.dp, tint = k.ink3)
                 },
                 trailingIcon = if (query.isNotEmpty()) {
                     {
                         Box(
                             modifier = Modifier
-                                .size(36.dp)
+                                .size(48.dp)
                                 .clip(CircleShape)
                                 .clickable { query = "" },
                             contentAlignment = Alignment.Center,
                         ) {
-                            KolayIcon(spec = KolayIcons.Close, contentDescription = stringResource(R.string.action_clear), size = 16.dp, tint = k.ink2)
+                            KolayIcon(spec = KolayIcons.Close, contentDescription = stringResource(R.string.action_clear), size = 22.dp, tint = k.ink2)
                         }
                     }
                 } else null,
@@ -159,7 +162,8 @@ fun DocumentsScreen(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxWidth(),
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (documents.isEmpty()) {
@@ -177,10 +181,12 @@ fun DocumentsScreen(
                     }
                 }
             } else {
-                LazyColumn(
+                LazyVerticalGrid(
+                    columns = KolayGridCells(348.dp, filtered.size),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 88.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp),
                 ) {
                     items(filtered, key = { it.id }) { doc ->
                         DocumentListCard(
@@ -196,17 +202,13 @@ fun DocumentsScreen(
                     }
                 }
             }
+            KolayPrimaryButton(
+                text = stringResource(R.string.scan_document),
+                icon = KolayIcons.Camera,
+                onClick = { onStartScan(false) },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            )
         }
-
-        // Camera-first single primary action button (bottom end)
-        KolayPrimaryButton(
-            text = stringResource(R.string.scan_document),
-            icon = KolayIcons.Camera,
-            onClick = { onStartScan(false) },
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 16.dp, bottom = 16.dp),
-        )
     }
 
     if (showActions) {
@@ -244,7 +246,7 @@ fun DocumentsScreen(
                 label = stringResource(R.string.doc_name_label),
                 placeholder = renaming.title,
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(4.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -311,9 +313,9 @@ private fun DocumentListCard(
             .background(k.surface)
             .border(1.dp, k.line, RoundedCornerShape(18.dp))
             .clickable(onClick = onOpen)
-            .padding(12.dp),
+            .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
             modifier = Modifier
@@ -340,14 +342,14 @@ private fun DocumentListCard(
                 text = doc.title,
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
                 color = k.ink,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = "${pluralStringResource(R.plurals.page_count, doc.pages.size, doc.pages.size)} · $dateLabel",
                 style = MaterialTheme.typography.bodyMedium,
                 color = k.ink3,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             if (hasOcr) {
@@ -362,21 +364,21 @@ private fun DocumentListCard(
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .clickable(onClick = onRename),
                 contentAlignment = Alignment.Center,
             ) {
-                KolayIcon(spec = KolayIcons.Edit, contentDescription = stringResource(R.string.action_rename), size = 18.dp, tint = k.ink2)
+                KolayIcon(spec = KolayIcons.Edit, contentDescription = stringResource(R.string.action_rename), size = 24.dp, tint = k.ink2)
             }
             Box(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .clickable(onClick = onDelete),
                 contentAlignment = Alignment.Center,
             ) {
-                KolayIcon(spec = KolayIcons.Delete, contentDescription = stringResource(R.string.action_delete), size = 18.dp, tint = k.danger)
+                KolayIcon(spec = KolayIcons.Delete, contentDescription = stringResource(R.string.action_delete), size = 24.dp, tint = k.danger)
             }
         }
     }

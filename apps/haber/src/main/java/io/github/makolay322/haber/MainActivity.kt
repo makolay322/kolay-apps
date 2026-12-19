@@ -10,8 +10,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -86,7 +87,7 @@ class MainActivity : AppCompatActivity() {
 internal fun Action(icon: KolayIconSpec, label: Int, active: Boolean = false, click: () -> Unit) {
     IconButton(onClick = click) {
         val k = KolayThemeTokens.colors
-        KolayIcon(icon, stringResource(label), size = 24.dp, tint = if (active) k.accentInk else k.primary, accentActive = active)
+        KolayIcon(icon, stringResource(label), size = 26.dp, tint = if (active) k.accentInk else k.primary, accentActive = active)
     }
 }
 
@@ -104,8 +105,8 @@ private fun Reader(model: NewsViewModel, settings: () -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(listOf<String>()) }
     val images by model.news.images.collectAsStateWithLifecycle()
     val dataSaver by model.news.dataSaver.collectAsStateWithLifecycle()
-    val feedState = rememberLazyListState()
-    val savedState = rememberLazyListState()
+    val feedState = rememberLazyGridState()
+    val savedState = rememberLazyGridState()
     val sourcesState = rememberLazyListState()
     val list = if (filters.favorites) savedState else feedState
     val scope = rememberCoroutineScope()
@@ -223,7 +224,9 @@ private fun Reader(model: NewsViewModel, settings: () -> Unit) {
                                 Modifier.verticalScroll(rememberScrollState()),
                             )
                         }
-                        else -> LazyColumn(
+                        else -> LazyVerticalGrid(
+                            columns = KolayGridCells(340.dp, rows.size),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             state = list,
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp),

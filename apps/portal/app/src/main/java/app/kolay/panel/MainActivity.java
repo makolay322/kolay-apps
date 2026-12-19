@@ -132,7 +132,7 @@ public class MainActivity extends Activity {
         remoteFab.setElevation(Ui.dp(4));
         remoteFab.setOnClickListener(v -> openSettings());
         remoteFab.setVisibility(View.GONE);
-        FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(Ui.dp(44), Ui.dp(44), Gravity.BOTTOM | Gravity.END);
+        FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(Ui.dp(48), Ui.dp(48), Gravity.BOTTOM | Gravity.END);
         rlp.rightMargin = Ui.dp(14);
         rlp.bottomMargin = Ui.dp(16);
         root.addView(remoteFab, rlp);
@@ -195,7 +195,7 @@ public class MainActivity extends Activity {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
         box.setBackgroundColor(Th.bg);
-        box.setPadding(Ui.dp(32), Ui.dp(32), Ui.dp(32), Ui.dp(32));
+        box.setPadding(Ui.dp(16), Ui.dp(16), Ui.dp(16), Ui.dp(16));
         box.setClickable(true);
         box.setVisibility(View.GONE);
 

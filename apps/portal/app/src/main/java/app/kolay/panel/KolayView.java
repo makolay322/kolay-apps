@@ -43,20 +43,20 @@ final class KolayView extends FrameLayout {
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER_HORIZONTAL);
-        col.setPadding(Ui.dp(24), Ui.dp(40), Ui.dp(24), Ui.dp(32));
+        col.setPadding(Ui.dp(16), Ui.dp(20), Ui.dp(16), Ui.dp(16));
 
         ImageView logo = new ImageView(a);
         logo.setImageResource(R.drawable.ic_launcher);
-        col.addView(logo, new LinearLayout.LayoutParams(Ui.dp(72), Ui.dp(72)));
+        col.addView(logo, new LinearLayout.LayoutParams(Ui.dp(84), Ui.dp(84)));
 
         TextView title = Ui.tv(a, Language.text("Connect to Panel", "Panele bağlan"), 24, Th.ink, true);
         title.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2); tl.topMargin = Ui.dp(16);
+        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2); tl.topMargin = Ui.dp(8);
         col.addView(title, tl);
         TextView sub = Ui.tv(a, Language.text("Enter the server address and password once. The server handles setup.", "Sunucu adresini ve parolanı bir kez gir. Gerisini sunucu ayarlar."), 14, Th.ink2, false);
         sub.setGravity(Gravity.CENTER);
         sub.setLineSpacing(0, 1.2f);
-        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, -2); sl.topMargin = Ui.dp(6); sl.bottomMargin = Ui.dp(24);
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, -2); sl.topMargin = Ui.dp(6); sl.bottomMargin = Ui.dp(16);
         col.addView(sub, sl);
 
         LinearLayout card = new LinearLayout(a);
@@ -78,13 +78,14 @@ final class KolayView extends FrameLayout {
         LinearLayout pr = new LinearLayout(a);
         pr.setGravity(Gravity.END);
         showBtn = Ui.button(a, Language.text("Show", "Göster"), false);
-        showBtn.setTextSize(12);
+        showBtn.setTextSize(14);
         showBtn.setPadding(Ui.dp(12), Ui.dp(6), Ui.dp(12), Ui.dp(6));
         showBtn.setOnClickListener(v -> togglePass());
         pr.addView(showBtn);
         card.addView(pr, lp(0, 6));
 
         status = Ui.tv(a, "", 14, Th.danger, false);
+        status.setVisibility(GONE);
         status.setLineSpacing(0, 1.2f);
         card.addView(status, lp(4, 4));
 
@@ -96,7 +97,7 @@ final class KolayView extends FrameLayout {
         TextView kod = Ui.button(a, Language.text("Setup code / QR", "Kurulum kodu / QR"), false);
         kod.setOnClickListener(v -> KurUi.show(a, null));
         col.addView(kod, lp(16, 0));
-        TextView qh = Ui.tv(a, Language.text("Scan the QR code with your phone camera to connect automatically.", "QR'ı telefonun kamerasıyla okutun; uygulama kendiliğinden bağlanır."), 12, Th.ink3, false);
+        TextView qh = Ui.tv(a, Language.text("Scan the QR code with your phone camera to connect automatically.", "QR'ı telefonun kamerasıyla okutun; uygulama kendiliğinden bağlanır."), 13, Th.ink3, false);
         qh.setGravity(Gravity.CENTER);
         col.addView(qh, lp(8, 0));
 
@@ -112,6 +113,7 @@ final class KolayView extends FrameLayout {
 
     private static EditText input(MainActivity a, boolean pw) {
         EditText e = new EditText(a);
+        e.setMinHeight(Ui.dp(48));
         e.setTextSize(16); e.setTextColor(Th.ink); e.setHintTextColor(Th.ink3);
         e.setSingleLine(true);
         e.setBackground(Th.box(Th.well, 10, Th.line));
@@ -135,7 +137,7 @@ final class KolayView extends FrameLayout {
         if (prefillAddress != null && !prefillAddress.trim().isEmpty()) addr.setText(prefillAddress.trim());
         else if (addr.getText().length() == 0) addr.setText(Store.lastAddress(a));
         pass.setText("");
-        status.setText("");
+        status.setVisibility(GONE);
         setVisibility(VISIBLE);
         (addr.getText().length() == 0 ? addr : pass).requestFocus();
     }
@@ -161,7 +163,7 @@ final class KolayView extends FrameLayout {
         busy = true;
         go.setText(Language.text("Connecting…", "Bağlanıyor…"));
         go.setAlpha(0.6f);
-        status.setText("");
+        status.setVisibility(GONE);
         final String device = (Build.MANUFACTURER + " " + Build.MODEL).trim();
         new Thread(() -> {
             final Kolay.Result r = Kolay.login(ad, pw, device, Kolay.DNS, 6000);
@@ -197,7 +199,7 @@ final class KolayView extends FrameLayout {
         }).start();
     }
 
-    private void err(String m) { status.setTextColor(Th.danger); status.setText(m); }
+    private void err(String m) { status.setVisibility(VISIBLE); status.setTextColor(Th.danger); status.setText(m); }
 
     private void setPanelCookie(Kolay.Result r) {
         try {

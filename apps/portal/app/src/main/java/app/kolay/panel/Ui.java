@@ -25,7 +25,7 @@ final class Ui {
         TextView v = tv(c, t, 13, sel ? Th.onAccent : Th.ink2, true);
         v.setPadding(dp(14), dp(8), dp(14), dp(8));
         v.setGravity(Gravity.CENTER);
-        v.setMinHeight(dp(44));
+        v.setMinHeight(dp(48));
         v.setSingleLine(true);
         v.setEllipsize(TextUtils.TruncateAt.END);
         styleChip(v, sel);
@@ -48,7 +48,7 @@ final class Ui {
         TextView v = tv(c, t, 14, primary ? Th.onAccent : Th.ink, true);
         v.setGravity(Gravity.CENTER);
         v.setPadding(dp(16), dp(10), dp(16), dp(10));
-        v.setMinHeight(dp(44));
+        v.setMinHeight(dp(48));
         v.setBackground(Th.ripple(
             Th.alpha(primary ? Th.onAccent : Th.accent, 48),
             Th.box(primary ? Th.accent : Th.surface2, 10, primary ? 0 : Th.line)));

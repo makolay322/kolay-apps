@@ -183,9 +183,12 @@ final class FilesScreen extends Screen {
             tile(Label.DOWNLOADS.text(), Icon.Kind.DOWNLOAD, c.p.green, () -> c.nav.push(new BrowserScreen(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).getPath()))),
             tile(Label.APKS.text(), Icon.Kind.APPS, c.p.teal, () -> c.nav.push(BrowserScreen.apks(LocalSource.INSTANCE, null))),
         };
-        for (int i = 0; i < tiles.length; i += 2) {
+        android.content.res.Configuration config = c.a.getResources().getConfiguration();
+        float width = (config.screenWidthDp - 2 * Ui.GUTTER) / Math.max(1f, config.fontScale);
+        int columns = width >= 1080 ? 6 : width >= 540 ? 3 : width >= 300 ? 2 : 1;
+        for (int i = 0; i < tiles.length; i += columns) {
             LinearLayout row = new LinearLayout(c.a);
-            for (int j = i; j < i + 2; j++) {
+            for (int j = i; j < Math.min(i + columns, tiles.length); j++) {
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
                 if (j > i) lp.setMarginStart(c.dp(Ui.GAP));
                 row.addView(tiles[j], lp);
@@ -230,7 +233,7 @@ final class FilesScreen extends Screen {
         card.setClickable(true);
         LinearLayout top = new LinearLayout(c.a);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        top.addView(Ui.toneTile(c, Icon.Kind.FOLDER, c.p.sky, 46, 22, Ui.R_TILE), new LinearLayout.LayoutParams(c.dp(46), c.dp(46)));
+        top.addView(Ui.toneTile(c, Icon.Kind.FOLDER, c.p.sky, 46, 28, Ui.R_TILE), new LinearLayout.LayoutParams(c.dp(46), c.dp(46)));
         LinearLayout txt = new LinearLayout(c.a);
         txt.setOrientation(LinearLayout.VERTICAL);
         txt.addView(Ui.text(c, v.label, 16, c.p.ink, 700));
@@ -262,9 +265,9 @@ final class FilesScreen extends Screen {
         t.setPadding(c.dp(8), c.dp(4), c.dp(8), c.dp(4));
         Ui.surface(c, t, c.p.surface, 16);
         t.setClickable(true);
-        t.addView(Ui.toneTile(c, icon, tone, 36, 20, 12), new LinearLayout.LayoutParams(c.dp(36), c.dp(36)));
-        TextView name = Ui.text(c, title, 13, c.p.ink, 600);
-        name.setSingleLine(true); name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.addView(Ui.toneTile(c, icon, tone, 36, 24, 12), new LinearLayout.LayoutParams(c.dp(36), c.dp(36)));
+        TextView name = Ui.text(c, title, 14, c.p.ink, 600);
+        name.setMaxLines(2); name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         t.addView(name, Ui.lp(-2, -2, c.dp(8), 0, 0, 0));
         t.setContentDescription(title);
         t.setOnClickListener(v -> { Ui.haptic(v, HapticFeedbackConstants.VIRTUAL_KEY); open.run(); });
@@ -320,8 +323,8 @@ final class FilesScreen extends Screen {
         Palette.Tone tn = Files.tone(c.p, it);
         badge.setBackground(Ui.rounded(c, tn != null ? tn.soft : c.p.surface2, 12));
         badge.setClipToOutline(true);
-        android.widget.ImageView ic = Ui.icon(c, Files.icon(it), tn != null ? tn.onSoft : c.p.muted, 20);
-        badge.addView(ic, new FrameLayout.LayoutParams(c.dp(20), c.dp(20), Gravity.CENTER));
+        android.widget.ImageView ic = Ui.icon(c, Files.icon(it), tn != null ? tn.onSoft : c.p.muted, 24);
+        badge.addView(ic, new FrameLayout.LayoutParams(c.dp(24), c.dp(24), Gravity.CENTER));
         android.widget.ImageView th = new android.widget.ImageView(c.a);
         th.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
         badge.addView(th, new FrameLayout.LayoutParams(-1, -1));

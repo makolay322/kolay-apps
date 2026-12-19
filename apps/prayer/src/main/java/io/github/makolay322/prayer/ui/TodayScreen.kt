@@ -5,12 +5,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -105,24 +102,24 @@ fun TodayScreen(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(24.dp))
                     .background(k.primarySoft)
-                    .padding(20.dp),
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
             ) {
                 Row(
                     modifier = Modifier
+                        .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
                         .clickable(onClick = actions.chooseLocation)
-                        .defaultMinSize(minHeight = 32.dp),
+                        .defaultMinSize(minHeight = 48.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    KolayIcon(KolayIcons.Pin, contentDescription = null, size = 16.dp, tint = k.onPrimarySoft)
+                    KolayIcon(KolayIcons.Pin, contentDescription = null, size = 24.dp, tint = k.onPrimarySoft)
                     Text(
                         settings.place?.name?.ifBlank { null } ?: stringResource(R.string.location_saved),
                         style = MaterialTheme.typography.labelMedium,
                         color = k.onPrimarySoft,
                     )
                 }
-                Spacer(Modifier.height(8.dp))
                 Text(
                     stringResource(prayerName(next.prayer)),
                     style = MaterialTheme.typography.titleLarge,
@@ -152,7 +149,7 @@ fun TodayScreen(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
                             .background(if (isNext) k.surface2 else k.surface)
-                            .padding(start = 12.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
+                            .padding(start = 12.dp, end = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
@@ -168,7 +165,6 @@ fun TodayScreen(
                             description = stringResource(if (on) R.string.notify_off_for else R.string.notify_on_for, name),
                             onClick = { actions.toggleNotification(prayer, !on) },
                             active = on,
-                            modifier = Modifier.size(44.dp),
                         )
                     }
                 }

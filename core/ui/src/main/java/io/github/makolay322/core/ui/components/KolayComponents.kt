@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -42,10 +44,25 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.makolay322.core.ui.icons.KolayIcon
 import io.github.makolay322.core.ui.icons.KolayIconSpec
 import io.github.makolay322.core.ui.theme.KolayThemeTokens
+
+/** Avoid empty columns when only a few cards match the current filter. */
+data class KolayGridCells(val minSize: Dp, val itemCount: Int) : GridCells {
+    override fun Density.calculateCrossAxisCellSizes(availableSize: Int, spacing: Int): List<Int> {
+        val widths = with(GridCells.Adaptive(minSize)) {
+            calculateCrossAxisCellSizes(availableSize, spacing)
+        }
+        if (widths.size <= itemCount || itemCount <= 0) return widths
+        return with(GridCells.Fixed(itemCount)) {
+            calculateCrossAxisCellSizes(availableSize, spacing)
+        }
+    }
+}
 
 @Composable
 fun KolayCard(
@@ -87,13 +104,13 @@ fun KolayPrimaryButton(
             disabledContainerColor = k.surface2,
             disabledContentColor = k.ink3,
         ),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     ) {
         if (icon != null) {
             KolayIcon(
                 spec = icon,
                 contentDescription = null,
-                size = 18.dp,
+                size = 22.dp,
                 tint = if (enabled) k.onPrimary else k.ink3,
             )
             Spacer(Modifier.width(8.dp))
@@ -101,7 +118,8 @@ fun KolayPrimaryButton(
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }
@@ -137,7 +155,7 @@ fun KolayTonalButton(
             KolayIcon(
                 spec = icon,
                 contentDescription = null,
-                size = 18.dp,
+                size = 22.dp,
                 tint = if (enabled) content else k.ink3,
             )
             Spacer(Modifier.width(8.dp))
@@ -145,7 +163,8 @@ fun KolayTonalButton(
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }
@@ -173,10 +192,10 @@ fun KolaySegmentedControl(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .defaultMinSize(minHeight = 40.dp)
+                    .defaultMinSize(minHeight = 48.dp)
                     .clip(CircleShape)
                     .background(if (selected) k.primary else Color.Transparent)
-                    .clickable(role = Role.Tab) { onSelect(idx) }
+                    .selectable(selected, role = Role.Tab) { onSelect(idx) }
                     .padding(horizontal = 8.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -230,7 +249,7 @@ fun KolayListRow(
                 KolayIcon(
                     spec = leadingIcon,
                     contentDescription = null,
-                    size = 20.dp,
+                    size = 24.dp,
                     tint = if (leadingAccent) k.onPrimarySoft else k.ink2,
                     accentActive = leadingAccent,
                 )
@@ -349,7 +368,7 @@ fun KolayEmptyState(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 24.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -363,7 +382,7 @@ fun KolayEmptyState(
             KolayIcon(
                 spec = icon,
                 contentDescription = null,
-                size = 32.dp,
+                size = 40.dp,
                 tint = k.onPrimarySoft,
                 accentActive = true,
             )
@@ -453,7 +472,7 @@ fun KolayBottomBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 4.dp, vertical = 6.dp),
+                .padding(horizontal = 4.dp, vertical = 2.dp),
         ) {
             items.forEach { item ->
                 val active = item.id == selectedId
@@ -462,7 +481,7 @@ fun KolayBottomBar(
                         .weight(1f)
                         .defaultMinSize(minHeight = 48.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .clickable(role = Role.Tab) { onSelect(item.id) }
+                        .selectable(active, role = Role.Tab) { onSelect(item.id) }
                         .padding(vertical = 6.dp, horizontal = 2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -470,7 +489,7 @@ fun KolayBottomBar(
                     KolayIcon(
                         spec = item.icon,
                         contentDescription = null,
-                        size = 22.dp,
+                        size = 26.dp,
                         tint = if (active) k.primary else k.ink3,
                         accentActive = active,
                     )
@@ -480,7 +499,8 @@ fun KolayBottomBar(
                             fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                         ),
                         color = if (active) k.primary else k.ink3,
-                        maxLines = 1,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -558,7 +578,7 @@ fun KolaySheetContent(
                     KolayIcon(
                         spec = icon,
                         contentDescription = null,
-                        size = 20.dp,
+                        size = 24.dp,
                         tint = if (destructive) k.danger else k.onPrimarySoft,
                         accentActive = !destructive,
                     )
