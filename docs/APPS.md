@@ -8,8 +8,8 @@ Technical reference for the six Android apps in this monorepo. Each app has its 
 | **Kolay Scan** | `:apps:scan` | `io.github.makolay322.scan` | `Scan` | Android 8.0 (API 26) | `scan-latest` | [apps/scan/README.md](../apps/scan/README.md) |
 | **Kolay Prayer** | `:apps:prayer` | `io.github.makolay322.prayer` | `Prayer` | Android 8.0 (API 26) | `prayer-latest` | [apps/prayer/README.md](../apps/prayer/README.md) |
 | **Kolay Portal** | `apps/portal` (aapt2/javac) | `app.kolay.panel` | `Portal` | Android 7.0 (API 24) | `portal-latest` | [apps/portal/README.md](../apps/portal/README.md) |
-| **Kolay Dosyalar** | `:apps:dosyalar` | `io.github.makolay322.dosyalar` | `Files` (tr: `Dosyalar`) | Android 8.0 (API 26) | `files-latest` | [apps/dosyalar/README.md](../apps/dosyalar/README.md) |
-| **Kolay Haber** | `:apps:haber` | `io.github.makolay322.haber` | `News` (tr: `Haber`) | Android 8.0 (API 26) | `haber-latest` | [apps/haber/README.md](../apps/haber/README.md) |
+| **Kolay Files** | `:apps:dosyalar` | `io.github.makolay322.dosyalar` | `Files` (tr: `Dosyalar`) | Android 8.0 (API 26) | `files-latest` | [apps/dosyalar/README.md](../apps/dosyalar/README.md) |
+| **Kolay News** | `:apps:haber` | `io.github.makolay322.haber` | `News` (tr: `Haber`) | Android 8.0 (API 26) | `haber-latest` | [apps/haber/README.md](../apps/haber/README.md) |
 
 ## Shared Conventions
 

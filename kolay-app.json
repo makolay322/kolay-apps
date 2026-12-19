@@ -8,9 +8,9 @@
      "description": "Prayer times, Qibla and a daily hadith, fully offline."},
     {"id": "portal", "name": "Kolay Portal", "package": "app.kolay.panel", "tagPrefix": "portal", "pubkeyPath": "apps/portal/update_pubkey.pem", "minSdk": 24,
      "description": "Fullscreen WebWrapper for a personal home server dashboard, with an ntfy notification client."},
-    {"id": "dosyalar", "name": "Kolay Dosyalar", "package": "io.github.makolay322.dosyalar", "tagPrefix": "files", "pubkeyPath": "apps/dosyalar/update_pubkey.pem", "minSdk": 26,
+    {"id": "dosyalar", "name": "Kolay Files", "package": "io.github.makolay322.dosyalar", "tagPrefix": "files", "pubkeyPath": "apps/dosyalar/update_pubkey.pem", "minSdk": 26,
      "description": "File manager with local and SMB storage and media playback."},
-    {"id": "haber", "name": "Kolay Haber", "package": "io.github.makolay322.haber", "tagPrefix": "haber", "pubkeyPath": "apps/haber/update_pubkey.pem", "minSdk": 26,
+    {"id": "haber", "name": "Kolay News", "package": "io.github.makolay322.haber", "tagPrefix": "haber", "pubkeyPath": "apps/haber/update_pubkey.pem", "minSdk": 26,
      "description": "RSS and Atom news reader."}
   ]
 }

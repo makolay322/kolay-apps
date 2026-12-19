@@ -1,8 +1,8 @@
 <p align="left">
-  <img src="../../docs/assets/dosyalar.png" width="72" alt="Kolay Dosyalar">
+  <img src="../../docs/assets/dosyalar.png" width="72" alt="Kolay Files">
 </p>
 
-# Kolay Dosyalar
+# Kolay Files
 
 Local and Samba (SMB 2/3) file manager with archives, background transfers, and built-in media playback.
 
@@ -44,7 +44,7 @@ Local and Samba (SMB 2/3) file manager with archives, background transfers, and 
 
 ## Installation & updates
 
-Kolay Dosyalar is distributed exclusively via GitHub Releases. Download `Kolay-Dosyalar.apk` from [`files-latest`](https://github.com/makolay322/kolay-apps/releases/tag/files-latest). On launch (at most once every 6 hours, toggleable in **Settings**), the app checks GitHub Releases (`files-latest/manifest.json`) and automatically downloads and installs signed updates after verifying SHA-256, ECDSA P-256 signature, package ID, increasing `versionCode`, and APK signing certificate (`YYYY.MM.NN`).
+Kolay Files is distributed exclusively via GitHub Releases. Download `Kolay-Dosyalar.apk` from [`files-latest`](https://github.com/makolay322/kolay-apps/releases/tag/files-latest). On launch (at most once every 6 hours, toggleable in **Settings**), the app checks GitHub Releases (`files-latest/manifest.json`) and automatically downloads and installs signed updates after verifying SHA-256, ECDSA P-256 signature, package ID, increasing `versionCode`, and APK signing certificate (`YYYY.MM.NN`).
 
 ## Development
 

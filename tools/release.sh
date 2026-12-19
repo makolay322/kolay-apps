@@ -17,14 +17,14 @@ case "$APP" in
     MODULE=":apps:dosyalar"
     APP_DIR="apps/dosyalar"
     APK_NAME="Kolay-Dosyalar.apk"
-    TITLE_PREFIX="Kolay Dosyalar"
+    TITLE_PREFIX="Kolay Files"
     TAG_PREFIX="files"
     ;;
   haber)
     MODULE=":apps:haber"
     APP_DIR="apps/haber"
     APK_NAME="Kolay-Haber.apk"
-    TITLE_PREFIX="Kolay Haber"
+    TITLE_PREFIX="Kolay News"
     TAG_PREFIX="haber"
     ;;
   scan)

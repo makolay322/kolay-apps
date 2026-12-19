@@ -1,8 +1,8 @@
 <p align="left">
-  <img src="../../docs/assets/haber.png" width="72" alt="Kolay Haber">
+  <img src="../../docs/assets/haber.png" width="72" alt="Kolay News">
 </p>
 
-# Kolay Haber
+# Kolay News
 
 Direct RSS, RDF, and Atom news reader with on-device deduplication, local caching, and optional Gemini headline summaries.
 
@@ -42,7 +42,7 @@ Direct RSS, RDF, and Atom news reader with on-device deduplication, local cachin
 
 ## Installation & updates
 
-Kolay Haber is distributed exclusively via GitHub Releases. Download `Kolay-Haber.apk` from [`haber-latest`](https://github.com/makolay322/kolay-apps/releases/tag/haber-latest). On launch (at most once every 6 hours, toggleable in **Settings**), the app checks GitHub Releases (`haber-latest/manifest.json`) and automatically downloads and installs signed updates after verifying SHA-256, ECDSA P-256 signature, package ID, increasing `versionCode`, and APK signing certificate (`YYYY.MM.NN`).
+Kolay News is distributed exclusively via GitHub Releases. Download `Kolay-Haber.apk` from [`haber-latest`](https://github.com/makolay322/kolay-apps/releases/tag/haber-latest). On launch (at most once every 6 hours, toggleable in **Settings**), the app checks GitHub Releases (`haber-latest/manifest.json`) and automatically downloads and installs signed updates after verifying SHA-256, ECDSA P-256 signature, package ID, increasing `versionCode`, and APK signing certificate (`YYYY.MM.NN`).
 
 ## Development
 

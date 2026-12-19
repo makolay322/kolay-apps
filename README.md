@@ -5,8 +5,8 @@
   <a href="apps/scan"><img src="docs/assets/scan.png" width="56" alt="Kolay Scan"></a>
   <a href="apps/prayer"><img src="docs/assets/prayer.png" width="56" alt="Kolay Prayer"></a>
   <a href="apps/portal"><img src="docs/assets/portal.png" width="56" alt="Kolay Portal"></a>
-  <a href="apps/dosyalar"><img src="docs/assets/dosyalar.png" width="56" alt="Kolay Dosyalar"></a>
-  <a href="apps/haber"><img src="docs/assets/haber.png" width="56" alt="Kolay Haber"></a>
+  <a href="apps/dosyalar"><img src="docs/assets/dosyalar.png" width="56" alt="Kolay Files"></a>
+  <a href="apps/haber"><img src="docs/assets/haber.png" width="56" alt="Kolay News"></a>
 </p>
 
 Six small, ad-free, privacy-first Android apps sharing a common design language and a verified release pipeline. No ads, no analytics, no accounts — your data stays on your device.
@@ -19,8 +19,8 @@ Six small, ad-free, privacy-first Android apps sharing a common design language 
 | <img src="docs/assets/scan.png" width="28" alt=""> **[Kolay Scan](apps/scan/README.md)** | Document scanner with on-device OCR, PDF tools, and LAN eSCL/AirScan Wi-Fi scanner support | 8.0+ | [APK](https://github.com/makolay322/kolay-apps/releases/download/scan-latest/Kolay-Scan.apk) · [README](apps/scan/README.md) |
 | <img src="docs/assets/prayer.png" width="28" alt=""> **[Kolay Prayer](apps/prayer/README.md)** | Offline prayer times, Qibla compass, daily hadith, Friday cards, and halal ingredient check | 8.0+ | [APK](https://github.com/makolay322/kolay-apps/releases/download/prayer-latest/Kolay-Prayer.apk) · [README](apps/prayer/README.md) |
 | <img src="docs/assets/portal.png" width="28" alt=""> **[Kolay Portal](apps/portal/README.md)** | Fullscreen WebWrapper for a self-hosted home server dashboard with ntfy notifications | 7.0+ | [APK](https://github.com/makolay322/kolay-apps/releases/download/portal-latest/Kolay-Portal.apk) · [README](apps/portal/README.md) |
-| <img src="docs/assets/dosyalar.png" width="28" alt=""> **[Kolay Dosyalar](apps/dosyalar/README.md)** | Local and SMB (Samba 2/3) file manager with archives and built-in media playback | 8.0+ | [APK](https://github.com/makolay322/kolay-apps/releases/download/files-latest/Kolay-Dosyalar.apk) · [README](apps/dosyalar/README.md) |
-| <img src="docs/assets/haber.png" width="28" alt=""> **[Kolay Haber](apps/haber/README.md)** | Direct RSS, RDF, and Atom news reader with on-device deduplication and optional summaries | 8.0+ | [APK](https://github.com/makolay322/kolay-apps/releases/download/haber-latest/Kolay-Haber.apk) · [README](apps/haber/README.md) |
+| <img src="docs/assets/dosyalar.png" width="28" alt=""> **[Kolay Files](apps/dosyalar/README.md)** | Local and SMB (Samba 2/3) file manager with archives and built-in media playback | 8.0+ | [APK](https://github.com/makolay322/kolay-apps/releases/download/files-latest/Kolay-Dosyalar.apk) · [README](apps/dosyalar/README.md) |
+| <img src="docs/assets/haber.png" width="28" alt=""> **[Kolay News](apps/haber/README.md)** | Direct RSS, RDF, and Atom news reader with on-device deduplication and optional summaries | 8.0+ | [APK](https://github.com/makolay322/kolay-apps/releases/download/haber-latest/Kolay-Haber.apk) · [README](apps/haber/README.md) |
 
 Kolay Fit is archived and no longer developed; its [last release](https://github.com/makolay322/kolay-apps/releases/tag/fit-latest) stays available.
 
