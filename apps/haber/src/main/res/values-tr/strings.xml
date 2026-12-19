@@ -27,7 +27,7 @@
     <string name="timeout">Zaman aşımı</string>
     <string name="failed">Yenileme başarısız · %1$s</string>
     <string name="checked">Son yenileme · %1$s</string>
-    <string name="background">3 saatte bir yenile</string>
+    <string name="background">Arka planda yenile</string>
     <string name="notifications">Yeni haber bildirimleri</string>
     <string name="new_count">Yeni haber · %1$d</string>
     <string name="gemini">Gemini ile Türkçe özet</string>
@@ -53,4 +53,23 @@
     <string name="data_saver">Veri tasarrufu</string>
     <string name="cache_only">Yalnızca önbellekteki görselleri göster</string>
     <string name="privacy_summary">Haber seçilen herkese açık kaynaklara ve görseller açıksa görsel sağlayıcılarına bağlanır. Okuma geçmişi cihazda kalır. Gemini varsayılan olarak kapalıdır. Anahtarın cihazda şifrelenir. Özet istediğinde yalnızca haberin herkese açık başlığı anahtarınla doğrudan Google’a iletilir. Google bağlantının IP adresini görür.</string>
+    <string name="settings_reading">Okuma</string>
+    <string name="settings_refresh">Yenileme ve bildirim</string>
+    <string name="settings_summary">Özet (Gemini)</string>
+    <string name="thumbnails_hint">Başlıkların yanında küçük resimler</string>
+    <string name="background_hint">Yeni haberleri seçili aralıkla arka planda getirir</string>
+    <string name="refresh_interval">Yenileme sıklığı</string>
+    <string name="every_hours">%1$d sa</string>
+    <string name="notifications_hint">Yeni haber geldiğinde bildirim alırsın</string>
+    <string name="notifications_denied">Bildirim izni verilmedi</string>
+    <string name="gemini_on">Açık · Kapatmak ve anahtarı silmek için dokun</string>
+    <string name="gemini_explain">İsteğe bağlı: kendi ücretsiz Gemini anahtarını ekleyerek bir haberin kısa Türkçe özetini alabilirsin. Anahtar yoksa uygulama yalnızca başlık ve bağlantıları gösterir.</string>
+    <string name="gemini_active_note">Gemini özeti açık. Anahtarın cihazda şifreli saklanıyor.</string>
+    <string name="gemini_enabled_toast">Gemini özeti açıldı</string>
+    <string name="gemini_disabled_toast">Gemini anahtarı silindi</string>
+    <string name="empty_filtered">Seçili filtrelere uyan haber bulunamadı.</string>
+    <string name="empty_no_sources">Haber görmek için en az bir kaynak aç.</string>
+    <string name="empty_no_stories">Henüz haber yüklenmedi. Yenilemeyi dene.</string>
+    <string name="loading_stories">Haberler yükleniyor…</string>
+    <string name="sources_active_count">%1$d / %2$d kaynak açık</string>
 </resources>

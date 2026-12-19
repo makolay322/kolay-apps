@@ -191,7 +191,10 @@ private fun Reader(model: NewsViewModel, settings: () -> Unit) {
                     }
                     val errors = feeds.count { it.enabled && it.failed }
                     if (errors > 0 && !refreshing) {
-                        TextButton(onClick = { sources = true }, modifier = Modifier.padding(horizontal = 8.dp)) {
+                        TextButton(
+                            onClick = { sources = true },
+                            modifier = Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp),
+                        ) {
                             KolayIcon(KolayIcons.Warning, null, tint = k.warn)
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.errors, errors), color = k.warn)
@@ -200,17 +203,28 @@ private fun Reader(model: NewsViewModel, settings: () -> Unit) {
                     // Keep the other tab's rows from resetting this tab's saved scroll position.
                     val rows = headlines?.takeIf { it.first == filters.favorites }?.second
                     when {
-                        rows == null || rows.isEmpty() && refreshing -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                        rows == null || rows.isEmpty() && refreshing -> Column(
+                            Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            LinearProgressIndicator(Modifier.fillMaxWidth())
+                            Spacer(Modifier.height(24.dp))
+                            Text(
+                                stringResource(R.string.loading_stories),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = k.ink3,
+                            )
+                        }
                         rows.isEmpty() -> {
                             val filtered = filters.query.isNotEmpty() || filters.unread || filters.category.isNotEmpty()
                             val none = feeds.none { it.enabled } && !filters.favorites
                             KolayEmptyState(
                                 KolayIcons.Document, stringResource(R.string.empty),
                                 stringResource(when {
-                                    filtered -> R.string.reset
-                                    none -> R.string.sources
+                                    filtered -> R.string.empty_filtered
+                                    none -> R.string.empty_no_sources
                                     filters.favorites -> R.string.save_hint
-                                    else -> R.string.refresh
+                                    else -> R.string.empty_no_stories
                                 }),
                                 stringResource(if (filtered) R.string.reset else if (none) R.string.sources else if (filters.favorites) R.string.feed else R.string.refresh),
                                 {

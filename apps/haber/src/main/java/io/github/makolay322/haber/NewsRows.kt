@@ -114,6 +114,7 @@ internal fun Sources(
         }.filterValues { it.isNotEmpty() }
     }
     LaunchedEffect(query) { if (query.isNotEmpty()) state.scrollToItem(0) }
+    val enabledCount = remember(feeds) { feeds.count { it.enabled } }
     Column(Modifier.padding(horizontal = 12.dp)) {
         OutlinedTextField(
             search, { onSearch(it.take(96)) }, Modifier.fillMaxWidth(),
@@ -126,6 +127,14 @@ internal fun Sources(
             textStyle = MaterialTheme.typography.bodyLarge,
             colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = k.line, focusedBorderColor = k.primary),
         )
+        if (feeds.isNotEmpty()) {
+            Text(
+                stringResource(R.string.sources_active_count, enabledCount, feeds.size),
+                style = MaterialTheme.typography.bodySmall,
+                color = k.ink3,
+                modifier = Modifier.padding(start = 4.dp, top = 6.dp, bottom = 2.dp),
+            )
+        }
         if (matches.isEmpty() && query.isNotEmpty()) {
             Text(stringResource(R.string.no_sources), Modifier.padding(12.dp), color = k.ink2)
         }

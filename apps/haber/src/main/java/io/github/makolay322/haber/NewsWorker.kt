@@ -68,16 +68,23 @@ internal class News(private val context: Application) {
         dao.syncCatalog(context.assets.open("kaynaklar.opml").use(::catalog))
     }
 
-    fun schedule(enabled: Boolean): Operation {
-        options.edit { putBoolean("background", enabled) }
+    val refreshHours: Int
+        get() = options.getInt("refresh_hours", 3).coerceIn(1, 24)
+
+    fun schedule(enabled: Boolean, hours: Int = refreshHours): Operation {
+        val interval = hours.coerceIn(1, 24)
+        options.edit {
+            putBoolean("background", enabled)
+            putInt("refresh_hours", interval)
+        }
         val manager = WorkManager.getInstance(context)
         val name = "feeds"
         return if (enabled) {
-            val request = PeriodicWorkRequestBuilder<NewsWorker>(3, TimeUnit.HOURS)
+            val request = PeriodicWorkRequestBuilder<NewsWorker>(interval.toLong(), TimeUnit.HOURS)
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-                .setInitialDelay(3, TimeUnit.HOURS)
+                .setInitialDelay(interval.toLong(), TimeUnit.HOURS)
                 .build()
-            manager.enqueueUniquePeriodicWork(name, ExistingPeriodicWorkPolicy.KEEP, request)
+            manager.enqueueUniquePeriodicWork(name, ExistingPeriodicWorkPolicy.UPDATE, request)
         } else {
             manager.cancelUniqueWork(name)
         }

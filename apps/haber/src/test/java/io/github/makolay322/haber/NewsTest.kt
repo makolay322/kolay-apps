@@ -60,6 +60,9 @@ class NewsTest {
         val periodic = active().single()
         assertEquals(NetworkType.CONNECTED, periodic.constraints.requiredNetworkType)
         assertEquals(TimeUnit.HOURS.toMillis(3), periodic.periodicityInfo?.repeatIntervalMillis)
+        news.schedule(true, 6).result.get(30, TimeUnit.SECONDS)
+        assertEquals(6, news.refreshHours)
+        assertEquals(TimeUnit.HOURS.toMillis(6), active().single().periodicityInfo?.repeatIntervalMillis)
         news.schedule(false).result.get(30, TimeUnit.SECONDS)
         assertTrue(active().isEmpty())
     }

@@ -27,7 +27,7 @@
     <string name="timeout">Timeout</string>
     <string name="failed">Check failed · %1$s</string>
     <string name="checked">Updated · %1$s</string>
-    <string name="background">Refresh every 3 hours</string>
+    <string name="background">Background refresh</string>
     <string name="notifications">New story alerts</string>
     <string name="new_count">New stories · %1$d</string>
     <string name="gemini">Gemini summaries in Turkish</string>
@@ -53,4 +53,23 @@
     <string name="data_saver">Data saver</string>
     <string name="cache_only">Only show cached images</string>
     <string name="privacy_summary">News contacts selected public feeds and, when enabled, image providers. Reading history stays on this device. Gemini is off by default. Your key is encrypted on this device. Only when you request a summary is the public headline sent directly to Google with your key. Google sees your connection IP.</string>
+    <string name="settings_reading">Reading</string>
+    <string name="settings_refresh">Refresh and alerts</string>
+    <string name="settings_summary">Summaries (Gemini)</string>
+    <string name="thumbnails_hint">Small pictures next to headlines</string>
+    <string name="background_hint">Fetches new stories in the background on schedule</string>
+    <string name="refresh_interval">Refresh interval</string>
+    <string name="every_hours">%1$dh</string>
+    <string name="notifications_hint">Get a notification when new stories arrive</string>
+    <string name="notifications_denied">Notification permission was not granted</string>
+    <string name="gemini_on">On · Tap to turn off and delete key</string>
+    <string name="gemini_explain">Optional: add your own free Gemini key to get short Turkish summaries of a story. Without a key the app just shows headlines and links.</string>
+    <string name="gemini_active_note">Gemini summaries are on. Your key is stored encrypted on this device.</string>
+    <string name="gemini_enabled_toast">Gemini summaries enabled</string>
+    <string name="gemini_disabled_toast">Gemini key removed</string>
+    <string name="empty_filtered">No stories match the current filters.</string>
+    <string name="empty_no_sources">Enable at least one source to see stories.</string>
+    <string name="empty_no_stories">No stories loaded yet. Try refreshing.</string>
+    <string name="loading_stories">Loading stories…</string>
+    <string name="sources_active_count">%1$d / %2$d sources enabled</string>
 </resources>
