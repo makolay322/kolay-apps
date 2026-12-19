@@ -51,5 +51,5 @@
     <string name="thumbnails">Mostrar miniaturas</string>
     <string name="data_saver">Ahorro de datos</string>
     <string name="cache_only">Solo imágenes en caché</string>
-    <string name="privacy_summary">Haber consulta las fuentes públicas seleccionadas y, si activas las imágenes, sus proveedores. El historial de lectura permanece en el dispositivo. Gemini está desactivado por defecto. Tu clave se cifra en el dispositivo. Solo si pides un resumen se envía el titular público con tu clave directamente a Google. Google ve tu dirección IP.</string>
+    <string name="privacy_summary">News consulta las fuentes públicas seleccionadas y, si activas las imágenes, sus proveedores. El historial de lectura permanece en el dispositivo. Gemini está desactivado por defecto. Tu clave se cifra en el dispositivo. Solo si pides un resumen se envía el titular público con tu clave directamente a Google. Google ve tu dirección IP.</string>
 </resources>

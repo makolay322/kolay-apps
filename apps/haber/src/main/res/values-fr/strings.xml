@@ -51,5 +51,5 @@
     <string name="thumbnails">Afficher les miniatures</string>
     <string name="data_saver">Économiser les données</string>
     <string name="cache_only">Afficher uniquement les images en cache</string>
-    <string name="privacy_summary">Haber consulte les sources publiques choisies et, si les images sont activées, leurs hébergeurs. L’historique de lecture reste sur l’appareil. Gemini est désactivé par défaut. Votre clé est chiffrée sur l’appareil. Uniquement sur demande de résumé, seul le titre public est envoyé avec votre clé directement à Google. Google voit votre adresse IP.</string>
+    <string name="privacy_summary">News consulte les sources publiques choisies et, si les images sont activées, leurs hébergeurs. L’historique de lecture reste sur l’appareil. Gemini est désactivé par défaut. Votre clé est chiffrée sur l’appareil. Uniquement sur demande de résumé, seul le titre public est envoyé avec votre clé directement à Google. Google voit votre adresse IP.</string>
 </resources>

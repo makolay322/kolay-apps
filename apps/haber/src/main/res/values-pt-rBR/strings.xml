@@ -51,5 +51,5 @@
     <string name="thumbnails">Mostrar miniaturas</string>
     <string name="data_saver">Economia de dados</string>
     <string name="cache_only">Mostrar apenas imagens em cache</string>
-    <string name="privacy_summary">Haber acessa as fontes públicas selecionadas e, se as imagens estiverem ativadas, seus provedores. O histórico de leitura fica no dispositivo. O Gemini vem desativado. Sua chave é criptografada no dispositivo. Só ao pedir um resumo, o título público é enviado com sua chave diretamente ao Google. O Google vê seu endereço IP.</string>
+    <string name="privacy_summary">News acessa as fontes públicas selecionadas e, se as imagens estiverem ativadas, seus provedores. O histórico de leitura fica no dispositivo. O Gemini vem desativado. Sua chave é criptografada no dispositivo. Só ao pedir um resumo, o título público é enviado com sua chave diretamente ao Google. O Google vê seu endereço IP.</string>
 </resources>

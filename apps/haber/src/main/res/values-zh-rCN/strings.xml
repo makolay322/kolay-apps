@@ -51,5 +51,5 @@
     <string name="thumbnails">显示缩略图</string>
     <string name="data_saver">节省流量</string>
     <string name="cache_only">仅显示已缓存的图片</string>
-    <string name="privacy_summary">Haber 访问选定的公开来源，启用图片后也会访问图片提供商。阅读记录仅保存在设备上。Gemini 默认关闭。密钥在设备上加密存储。只有在请求摘要时，公开的标题才会连同密钥一起直接发送给 Google。Google 可以看到你的 IP 地址。</string>
+    <string name="privacy_summary">News 访问选定的公开来源，启用图片后也会访问图片提供商。阅读记录仅保存在设备上。Gemini 默认关闭。密钥在设备上加密存储。只有在请求摘要时，公开的标题才会连同密钥一起直接发送给 Google。Google 可以看到你的 IP 地址。</string>
 </resources>

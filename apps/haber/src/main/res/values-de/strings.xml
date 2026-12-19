@@ -51,5 +51,5 @@
     <string name="thumbnails">Vorschaubilder anzeigen</string>
     <string name="data_saver">Daten sparen</string>
     <string name="cache_only">Nur Bilder aus dem Cache anzeigen</string>
-    <string name="privacy_summary">Haber ruft ausgewählte öffentliche Quellen und bei aktivierten Bildern auch Bildanbieter auf. Der Leseverlauf bleibt auf dem Gerät. Gemini ist standardmäßig aus. Dein Schlüssel wird lokal verschlüsselt. Nur auf Anfrage wird die öffentliche Überschrift mit deinem Schlüssel direkt an Google gesendet. Google sieht deine IP-Adresse.</string>
+    <string name="privacy_summary">News ruft ausgewählte öffentliche Quellen und bei aktivierten Bildern auch Bildanbieter auf. Der Leseverlauf bleibt auf dem Gerät. Gemini ist standardmäßig aus. Dein Schlüssel wird lokal verschlüsselt. Nur auf Anfrage wird die öffentliche Überschrift mit deinem Schlüssel direkt an Google gesendet. Google sieht deine IP-Adresse.</string>
 </resources>
