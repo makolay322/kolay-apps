@@ -27,7 +27,7 @@
     <string name="timeout">Zeitüberschreitung</string>
     <string name="failed">Fehler beim Abruf · %1$s</string>
     <string name="checked">Aktualisiert · %1$s</string>
-    <string name="background">Alle 3 Stunden aktualisieren</string>
+    <string name="background">Hintergrundaktualisierung</string>
     <string name="notifications">Neue Artikel melden</string>
     <string name="new_count">Neue Artikel · %1$d</string>
     <string name="gemini">Türkische Zusammenfassung mit Gemini</string>
@@ -53,4 +53,23 @@
     <string name="data_saver">Daten sparen</string>
     <string name="cache_only">Nur Bilder aus dem Cache anzeigen</string>
     <string name="privacy_summary">News ruft ausgewählte öffentliche Quellen und bei aktivierten Bildern auch Bildanbieter auf. Der Leseverlauf bleibt auf dem Gerät. Gemini ist standardmäßig aus. Dein Schlüssel wird lokal verschlüsselt. Nur auf Anfrage wird die öffentliche Überschrift mit deinem Schlüssel direkt an Google gesendet. Google sieht deine IP-Adresse.</string>
+    <string name="settings_reading">Lesen</string>
+    <string name="settings_refresh">Aktualisierung und Benachrichtigungen</string>
+    <string name="settings_summary">Zusammenfassungen (Gemini)</string>
+    <string name="thumbnails_hint">Kleine Bilder neben den Schlagzeilen</string>
+    <string name="background_hint">Ruft neue Meldungen planmäßig im Hintergrund ab</string>
+    <string name="refresh_interval">Aktualisierungsintervall</string>
+    <string name="every_hours">%1$d Std.</string>
+    <string name="notifications_hint">Benachrichtigung erhalten, wenn neue Meldungen eintreffen</string>
+    <string name="notifications_denied">Benachrichtigungsberechtigung wurde nicht erteilt</string>
+    <string name="gemini_on">An · Tippen zum Ausschalten und Löschen des Schlüssels</string>
+    <string name="gemini_explain">Optional: Füge deinen eigenen kostenlosen Gemini-Schlüssel hinzu, um kurze türkische Zusammenfassungen einer Meldung zu erhalten. Ohne Schlüssel zeigt die App nur Schlagzeilen und Links.</string>
+    <string name="gemini_active_note">Gemini-Zusammenfassungen sind aktiv. Dein Schlüssel wird verschlüsselt auf diesem Gerät gespeichert.</string>
+    <string name="gemini_enabled_toast">Gemini-Zusammenfassungen aktiviert</string>
+    <string name="gemini_disabled_toast">Gemini-Schlüssel entfernt</string>
+    <string name="empty_filtered">Keine Meldungen entsprechen den aktuellen Filtern.</string>
+    <string name="empty_no_sources">Aktiviere mindestens eine Quelle, um Meldungen zu sehen.</string>
+    <string name="empty_no_stories">Noch keine Meldungen geladen. Versuche zu aktualisieren.</string>
+    <string name="loading_stories">Meldungen werden geladen…</string>
+    <string name="sources_active_count">%1$d / %2$d Quellen aktiviert</string>
 </resources>

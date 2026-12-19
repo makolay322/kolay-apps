@@ -27,7 +27,7 @@
     <string name="timeout">समय समाप्त</string>
     <string name="failed">रीफ़्रेश विफल · %1$s</string>
     <string name="checked">अपडेट हुआ · %1$s</string>
-    <string name="background">हर 3 घंटे में रीफ़्रेश करें</string>
+    <string name="background">बैकग्राउंड रीफ़्रेश</string>
     <string name="notifications">नए समाचार की सूचनाएँ</string>
     <string name="new_count">नए समाचार · %1$d</string>
     <string name="gemini">Gemini से तुर्की में सारांश</string>
@@ -53,4 +53,23 @@
     <string name="data_saver">डेटा की बचत</string>
     <string name="cache_only">केवल कैश की गई तस्वीरें दिखाएँ</string>
     <string name="privacy_summary">News चुने हुए सार्वजनिक स्रोतों और तस्वीरें चालू होने पर उनके प्रदाताओं से जुड़ता है। पढ़ने का इतिहास डिवाइस पर रहता है। Gemini डिफ़ॉल्ट रूप से बंद है। कुंजी डिवाइस पर एन्क्रिप्ट होती है। केवल सारांश माँगने पर सार्वजनिक शीर्षक आपकी कुंजी के साथ सीधे Google को भेजा जाता है। Google को आपका IP पता दिखता है।</string>
+    <string name="settings_reading">पठन</string>
+    <string name="settings_refresh">रीफ़्रेश और अलर्ट</string>
+    <string name="settings_summary">सारांश (Gemini)</string>
+    <string name="thumbnails_hint">शीर्षकों के पास छोटे चित्र</string>
+    <string name="background_hint">निर्धारित समय पर बैकग्राउंड में नई खबरें लाता है</string>
+    <string name="refresh_interval">रीफ़्रेश अंतराल</string>
+    <string name="every_hours">%1$d घं.</string>
+    <string name="notifications_hint">नई खबरें आने पर सूचना प्राप्त करें</string>
+    <string name="notifications_denied">सूचना की अनुमति नहीं दी गई</string>
+    <string name="gemini_on">चालू · बंद करने और कुंजी हटाने के लिए टैप करें</string>
+    <string name="gemini_explain">वैकल्पिक: किसी खबर का संक्षिप्त तुर्की सारांश पाने के लिए अपनी मुफ़्त Gemini कुंजी जोड़ें। कुंजी के बिना ऐप केवल शीर्षक और लिंक दिखाता है।</string>
+    <string name="gemini_active_note">Gemini सारांश चालू हैं। आपकी कुंजी इस डिवाइस पर एन्क्रिप्टेड रूप में सहेजी गई है।</string>
+    <string name="gemini_enabled_toast">Gemini सारांश सक्षम किए गए</string>
+    <string name="gemini_disabled_toast">Gemini कुंजी हटाई गई</string>
+    <string name="empty_filtered">वर्तमान फ़िल्टर से कोई खबर मेल नहीं खाती।</string>
+    <string name="empty_no_sources">खबरें देखने के लिए कम से कम एक स्रोत सक्षम करें।</string>
+    <string name="empty_no_stories">अभी तक कोई खबर लोड नहीं हुई है। रीफ़्रेश करके देखें।</string>
+    <string name="loading_stories">खबरें लोड हो रही हैं…</string>
+    <string name="sources_active_count">%1$d / %2$d स्रोत सक्षम</string>
 </resources>

@@ -27,7 +27,7 @@
     <string name="timeout">请求超时</string>
     <string name="failed">刷新失败 · %1$s</string>
     <string name="checked">上次更新 · %1$s</string>
-    <string name="background">每 3 小时刷新</string>
+    <string name="background">后台刷新</string>
     <string name="notifications">新消息通知</string>
     <string name="new_count">新消息 · %1$d</string>
     <string name="gemini">Gemini 土耳其语摘要</string>
@@ -53,4 +53,23 @@
     <string name="data_saver">节省流量</string>
     <string name="cache_only">仅显示已缓存的图片</string>
     <string name="privacy_summary">News 访问选定的公开来源，启用图片后也会访问图片提供商。阅读记录仅保存在设备上。Gemini 默认关闭。密钥在设备上加密存储。只有在请求摘要时，公开的标题才会连同密钥一起直接发送给 Google。Google 可以看到你的 IP 地址。</string>
+    <string name="settings_reading">阅读</string>
+    <string name="settings_refresh">刷新与提醒</string>
+    <string name="settings_summary">摘要（Gemini）</string>
+    <string name="thumbnails_hint">标题旁的小图片</string>
+    <string name="background_hint">按计划在后台获取新报道</string>
+    <string name="refresh_interval">刷新间隔</string>
+    <string name="every_hours">%1$d小时</string>
+    <string name="notifications_hint">有新报道时接收通知</string>
+    <string name="notifications_denied">未授予通知权限</string>
+    <string name="gemini_on">已开启 · 点击关闭并删除密钥</string>
+    <string name="gemini_explain">可选：添加您自己的免费 Gemini 密钥以获取报道的简短土耳其语摘要。没有密钥时，应用仅显示标题和链接。</string>
+    <string name="gemini_active_note">Gemini 摘要已开启。您的密钥已加密存储在此设备上。</string>
+    <string name="gemini_enabled_toast">已启用 Gemini 摘要</string>
+    <string name="gemini_disabled_toast">已移除 Gemini 密钥</string>
+    <string name="empty_filtered">没有符合当前筛选条件的报道。</string>
+    <string name="empty_no_sources">请至少启用一个来源以查看报道。</string>
+    <string name="empty_no_stories">尚未加载报道。请尝试刷新。</string>
+    <string name="loading_stories">正在加载报道…</string>
+    <string name="sources_active_count">已启用 %1$d / %2$d 个来源</string>
 </resources>

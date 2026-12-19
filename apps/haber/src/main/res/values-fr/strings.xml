@@ -27,7 +27,7 @@
     <string name="timeout">Délai dépassé</string>
     <string name="failed">Échec de la mise à jour · %1$s</string>
     <string name="checked">Mise à jour · %1$s</string>
-    <string name="background">Actualiser toutes les 3 heures</string>
+    <string name="background">Actualisation en arrière-plan</string>
     <string name="notifications">Alertes de nouveaux articles</string>
     <string name="new_count">Nouveaux articles · %1$d</string>
     <string name="gemini">Résumés en turc avec Gemini</string>
@@ -53,4 +53,23 @@
     <string name="data_saver">Économiser les données</string>
     <string name="cache_only">Afficher uniquement les images en cache</string>
     <string name="privacy_summary">News consulte les sources publiques choisies et, si les images sont activées, leurs hébergeurs. L’historique de lecture reste sur l’appareil. Gemini est désactivé par défaut. Votre clé est chiffrée sur l’appareil. Uniquement sur demande de résumé, seul le titre public est envoyé avec votre clé directement à Google. Google voit votre adresse IP.</string>
+    <string name="settings_reading">Lecture</string>
+    <string name="settings_refresh">Actualisation et alertes</string>
+    <string name="settings_summary">Résumés (Gemini)</string>
+    <string name="thumbnails_hint">Petites images à côté des titres</string>
+    <string name="background_hint">Récupère les nouveaux articles en arrière-plan selon la planification</string>
+    <string name="refresh_interval">Intervalle d\'actualisation</string>
+    <string name="every_hours">%1$d h</string>
+    <string name="notifications_hint">Recevoir une notification à l\'arrivée de nouveaux articles</string>
+    <string name="notifications_denied">L\'autorisation de notification n\'a pas été accordée</string>
+    <string name="gemini_on">Activé · Appuyer pour désactiver et supprimer la clé</string>
+    <string name="gemini_explain">Facultatif : ajoutez votre propre clé Gemini gratuite pour obtenir de courts résumés en turc d\'un article. Sans clé, l\'application affiche uniquement les titres et les liens.</string>
+    <string name="gemini_active_note">Les résumés Gemini sont activés. Votre clé est stockée chiffrée sur cet appareil.</string>
+    <string name="gemini_enabled_toast">Résumés Gemini activés</string>
+    <string name="gemini_disabled_toast">Clé Gemini supprimée</string>
+    <string name="empty_filtered">Aucun article ne correspond aux filtres actuels.</string>
+    <string name="empty_no_sources">Activez au moins une source pour voir les articles.</string>
+    <string name="empty_no_stories">Aucun article chargé pour l\'instant. Essayez d\'actualiser.</string>
+    <string name="loading_stories">Chargement des articles…</string>
+    <string name="sources_active_count">%1$d / %2$d sources activées</string>
 </resources>

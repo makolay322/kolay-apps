@@ -27,7 +27,7 @@
     <string name="timeout">Время ожидания истекло</string>
     <string name="failed">Ошибка обновления · %1$s</string>
     <string name="checked">Обновлено · %1$s</string>
-    <string name="background">Обновлять каждые 3 часа</string>
+    <string name="background">Фоновое обновление</string>
     <string name="notifications">Уведомления о новостях</string>
     <string name="new_count">Новые статьи · %1$d</string>
     <string name="gemini">Сводки на турецком от Gemini</string>
@@ -53,4 +53,23 @@
     <string name="data_saver">Экономия трафика</string>
     <string name="cache_only">Только изображения из кеша</string>
     <string name="privacy_summary">News обращается к выбранным открытым источникам и при включённых изображениях к их поставщикам. История чтения остаётся на устройстве. Gemini по умолчанию выключен. Ключ шифруется на устройстве. Только по запросу на пересказ открытый заголовок с ключом отправляется напрямую в Google. Google видит ваш IP-адрес.</string>
+    <string name="settings_reading">Чтение</string>
+    <string name="settings_refresh">Обновление и оповещения</string>
+    <string name="settings_summary">Сводки (Gemini)</string>
+    <string name="thumbnails_hint">Небольшие изображения рядом с заголовками</string>
+    <string name="background_hint">Загружает новые новости в фоне по расписанию</string>
+    <string name="refresh_interval">Интервал обновления</string>
+    <string name="every_hours">%1$d ч</string>
+    <string name="notifications_hint">Получать уведомление о появлении новых новостей</string>
+    <string name="notifications_denied">Разрешение на уведомления не предоставлено</string>
+    <string name="gemini_on">Вкл · Нажмите, чтобы отключить и удалить ключ</string>
+    <string name="gemini_explain">Необязательно: добавьте собственный бесплатный ключ Gemini, чтобы получать краткие сводки новостей на турецком языке. Без ключа приложение показывает только заголовки и ссылки.</string>
+    <string name="gemini_active_note">Сводки Gemini включены. Ваш ключ хранится на этом устройстве в зашифрованном виде.</string>
+    <string name="gemini_enabled_toast">Сводки Gemini включены</string>
+    <string name="gemini_disabled_toast">Ключ Gemini удалён</string>
+    <string name="empty_filtered">Нет новостей, соответствующих текущим фильтрам.</string>
+    <string name="empty_no_sources">Включите хотя бы один источник, чтобы видеть новости.</string>
+    <string name="empty_no_stories">Новости ещё не загружены. Попробуйте обновить.</string>
+    <string name="loading_stories">Загрузка новостей…</string>
+    <string name="sources_active_count">Включено источников: %1$d / %2$d</string>
 </resources>

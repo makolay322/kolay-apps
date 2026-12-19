@@ -27,7 +27,7 @@
     <string name="timeout">Waktu habis</string>
     <string name="failed">Gagal menyegarkan · %1$s</string>
     <string name="checked">Diperbarui · %1$s</string>
-    <string name="background">Segarkan setiap 3 jam</string>
+    <string name="background">Pembaruan latar belakang</string>
     <string name="notifications">Notifikasi berita baru</string>
     <string name="new_count">Berita baru · %1$d</string>
     <string name="gemini">Ringkasan bahasa Turki dari Gemini</string>
@@ -53,4 +53,23 @@
     <string name="data_saver">Hemat data</string>
     <string name="cache_only">Hanya tampilkan gambar dalam cache</string>
     <string name="privacy_summary">News mengakses sumber publik yang dipilih dan penyedia gambar jika gambar diaktifkan. Riwayat baca tetap di perangkat. Gemini nonaktif secara default. Kunci dienkripsi di perangkat. Hanya saat Anda meminta ringkasan, judul publik dikirim langsung ke Google dengan kunci Anda. Google melihat alamat IP Anda.</string>
+    <string name="settings_reading">Membaca</string>
+    <string name="settings_refresh">Pembaruan dan peringatan</string>
+    <string name="settings_summary">Ringkasan (Gemini)</string>
+    <string name="thumbnails_hint">Gambar kecil di samping judul</string>
+    <string name="background_hint">Mengambil berita baru di latar belakang sesuai jadwal</string>
+    <string name="refresh_interval">Interval pembaruan</string>
+    <string name="every_hours">%1$d j</string>
+    <string name="notifications_hint">Dapatkan notifikasi saat berita baru tiba</string>
+    <string name="notifications_denied">Izin notifikasi tidak diberikan</string>
+    <string name="gemini_on">Aktif · Ketuk untuk menonaktifkan dan menghapus kunci</string>
+    <string name="gemini_explain">Opsional: tambahkan kunci Gemini gratis Anda sendiri untuk mendapatkan ringkasan singkat berbahasa Turki dari sebuah berita. Tanpa kunci, aplikasi hanya menampilkan judul dan tautan.</string>
+    <string name="gemini_active_note">Ringkasan Gemini aktif. Kunci Anda disimpan terenkripsi di perangkat ini.</string>
+    <string name="gemini_enabled_toast">Ringkasan Gemini diaktifkan</string>
+    <string name="gemini_disabled_toast">Kunci Gemini dihapus</string>
+    <string name="empty_filtered">Tidak ada berita yang cocok dengan filter saat ini.</string>
+    <string name="empty_no_sources">Aktifkan setidaknya satu sumber untuk melihat berita.</string>
+    <string name="empty_no_stories">Belum ada berita yang dimuat. Coba segarkan.</string>
+    <string name="loading_stories">Memuat berita…</string>
+    <string name="sources_active_count">%1$d / %2$d sumber diaktifkan</string>
 </resources>

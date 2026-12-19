@@ -27,7 +27,7 @@
     <string name="timeout">Tempo esgotado</string>
     <string name="failed">Falha ao atualizar · %1$s</string>
     <string name="checked">Atualizada · %1$s</string>
-    <string name="background">Atualizar a cada 3 horas</string>
+    <string name="background">Atualização em segundo plano</string>
     <string name="notifications">Alertas de notícias</string>
     <string name="new_count">Novas notícias · %1$d</string>
     <string name="gemini">Resumos em turco com Gemini</string>
@@ -53,4 +53,23 @@
     <string name="data_saver">Economia de dados</string>
     <string name="cache_only">Mostrar apenas imagens em cache</string>
     <string name="privacy_summary">News acessa as fontes públicas selecionadas e, se as imagens estiverem ativadas, seus provedores. O histórico de leitura fica no dispositivo. O Gemini vem desativado. Sua chave é criptografada no dispositivo. Só ao pedir um resumo, o título público é enviado com sua chave diretamente ao Google. O Google vê seu endereço IP.</string>
+    <string name="settings_reading">Leitura</string>
+    <string name="settings_refresh">Atualização e alertas</string>
+    <string name="settings_summary">Resumos (Gemini)</string>
+    <string name="thumbnails_hint">Imagens pequenas ao lado das manchetes</string>
+    <string name="background_hint">Busca novas notícias em segundo plano conforme programado</string>
+    <string name="refresh_interval">Intervalo de atualização</string>
+    <string name="every_hours">%1$d h</string>
+    <string name="notifications_hint">Receber uma notificação quando chegarem novas notícias</string>
+    <string name="notifications_denied">A permissão de notificação não foi concedida</string>
+    <string name="gemini_on">Ativado · Toque para desativar e excluir a chave</string>
+    <string name="gemini_explain">Opcional: adicione sua própria chave gratuita do Gemini para obter resumos curtos em turco de uma notícia. Sem uma chave, o aplicativo mostra apenas manchetes e links.</string>
+    <string name="gemini_active_note">Os resumos do Gemini estão ativados. Sua chave fica armazenada criptografada neste dispositivo.</string>
+    <string name="gemini_enabled_toast">Resumos do Gemini ativados</string>
+    <string name="gemini_disabled_toast">Chave do Gemini removida</string>
+    <string name="empty_filtered">Nenhuma notícia corresponde aos filtros atuais.</string>
+    <string name="empty_no_sources">Ative pelo menos uma fonte para ver notícias.</string>
+    <string name="empty_no_stories">Nenhuma notícia carregada ainda. Tente atualizar.</string>
+    <string name="loading_stories">Carregando notícias…</string>
+    <string name="sources_active_count">%1$d / %2$d fontes ativadas</string>
 </resources>
