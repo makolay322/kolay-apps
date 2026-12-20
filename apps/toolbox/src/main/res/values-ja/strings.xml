@@ -16,7 +16,7 @@
     <string name="empty_msg">Google Play 以外（APK）からインストールしたアプリがここに表示されます。</string>
     <string name="group_tracked">追跡中 · %1$d</string>
     <string name="group_off">オフ · %1$d</string>
-    <string name="hint">行をタップして確認・更新します。バッジをタップすると取得元を切り替えます（M+P = APKMirror + APKPure のうち新しい版、Lite = LiteAPKs）。</string>
+    <string name="hint">行をタップして確認・更新します。バッジをタップすると取得元を切り替えます（Official = APKMirror + APKPure のうち新しい版、Lite = LiteAPKs）。</string>
     <string name="cd_source">取得元：%1$s。タップで変更。</string>
     <string name="cd_track">%1$s の更新を追跡</string>
     <string name="version_unknown">バージョン ?</string>
@@ -70,4 +70,9 @@
     <string name="ir_failed">インストールできません</string>
     <string name="ir_failed_msg">インストールできません（%1$s）</string>
     <string name="privacy_text">Toolbox にはアカウントも解析もありません。アプリ一覧は端末内で読み取られ、外部に送られません。アプリを更新するときは、内蔵ブラウザで更新サイト（APKMirror、APKPure、LiteAPKs）を開き、サイトには検索するパッケージ名またはアプリ名だけが見えます。ダウンロードしたファイルはインストール後に削除されます。アプリ自身の署名付き更新のため GitHub Releases も確認します（設定でオフにできます）。</string>
+    <string name="hint_github">Kolay アプリには GitHub バッジが付き、取得元の設定に関係なく GitHub Releases から直接確認・更新されます。</string>
+    <string name="privacy_github">Kolay アプリは GitHub Releases からのみ更新されます。Toolbox は小さな公開カタログと各アプリの署名付きマニフェストを読み取り、インストール前にファイル（チェックサム、署名、パッケージ、バージョン、署名証明書）を検証します。</string>
+    <string name="f_gh_net">GitHub に接続できません（%1$s）</string>
+    <string name="f_gh_none">Kolay アプリのカタログに載っていません</string>
+    <string name="f_gh_bad">GitHub のリリース情報が無効か、信頼できません</string>
 </resources>

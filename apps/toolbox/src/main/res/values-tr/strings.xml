@@ -16,7 +16,7 @@
     <string name="empty_msg">Google Play dışından (APK ile) yüklediğin uygulamalar burada listelenir.</string>
     <string name="group_tracked">Takipte · %1$d</string>
     <string name="group_off">Kapalı · %1$d</string>
-    <string name="hint">Satıra dokun: kontrol et / güncelle. Rozete dokun: kaynağı değiştir (M+P = APKMirror + APKPure, hangisinde daha yeni sürüm varsa; Lite = LiteAPKs).</string>
+    <string name="hint">Satıra dokun: kontrol et / güncelle. Rozete dokun: kaynağı değiştir (Official = APKMirror + APKPure, hangisinde daha yeni sürüm varsa; Lite = LiteAPKs).</string>
     <string name="cd_source">Kaynak: %1$s. Değiştirmek için dokun.</string>
     <string name="cd_track">%1$s güncellemelerini takip et</string>
     <string name="version_unknown">sürüm ?</string>
@@ -70,4 +70,9 @@
     <string name="ir_failed">kurulamadı</string>
     <string name="ir_failed_msg">kurulamadı (%1$s)</string>
     <string name="privacy_text">Toolbox\'ın hesabı ve istatistik toplaması yok. Uygulama listesi telefonda okunur ve telefondan çıkmaz. Bir uygulamayı güncellemek için güncelleme sitelerini (APKMirror, APKPure, LiteAPKs) yerleşik tarayıcıda açar; siteler yalnızca aradığın paket veya uygulama adını görür. İndirilen dosyalar kurulumdan sonra silinir. Uygulama kendi imzalı güncellemeleri için GitHub Releases\'i de kontrol eder (Ayarlar\'dan kapatılabilir).</string>
+    <string name="hint_github">Kolay uygulamalarında GitHub rozeti bulunur: kaynak ayarı ne olursa olsun doğrudan GitHub Releases üzerinden denetlenir ve güncellenir.</string>
+    <string name="privacy_github">Kolay uygulamaları yalnızca GitHub Releases üzerinden güncellenir: Toolbox küçük bir herkese açık kataloğu ve her uygulamanın imzalı bildirimini okur, yüklemeden önce dosyayı doğrular (sağlama toplamı, imza, paket, sürüm, imza sertifikası).</string>
+    <string name="f_gh_net">GitHub\'a ulaşılamadı (%1$s)</string>
+    <string name="f_gh_none">Kolay uygulama kataloğunda yok</string>
+    <string name="f_gh_bad">GitHub sürüm verisi geçersiz veya güvenilir değil</string>
 </resources>

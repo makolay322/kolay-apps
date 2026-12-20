@@ -16,7 +16,7 @@
     <string name="empty_msg">تظهر هنا التطبيقات التي ثبّتّها من خارج Google Play (عبر APK).</string>
     <string name="group_tracked">مُتابَعة · %1$d</string>
     <string name="group_off">متوقفة · %1$d</string>
-    <string name="hint">المس صفًّا للتحقق أو التحديث. المس الشارة لتغيير المصدر (M+P = APKMirror + APKPure، أيهما يملك الإصدار الأحدث؛ Lite = LiteAPKs).</string>
+    <string name="hint">المس صفًّا للتحقق أو التحديث. المس الشارة لتغيير المصدر (Official = APKMirror + APKPure، أيهما يملك الإصدار الأحدث؛ Lite = LiteAPKs).</string>
     <string name="cd_source">المصدر: %1$s. المس للتغيير.</string>
     <string name="cd_track">تتبّع تحديثات %1$s</string>
     <string name="version_unknown">الإصدار ؟</string>
@@ -70,4 +70,9 @@
     <string name="ir_failed">تعذّر التثبيت</string>
     <string name="ir_failed_msg">تعذّر التثبيت (%1$s)</string>
     <string name="privacy_text">لا يملك Toolbox حسابًا ولا تحليلات. تُقرأ قائمة التطبيقات على الهاتف ولا تغادره أبدًا. لتحديث تطبيق يفتح مواقع التحديث (APKMirror وAPKPure وLiteAPKs) في متصفح مدمج لا يرى سوى اسم الحزمة أو التطبيق الذي تبحث عنه. تُحذف الملفات المنزّلة بعد التثبيت. كما يتحقق التطبيق من GitHub Releases لتحديثاته الموقّعة الخاصة (يمكن إيقاف ذلك من الإعدادات).</string>
+    <string name="hint_github">تحمل تطبيقات Kolay شارة GitHub: يتم فحصها وتحديثها مباشرةً من إصدارات GitHub مهما كان إعداد المصدر.</string>
+    <string name="privacy_github">تُحدَّث تطبيقات Kolay من إصدارات GitHub فقط: يقرأ Toolbox فهرسًا عامًّا صغيرًا وبيان كل تطبيق الموقَّع، ويتحقق من الملف (المجموع الاختباري والتوقيع والحزمة والإصدار وشهادة التوقيع) قبل التثبيت.</string>
+    <string name="f_gh_net">تعذّر الوصول إلى GitHub (%1$s)</string>
+    <string name="f_gh_none">غير مدرج في فهرس تطبيقات Kolay</string>
+    <string name="f_gh_bad">بيانات إصدار GitHub غير صالحة أو غير موثوقة</string>
 </resources>

@@ -36,7 +36,7 @@ fun ToolboxSettingsScreen(
         currentLanguageTag = currentLanguageTag,
         onSelectLanguage = onSelectLanguage,
         versionLabel = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-        privacySummary = stringResource(R.string.privacy_text),
+        privacySummary = stringResource(R.string.privacy_text) + " " + stringResource(R.string.privacy_github),
         licensesText = stringResource(R.string.licenses_text),
         autoUpdateEnabled = autoUpdate,
         onToggleAutoUpdate = { enabled ->

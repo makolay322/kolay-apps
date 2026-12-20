@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Toolbox</string>
-    <string name="chip_mirrors" translatable="false">M+P</string>
+    <string name="chip_mirrors" translatable="false">Official</string>
     <string name="chip_lite" translatable="false">Lite</string>
-    <string name="src_mirrors_name" translatable="false">APKMirror + APKPure</string>
+    <string name="src_mirrors_name" translatable="false">Official</string>
+    <string name="src_lite_name" translatable="false">Lite</string>
+    <string name="src_github_name" translatable="false">GitHub</string>
+    <string name="chip_github" translatable="false">GitHub</string>
     <string name="licenses_text" translatable="false">GPL-3.0 · AndroidX, Jetpack Compose, Material Components (Apache-2.0)</string>
     <string name="nav_tools">Tools</string>
     <string name="nav_settings">Settings</string>
@@ -21,7 +24,7 @@
     <string name="empty_msg">Apps you installed outside Google Play (from an APK) are listed here.</string>
     <string name="group_tracked">Tracked · %1$d</string>
     <string name="group_off">Off · %1$d</string>
-    <string name="hint">Tap a row to check or update. Tap the badge to change the source (M+P = APKMirror + APKPure, whichever has the newer version; Lite = LiteAPKs).</string>
+    <string name="hint">Tap a row to check or update. Tap the badge to change the source (Official = APKMirror + APKPure, whichever has the newer version; Lite = LiteAPKs).</string>
     <string name="cd_source">Source: %1$s. Tap to change.</string>
     <string name="cd_track">Track updates for %1$s</string>
     <string name="version_unknown">version ?</string>
@@ -75,4 +78,9 @@
     <string name="ir_failed">could not install</string>
     <string name="ir_failed_msg">could not install (%1$s)</string>
     <string name="privacy_text">Toolbox has no account and no analytics. The app list is read on the phone and never leaves it. To update an app it opens the update sites (APKMirror, APKPure, LiteAPKs) in a built-in browser, which sees only the package name or app name you are looking up. Downloaded files are deleted after installation. The app also checks GitHub Releases for its own signed updates (can be turned off in Settings).</string>
+    <string name="hint_github">Kolay apps carry the GitHub badge: they are checked and updated straight from GitHub Releases, whatever the source setting.</string>
+    <string name="privacy_github">Kolay apps are updated only from GitHub Releases: Toolbox reads a small public catalog and each app\'s signed manifest, and verifies the file (checksum, signature, package, version, signing certificate) before installing.</string>
+    <string name="f_gh_net">Could not reach GitHub (%1$s)</string>
+    <string name="f_gh_none">Not listed in the Kolay app catalog</string>
+    <string name="f_gh_bad">The GitHub release data is invalid or not trusted</string>
 </resources>

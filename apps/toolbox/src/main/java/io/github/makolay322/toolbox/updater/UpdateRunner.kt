@@ -21,6 +21,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import io.github.makolay322.core.update.AppUpdater
+import io.github.makolay322.core.update.UpdateManifest
+import io.github.makolay322.core.update.UpdateVerifier
+import io.github.makolay322.toolbox.BuildConfig
 import io.github.makolay322.toolbox.R
 import java.io.File
 import java.text.Collator
@@ -161,13 +165,14 @@ class UpdateRunner(private val activity: Activity) {
     // ---- per-app settings ---------------------------------------------------------------------
 
     private fun choiceOf(pkg: String): Int {
+        if (GithubSource.isKolayPackage(pkg)) return Sources.GITHUB
         if (prefs.contains("choice:$pkg")) return prefs.getInt("choice:$pkg", Sources.MIRRORS)
         // Values from an earlier three-site version: LiteAPKs stays, the rest map to the two mirrors.
         return if (prefs.getInt("src:$pkg", 0) == 2) Sources.LITE else Sources.MIRRORS
     }
 
     fun toggleSource(it: AppItem) {
-        if (current?.item === it) return
+        if (current?.item === it || it.choice == Sources.GITHUB) return
         val next = if (it.choice == Sources.LITE) Sources.MIRRORS else Sources.LITE
         prefs.edit().putInt("choice:${it.pkg}", next).remove("new:${it.pkg}").apply()
         it.choice = next
@@ -180,7 +185,11 @@ class UpdateRunner(private val activity: Activity) {
         it.tracked = on
     }
 
-    fun siteName(choice: Int): String = if (choice == Sources.LITE) "LiteAPKs" else s(R.string.src_mirrors_name)
+    fun siteName(choice: Int): String = when (choice) {
+        Sources.GITHUB -> s(R.string.src_github_name)
+        Sources.LITE -> s(R.string.src_lite_name)
+        else -> s(R.string.src_mirrors_name)
+    }
 
     // ---- status -------------------------------------------------------------------------------
 
@@ -228,7 +237,7 @@ class UpdateRunner(private val activity: Activity) {
         if (cur != null) idle(cur.item)
         pendingPack?.let { Installer.deleteTree(it.dir) }
         pendingPack = null; pendingItem = null
-        running = false
+        running = false; catalog = null; catalogTried = false
     }
 
     fun cancelBrowser() = browser.cancel(s(R.string.br_cancelled))
@@ -237,9 +246,128 @@ class UpdateRunner(private val activity: Activity) {
         if (destroyed) return
         val j = queue.poll()
         current = j
-        if (j == null) { running = false; return }
+        if (j == null) { running = false; catalog = null; catalogTried = false; return }
+        route(j)
+    }
+
+    // ---- Kolay apps: GitHub Releases ----------------------------------------------------------
+
+    private var catalog: List<GithubSource.CatalogApp>? = null
+    private var catalogTried = false
+    private var catalogError = ""
+
+    /** Kolay apps go to GitHub Releases; everything else to the chosen web source. */
+    private fun route(j: Job) {
         val it = j.item
         status(it, s(R.string.st_checking, siteName(it.choice)), StatusKind.MUTED)
+        if (!catalogTried) { fetchCatalog(j); return }
+        val cat = catalog
+        val entry = cat?.let { c -> GithubSource.find(c, it.pkg) }
+        if (it.choice == Sources.GITHUB || entry != null) {
+            it.choice = Sources.GITHUB
+            when {
+                cat == null -> fail(j, s(R.string.f_gh_net, catalogError))
+                entry == null -> fail(j, s(R.string.f_gh_none))
+                else -> githubCheck(j, entry)
+            }
+            return
+        }
+        webCheck(j)
+    }
+
+    private fun fail(j: Job, why: String) {
+        if (j !== current) return
+        status(j.item, why, StatusKind.WARN)
+        next()
+    }
+
+    private fun fetchCatalog(j: Job) {
+        val t = Thread({
+            var list: List<GithubSource.CatalogApp>? = null
+            var err = ""
+            try {
+                val raw = AppUpdater.fetch(GithubSource.CATALOG_URL, USER_AGENT, GithubSource.MAX_CATALOG_BYTES)
+                list = GithubSource.parseCatalog(String(raw, Charsets.UTF_8))
+            } catch (e: Exception) {
+                err = e.message ?: e.javaClass.simpleName
+            }
+            ui.post {
+                if (destroyed) return@post
+                catalog = list; catalogError = err; catalogTried = true
+                if (j === current) route(j)
+            }
+        }, "app-update-catalog")
+        worker = t
+        t.start()
+    }
+
+    private fun githubCheck(j: Job, entry: GithubSource.CatalogApp) {
+        val it = j.item
+        val t = Thread({
+            try {
+                val prefix = GithubSource.downloadPrefix(entry.manifestUrl) ?: throw SecurityException("Untrusted manifest address")
+                val raw = AppUpdater.fetch(entry.manifestUrl, USER_AGENT, GithubSource.MAX_MANIFEST_BYTES)
+                val mf = UpdateVerifier.parseAndValidateManifest(String(raw, Charsets.UTF_8), prefix)
+                ui.post { if (j === current) githubFound(j, mf) }
+            } catch (e: Exception) {
+                val bad = e is SecurityException || e is IllegalArgumentException
+                val m = e.message ?: e.javaClass.simpleName
+                ui.post { fail(j, if (bad) s(R.string.f_gh_bad) else s(R.string.f_gh_net, m)) }
+            }
+        }, "app-update-gh")
+        worker = t
+        t.start()
+    }
+
+    private fun githubFound(j: Job, mf: UpdateManifest) {
+        val it = j.item
+        if (!GithubSource.isNewer(mf.versionCode, it.code)) {
+            it.found = null
+            prefs.edit().remove("new:${it.pkg}").apply()
+            status(it, s(R.string.st_uptodate, it.version, s(R.string.src_github_name), mf.versionName), StatusKind.OK)
+            next()
+            return
+        }
+        it.found = mf.versionName
+        prefs.edit().putString("new:${it.pkg}", mf.versionName).apply()
+        if (!j.install) { idle(it); next(); return }
+        status(it, s(R.string.st_downloading, mf.versionName, s(R.string.src_github_name)), StatusKind.PRIMARY)
+        val t = Thread({
+            val dir = File(Installer.workDir(activity), it.pkg + ".parts")
+            val file = File(Installer.workDir(activity), it.pkg + ".download")
+            try {
+                file.parentFile?.mkdirs()
+                AppUpdater.download(mf.url, USER_AGENT, file, mf.size)
+                ui.post { if (j === current) status(it, s(R.string.st_verifying), StatusKind.PRIMARY) }
+                val key = UpdateVerifier.normalizePemKey(BuildConfig.UPDATE_PUBKEY_B64)
+                if (!UpdateVerifier.sha256(file).equals(mf.sha256, ignoreCase = true)) throw SecurityException("SHA-256 mismatch")
+                if (!UpdateVerifier.verifySignature(file, UpdateVerifier.decodeBase64(mf.signature), listOf(key))) {
+                    throw SecurityException("Signature mismatch")
+                }
+                AppUpdater.checkArchiveFor(activity, file, it.pkg, mf.versionCode, true)
+                Installer.deleteTree(dir); dir.mkdirs()
+                val base = File(dir, "base.apk")
+                if (!file.renameTo(base)) { file.copyTo(base, overwrite = true); file.delete() }
+                val pack = Installer.Pack()
+                pack.apks.add(base); pack.dir = dir; pack.version = mf.versionName; pack.code = mf.versionCode
+                ui.post { if (j === current) install(it, pack) else Installer.deleteTree(dir) }
+            } catch (e: Exception) {
+                file.delete(); Installer.deleteTree(dir)
+                val m = e.message ?: e.javaClass.simpleName
+                ui.post {
+                    if (j === current) {
+                        status(it, s(R.string.st_download_failed, m), StatusKind.DANGER)
+                        next()
+                    }
+                }
+            }
+        }, "app-update")
+        worker = t
+        t.start()
+    }
+
+    private fun webCheck(j: Job) {
+        val it = j.item
         Sources.find(it.choice, browser, Sources.App(it.pkg, it.label, it.version, it.code), object : Sources.Result {
             override fun found(f: Sources.Found) {
                 if (j !== current) return
@@ -370,5 +498,6 @@ class UpdateRunner(private val activity: Activity) {
 
     companion object {
         private const val PLAY = "com.android.vending"
+        private const val USER_AGENT = "kolay-toolbox"
     }
 }

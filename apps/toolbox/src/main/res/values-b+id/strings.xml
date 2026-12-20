@@ -16,7 +16,7 @@
     <string name="empty_msg">Aplikasi yang Anda pasang di luar Google Play (dari APK) tampil di sini.</string>
     <string name="group_tracked">Dilacak · %1$d</string>
     <string name="group_off">Nonaktif · %1$d</string>
-    <string name="hint">Ketuk baris untuk memeriksa atau memperbarui. Ketuk lencana untuk mengganti sumber (M+P = APKMirror + APKPure, mana yang versinya lebih baru; Lite = LiteAPKs).</string>
+    <string name="hint">Ketuk baris untuk memeriksa atau memperbarui. Ketuk lencana untuk mengganti sumber (Official = APKMirror + APKPure, mana yang versinya lebih baru; Lite = LiteAPKs).</string>
     <string name="cd_source">Sumber: %1$s. Ketuk untuk mengganti.</string>
     <string name="cd_track">Lacak pembaruan %1$s</string>
     <string name="version_unknown">versi ?</string>
@@ -70,4 +70,9 @@
     <string name="ir_failed">tidak dapat memasang</string>
     <string name="ir_failed_msg">tidak dapat memasang (%1$s)</string>
     <string name="privacy_text">Toolbox tidak punya akun dan tidak ada analitik. Daftar aplikasi dibaca di ponsel dan tidak pernah keluar. Untuk memperbarui aplikasi, ia membuka situs pembaruan (APKMirror, APKPure, LiteAPKs) di peramban bawaan, yang hanya melihat nama paket atau aplikasi yang dicari. Berkas unduhan dihapus setelah pemasangan. Aplikasi juga memeriksa GitHub Releases untuk pembaruan bertanda tangan miliknya sendiri (dapat dimatikan di Pengaturan).</string>
+    <string name="hint_github">Aplikasi Kolay memakai lencana GitHub: diperiksa dan diperbarui langsung dari GitHub Releases, apa pun pengaturan sumbernya.</string>
+    <string name="privacy_github">Aplikasi Kolay hanya diperbarui dari GitHub Releases: Toolbox membaca katalog publik kecil dan manifes bertanda tangan tiap aplikasi, lalu memverifikasi berkas (checksum, tanda tangan, paket, versi, sertifikat penandatanganan) sebelum memasang.</string>
+    <string name="f_gh_net">Tidak dapat menjangkau GitHub (%1$s)</string>
+    <string name="f_gh_none">Tidak terdaftar di katalog aplikasi Kolay</string>
+    <string name="f_gh_bad">Data rilis GitHub tidak valid atau tidak tepercaya</string>
 </resources>

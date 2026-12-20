@@ -16,7 +16,7 @@
     <string name="empty_msg">Google Play के बाहर (APK से) इंस्टॉल किए गए ऐप यहाँ दिखते हैं।</string>
     <string name="group_tracked">ट्रैक किए गए · %1$d</string>
     <string name="group_off">बंद · %1$d</string>
-    <string name="hint">जाँचने या अपडेट करने के लिए पंक्ति पर टैप करें। स्रोत बदलने के लिए बैज पर टैप करें (M+P = APKMirror + APKPure, जिसमें नया संस्करण हो; Lite = LiteAPKs)।</string>
+    <string name="hint">जाँचने या अपडेट करने के लिए पंक्ति पर टैप करें। स्रोत बदलने के लिए बैज पर टैप करें (Official = APKMirror + APKPure, जिसमें नया संस्करण हो; Lite = LiteAPKs)।</string>
     <string name="cd_source">स्रोत: %1$s। बदलने के लिए टैप करें।</string>
     <string name="cd_track">%1$s के अपडेट ट्रैक करें</string>
     <string name="version_unknown">संस्करण ?</string>
@@ -70,4 +70,9 @@
     <string name="ir_failed">इंस्टॉल नहीं हो सका</string>
     <string name="ir_failed_msg">इंस्टॉल नहीं हो सका (%1$s)</string>
     <string name="privacy_text">Toolbox में कोई खाता या एनालिटिक्स नहीं है। ऐप की सूची फ़ोन पर ही पढ़ी जाती है और बाहर नहीं जाती। ऐप अपडेट करने के लिए यह अपडेट साइटें (APKMirror, APKPure, LiteAPKs) बिल्ट-इन ब्राउज़र में खोलता है, जो केवल आपके खोजे पैकेज या ऐप का नाम देखता है। डाउनलोड की गई फ़ाइलें इंस्टॉल के बाद हटा दी जाती हैं। ऐप अपने हस्ताक्षरित अपडेट के लिए GitHub Releases भी जाँचता है (सेटिंग्स में बंद किया जा सकता है)।</string>
+    <string name="hint_github">Kolay ऐप्स पर GitHub बैज होता है: स्रोत की सेटिंग कुछ भी हो, इनकी जाँच और अपडेट सीधे GitHub Releases से होती है।</string>
+    <string name="privacy_github">Kolay ऐप्स केवल GitHub Releases से अपडेट होते हैं: Toolbox एक छोटी सार्वजनिक सूची और हर ऐप का हस्ताक्षरित मैनिफ़ेस्ट पढ़ता है, और इंस्टॉल से पहले फ़ाइल जाँचता है (चेकसम, हस्ताक्षर, पैकेज, संस्करण, साइनिंग प्रमाणपत्र)।</string>
+    <string name="f_gh_net">GitHub तक नहीं पहुँच सका (%1$s)</string>
+    <string name="f_gh_none">Kolay ऐप सूची में नहीं है</string>
+    <string name="f_gh_bad">GitHub रिलीज़ डेटा अमान्य या अविश्वसनीय है</string>
 </resources>

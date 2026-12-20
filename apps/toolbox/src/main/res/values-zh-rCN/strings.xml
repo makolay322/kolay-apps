@@ -16,7 +16,7 @@
     <string name="empty_msg">你在 Google Play 之外（通过 APK）安装的应用会列在这里。</string>
     <string name="group_tracked">已跟踪 · %1$d</string>
     <string name="group_off">已关闭 · %1$d</string>
-    <string name="hint">点按一行可检查或更新。点按标签可切换来源（M+P = APKMirror + APKPure，取版本更新者；Lite = LiteAPKs）。</string>
+    <string name="hint">点按一行可检查或更新。点按标签可切换来源（Official = APKMirror + APKPure，取版本更新者；Lite = LiteAPKs）。</string>
     <string name="cd_source">来源：%1$s。点按可更改。</string>
     <string name="cd_track">跟踪 %1$s 的更新</string>
     <string name="version_unknown">版本 ?</string>
@@ -70,4 +70,9 @@
     <string name="ir_failed">无法安装</string>
     <string name="ir_failed_msg">无法安装（%1$s）</string>
     <string name="privacy_text">Toolbox 没有账号，也没有统计分析。应用列表在手机上读取，不会离开手机。更新应用时，它会在内置浏览器中打开更新网站（APKMirror、APKPure、LiteAPKs），这些网站只会看到你查找的包名或应用名。下载的文件在安装后删除。应用还会检查 GitHub Releases 获取自身的签名更新（可在设置中关闭）。</string>
+    <string name="hint_github">Kolay 应用带有 GitHub 标签：无论来源如何设置，都直接通过 GitHub Releases 检查并更新。</string>
+    <string name="privacy_github">Kolay 应用只通过 GitHub Releases 更新：Toolbox 读取一个小型公开目录和每个应用的签名清单，并在安装前校验文件（校验和、签名、包名、版本、签名证书）。</string>
+    <string name="f_gh_net">无法连接 GitHub（%1$s）</string>
+    <string name="f_gh_none">不在 Kolay 应用目录中</string>
+    <string name="f_gh_bad">GitHub 发布数据无效或不可信</string>
 </resources>

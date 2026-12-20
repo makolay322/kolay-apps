@@ -16,7 +16,7 @@
     <string name="empty_msg">Hier erscheinen Apps, die du außerhalb von Google Play (per APK) installiert hast.</string>
     <string name="group_tracked">Verfolgt · %1$d</string>
     <string name="group_off">Aus · %1$d</string>
-    <string name="hint">Zeile antippen: prüfen / aktualisieren. Auf das Kürzel tippen: Quelle wechseln (M+P = APKMirror + APKPure, je nachdem, wo die neuere Version liegt; Lite = LiteAPKs).</string>
+    <string name="hint">Zeile antippen: prüfen / aktualisieren. Auf das Kürzel tippen: Quelle wechseln (Official = APKMirror + APKPure, je nachdem, wo die neuere Version liegt; Lite = LiteAPKs).</string>
     <string name="cd_source">Quelle: %1$s. Zum Ändern tippen.</string>
     <string name="cd_track">Updates für %1$s verfolgen</string>
     <string name="version_unknown">Version ?</string>
@@ -70,4 +70,9 @@
     <string name="ir_failed">Installation fehlgeschlagen</string>
     <string name="ir_failed_msg">Installation fehlgeschlagen (%1$s)</string>
     <string name="privacy_text">Toolbox hat kein Konto und keine Analyse. Die App-Liste wird auf dem Telefon gelesen und verlässt es nie. Zum Aktualisieren öffnet die App die Update-Seiten (APKMirror, APKPure, LiteAPKs) in einem eingebauten Browser; die Seiten sehen nur den gesuchten Paket- oder App-Namen. Heruntergeladene Dateien werden nach der Installation gelöscht. Für eigene signierte Updates prüft die App außerdem GitHub Releases (in den Einstellungen abschaltbar).</string>
+    <string name="hint_github">Kolay-Apps tragen das GitHub-Kürzel: Sie werden unabhängig von der Quelleneinstellung direkt über GitHub Releases geprüft und aktualisiert.</string>
+    <string name="privacy_github">Kolay-Apps werden nur über GitHub Releases aktualisiert: Toolbox liest einen kleinen öffentlichen Katalog und das signierte Manifest jeder App und prüft die Datei (Prüfsumme, Signatur, Paket, Version, Signaturzertifikat) vor der Installation.</string>
+    <string name="f_gh_net">GitHub nicht erreichbar (%1$s)</string>
+    <string name="f_gh_none">Nicht im Kolay-App-Katalog enthalten</string>
+    <string name="f_gh_bad">Die GitHub-Release-Daten sind ungültig oder nicht vertrauenswürdig</string>
 </resources>

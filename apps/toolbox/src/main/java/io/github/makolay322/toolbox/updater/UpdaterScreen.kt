@@ -190,7 +190,7 @@ private fun AppList(runner: UpdateRunner, state: LazyListState) {
         }
         item(key = "hint") {
             Text(
-                stringResource(R.string.hint),
+                stringResource(R.string.hint) + " " + stringResource(R.string.hint_github),
                 style = MaterialTheme.typography.bodySmall,
                 color = k.ink2,
                 modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp),
@@ -219,7 +219,11 @@ private fun AppRow(runner: UpdateRunner, item: AppItem) {
         StatusKind.WARN -> k.warn
         StatusKind.DANGER -> k.danger
     }
-    val chipText = if (item.choice == Sources.LITE) stringResource(R.string.chip_lite) else stringResource(R.string.chip_mirrors)
+    val chipText = when (item.choice) {
+        Sources.GITHUB -> stringResource(R.string.chip_github)
+        Sources.LITE -> stringResource(R.string.chip_lite)
+        else -> stringResource(R.string.chip_mirrors)
+    }
     val sourceDesc = stringResource(R.string.cd_source, runner.siteName(item.choice))
     val trackDesc = stringResource(R.string.cd_track, item.label)
     val alpha = if (item.tracked) 1f else 0.55f

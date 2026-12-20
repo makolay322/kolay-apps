@@ -31,7 +31,7 @@ case "$APP" in
     MODULE=":apps:toolbox"
     APP_DIR="apps/toolbox"
     APK_NAME="Toolbox.apk"
-    TITLE_PREFIX="Toolbox"
+    TITLE_PREFIX="Kolay Toolbox"
     TAG_PREFIX="toolbox"
     ;;
   scan)

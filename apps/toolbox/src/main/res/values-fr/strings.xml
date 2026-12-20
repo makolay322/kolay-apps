@@ -16,7 +16,7 @@
     <string name="empty_msg">Les apps installées hors Google Play (via un APK) apparaissent ici.</string>
     <string name="group_tracked">Suivies · %1$d</string>
     <string name="group_off">Désactivées · %1$d</string>
-    <string name="hint">Touchez une ligne pour vérifier ou mettre à jour. Touchez l’étiquette pour changer de source (M+P = APKMirror + APKPure, selon la version la plus récente ; Lite = LiteAPKs).</string>
+    <string name="hint">Touchez une ligne pour vérifier ou mettre à jour. Touchez l’étiquette pour changer de source (Official = APKMirror + APKPure, selon la version la plus récente ; Lite = LiteAPKs).</string>
     <string name="cd_source">Source : %1$s. Touchez pour changer.</string>
     <string name="cd_track">Suivre les mises à jour de %1$s</string>
     <string name="version_unknown">version ?</string>
@@ -70,4 +70,9 @@
     <string name="ir_failed">installation impossible</string>
     <string name="ir_failed_msg">installation impossible (%1$s)</string>
     <string name="privacy_text">Toolbox n’a ni compte ni statistiques. La liste des apps est lue sur le téléphone et ne le quitte jamais. Pour mettre à jour une app, il ouvre les sites de mise à jour (APKMirror, APKPure, LiteAPKs) dans un navigateur intégré, qui ne voit que le nom du paquet ou de l’app recherché. Les fichiers téléchargés sont supprimés après l’installation. L’app consulte aussi GitHub Releases pour ses propres mises à jour signées (désactivable dans les paramètres).</string>
+    <string name="hint_github">Les apps Kolay portent l’étiquette GitHub : elles sont vérifiées et mises à jour directement depuis GitHub Releases, quelle que soit la source choisie.</string>
+    <string name="privacy_github">Les apps Kolay sont mises à jour uniquement depuis GitHub Releases : Toolbox lit un petit catalogue public et le manifeste signé de chaque app, puis vérifie le fichier (somme de contrôle, signature, paquet, version, certificat de signature) avant l’installation.</string>
+    <string name="f_gh_net">GitHub injoignable (%1$s)</string>
+    <string name="f_gh_none">Absente du catalogue des apps Kolay</string>
+    <string name="f_gh_bad">Les données de version GitHub sont invalides ou non fiables</string>
 </resources>

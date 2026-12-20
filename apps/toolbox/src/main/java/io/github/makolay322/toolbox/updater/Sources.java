@@ -17,8 +17,8 @@ import io.github.makolay322.toolbox.R;
 public final class Sources {
     private Sources() {}
 
-    /** The user's choice per app: the two big mirrors together, or LiteAPKs. */
-    public static final int MIRRORS = 0, LITE = 1;
+    /** The source per app: "Official" (APKMirror + APKPure together), "Lite" (LiteAPKs), or GitHub Releases (Kolay apps only, never offered as a choice). */
+    public static final int MIRRORS = 0, LITE = 1, GITHUB = 2;
 
     /** The installed app being looked up. */
     public static final class App {

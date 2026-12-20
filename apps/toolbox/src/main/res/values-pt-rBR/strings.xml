@@ -16,7 +16,7 @@
     <string name="empty_msg">Os apps que você instalou fora do Google Play (por APK) aparecem aqui.</string>
     <string name="group_tracked">Acompanhados · %1$d</string>
     <string name="group_off">Desativados · %1$d</string>
-    <string name="hint">Toque em uma linha para verificar ou atualizar. Toque na etiqueta para trocar a fonte (M+P = APKMirror + APKPure, a que tiver a versão mais nova; Lite = LiteAPKs).</string>
+    <string name="hint">Toque em uma linha para verificar ou atualizar. Toque na etiqueta para trocar a fonte (Official = APKMirror + APKPure, a que tiver a versão mais nova; Lite = LiteAPKs).</string>
     <string name="cd_source">Fonte: %1$s. Toque para trocar.</string>
     <string name="cd_track">Acompanhar atualizações de %1$s</string>
     <string name="version_unknown">versão ?</string>
@@ -70,4 +70,9 @@
     <string name="ir_failed">não foi possível instalar</string>
     <string name="ir_failed_msg">não foi possível instalar (%1$s)</string>
     <string name="privacy_text">O Toolbox não tem conta nem análise de uso. A lista de apps é lida no telefone e nunca sai dele. Para atualizar um app, ele abre os sites de atualização (APKMirror, APKPure, LiteAPKs) em um navegador integrado, que vê apenas o nome do pacote ou do app pesquisado. Os arquivos baixados são excluídos após a instalação. O app também consulta o GitHub Releases para suas próprias atualizações assinadas (pode ser desativado em Configurações).</string>
+    <string name="hint_github">Os apps Kolay têm a etiqueta GitHub: são verificados e atualizados direto do GitHub Releases, qualquer que seja a fonte escolhida.</string>
+    <string name="privacy_github">Os apps Kolay são atualizados só pelo GitHub Releases: o Toolbox lê um pequeno catálogo público e o manifesto assinado de cada app, e verifica o arquivo (checksum, assinatura, pacote, versão, certificado de assinatura) antes de instalar.</string>
+    <string name="f_gh_net">Não foi possível acessar o GitHub (%1$s)</string>
+    <string name="f_gh_none">Não consta no catálogo de apps Kolay</string>
+    <string name="f_gh_bad">Os dados da versão do GitHub são inválidos ou não confiáveis</string>
 </resources>

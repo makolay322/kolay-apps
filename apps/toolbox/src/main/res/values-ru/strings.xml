@@ -16,7 +16,7 @@
     <string name="empty_msg">Здесь отображаются приложения, установленные не из Google Play (из APK).</string>
     <string name="group_tracked">Отслеживаются · %1$d</string>
     <string name="group_off">Выключены · %1$d</string>
-    <string name="hint">Нажмите на строку, чтобы проверить или обновить. Нажмите на метку, чтобы сменить источник (M+P = APKMirror + APKPure, где версия новее; Lite = LiteAPKs).</string>
+    <string name="hint">Нажмите на строку, чтобы проверить или обновить. Нажмите на метку, чтобы сменить источник (Official = APKMirror + APKPure, где версия новее; Lite = LiteAPKs).</string>
     <string name="cd_source">Источник: %1$s. Нажмите, чтобы сменить.</string>
     <string name="cd_track">Следить за обновлениями %1$s</string>
     <string name="version_unknown">версия ?</string>
@@ -70,4 +70,9 @@
     <string name="ir_failed">не удалось установить</string>
     <string name="ir_failed_msg">не удалось установить (%1$s)</string>
     <string name="privacy_text">В Toolbox нет учётной записи и аналитики. Список приложений читается на телефоне и никуда не отправляется. Для обновления приложения Toolbox открывает сайты обновлений (APKMirror, APKPure, LiteAPKs) во встроенном браузере; сайты видят только имя пакета или приложения, которое вы ищете. Загруженные файлы удаляются после установки. Приложение также проверяет GitHub Releases на собственные подписанные обновления (можно отключить в настройках).</string>
+    <string name="hint_github">Приложения Kolay помечены значком GitHub: они проверяются и обновляются прямо из GitHub Releases независимо от выбранного источника.</string>
+    <string name="privacy_github">Приложения Kolay обновляются только из GitHub Releases: Toolbox читает небольшой публичный каталог и подписанный манифест каждого приложения и проверяет файл (контрольную сумму, подпись, пакет, версию, сертификат подписи) перед установкой.</string>
+    <string name="f_gh_net">Не удалось связаться с GitHub (%1$s)</string>
+    <string name="f_gh_none">Нет в каталоге приложений Kolay</string>
+    <string name="f_gh_bad">Данные релиза GitHub недействительны или не заслуживают доверия</string>
 </resources>
