@@ -20,10 +20,10 @@ for a in "$@"; do case "$a" in --update) MODE=update;; --external) EXTERNAL=1;; 
 # app|surface|repo path|Elifba file under <app>/ ("raster:N" = play-512.png resized to N px, "-" = hash-locked only)
 map() {
   local a r
-  for a in qr scan prayer portal dosyalar haber; do
+  for a in qr scan prayer portal dosyalar haber toolbox; do
     echo "$a|README icon|docs/assets/$a.png|play-512.png"
   done
-  for a in qr scan prayer dosyalar haber; do
+  for a in qr scan prayer dosyalar haber toolbox; do
     r=apps/$a/src/main/res
     local mm=mipmap-anydpi
     echo "$a|launcher adaptive|$r/$mm/ic_launcher.xml|android/res/mipmap-anydpi-v26/ic_launcher.xml"
@@ -66,11 +66,11 @@ bad() { fail=1; row "$1" "$2" "$3"; }
 for props in apps/*/version.properties; do
   appdir=${props%/version.properties}
   case ${appdir##*/} in
-    qr|scan|prayer|portal|dosyalar|haber) ;;
+    qr|scan|prayer|portal|dosyalar|haber|toolbox) ;;
     *) bad "${appdir##*/}" "icon mapping" "FAIL new app needs an Elifba mapping";;
   esac
 done
-for a in qr scan prayer portal dosyalar haber; do
+for a in qr scan prayer portal dosyalar haber toolbox; do
   base=apps/$a
   [ "$a" = portal ] && base=$base/app
   manifest=$base/src/main/AndroidManifest.xml
@@ -130,7 +130,7 @@ while IFS='|' read -r app surface path src; do
 done < <(map)
 
 # Stale leftovers: old icon file names and unmapped launcher files must not exist.
-for a in qr scan prayer portal dosyalar haber; do
+for a in qr scan prayer portal dosyalar haber toolbox; do
   while IFS= read -r f; do
     [ -n "${SEEN[$f]:-}" ] && continue
     bad "$a" "stale icon file" "FAIL $f"

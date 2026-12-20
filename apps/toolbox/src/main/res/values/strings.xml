@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Toolbox</string>
+    <string name="chip_mirrors" translatable="false">M+P</string>
+    <string name="chip_lite" translatable="false">Lite</string>
+    <string name="src_mirrors_name" translatable="false">APKMirror + APKPure</string>
+    <string name="licenses_text" translatable="false">GPL-3.0 · AndroidX, Jetpack Compose, Material Components (Apache-2.0)</string>
+    <string name="nav_tools">Tools</string>
+    <string name="nav_settings">Settings</string>
+    <string name="tools_heading">Tools</string>
+    <string name="tool_updater_title">App updater</string>
+    <string name="tool_updater_sub">Update apps installed outside Google Play</string>
+    <string name="updater_title">App updater</string>
+    <string name="updater_sub">Apps installed outside Google Play</string>
+    <string name="back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="run_check">Check and update</string>
+    <string name="run_stop">Stop</string>
+    <string name="loading_apps">Reading apps…</string>
+    <string name="empty_title">No apps to update</string>
+    <string name="empty_msg">Apps you installed outside Google Play (from an APK) are listed here.</string>
+    <string name="group_tracked">Tracked · %1$d</string>
+    <string name="group_off">Off · %1$d</string>
+    <string name="hint">Tap a row to check or update. Tap the badge to change the source (M+P = APKMirror + APKPure, whichever has the newer version; Lite = LiteAPKs).</string>
+    <string name="cd_source">Source: %1$s. Tap to change.</string>
+    <string name="cd_track">Track updates for %1$s</string>
+    <string name="version_unknown">version ?</string>
+    <string name="installer_manual">installed manually</string>
+    <string name="installer_toolbox">updated with Toolbox</string>
+    <string name="st_queued">Queued</string>
+    <string name="st_checking">Checking %1$s…</string>
+    <string name="st_uptodate">Up to date · %1$s (%2$s: %3$s)</string>
+    <string name="st_downloading">Downloading %1$s (%2$s)…</string>
+    <string name="st_downloading_pct">Downloading %1$s · %2$d%%</string>
+    <string name="st_verifying">Verifying file…</string>
+    <string name="st_installing">Installing %1$s · waiting for confirmation…</string>
+    <string name="st_perm_needed">Install permission needed: allow installs from this source for Toolbox, then come back</string>
+    <string name="st_perm_denied">Install permission not granted</string>
+    <string name="st_updated">Updated · %1$s (file deleted)</string>
+    <string name="st_not_installed">Not installed: %1$s</string>
+    <string name="st_download_failed">Download failed: %1$s</string>
+    <string name="st_install_failed">Could not install: %1$s</string>
+    <string name="toast_none">No tracked apps</string>
+    <string name="br_no_response">Site did not respond</string>
+    <string name="br_challenge">The site wants a verification. Tap the box if needed; it continues automatically afterwards.</string>
+    <string name="br_challenge_failed">Verification not completed</string>
+    <string name="br_manual">The download did not start by itself. Tap the download link on the page; installation continues once the file is downloaded.</string>
+    <string name="br_dl_not_started">Download not started</string>
+    <string name="br_cancelled">Cancelled</string>
+    <string name="br_stopped">Stopped</string>
+    <string name="f_none_both">Not found on APKMirror or APKPure</string>
+    <string name="f_none">Not found on %1$s</string>
+    <string name="f_nopkg">This package was not found on %1$s</string>
+    <string name="f_nover">Could not read the version on the %1$s page</string>
+    <string name="f_nobtn">%1$s download button not found</string>
+    <string name="f_bad">Could not read the %1$s page</string>
+    <string name="i_insecure">insecure (HTTP) download address</string>
+    <string name="i_server">server returned %1$d</string>
+    <string name="i_html">a web page came back instead of the file</string>
+    <string name="i_big">file too large</string>
+    <string name="i_stopped">stopped</string>
+    <string name="i_noapk">no installable APK in the file</string>
+    <string name="i_notapk">the downloaded file is not an APK</string>
+    <string name="i_other">file of a different app (%1$s)</string>
+    <string name="i_unread">could not read the APK</string>
+    <string name="i_gone">the app is no longer installed</string>
+    <string name="i_notnewer">the file on the site is not newer than the installed version (%1$s)</string>
+    <string name="i_sig">different signature: this file cannot replace the installed app (Android refuses). Try changing the source.</string>
+    <string name="ir_aborted">installation cancelled</string>
+    <string name="ir_conflict">signature or version conflict</string>
+    <string name="ir_incompat">incompatible with this phone</string>
+    <string name="ir_storage">not enough storage</string>
+    <string name="ir_blocked">blocked by the system</string>
+    <string name="ir_invalid">invalid file</string>
+    <string name="ir_failed">could not install</string>
+    <string name="ir_failed_msg">could not install (%1$s)</string>
+    <string name="privacy_text">Toolbox has no account and no analytics. The app list is read on the phone and never leaves it. To update an app it opens the update sites (APKMirror, APKPure, LiteAPKs) in a built-in browser, which sees only the package name or app name you are looking up. Downloaded files are deleted after installation. The app also checks GitHub Releases for its own signed updates (can be turned off in Settings).</string>
+</resources>

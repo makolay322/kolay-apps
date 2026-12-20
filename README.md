@@ -7,9 +7,10 @@
   <a href="apps/portal"><img src="docs/assets/portal.png" width="56" alt="Kolay Portal"></a>
   <a href="apps/dosyalar"><img src="docs/assets/dosyalar.png" width="56" alt="Kolay Files"></a>
   <a href="apps/haber"><img src="docs/assets/haber.png" width="56" alt="Kolay News"></a>
+  <a href="apps/toolbox"><img src="docs/assets/toolbox.png" width="56" alt="Toolbox"></a>
 </p>
 
-Six small, ad-free, privacy-first Android apps sharing a common design language and a verified release pipeline. No ads, no analytics, no accounts — your data stays on your device.
+Seven small, ad-free, privacy-first Android apps sharing a common design language and a verified release pipeline. No ads, no analytics, no accounts — your data stays on your device.
 
 ## Apps
 
@@ -21,6 +22,7 @@ Six small, ad-free, privacy-first Android apps sharing a common design language 
 | <img src="docs/assets/portal.png" width="28" alt=""> **[Kolay Portal](apps/portal/README.md)** | Fullscreen WebWrapper for a self-hosted home server dashboard with ntfy notifications | 7.0+ | [APK](https://github.com/makolay322/kolay-apps/releases/download/portal-latest/Kolay-Portal.apk) · [README](apps/portal/README.md) |
 | <img src="docs/assets/dosyalar.png" width="28" alt=""> **[Kolay Files](apps/dosyalar/README.md)** | Local and SMB (Samba 2/3) file manager with archives and built-in media playback | 8.0+ | [APK](https://github.com/makolay322/kolay-apps/releases/download/files-latest/Kolay-Dosyalar.apk) · [README](apps/dosyalar/README.md) |
 | <img src="docs/assets/haber.png" width="28" alt=""> **[Kolay News](apps/haber/README.md)** | Direct RSS, RDF, and Atom news reader with on-device deduplication and optional summaries | 8.0+ | [APK](https://github.com/makolay322/kolay-apps/releases/download/haber-latest/Kolay-Haber.apk) · [README](apps/haber/README.md) |
+| <img src="docs/assets/toolbox.png" width="28" alt=""> **[Toolbox](apps/toolbox/README.md)** | A growing set of phone tools; starts with an app updater for apps installed outside Google Play (APKMirror, APKPure, LiteAPKs) | 8.0+ | [APK](https://github.com/makolay322/kolay-apps/releases/download/toolbox-latest/Toolbox.apk) · [README](apps/toolbox/README.md) |
 
 Kolay Fit is archived and no longer developed; its [last release](https://github.com/makolay322/kolay-apps/releases/tag/fit-latest) stays available.
 
@@ -52,7 +54,7 @@ All Kolay apps are distributed exclusively via [GitHub Releases](https://github.
 - **Adding a new app:** [YENI-UYGULAMA.md](YENI-UYGULAMA.md)
 - **Modules:**
   - Shared libraries: `:core:ui`, `:core:update`
-  - Gradle apps: `:apps:qr`, `:apps:scan`, `:apps:prayer`, `:apps:dosyalar`, `:apps:haber`
+  - Gradle apps: `:apps:qr`, `:apps:scan`, `:apps:prayer`, `:apps:dosyalar`, `:apps:haber`, `:apps:toolbox`
   - Plain aapt2/javac app (no Gradle): `apps/portal` (`apps/portal/build.sh`, tests `apps/portal/tests/run.sh`)
 - **Build requirements:** JDK 17 and Android SDK (`compileSdk 36`, `minSdk 26`; Portal uses `minSdk 24`). Example:
   ```bash
