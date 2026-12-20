@@ -113,6 +113,49 @@ final class Tm {
             && !"content".equals(scheme) && !"intent".equals(scheme) && !"android-app".equals(scheme);
     }
 
+    /**
+     * Sayfadaki intent: bağlantısından yalnız güvenli medya açma isteğini ayıklar.
+     * Dönüş: {veri-url, mime, paket|""} ya da reddedilirse null. Yalnız ACTION_VIEW, http/https veri, video/* | audio/*.
+     * component/selector/extra/flag gibi her şey yok sayılır (Intent bu değerlerden sıfırdan kurulur).
+     */
+    static String[] parseMediaIntent(String uri) {
+        if (uri == null || uri.length() > 4096 || !uri.regionMatches(true, 0, "intent:", 0, 7)) return null;
+        int i = uri.lastIndexOf("#Intent;");
+        if (i < 0) return null;
+        String body = uri.substring(7, i), tail = uri.substring(i + 8);
+        String scheme = null, action = null, type = null, pkg = "";
+        for (String kv : tail.split(";")) {
+            int e = kv.indexOf('=');
+            if (e <= 0) continue;
+            String k = kv.substring(0, e), v = kv.substring(e + 1);
+            try { v = java.net.URLDecoder.decode(v.replace("+", "%2B"), "UTF-8"); } catch (Exception x) { return null; }
+            switch (k) {
+                case "scheme": scheme = v.toLowerCase(Locale.US); break;
+                case "action": action = v; break;
+                case "type": type = v.toLowerCase(Locale.US); break;
+                case "package": pkg = v; break;
+                default: break;
+            }
+        }
+        if (action != null && !"android.intent.action.VIEW".equals(action)) return null;
+        String data;
+        if (body.startsWith("//")) {
+            if (!"http".equals(scheme) && !"https".equals(scheme)) return null;
+            data = scheme + ":" + body;
+        } else {
+            String b = body.toLowerCase(Locale.US);
+            if (!b.startsWith("http://") && !b.startsWith("https://")) return null;
+            data = body;
+        }
+        if (type == null || !type.matches("(video|audio)/[a-z0-9.+*-]+")) return null;
+        if (!pkg.isEmpty() && !pkg.matches("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")) return null;
+        try {
+            java.net.URI d = new java.net.URI(data);
+            if (d.getHost() == null || d.getUserInfo() != null) return null;
+        } catch (Exception x) { return null; }
+        return new String[] { data, type, pkg };
+    }
+
     static boolean isInternalHost(String host, List<String> configuredUrls) {
         if (host == null || host.isEmpty() || configuredUrls == null) return false;
         String h = host.toLowerCase(Locale.US);

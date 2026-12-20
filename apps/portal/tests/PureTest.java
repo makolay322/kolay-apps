@@ -231,6 +231,16 @@ public class PureTest {
             && Tm.isAuthUrl("auth.example.com", "/authorize", allCfg)
             && Tm.isAuthUrl("github.com", "/login/oauth/authorize", allCfg)
             && !Tm.isAuthUrl("github.com", "/makolay322/Kolay-Portal", allCfg), "Tm.isInternalHost / Tm.isAuthUrl");
+        String[] mi = Tm.parseMediaIntent("intent://h.example:8093/t/1.ab/r/cD/a%20b.mkv#Intent;scheme=http;action=android.intent.action.VIEW;type=video/*;package=org.videolan.vlc;end");
+        ok(mi != null && "http://h.example:8093/t/1.ab/r/cD/a%20b.mkv".equals(mi[0]) && "video/*".equals(mi[1]) && "org.videolan.vlc".equals(mi[2])
+            && Tm.parseMediaIntent("intent:http://h.example/x.mp3#Intent;action=android.intent.action.VIEW;type=audio/*;end") != null
+            && Tm.parseMediaIntent("intent://h.example/x#Intent;scheme=http;action=android.intent.action.VIEW;type=video/*;end")[2].isEmpty()
+            && Tm.parseMediaIntent("intent://h/x#Intent;scheme=file;type=video/*;end") == null
+            && Tm.parseMediaIntent("intent://h/x#Intent;scheme=http;action=android.intent.action.SEND;type=video/*;end") == null
+            && Tm.parseMediaIntent("intent://h/x#Intent;scheme=http;type=text/html;end") == null
+            && Tm.parseMediaIntent("intent://h/x#Intent;scheme=http;type=video/*;package=a b;end") == null
+            && Tm.parseMediaIntent("intent:#Intent;component=a/b;type=video/*;end") == null
+            && Tm.parseMediaIntent("https://h/x") == null && Tm.parseMediaIntent(null) == null, "Tm.parseMediaIntent");
         ok(Tm.isExternalScheme("mailto") && Tm.isExternalScheme("tel") && !Tm.isExternalScheme("intent")
             && !Tm.isExternalScheme("file") && !Tm.isExternalScheme("about") && !Tm.isExternalScheme("https".substring(5)),
             "Tm.isExternalScheme");

@@ -679,12 +679,28 @@ public class MainActivity extends Activity {
         catch (Exception e) { toast(Language.text("No app can open this link", "Bu bağlantıyı açacak uygulama yok")); }
     }
 
+    private void openMediaIntent(String raw) {
+        String[] p = Tm.parseMediaIntent(raw);
+        if (p == null) { toast(Language.text("This link cannot be opened", "Bu bağlantı açılamıyor")); return; }
+        Intent i = new Intent(Intent.ACTION_VIEW);
+        i.setDataAndType(Uri.parse(p[0]), p[1]);
+        i.addCategory(Intent.CATEGORY_BROWSABLE);
+        if (!p[2].isEmpty()) i.setPackage(p[2]);
+        try { startActivity(i); }
+        catch (Exception e) { toast(Language.text("No matching player app is installed", "Uygun oynatıcı uygulaması yüklü değil")); }
+    }
+
     private final class Client extends WebViewClient {
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
             Uri u = r.getUrl();
             String sc = u.getScheme() == null ? "" : u.getScheme().toLowerCase(java.util.Locale.US), h = u.getHost();
             if (!"http".equals(sc) && !"https".equals(sc)) {
                 if (Tm.isWebViewScheme(sc)) return false;
+                if ("intent".equals(sc)) {
+                    // yalnız Portal'ın kendi sayfasından, kullanıcı dokunuşuyla, güvenli medya intent'i
+                    if (r.isForMainFrame() && r.hasGesture() && isTrustedCurrentPage()) openMediaIntent(u.toString());
+                    return true;
+                }
                 // mailto:, tel: vb. WebView'da hata sayfasına ve yeniden bağlanmaya yol açıyordu
                 if (r.isForMainFrame() && r.hasGesture() && Tm.isExternalScheme(sc)) openExternal(u);
                 return true;
