@@ -10,7 +10,7 @@
   <a href="apps/toolbox"><img src="docs/assets/toolbox.png" width="56" alt="Toolbox"></a>
 </p>
 
-Seven small, ad-free, privacy-first Android apps sharing a common design language and a verified release pipeline. No ads, no analytics, no accounts — your data stays on your device.
+Seven small, ad-free, privacy-first Android apps sharing a common design language and a verified release pipeline. No ads or analytics. Server-backed features use your own services.
 
 ## Apps
 
@@ -21,7 +21,7 @@ Seven small, ad-free, privacy-first Android apps sharing a common design languag
 | <img src="docs/assets/prayer.png" width="28" alt=""> **[Kolay Prayer](apps/prayer/README.md)** | Offline prayer times, Qibla compass, daily hadith, Friday cards, and halal ingredient check | 8.0+ | [APK](https://github.com/makolay322/kolay-apps/releases/download/prayer-latest/Kolay-Prayer.apk) · [README](apps/prayer/README.md) |
 | <img src="docs/assets/portal.png" width="28" alt=""> **[Kolay Portal](apps/portal/README.md)** | Fullscreen WebWrapper for a self-hosted home server dashboard with ntfy notifications | 7.0+ | [APK](https://github.com/makolay322/kolay-apps/releases/download/portal-latest/Kolay-Portal.apk) · [README](apps/portal/README.md) |
 | <img src="docs/assets/dosyalar.png" width="28" alt=""> **[Kolay Files](apps/dosyalar/README.md)** | Local and SMB (Samba 2/3) file manager with archives and built-in media playback | 8.0+ | [APK](https://github.com/makolay322/kolay-apps/releases/download/files-latest/Kolay-Dosyalar.apk) · [README](apps/dosyalar/README.md) |
-| <img src="docs/assets/haber.png" width="28" alt=""> **[Kolay News](apps/haber/README.md)** | Direct RSS, RDF, and Atom news reader with on-device deduplication and optional summaries | 8.0+ | [APK](https://github.com/makolay322/kolay-apps/releases/download/haber-latest/Kolay-Haber.apk) · [README](apps/haber/README.md) |
+| <img src="docs/assets/haber.png" width="28" alt=""> **[Kolay News](apps/haber/README.md)** | FreshRSS reader with offline articles, synced read status, stars, and feed management | 8.0+ | [APK](https://github.com/makolay322/kolay-apps/releases/download/haber-latest/Kolay-Haber.apk) · [README](apps/haber/README.md) |
 | <img src="docs/assets/toolbox.png" width="28" alt=""> **[Kolay Toolbox](apps/toolbox/README.md)** | A growing set of phone tools; starts with an app updater for apps installed outside Google Play (APKMirror, APKPure, LiteAPKs) | 8.0+ | [APK](https://github.com/makolay322/kolay-apps/releases/download/toolbox-latest/Toolbox.apk) · [README](apps/toolbox/README.md) |
 
 Kolay Fit is archived and no longer developed; its [last release](https://github.com/makolay322/kolay-apps/releases/tag/fit-latest) stays available.
@@ -43,9 +43,9 @@ All Kolay apps are distributed exclusively via [GitHub Releases](https://github.
 
 ## Privacy
 
-- **Zero tracking or ads:** No analytics SDKs, crash reporters, ad networks, or user accounts.
+- **Zero tracking or ads:** No analytics SDKs, crash reporters, or ad networks.
 - **No embedded secrets:** No private IPs, server URLs, passwords, or API keys are committed to this repository or bundled in APKs.
-- **Local storage:** User data stays on-device; optional credentials and API keys (for example in Portal, Dosyalar, Haber, and Prayer) are encrypted with **Android Keystore (`AES-256-GCM`)**.
+- **Local storage:** Local caches stay on-device. Haber syncs subscriptions and reading state with your FreshRSS server. Credentials and API keys (for example in Portal, Dosyalar, Haber, and Prayer) are encrypted with **Android Keystore (`AES-256-GCM`)**.
 - **Minimal network access:** Offline apps such as Kolay QR use network access strictly for signed self-update checks on GitHub Releases (toggleable in **Settings**); other apps use network access only for their documented features and update checks.
 
 ## Development

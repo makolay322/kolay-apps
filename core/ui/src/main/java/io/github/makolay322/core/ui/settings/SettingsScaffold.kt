@@ -329,7 +329,7 @@ private fun ChoiceChip(
             .fillMaxHeight()
             .clip(shape)
             .background(if (selected) k.primarySoft else k.surface)
-            .border(1.dp, if (selected) k.primary else k.line, shape)
+            .border(1.dp, if (selected && k.line.alpha > 0f) k.primary else k.line, shape)
             .selectable(selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(
