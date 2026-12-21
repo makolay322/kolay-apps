@@ -4,7 +4,7 @@ Kolay News (Haber) is an Android 8+ client for FreshRSS using the Google Reader 
 
 ## Connect
 
-Enter the panel address and administrator password while on a trusted LAN or Tailscale network. The panel must support the Haber enrollment request at `POST /api/portal/kur` and the proof endpoint at `POST /api/portal/kanit`. Only the administrator can enroll. No server addresses are bundled.
+Enter the panel address and administrator password while on a trusted LAN or Tailscale network. The panel must support the Haber enrollment request at `POST /api/portal/kur` and the proof endpoint at `POST /api/portal/kanit`, which is used before FreshRSS credentials are sent over plain HTTP. Only the administrator can enroll. No server addresses are bundled.
 
 The panel password is used once. Android Keystore protects the FreshRSS configuration with AES-256-GCM. Backup and device transfer are disabled for the database and preferences. Updating from the standalone reader removes its old cache, credentials and scheduled work.
 

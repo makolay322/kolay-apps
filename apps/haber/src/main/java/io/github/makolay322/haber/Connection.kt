@@ -14,8 +14,6 @@ import java.security.SecureRandom
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import javax.crypto.Mac
-import javax.crypto.SecretKeyFactory
-import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
 internal fun ByteArray.hex() = joinToString("") { (it.toInt() and 255).toString(16).padStart(2, '0') }
@@ -123,28 +121,21 @@ internal class Connection(private val network: Network) {
             data.toString().toRequestBody("application/json".toMediaType()), panel = true)
     )
 
-    fun prove(url: HttpUrl, port: Int, purpose: String, key: (JSONObject) -> ByteArray) {
+    fun prove(url: HttpUrl, port: Int, key: ByteArray) {
         if (url.isHttps) return
         val ip = InetAddress.getByName(url.host)
         if (!privateIp(ip)) throw IOException()
         val nonce = ByteArray(32).also(random::nextBytes).hex()
         val ok = try {
             val result = panel(url.newBuilder().port(port).build(), "kanit",
-                JSONObject().put("nonce", nonce).put("purpose", purpose))
-            verifyProof(key(result), purpose, nonce, ip, result.getString("proof"))
+                JSONObject().put("nonce", nonce).put("purpose", "rss"))
+            verifyProof(key, "rss", nonce, ip, result.getString("proof"))
         } catch (_: Exception) { false }
         if (!ok) throw IOException()
     }
 
     fun setup(input: String, password: String): Account {
         val url = pin(endpoint(input))
-        prove(url, url.port, "setup") {
-            val count = it.getInt("iterations")
-            require(count in 200_000..2_000_000)
-            val spec = PBEKeySpec(password.toCharArray(), it.getString("salt").unhex(), count, 256)
-            try { SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded }
-            finally { spec.clearPassword() }
-        }
         val result = panel(url, "kur", JSONObject().put("client", "haber").put("password", password))
         require(result.getString("role") == "admin")
         return Account(result.getJSONObject("freshrss"))

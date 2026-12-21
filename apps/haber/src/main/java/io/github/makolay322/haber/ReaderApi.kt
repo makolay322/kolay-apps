@@ -110,7 +110,7 @@ internal class ReaderApi(private val connection: Connection, private val account
 
     private fun route(): HttpUrl = choose(account.urls.dropWhile { selected != null && it != selected }) {
         val pinned = connection.pin(it)
-        connection.prove(pinned, account.port, "rss") { account.key }
+        connection.prove(pinned, account.port, account.key)
         val root = pinned.newBuilder().addPathSegments("api/greader.php/").build()
         if (selected != it) {
             val reply = connection.send(root.resolve("accounts/ClientLogin")!!,
@@ -118,7 +118,7 @@ internal class ReaderApi(private val connection: Connection, private val account
             auth = reply.lineSequence().firstOrNull { line -> line.startsWith("Auth=") }
                 ?.drop(5)?.trim()?.takeIf(String::isNotEmpty) ?: throw IOException()
             selected = it
-            connection.prove(pinned, account.port, "rss") { account.key }
+            connection.prove(pinned, account.port, account.key)
         }
         root.resolve("reader/api/0/")!!
     }
