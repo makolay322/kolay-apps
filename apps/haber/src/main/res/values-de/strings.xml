@@ -8,4 +8,6 @@
     <string name="hint">Doppeltippen zum Öffnen · Nach oben wischen</string>
     <string name="progress_count">%1$d gelesen\n%2$d neu</string>
     <string name="privacy_summary">Nachrichten und Bilder kommen direkt von den Anbietern. Der Leseverlauf bleibt auf dem Gerät.</string>
+    <string name="sources">Quellen</string>
+    <string name="sources_order_note">Ungefähr nach Bekanntheit der Verlage sortiert</string>
 </resources>

@@ -8,4 +8,6 @@
     <string name="hint">双击打开 · 向上滑动</string>
     <string name="progress_count">已读 %1$d\n新消息 %2$d</string>
     <string name="privacy_summary">新闻和图片直接从发布方获取。阅读记录保存在本机。</string>
+    <string name="sources">新闻源</string>
+    <string name="sources_order_note">按发布方知名度大致排序</string>
 </resources>

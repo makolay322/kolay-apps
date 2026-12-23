@@ -2,21 +2,61 @@ package io.github.makolay322.haber
 
 import android.app.Application
 import android.content.Context
+import android.content.SharedPreferences
 import android.util.AtomicFile
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.coroutineContext
 
 internal val Context.preferences get() = getSharedPreferences("standalone", Context.MODE_PRIVATE)
 
+internal fun SharedPreferences.isEnabled(source: Source): Boolean =
+    getBoolean(source.url, source.defaultEnabled)
+
+internal fun isSourceEnabled(source: Source, saved: Map<String, Boolean>): Boolean =
+    saved[source.url] ?: source.defaultEnabled
+
+internal suspend fun <K, V> runBounded(
+    items: List<K>,
+    concurrency: Int,
+    dispatcher: CoroutineDispatcher,
+    onResult: suspend (K, V) -> Unit,
+    fetch: suspend (K) -> V?,
+) = coroutineScope {
+    val gate = Semaphore(concurrency)
+    items.map { item ->
+        launch {
+            val result = gate.withPermit {
+                withContext(dispatcher) {
+                    try {
+                        fetch(item)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        null
+                    }
+                }
+            }
+            if (result != null) onResult(item, result)
+        }
+    }.joinAll()
+}
+
 internal class Reader(app: Application) : AndroidViewModel(app) {
     private val prefs = app.preferences
-    private val client = OkHttpClient.Builder().followSslRedirects(false)
-        .callTimeout(14, TimeUnit.SECONDS).build()
+    private val client = OkHttpClient.Builder()
+        .followSslRedirects(false)
+        .connectTimeout(8, TimeUnit.SECONDS)
+        .readTimeout(10, TimeUnit.SECONDS)
+        .callTimeout(12, TimeUnit.SECONDS)
+        .build()
     private val directory = app.noBackupFilesDir
     private val cache = mutableMapOf<Source, List<Story>>()
     private var refresh: Job? = null
@@ -35,55 +75,71 @@ internal class Reader(app: Application) : AndroidViewModel(app) {
     }
 
     fun reload() {
-        val active = sources.filter { prefs.getBoolean(it.url, true) }
+        val active = sources.filter { prefs.isEnabled(it) }
         val previous = refresh
         previous?.cancel()
         refresh = viewModelScope.launch {
             busy.value = true
             previous?.join()
-            val files = active.associateWith { AtomicFile(directory.resolve("feed-${it.url.hashCode()}")) }
-            fun publish() {
-                val rows = active.flatMap { cache[it].orEmpty() }
-                stories.value = timeline(rows, current?.takeIf { it.source in active })
+            if (active.isEmpty()) {
+                stories.value = emptyList()
+                busy.value = false
+                return@launch
             }
-            files.filterKeys { it !in cache }.map { (source, file) ->
-                async(Dispatchers.IO) {
-                    source to runCatching { parseFeed(source, file.readFully().decodeToString()) }.getOrDefault(emptyList())
-                }
-            }.awaitAll().forEach { (source, items) -> cache[source] = items }
+            val files = active.associateWith { AtomicFile(directory.resolve("feed-${it.url.hashCode()}")) }
+            suspend fun publish() {
+                val rows = active.flatMap { cache[it].orEmpty() }
+                val pinned = current?.takeIf { it.source in active }
+                stories.value = withContext(Dispatchers.Default) { timeline(rows, pinned) }
+            }
+            runBounded(
+                items = active.filter { it !in cache },
+                concurrency = 8,
+                dispatcher = Dispatchers.IO,
+                onResult = { source, items -> cache[source] = items },
+                fetch = { source ->
+                    runCatching { parseFeed(source, files.getValue(source).readFully().decodeToString()) }
+                        .getOrDefault(emptyList())
+                },
+            )
             publish()
-            val workers = Dispatchers.IO.limitedParallelism(6)
-            files.map { (source, file) ->
-                launch {
-                    val items = withContext(workers) {
-                        runCatching {
-                            val request = Request.Builder().url(source.url).build()
-                            val xml = client.newCall(request).execute().use { response ->
-                                check(response.code == 200)
-                                val input = checkNotNull(response.body).source()
-                                check(!input.request(2_000_000))
-                                input.readUtf8()
-                            }
-                            val parsed = parseFeed(source, xml)
-                            check(parsed.isNotEmpty())
-                            ensureActive()
-                            val stream = file.startWrite()
-                            try {
-                                stream.write(xml.encodeToByteArray())
-                                file.finishWrite(stream)
-                            } catch (e: Exception) {
-                                file.failWrite(stream)
-                                throw e
-                            }
-                            parsed
-                        }.getOrNull()
+            runBounded(
+                items = active,
+                concurrency = 8,
+                dispatcher = Dispatchers.IO,
+                onResult = { source, items ->
+                    cache[source] = items
+                    if (stories.value.isEmpty()) publish()
+                },
+                fetch = { source ->
+                    val file = files.getValue(source)
+                    val request = Request.Builder().url(source.url).build()
+                    val call = client.newCall(request)
+                    val handle = coroutineContext[Job]?.invokeOnCompletion { if (it != null) call.cancel() }
+                    val xml = try {
+                        call.execute().use { response ->
+                            check(response.code == 200)
+                            val input = checkNotNull(response.body).source()
+                            check(!input.request(2_000_000))
+                            input.readUtf8()
+                        }
+                    } finally {
+                        handle?.dispose()
                     }
-                    if (items != null) {
-                        cache[source] = items
-                        if (stories.value.isEmpty()) publish()
+                    val parsed = parseFeed(source, xml)
+                    check(parsed.isNotEmpty())
+                    ensureActive()
+                    val stream = file.startWrite()
+                    try {
+                        stream.write(xml.encodeToByteArray())
+                        file.finishWrite(stream)
+                    } catch (e: Exception) {
+                        file.failWrite(stream)
+                        throw e
                     }
-                }
-            }.joinAll()
+                    parsed
+                },
+            )
             publish()
             busy.value = false
         }

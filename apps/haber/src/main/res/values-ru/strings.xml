@@ -8,4 +8,6 @@
     <string name="hint">Двойное касание для открытия · Смахните вверх</string>
     <string name="progress_count">%1$d прочитано\n%2$d новых</string>
     <string name="privacy_summary">Новости и изображения загружаются напрямую от издателей. История чтения остаётся на устройстве.</string>
+    <string name="sources">Источники</string>
+    <string name="sources_order_note">Упорядочено примерно по популярности издателей</string>
 </resources>

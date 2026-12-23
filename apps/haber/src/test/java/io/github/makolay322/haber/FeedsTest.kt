@@ -1,7 +1,11 @@
 package io.github.makolay322.haber
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
+import java.util.concurrent.atomic.AtomicInteger
 
 class FeedsTest {
     private fun story(title: String, i: Int) =
@@ -45,5 +49,74 @@ class FeedsTest {
         val atom = """<feed><entry><title>Başlık</title><link rel="alternate" href="https://example.org"/>
             <published>2026-12-23T19:56:06Z</published></entry></feed>"""
         assertEquals(item.time, parseFeed(sources.first(), atom).single().time)
+        val rfcUtc = xml.replace("GMT", "Z")
+        assertEquals(item.time, parseFeed(sources.first(), rfcUtc).single().time)
+    }
+
+    @Test fun catalogIntegrityAndDefaults() {
+        assertTrue("Expected 60+ feeds, got ${sources.size}", sources.size >= 60)
+        val urls = sources.map { it.url }
+        assertEquals("Duplicate feed URLs found", urls.size, urls.toSet().size)
+        assertEquals("Cache hashCode collision", urls.size, urls.map { it.hashCode() }.toSet().size)
+        assertTrue(urls.all { it.startsWith("https://") })
+        assertTrue(sources.all { it.topic.isNotBlank() && it.name.isNotBlank() })
+
+        val expectedDefaults = setOf(
+            "https://www.trthaber.com/gundem_articles.rss",
+            "https://www.ntv.com.tr/turkiye.rss",
+            "https://rss.dw.com/rdf/rss-tur-all",
+            "https://feeds.bbci.co.uk/turkce/rss.xml",
+            "https://www.trthaber.com/dunya_articles.rss",
+            "https://www.bloomberght.com/rss/tum-haberler.xml",
+            "https://www.dunya.com/rss",
+            "https://www.trthaber.com/ekonomi_articles.rss",
+            "https://shiftdelete.net/yapay-zeka/feed",
+            "https://webrazzi.com/kategori/yapay-zeka/feed/",
+            "https://www.merlininkazani.com/feed",
+            "https://www.oyungunlugu.com/feed/",
+            "https://shiftdelete.net/oyun/feed",
+            "https://www.donanimhaber.com/rss/tum/",
+            "https://shiftdelete.net/feed",
+        )
+        val actualDefaults = sources.filter { it.defaultEnabled }.map { it.url }.toSet()
+        assertEquals(expectedDefaults, actualDefaults)
+        assertTrue(sources.filterNot { it.url in expectedDefaults }.none { it.defaultEnabled })
+    }
+
+    @Test fun togglePersistenceOverridesDefaults() {
+        val defaultOn = sources.first { it.defaultEnabled }
+        val defaultOff = sources.first { !it.defaultEnabled }
+        assertTrue(isSourceEnabled(defaultOn, emptyMap()))
+        assertFalse(isSourceEnabled(defaultOff, emptyMap()))
+        assertFalse(isSourceEnabled(defaultOn, mapOf(defaultOn.url to false)))
+        assertTrue(isSourceEnabled(defaultOff, mapOf(defaultOff.url to true)))
+    }
+
+    @Test fun boundedRefreshIsolatesFailures() = runBlocking {
+        val limit = 4
+        val active = AtomicInteger(0)
+        val peak = AtomicInteger(0)
+        val results = mutableMapOf<Int, String>()
+        runBounded(
+            items = (1..20).toList(),
+            concurrency = limit,
+            dispatcher = Dispatchers.IO,
+            onResult = { id, value -> results[id] = value },
+            fetch = { id ->
+                val cur = active.incrementAndGet()
+                peak.accumulateAndGet(cur, ::maxOf)
+                try {
+                    delay(15)
+                    if (id % 5 == 0) error("bad feed $id")
+                    "ok-$id"
+                } finally {
+                    active.decrementAndGet()
+                }
+            },
+        )
+        assertEquals(16, results.size)
+        assertTrue("Expected bounded concurrency <= $limit, saw ${peak.get()}", peak.get() <= limit)
+        assertFalse(5 in results)
+        assertEquals("ok-1", results[1])
     }
 }

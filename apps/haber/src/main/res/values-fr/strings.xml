@@ -8,4 +8,6 @@
     <string name="hint">Touchez deux fois pour ouvrir · Balayez vers le haut</string>
     <string name="progress_count">%1$d lus\n%2$d nouveaux</string>
     <string name="privacy_summary">Les articles et les images proviennent directement des éditeurs. Votre historique reste sur cet appareil.</string>
+    <string name="sources">Sources</string>
+    <string name="sources_order_note">Classées approximativement par popularité des éditeurs</string>
 </resources>

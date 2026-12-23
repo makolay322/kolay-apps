@@ -8,4 +8,6 @@
     <string name="hint">انقر مرتين للفتح · اسحب لأعلى</string>
     <string name="progress_count">%1$d مقروء\n%2$d جديد</string>
     <string name="privacy_summary">تأتي الأخبار والصور مباشرة من الناشرين. يبقى سجل القراءة على الجهاز.</string>
+    <string name="sources">المصادر</string>
+    <string name="sources_order_note">مرتبة تقريبًا حسب شعبية الناشرين</string>
 </resources>

@@ -8,4 +8,6 @@
     <string name="hint">Double tap to open · Swipe up for more</string>
     <string name="progress_count">%1$d read\n%2$d new</string>
     <string name="privacy_summary">Feeds and images load directly from publishers. Reading history stays on this device.</string>
+    <string name="sources">Sources</string>
+    <string name="sources_order_note">Ordered approximately by publisher popularity</string>
 </resources>

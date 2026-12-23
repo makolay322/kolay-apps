@@ -60,11 +60,17 @@ internal fun distinctStories(items: List<Story>): List<Story> {
     }
 }
 
-private fun timestamp(value: String): Long = runCatching {
-    OffsetDateTime.parse(value).toInstant().toEpochMilli()
-}.getOrElse {
-    runCatching { ZonedDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli() }
-        .getOrDefault(0L)
+private val trailingUtc = Regex("\\s+Z$")
+private fun timestamp(value: String): Long {
+    val trimmed = value.trim()
+    return runCatching {
+        OffsetDateTime.parse(trimmed).toInstant().toEpochMilli()
+    }.getOrElse {
+        runCatching {
+            val normalized = trimmed.replace(trailingUtc, " GMT")
+            ZonedDateTime.parse(normalized, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli()
+        }.getOrDefault(0L)
+    }
 }
 
 internal fun parseFeed(source: Source, xml: String): List<Story> =

@@ -7,17 +7,21 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.stringResource as label
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.makolay322.core.ui.components.*
 import io.github.makolay322.core.ui.i18n.AppLanguageManager
+import io.github.makolay322.core.ui.icons.KolayIcon
+import io.github.makolay322.core.ui.icons.KolayIcons
 import io.github.makolay322.core.ui.settings.SettingsScaffold
 import io.github.makolay322.core.ui.theme.*
 import io.github.makolay322.core.update.SelfUpdater
@@ -62,6 +66,13 @@ class SettingsActivity : AppCompatActivity() {
     private fun Options() {
         val installed = remember { browsers() }
         var selected by remember { mutableStateOf(browser) }
+        val grouped = remember { sources.groupBy { it.topic } }
+        val expandedTopics = remember { mutableStateMapOf<String, Boolean>() }
+        val enabledMap = remember {
+            mutableStateMapOf<String, Boolean>().apply {
+                sources.forEach { put(it.url, preferences.isEnabled(it)) }
+            }
+        }
         KolaySectionTitle(label(R.string.browser))
         KolayCard {
             if (installed.isEmpty()) Text(label(R.string.no_browser), color = colors.ink2)
@@ -76,15 +87,53 @@ class SettingsActivity : AppCompatActivity() {
                 }
             }
         }
-        sources.groupBy { it.topic }.forEach { (topic, feeds) ->
-            KolaySectionTitle(topic)
+        KolaySectionTitle(label(R.string.sources))
+        Text(
+            label(R.string.sources_order_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.ink2,
+            modifier = Modifier.padding(start = 4.dp, bottom = 2.dp),
+        )
+        grouped.forEach { (topic, feeds) ->
+            val expanded = expandedTopics[topic] == true
+            val activeCount = feeds.count { enabledMap[it.url] == true }
             KolayCard {
-                feeds.forEach { source ->
-                    var enabled by remember { mutableStateOf(preferences.getBoolean(source.url, true)) }
-                    KolaySwitchRow(source.name, enabled, {
-                        enabled = it
-                        preferences.edit().putBoolean(source.url, it).apply()
-                    })
+                Row(
+                    Modifier.fillMaxWidth()
+                        .heightIn(min = 44.dp)
+                        .clickable { expandedTopics[topic] = !expanded }
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        topic,
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = colors.ink,
+                    )
+                    Text(
+                        "$activeCount / ${feeds.size}",
+                        Modifier.padding(end = 8.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (activeCount > 0) colors.accentInk else colors.ink2,
+                    )
+                    KolayIcon(
+                        KolayIcons.Forward,
+                        contentDescription = null,
+                        size = 16.dp,
+                        tint = colors.ink2,
+                        modifier = Modifier.rotate(if (expanded) 90f else 0f),
+                    )
+                }
+                if (expanded) {
+                    HorizontalDivider(Modifier.padding(vertical = 4.dp), color = colors.line)
+                    feeds.forEach { source ->
+                        val enabled = enabledMap[source.url] == true
+                        KolaySwitchRow(source.name, enabled, { checked ->
+                            enabledMap[source.url] = checked
+                            preferences.edit().putBoolean(source.url, checked).apply()
+                        })
+                    }
                 }
             }
         }

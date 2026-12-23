@@ -1,6 +1,6 @@
 # Kolay News
 
-Haber is a standalone Turkish RSS and Atom reader for Android 8+. It needs no account. The app fetches [15 feeds](src/main/java/io/github/makolay322/haber/Sources.kt) directly over HTTPS when it enters the foreground. Choose sources by topic in Settings.
+Haber is a standalone Turkish RSS and Atom reader for Android 8+. It needs no account. The app fetches enabled feeds from its [155-feed catalog](src/main/java/io/github/makolay322/haber/Sources.kt) across 11 topics directly over HTTPS when it enters the foreground. Fifteen core sources are enabled by default and all additional sources can be toggled on or off by topic in Settings (ordered approximately by publisher popularity using the Tranco Top 1M list).
 
 Swipe up or down to move between stories. Double-tap a story to open the original article. Choose a browser in Settings. Firefox is preselected when installed.
 

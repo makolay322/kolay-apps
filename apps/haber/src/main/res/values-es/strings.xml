@@ -8,4 +8,6 @@
     <string name="hint">Toca dos veces para abrir · Desliza hacia arriba</string>
     <string name="progress_count">%1$d leídas\n%2$d nuevas</string>
     <string name="privacy_summary">Las noticias e imágenes se cargan desde los medios. El historial se guarda en el dispositivo.</string>
+    <string name="sources">Fuentes</string>
+    <string name="sources_order_note">Ordenadas aproximadamente por popularidad del medio</string>
 </resources>

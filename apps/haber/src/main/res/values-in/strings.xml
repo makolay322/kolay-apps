@@ -8,4 +8,6 @@
     <string name="hint">Ketuk dua kali untuk membuka · Geser ke atas</string>
     <string name="progress_count">%1$d dibaca\n%2$d baru</string>
     <string name="privacy_summary">Berita dan gambar dimuat langsung dari penerbit. Riwayat baca tetap di perangkat.</string>
+    <string name="sources">Sumber</string>
+    <string name="sources_order_note">Diurutkan kira-kira berdasarkan popularitas penerbit</string>
 </resources>

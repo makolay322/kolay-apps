@@ -8,4 +8,6 @@
     <string name="hint">खोलने के लिए दो बार टैप करें · ऊपर स्वाइप करें</string>
     <string name="progress_count">%1$d पढ़े\n%2$d नए</string>
     <string name="privacy_summary">समाचार और चित्र सीधे प्रकाशकों से आते हैं। पढ़ने का इतिहास डिवाइस पर रहता है।</string>
+    <string name="sources">स्रोत</string>
+    <string name="sources_order_note">प्रकाशक की लोकप्रियता के अनुमानित क्रम में</string>
 </resources>

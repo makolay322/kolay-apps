@@ -8,4 +8,6 @@
     <string name="hint">Toque duas vezes para abrir · Deslize para cima</string>
     <string name="progress_count">%1$d lidas\n%2$d novas</string>
     <string name="privacy_summary">As notícias e imagens vêm dos editores. O histórico fica neste dispositivo.</string>
+    <string name="sources">Fontes</string>
+    <string name="sources_order_note">Ordenadas aproximadamente por popularidade dos editores</string>
 </resources>

@@ -8,4 +8,6 @@
     <string name="hint">ダブルタップで開く · 上にスワイプ</string>
     <string name="progress_count">既読 %1$d\n新着 %2$d</string>
     <string name="privacy_summary">記事と画像は配信元から直接取得します。閲覧履歴は端末内に保存されます。</string>
+    <string name="sources">配信元</string>
+    <string name="sources_order_note">配信元の人気順（概算）で表示</string>
 </resources>

@@ -8,4 +8,6 @@
     <string name="hint">Çift dokunarak aç · Yukarı kaydır</string>
     <string name="progress_count">%1$d okunan\n%2$d yeni</string>
     <string name="privacy_summary">Haberler ve görseller doğrudan yayıncılardan alınır. Okuma geçmişi cihazda kalır.</string>
+    <string name="sources">Kaynaklar</string>
+    <string name="sources_order_note">Yayıncı popülerliğine göre yaklaşık sıralı</string>
 </resources>
