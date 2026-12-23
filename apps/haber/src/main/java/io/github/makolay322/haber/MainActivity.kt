@@ -40,6 +40,7 @@ class MainActivity : AppCompatActivity() {
         SelfUpdater.checkOnLaunch(this, SelfUpdateConfig(BuildConfig.UPDATE_REPO_OWNER,
             BuildConfig.UPDATE_REPO_NAME, BuildConfig.UPDATE_TAG_PREFIX, BuildConfig.UPDATE_PUBKEY_B64))
         setContent {
+            ApplySystemBars(appearance.darkMode)
             KolayTheme(appearance.preset, appearance.darkMode) {
                 Surface(Modifier.fillMaxSize(), color = colors.bg, contentColor = colors.ink) {
                     Box(Modifier.safeDrawingPadding()) {
@@ -50,7 +51,11 @@ class MainActivity : AppCompatActivity() {
                             Text(label(R.string.empty))
                             TextButton(onClick = reader::reload) { Text(label(R.string.refresh)) }
                         }
-                        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                        if (busy) LinearProgressIndicator(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = colors.accent,
+                            trackColor = colors.surface2,
+                        )
                         IconButton(::settings, Modifier.align(Alignment.TopEnd)) {
                             KolayIcon(KolayIcons.Settings, label(R.string.settings), size = 23.dp, tint = colors.ink)
                         }

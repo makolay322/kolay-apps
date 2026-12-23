@@ -3,11 +3,16 @@ package io.github.makolay322.haber
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.*
@@ -28,6 +33,23 @@ import io.github.makolay322.core.update.SelfUpdater
 
 internal val colors @Composable get() = KolayThemeTokens.colors
 
+@Composable
+internal fun AppCompatActivity.ApplySystemBars(darkMode: DarkModeChoice) {
+    val isDark = when (darkMode) {
+        DarkModeChoice.SYSTEM -> isSystemInDarkTheme()
+        DarkModeChoice.LIGHT -> false
+        DarkModeChoice.DARK -> true
+    }
+    LaunchedEffect(isDark) {
+        val style = if (isDark) {
+            SystemBarStyle.dark(Color.TRANSPARENT)
+        } else {
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        }
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+    }
+}
+
 internal fun webIntent(url: String) = Intent(Intent.ACTION_VIEW, Uri.parse(url))
     .addCategory(Intent.CATEGORY_BROWSABLE)
 
@@ -46,6 +68,7 @@ class SettingsActivity : AppCompatActivity() {
         setContent {
             val appearance by theme.state.collectAsState()
             var auto by remember { mutableStateOf(SelfUpdater.isAutoUpdateEnabled(this)) }
+            ApplySystemBars(appearance.darkMode)
             KolayTheme(appearance.preset, appearance.darkMode) {
                 SettingsScaffold(appearance = appearance, onSelectPreset = theme::setPreset,
                     onSelectDarkMode = theme::setDarkMode, currentLanguageTag = AppLanguageManager.currentTag(),
@@ -56,7 +79,7 @@ class SettingsActivity : AppCompatActivity() {
                     autoUpdateEnabled = auto, onToggleAutoUpdate = {
                         auto = it
                         SelfUpdater.setAutoUpdateEnabled(this, it)
-                    }, modifier = Modifier.safeDrawingPadding(),
+                    }, modifier = Modifier.fillMaxSize().background(colors.bg).safeDrawingPadding(),
                     extraAppSection = { Options() })
             }
         }
