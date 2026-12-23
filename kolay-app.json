@@ -11,7 +11,7 @@
     {"id": "dosyalar", "name": "Kolay Files", "package": "io.github.makolay322.dosyalar", "tagPrefix": "files", "pubkeyPath": "apps/dosyalar/update_pubkey.pem", "minSdk": 26,
      "description": "File manager with local and SMB storage and media playback."},
     {"id": "haber", "name": "Kolay News", "package": "io.github.makolay322.haber", "tagPrefix": "haber", "pubkeyPath": "apps/haber/update_pubkey.pem", "minSdk": 26,
-     "description": "FreshRSS reader with offline caching and synchronized reading state."},
+     "description": "Standalone Turkish RSS and Atom reader with offline summaries and local reading history."},
     {"id": "toolbox", "name": "Kolay Toolbox", "package": "io.github.makolay322.toolbox", "tagPrefix": "toolbox", "pubkeyPath": "apps/toolbox/update_pubkey.pem", "minSdk": 26,
      "description": "A growing set of phone tools; starts with an updater for apps installed outside Google Play."}
   ]
