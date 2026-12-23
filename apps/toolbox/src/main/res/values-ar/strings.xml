@@ -75,4 +75,14 @@
     <string name="f_gh_net">تعذّر الوصول إلى GitHub (%1$s)</string>
     <string name="f_gh_none">غير مدرج في فهرس تطبيقات Kolay</string>
     <string name="f_gh_bad">بيانات إصدار GitHub غير صالحة أو غير موثوقة</string>
+    <string name="tab_other">أخرى</string>
+    <string name="action_install">تثبيت</string>
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="group_installed">المثبتة · %1$d</string>
+    <string name="group_available">متوفرة · %1$d</string>
+    <string name="catalog_error">تعذر تحميل دليل تطبيقات Kolay.</string>
+    <string name="st_not_yet_installed">غير مثبت · %1$s</string>
+    <string name="st_installed">تم التثبيت · %1$s (حُذف الملف)</string>
+    <string name="hint_kolay">يتم التحقق من تطبيقات Kolay وتثبيتها مباشرةً من إصدارات GitHub الموقّعة.</string>
+    <string name="toast_none_kolay">لا توجد تطبيقات Kolay مثبتة</string>
 </resources>

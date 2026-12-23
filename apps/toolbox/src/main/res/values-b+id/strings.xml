@@ -75,4 +75,14 @@
     <string name="f_gh_net">Tidak dapat menjangkau GitHub (%1$s)</string>
     <string name="f_gh_none">Tidak terdaftar di katalog aplikasi Kolay</string>
     <string name="f_gh_bad">Data rilis GitHub tidak valid atau tidak tepercaya</string>
+    <string name="tab_other">Lainnya</string>
+    <string name="action_install">Pasang</string>
+    <string name="action_retry">Coba lagi</string>
+    <string name="group_installed">Terpasang · %1$d</string>
+    <string name="group_available">Tersedia · %1$d</string>
+    <string name="catalog_error">Tidak dapat memuat katalog aplikasi Kolay.</string>
+    <string name="st_not_yet_installed">Belum terpasang · %1$s</string>
+    <string name="st_installed">Terpasang · %1$s (berkas dihapus)</string>
+    <string name="hint_kolay">Aplikasi Kolay diperiksa dan dipasang langsung dari rilis GitHub yang ditandatangani.</string>
+    <string name="toast_none_kolay">Tidak ada aplikasi Kolay yang terpasang</string>
 </resources>

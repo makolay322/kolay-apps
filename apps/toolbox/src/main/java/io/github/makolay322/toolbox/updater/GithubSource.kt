@@ -28,6 +28,7 @@ object GithubSource {
     private val MANIFEST_URL = Regex(
         "^https://github\\.com/$REPO_OWNER/$REPO_NAME/releases/download/([a-z0-9]+)-latest/manifest\\.json$",
     )
+    private val KOLAY_PREFIX = Regex("^Kolay[\\s\\-–—]+", RegexOption.IGNORE_CASE)
     private val json = Json { ignoreUnknownKeys = true }
 
     /** One catalog row; the catalog's own `pubkey` field is deliberately not read. */
@@ -37,9 +38,20 @@ object GithubSource {
         val versionName: String,
         val versionCode: Long,
         val manifestUrl: String,
+        val name: String = "",
     ) {
         /** Release tag prefix (`qr`, `files`, ...) taken from the validated manifest URL. */
         val tagPrefix: String get() = manifestTag(manifestUrl) ?: ""
+
+        /** Display name with any leading "Kolay"/"Kolay-" stripped. */
+        val displayLabel: String get() = displayName(name.ifBlank { id })
+    }
+
+    /** Strips a leading "Kolay" or "Kolay-" prefix from an app display name. */
+    fun displayName(raw: String): String {
+        val trimmed = raw.trim()
+        val stripped = KOLAY_PREFIX.replaceFirst(trimmed, "").trim()
+        return stripped.ifEmpty { trimmed }
     }
 
     /** Packages that are always treated as Kolay apps, even before the catalog is read. */
@@ -81,6 +93,7 @@ object GithubSource {
                 versionName = o["versionName"]?.jsonPrimitive?.contentOrNull.orEmpty(),
                 versionCode = vc,
                 manifestUrl = url,
+                name = o["name"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty(),
             )
         }
         return out

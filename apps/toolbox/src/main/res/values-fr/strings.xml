@@ -75,4 +75,14 @@
     <string name="f_gh_net">GitHub injoignable (%1$s)</string>
     <string name="f_gh_none">Absente du catalogue des apps Kolay</string>
     <string name="f_gh_bad">Les données de version GitHub sont invalides ou non fiables</string>
+    <string name="tab_other">Autres</string>
+    <string name="action_install">Installer</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="group_installed">Installées · %1$d</string>
+    <string name="group_available">Disponibles · %1$d</string>
+    <string name="catalog_error">Impossible de charger le catalogue des applications Kolay.</string>
+    <string name="st_not_yet_installed">Non installée · %1$s</string>
+    <string name="st_installed">Installée · %1$s (fichier supprimé)</string>
+    <string name="hint_kolay">Les applications Kolay sont vérifiées et installées directement depuis des versions GitHub signées.</string>
+    <string name="toast_none_kolay">Aucune application Kolay installée</string>
 </resources>

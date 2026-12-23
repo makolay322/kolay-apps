@@ -75,4 +75,14 @@
     <string name="f_gh_net">GitHub に接続できません（%1$s）</string>
     <string name="f_gh_none">Kolay アプリのカタログに載っていません</string>
     <string name="f_gh_bad">GitHub のリリース情報が無効か、信頼できません</string>
+    <string name="tab_other">その他</string>
+    <string name="action_install">インストール</string>
+    <string name="action_retry">再試行</string>
+    <string name="group_installed">インストール済み · %1$d</string>
+    <string name="group_available">利用可能 · %1$d</string>
+    <string name="catalog_error">Kolayアプリカタログを読み込めませんでした。</string>
+    <string name="st_not_yet_installed">未インストール · %1$s</string>
+    <string name="st_installed">インストール完了 · %1$s (ファイル削除済み)</string>
+    <string name="hint_kolay">Kolayアプリは署名済みのGitHubリリースから直接確認・インストールされます。</string>
+    <string name="toast_none_kolay">インストール済みのKolayアプリがありません</string>
 </resources>

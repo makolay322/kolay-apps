@@ -75,4 +75,14 @@
     <string name="f_gh_net">GitHub nicht erreichbar (%1$s)</string>
     <string name="f_gh_none">Nicht im Kolay-App-Katalog enthalten</string>
     <string name="f_gh_bad">Die GitHub-Release-Daten sind ungültig oder nicht vertrauenswürdig</string>
+    <string name="tab_other">Andere</string>
+    <string name="action_install">Installieren</string>
+    <string name="action_retry">Erneut versuchen</string>
+    <string name="group_installed">Installiert · %1$d</string>
+    <string name="group_available">Verfügbar · %1$d</string>
+    <string name="catalog_error">Kolay-App-Katalog konnte nicht geladen werden.</string>
+    <string name="st_not_yet_installed">Nicht installiert · %1$s</string>
+    <string name="st_installed">Installiert · %1$s (Datei gelöscht)</string>
+    <string name="hint_kolay">Kolay-Apps werden direkt über signierte GitHub-Releases geprüft und installiert.</string>
+    <string name="toast_none_kolay">Keine installierten Kolay-Apps</string>
 </resources>

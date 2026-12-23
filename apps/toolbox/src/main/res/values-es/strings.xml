@@ -75,4 +75,14 @@
     <string name="f_gh_net">No se pudo conectar con GitHub (%1$s)</string>
     <string name="f_gh_none">No figura en el catálogo de apps Kolay</string>
     <string name="f_gh_bad">Los datos de la versión de GitHub no son válidos o no son de confianza</string>
+    <string name="tab_other">Otras</string>
+    <string name="action_install">Instalar</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="group_installed">Instaladas · %1$d</string>
+    <string name="group_available">Disponibles · %1$d</string>
+    <string name="catalog_error">No se pudo cargar el catálogo de aplicaciones Kolay.</string>
+    <string name="st_not_yet_installed">No instalada · %1$s</string>
+    <string name="st_installed">Instalada · %1$s (archivo eliminado)</string>
+    <string name="hint_kolay">Las aplicaciones Kolay se comprueban e instalan directamente desde versiones firmadas de GitHub.</string>
+    <string name="toast_none_kolay">No hay aplicaciones Kolay instaladas</string>
 </resources>

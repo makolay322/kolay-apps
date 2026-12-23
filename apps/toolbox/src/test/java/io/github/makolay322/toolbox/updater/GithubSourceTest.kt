@@ -11,15 +11,24 @@ class GithubSourceTest {
     private val good = "https://github.com/makolay322/kolay-apps/releases/download/files-latest/manifest.json"
 
     private fun catalog(vararg rows: String) = """{"schema":1,"apps":[${rows.joinToString(",")}]}"""
-    private fun row(pkg: String, vc: Long, url: String) =
-        """{"id":"x","package":"$pkg","versionName":"2026.12.01","versionCode":$vc,"manifestUrl":"$url","pubkey":"EVIL","extra":1}"""
+    private fun row(pkg: String, vc: Long, url: String, name: String = "Kolay Files") =
+        """{"id":"x","name":"$name","package":"$pkg","versionName":"2026.12.01","versionCode":$vc,"manifestUrl":"$url","pubkey":"EVIL","extra":1}"""
 
     @Test fun parsesRowsAndIgnoresNetworkKey() {
-        val apps = GithubSource.parseCatalog(catalog(row("io.github.makolay322.dosyalar", 9, good)))
+        val apps = GithubSource.parseCatalog(catalog(row("io.github.makolay322.dosyalar", 9, good, "Kolay Files")))
         assertEquals(1, apps.size)
         assertEquals("io.github.makolay322.dosyalar", apps[0].pkg)
         assertEquals(9L, apps[0].versionCode)
         assertEquals("files", apps[0].tagPrefix)
+        assertEquals("Files", apps[0].displayLabel)
+    }
+
+    @Test fun displayNameStripsKolayPrefix() {
+        assertEquals("Files", GithubSource.displayName("Kolay Files"))
+        assertEquals("Portal", GithubSource.displayName("Kolay-Portal"))
+        assertEquals("QR", GithubSource.displayName("kolay QR"))
+        assertEquals("Tarama", GithubSource.displayName("Tarama"))
+        assertEquals("Kolay", GithubSource.displayName("Kolay"))
     }
 
     @Test fun dropsBadRows() {

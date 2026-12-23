@@ -33,37 +33,58 @@ import java.util.Locale
 
 enum class StatusKind { MUTED, PRIMARY, OK, WARN, DANGER }
 
+enum class UpdaterTab { KOLAY, OTHER }
+
 class AppItem(
     val pkg: String,
-    val label: String,
+    label: String,
     version: String,
-    val installer: String,
-    val icon: ImageBitmap?,
+    installer: String,
+    icon: ImageBitmap?,
     found: String?,
     choice: Int,
     tracked: Boolean,
+    installed: Boolean = true,
+    val isKolay: Boolean = false,
 ) {
+    var label by mutableStateOf(label)
     var version by mutableStateOf(version)
+    var installer by mutableStateOf(installer)
+    var icon by mutableStateOf(icon)
     var found by mutableStateOf(found)
     var statusText by mutableStateOf<String?>(null)
     var statusKind by mutableStateOf(StatusKind.MUTED)
     var choice by mutableStateOf(choice)
     var tracked by mutableStateOf(tracked)
+    var installed by mutableStateOf(installed)
+    var busy by mutableStateOf(false)
     var code: Long = 0
 }
 
+data class LoadResult(
+    val kolay: List<AppItem>,
+    val other: List<AppItem>,
+    val catalog: List<GithubSource.CatalogApp>?,
+    val catalogError: String?,
+)
+
 /**
- * Runs the app-update queue: checks the chosen site for a newer version of each installed (non-Play) app, downloads it,
- * hands it to Android's installer and deletes the file. Updates run one after another so only one confirmation is ever on
- * screen. Main thread only (the download runs on a worker thread and posts back).
+ * Runs the app-update queue: Kolay apps are checked, installed, and updated from GitHub Releases (signed manifests);
+ * other non-Play apps use the chosen web source. Jobs run one after another so only one installer confirmation is ever
+ * on screen. Main thread only (network/download runs on a worker thread and posts back).
  */
 class UpdateRunner(private val activity: Activity) {
     private class Job(val item: AppItem, val install: Boolean)
 
-    val items = mutableStateListOf<AppItem>()
+    val kolayItems = mutableStateListOf<AppItem>()
+    val otherItems = mutableStateListOf<AppItem>()
     var loaded by mutableStateOf(false)
         private set
     var running by mutableStateOf(false)
+        private set
+    var catalogError by mutableStateOf<String?>(null)
+        private set
+    var retryingCatalog by mutableStateOf(false)
         private set
     var browserShowing by mutableStateOf(false)
         private set
@@ -95,48 +116,120 @@ class UpdateRunner(private val activity: Activity) {
 
     private fun s(id: Int, vararg a: Any): String = activity.getString(id, *a)
 
-    // ---- installed apps -----------------------------------------------------------------------
+    // ---- loading apps & catalog ---------------------------------------------------------------
 
-    /** Blocking; call off the main thread, then hand the result to [setItems]. */
-    fun load(): List<AppItem> {
+    /** Blocking; call off the main thread, then hand the result to [applyLoad]. */
+    fun load(): LoadResult {
+        var catList: List<GithubSource.CatalogApp>? = null
+        var catErr: String? = null
+        try {
+            val raw = AppUpdater.fetch(GithubSource.CATALOG_URL, USER_AGENT, GithubSource.MAX_CATALOG_BYTES)
+            catList = GithubSource.parseCatalog(String(raw, Charsets.UTF_8))
+        } catch (e: Exception) {
+            catErr = e.message ?: e.javaClass.simpleName
+        }
+
         val pm = activity.packageManager
-        val out = LinkedHashMap<String, AppItem>()
+        val installedKolay = LinkedHashMap<String, AppItem>()
+        val other = LinkedHashMap<String, AppItem>()
         val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         for (ri in pm.queryIntentActivities(launcher, 0)) {
             val pkg = ri.activityInfo.packageName
-            if (out.containsKey(pkg) || pkg == activity.packageName) continue
+            if (installedKolay.containsKey(pkg) || other.containsKey(pkg)) continue
             try {
                 val ai = pm.getApplicationInfo(pkg, 0)
                 if (ai.flags and ApplicationInfo.FLAG_SYSTEM != 0) continue
+                val isKolay = GithubSource.isKolayPackage(pkg) || (catList != null && GithubSource.find(catList, pkg) != null)
                 val inst = installerOf(pm, pkg)
-                if (inst == PLAY) continue
-                val pi = pm.getPackageInfo(pkg, 0)
-                val ver = pi.versionName ?: ""
-                val f = prefs.getString("new:$pkg", null)
-                val item = AppItem(
-                    pkg = pkg,
-                    label = ai.loadLabel(pm).toString(),
-                    version = ver,
-                    installer = installerLabel(pm, inst),
-                    icon = ai.loadIcon(pm).toBitmapOrNull(),
-                    found = if (f != null && Ver.compare(f, ver) > 0) f else null,
-                    choice = choiceOf(pkg),
-                    tracked = !prefs.getBoolean("off:$pkg", false),
-                )
-                item.code = Installer.longCode(pi)
-                out[pkg] = item
+                if (!isKolay) {
+                    if (pkg == activity.packageName || inst == PLAY) continue
+                }
+                val item = buildInstalledItem(pm, pkg, ai, inst, isKolay)
+                if (isKolay) installedKolay[pkg] = item else other[pkg] = item
             } catch (_: Exception) {
             }
         }
+
+        // Merge catalog entries: check PackageManager directly for any catalog app not seen in launcher query,
+        // and add uninstalled catalog apps so the Kolay tab can install them.
+        if (catList != null) {
+            for (entry in catList) {
+                if (installedKolay.containsKey(entry.pkg)) continue
+                val installedItem = try {
+                    val ai = pm.getApplicationInfo(entry.pkg, 0)
+                    buildInstalledItem(pm, entry.pkg, ai, installerOf(pm, entry.pkg), isKolay = true)
+                } catch (_: Exception) {
+                    null
+                }
+                installedKolay[entry.pkg] = installedItem ?: AppItem(
+                    pkg = entry.pkg,
+                    label = entry.displayLabel,
+                    version = entry.versionName,
+                    installer = "",
+                    icon = null,
+                    found = null,
+                    choice = Sources.GITHUB,
+                    tracked = true,
+                    installed = false,
+                    isKolay = true,
+                )
+            }
+        }
+
         val col = Collator.getInstance(Locale.getDefault())
-        return out.values.sortedWith { a, b -> col.compare(a.label, b.label) }
+        val kolaySorted = installedKolay.values.sortedWith { a, b -> col.compare(a.label, b.label) }
+        val otherSorted = other.values.sortedWith { a, b -> col.compare(a.label, b.label) }
+        return LoadResult(kolaySorted, otherSorted, catList, catErr)
     }
 
-    fun setItems(list: List<AppItem>) {
+    private fun buildInstalledItem(
+        pm: PackageManager,
+        pkg: String,
+        ai: ApplicationInfo,
+        inst: String?,
+        isKolay: Boolean,
+    ): AppItem {
+        val pi = pm.getPackageInfo(pkg, 0)
+        val ver = pi.versionName ?: ""
+        val rawLabel = ai.loadLabel(pm).toString()
+        val label = if (isKolay) GithubSource.displayName(rawLabel) else rawLabel
+        val f = prefs.getString("new:$pkg", null)
+        val item = AppItem(
+            pkg = pkg,
+            label = label,
+            version = ver,
+            installer = installerLabel(pm, inst),
+            icon = ai.loadIcon(pm).toBitmapOrNull(),
+            found = if (f != null && Ver.compare(f, ver) > 0) f else null,
+            choice = if (isKolay) Sources.GITHUB else choiceOf(pkg),
+            tracked = if (isKolay) true else !prefs.getBoolean("off:$pkg", false),
+            installed = true,
+            isKolay = isKolay,
+        )
+        item.code = Installer.longCode(pi)
+        return item
+    }
+
+    fun applyLoad(res: LoadResult) {
         if (destroyed) return
-        items.clear(); items.addAll(list)
-        for (it in items) idle(it)
+        catalog = res.catalog
+        catalogTried = res.catalog != null
+        catalogError = res.catalogError
+        kolayItems.clear(); kolayItems.addAll(res.kolay)
+        otherItems.clear(); otherItems.addAll(res.other)
+        for (it in kolayItems) idle(it)
+        for (it in otherItems) idle(it)
         loaded = true
+        retryingCatalog = false
+    }
+
+    fun retryCatalog() {
+        if (retryingCatalog || running || destroyed) return
+        retryingCatalog = true
+        Thread({
+            val res = load()
+            ui.post { applyLoad(res) }
+        }, "app-update-catalog-retry").start()
     }
 
     private fun installerOf(pm: PackageManager, pkg: String): String? = try {
@@ -162,17 +255,16 @@ class UpdateRunner(private val activity: Activity) {
         null
     }
 
-    // ---- per-app settings ---------------------------------------------------------------------
+    // ---- per-app settings (Other tab) ---------------------------------------------------------
 
     private fun choiceOf(pkg: String): Int {
-        if (GithubSource.isKolayPackage(pkg)) return Sources.GITHUB
         if (prefs.contains("choice:$pkg")) return prefs.getInt("choice:$pkg", Sources.MIRRORS)
         // Values from an earlier three-site version: LiteAPKs stays, the rest map to the two mirrors.
         return if (prefs.getInt("src:$pkg", 0) == 2) Sources.LITE else Sources.MIRRORS
     }
 
     fun toggleSource(it: AppItem) {
-        if (current?.item === it || it.choice == Sources.GITHUB) return
+        if (current?.item === it || it.isKolay || it.choice == Sources.GITHUB) return
         val next = if (it.choice == Sources.LITE) Sources.MIRRORS else Sources.LITE
         prefs.edit().putInt("choice:${it.pkg}", next).remove("new:${it.pkg}").apply()
         it.choice = next
@@ -181,6 +273,7 @@ class UpdateRunner(private val activity: Activity) {
     }
 
     fun setTracked(it: AppItem, on: Boolean) {
+        if (it.isKolay) return
         prefs.edit().putBoolean("off:${it.pkg}", !on).apply()
         it.tracked = on
     }
@@ -198,7 +291,12 @@ class UpdateRunner(private val activity: Activity) {
     }
 
     private fun idle(it: AppItem) {
+        it.busy = false
         val v = it.version.ifEmpty { s(R.string.version_unknown) }
+        if (!it.installed) {
+            status(it, s(R.string.st_not_yet_installed, v), StatusKind.MUTED)
+            return
+        }
         val f = it.found
         if (f != null) status(it, "$v → $f", StatusKind.PRIMARY)
         else status(it, "$v · ${it.installer}", StatusKind.MUTED)
@@ -206,23 +304,70 @@ class UpdateRunner(private val activity: Activity) {
 
     // ---- queue --------------------------------------------------------------------------------
 
-    fun runOrStop() {
-        if (running) stop(s(R.string.br_stopped)) else runAll()
+    fun runOrStop(tab: UpdaterTab) {
+        if (running) {
+            stop(s(R.string.br_stopped))
+            return
+        }
+        when (tab) {
+            UpdaterTab.KOLAY -> runKolay()
+            UpdaterTab.OTHER -> runOther()
+        }
     }
 
-    private fun runAll() {
+    private fun runKolay() {
         var any = false
-        for (it in items) if (it.tracked) { queue.add(Job(it, true)); any = true }
+        for (it in kolayItems) {
+            if (it.installed) {
+                queue.add(Job(it, true))
+                any = true
+            }
+        }
+        if (!any) { toast = s(R.string.toast_none_kolay); return }
+        for (j in queue) {
+            j.item.busy = true
+            status(j.item, s(R.string.st_queued), StatusKind.MUTED)
+        }
+        running = true
+        next()
+    }
+
+    private fun runOther() {
+        var any = false
+        for (it in otherItems) {
+            if (it.tracked) {
+                queue.add(Job(it, true))
+                any = true
+            }
+        }
         if (!any) { toast = s(R.string.toast_none); return }
-        for (j in queue) status(j.item, s(R.string.st_queued), StatusKind.MUTED)
+        for (j in queue) {
+            j.item.busy = true
+            status(j.item, s(R.string.st_queued), StatusKind.MUTED)
+        }
         running = true
         next()
     }
 
     fun enqueue(it: AppItem) {
+        if (!it.installed) {
+            installKolay(it)
+            return
+        }
         if (current?.item === it) return
         if (queue.any { q -> q.item === it }) return
+        it.busy = true
         queue.add(Job(it, it.found != null))
+        status(it, s(R.string.st_queued), StatusKind.MUTED)
+        if (!running) { running = true; next() }
+    }
+
+    fun installKolay(it: AppItem) {
+        if (!it.isKolay || it.installed) return
+        if (current?.item === it) return
+        if (queue.any { q -> q.item === it }) return
+        it.busy = true
+        queue.add(Job(it, install = true))
         status(it, s(R.string.st_queued), StatusKind.MUTED)
         if (!running) { running = true; next() }
     }
@@ -237,7 +382,8 @@ class UpdateRunner(private val activity: Activity) {
         if (cur != null) idle(cur.item)
         pendingPack?.let { Installer.deleteTree(it.dir) }
         pendingPack = null; pendingItem = null
-        running = false; catalog = null; catalogTried = false
+        running = false
+        if (catalog == null) catalogTried = false
     }
 
     fun cancelBrowser() = browser.cancel(s(R.string.br_cancelled))
@@ -246,7 +392,11 @@ class UpdateRunner(private val activity: Activity) {
         if (destroyed) return
         val j = queue.poll()
         current = j
-        if (j == null) { running = false; catalog = null; catalogTried = false; return }
+        if (j == null) {
+            running = false
+            if (catalog == null) catalogTried = false
+            return
+        }
         route(j)
     }
 
@@ -254,19 +404,18 @@ class UpdateRunner(private val activity: Activity) {
 
     private var catalog: List<GithubSource.CatalogApp>? = null
     private var catalogTried = false
-    private var catalogError = ""
+    private var lastCatalogErr = ""
 
     /** Kolay apps go to GitHub Releases; everything else to the chosen web source. */
     private fun route(j: Job) {
         val it = j.item
         status(it, s(R.string.st_checking, siteName(it.choice)), StatusKind.MUTED)
-        if (!catalogTried) { fetchCatalog(j); return }
-        val cat = catalog
-        val entry = cat?.let { c -> GithubSource.find(c, it.pkg) }
-        if (it.choice == Sources.GITHUB || entry != null) {
-            it.choice = Sources.GITHUB
+        if (it.isKolay) {
+            if (!catalogTried) { fetchCatalog(j); return }
+            val cat = catalog
+            val entry = cat?.let { c -> GithubSource.find(c, it.pkg) }
             when {
-                cat == null -> fail(j, s(R.string.f_gh_net, catalogError))
+                cat == null -> fail(j, s(R.string.f_gh_net, lastCatalogErr.ifEmpty { catalogError.orEmpty() }))
                 entry == null -> fail(j, s(R.string.f_gh_none))
                 else -> githubCheck(j, entry)
             }
@@ -277,6 +426,7 @@ class UpdateRunner(private val activity: Activity) {
 
     private fun fail(j: Job, why: String) {
         if (j !== current) return
+        j.item.busy = false
         status(j.item, why, StatusKind.WARN)
         next()
     }
@@ -293,7 +443,15 @@ class UpdateRunner(private val activity: Activity) {
             }
             ui.post {
                 if (destroyed) return@post
-                catalog = list; catalogError = err; catalogTried = true
+                catalog = list
+                lastCatalogErr = err
+                catalogTried = true
+                if (list != null) {
+                    catalogError = null
+                    mergeCatalogEntries(list)
+                } else {
+                    catalogError = err
+                }
                 if (j === current) route(j)
             }
         }, "app-update-catalog")
@@ -301,8 +459,36 @@ class UpdateRunner(private val activity: Activity) {
         t.start()
     }
 
+    private fun mergeCatalogEntries(list: List<GithubSource.CatalogApp>) {
+        val existing = kolayItems.map { it.pkg }.toHashSet()
+        var added = false
+        for (entry in list) {
+            if (existing.contains(entry.pkg)) continue
+            val item = AppItem(
+                pkg = entry.pkg,
+                label = entry.displayLabel,
+                version = entry.versionName,
+                installer = "",
+                icon = null,
+                found = null,
+                choice = Sources.GITHUB,
+                tracked = true,
+                installed = false,
+                isKolay = true,
+            )
+            idle(item)
+            kolayItems.add(item)
+            added = true
+        }
+        if (added) {
+            val col = Collator.getInstance(Locale.getDefault())
+            val sorted = kolayItems.sortedWith { a, b -> col.compare(a.label, b.label) }
+            kolayItems.clear()
+            kolayItems.addAll(sorted)
+        }
+    }
+
     private fun githubCheck(j: Job, entry: GithubSource.CatalogApp) {
-        val it = j.item
         val t = Thread({
             try {
                 val prefix = GithubSource.downloadPrefix(entry.manifestUrl) ?: throw SecurityException("Untrusted manifest address")
@@ -321,17 +507,21 @@ class UpdateRunner(private val activity: Activity) {
 
     private fun githubFound(j: Job, mf: UpdateManifest) {
         val it = j.item
-        if (!GithubSource.isNewer(mf.versionCode, it.code)) {
-            it.found = null
-            prefs.edit().remove("new:${it.pkg}").apply()
-            status(it, s(R.string.st_uptodate, it.version, s(R.string.src_github_name), mf.versionName), StatusKind.OK)
-            next()
-            return
+        if (it.installed) {
+            if (!GithubSource.isNewer(mf.versionCode, it.code)) {
+                it.found = null
+                it.busy = false
+                prefs.edit().remove("new:${it.pkg}").apply()
+                status(it, s(R.string.st_uptodate, it.version, s(R.string.src_github_name), mf.versionName), StatusKind.OK)
+                next()
+                return
+            }
+            it.found = mf.versionName
+            prefs.edit().putString("new:${it.pkg}", mf.versionName).apply()
+            if (!j.install) { idle(it); next(); return }
         }
-        it.found = mf.versionName
-        prefs.edit().putString("new:${it.pkg}", mf.versionName).apply()
-        if (!j.install) { idle(it); next(); return }
         status(it, s(R.string.st_downloading, mf.versionName, s(R.string.src_github_name)), StatusKind.PRIMARY)
+        val requireInstalledCert = it.installed
         val t = Thread({
             val dir = File(Installer.workDir(activity), it.pkg + ".parts")
             val file = File(Installer.workDir(activity), it.pkg + ".download")
@@ -344,7 +534,7 @@ class UpdateRunner(private val activity: Activity) {
                 if (!UpdateVerifier.verifySignature(file, UpdateVerifier.decodeBase64(mf.signature), listOf(key))) {
                     throw SecurityException("Signature mismatch")
                 }
-                AppUpdater.checkArchiveFor(activity, file, it.pkg, mf.versionCode, true)
+                AppUpdater.checkArchiveFor(activity, file, it.pkg, mf.versionCode, requireInstalledCert)
                 Installer.deleteTree(dir); dir.mkdirs()
                 val base = File(dir, "base.apk")
                 if (!file.renameTo(base)) { file.copyTo(base, overwrite = true); file.delete() }
@@ -356,6 +546,7 @@ class UpdateRunner(private val activity: Activity) {
                 val m = e.message ?: e.javaClass.simpleName
                 ui.post {
                     if (j === current) {
+                        it.busy = false
                         status(it, s(R.string.st_download_failed, m), StatusKind.DANGER)
                         next()
                     }
@@ -373,6 +564,7 @@ class UpdateRunner(private val activity: Activity) {
                 if (j !== current) return
                 if (Ver.compare(f.version, it.version) <= 0) {
                     it.found = null
+                    it.busy = false
                     prefs.edit().remove("new:${it.pkg}").apply()
                     status(it, s(R.string.st_uptodate, it.version, f.site, f.version), StatusKind.OK)
                     next()
@@ -386,6 +578,7 @@ class UpdateRunner(private val activity: Activity) {
 
             override fun fail(why: String) {
                 if (j !== current) return
+                it.busy = false
                 status(it, why, StatusKind.WARN)
                 next()
             }
@@ -419,6 +612,7 @@ class UpdateRunner(private val activity: Activity) {
                     File(Installer.workDir(activity), it.pkg + ".download").delete()
                     ui.post {
                         if (j === current) {
+                            it.busy = false
                             status(it, s(R.string.st_download_failed, m), StatusKind.DANGER)
                             next()
                         }
@@ -431,6 +625,7 @@ class UpdateRunner(private val activity: Activity) {
             override fun ok(value: String?) {}
             override fun fail(why: String) {
                 if (j !== current) return
+                it.busy = false
                 status(it, s(R.string.st_download_failed, why), StatusKind.DANGER)
                 next()
             }
@@ -448,6 +643,7 @@ class UpdateRunner(private val activity: Activity) {
         try {
             Installer.install(activity, it.pkg, pack)
         } catch (e: Exception) {
+            it.busy = false
             status(it, s(R.string.st_install_failed, e.message ?: e.javaClass.simpleName), StatusKind.DANGER)
             next()
         }
@@ -458,16 +654,25 @@ class UpdateRunner(private val activity: Activity) {
         val cur = current
         if (destroyed || cur == null || cur.item.pkg != pkg) return
         val it = cur.item
+        it.busy = false
         if (err == null) {
+            val wasInstalled = it.installed
             try {
-                val pi = activity.packageManager.getPackageInfo(it.pkg, 0)
+                val pm = activity.packageManager
+                val pi = pm.getPackageInfo(it.pkg, 0)
+                val ai = pm.getApplicationInfo(it.pkg, 0)
                 it.version = pi.versionName ?: ""
                 it.code = Installer.longCode(pi)
+                it.installed = true
+                it.installer = installerLabel(pm, installerOf(pm, it.pkg))
+                it.icon = ai.loadIcon(pm).toBitmapOrNull() ?: it.icon
+                if (it.isKolay) it.label = GithubSource.displayName(ai.loadLabel(pm).toString())
             } catch (_: Exception) {
+                it.installed = true
             }
             it.found = null
             prefs.edit().remove("new:${it.pkg}").apply()
-            status(it, s(R.string.st_updated, it.version), StatusKind.OK)
+            status(it, s(if (wasInstalled) R.string.st_updated else R.string.st_installed, it.version), StatusKind.OK)
         } else {
             status(it, s(R.string.st_not_installed, err), StatusKind.DANGER)
         }
@@ -482,6 +687,7 @@ class UpdateRunner(private val activity: Activity) {
             install(it, p)
         } else {
             Installer.deleteTree(p.dir)
+            it.busy = false
             status(it, s(R.string.st_perm_denied), StatusKind.WARN)
             next()
         }

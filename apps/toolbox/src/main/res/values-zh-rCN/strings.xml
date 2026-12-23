@@ -75,4 +75,14 @@
     <string name="f_gh_net">无法连接 GitHub（%1$s）</string>
     <string name="f_gh_none">不在 Kolay 应用目录中</string>
     <string name="f_gh_bad">GitHub 发布数据无效或不可信</string>
+    <string name="tab_other">其他</string>
+    <string name="action_install">安装</string>
+    <string name="action_retry">重试</string>
+    <string name="group_installed">已安装 · %1$d</string>
+    <string name="group_available">可安装 · %1$d</string>
+    <string name="catalog_error">无法加载 Kolay 应用目录。</string>
+    <string name="st_not_yet_installed">未安装 · %1$s</string>
+    <string name="st_installed">已安装 · %1$s（文件已删除）</string>
+    <string name="hint_kolay">Kolay 应用直接从已签名的 GitHub Release 检查和安装。</string>
+    <string name="toast_none_kolay">没有已安装的 Kolay 应用</string>
 </resources>

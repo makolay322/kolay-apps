@@ -75,4 +75,14 @@
     <string name="f_gh_net">GitHub तक नहीं पहुँच सका (%1$s)</string>
     <string name="f_gh_none">Kolay ऐप सूची में नहीं है</string>
     <string name="f_gh_bad">GitHub रिलीज़ डेटा अमान्य या अविश्वसनीय है</string>
+    <string name="tab_other">अन्य</string>
+    <string name="action_install">इंस्टॉल करें</string>
+    <string name="action_retry">पुनः प्रयास करें</string>
+    <string name="group_installed">इंस्टॉल की गई · %1$d</string>
+    <string name="group_available">उपलब्ध · %1$d</string>
+    <string name="catalog_error">Kolay ऐप कैटलॉग लोड नहीं हो सका।</string>
+    <string name="st_not_yet_installed">इंस्टॉल नहीं है · %1$s</string>
+    <string name="st_installed">इंस्टॉल हो गया · %1$s (फ़ाइल हटाई गई)</string>
+    <string name="hint_kolay">Kolay ऐप्स की जाँच और इंस्टॉलेशन सीधे हस्ताक्षरित GitHub रिलीज़ से किया जाता है।</string>
+    <string name="toast_none_kolay">कोई Kolay ऐप इंस्टॉल नहीं है</string>
 </resources>
