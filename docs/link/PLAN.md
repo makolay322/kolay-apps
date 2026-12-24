@@ -1,6 +1,8 @@
 # Kolay Link — plan (2026-12-24)
 
-Durum: adım 1 `kolay-mac` deposunda `tek-uygulama` dalında yazıldı (derleniyor, öz testler geçiyor; henüz kurulup gerçek kullanımda denenmedi, yayınlanmadı). Eski uygulamaların güncelleyici yönlendirmesi yapılmadı. Adım 0 (telefonda deneme) bekliyor; Android derlemesi için JDK 17 + Android SDK gerekiyor.
+Durum (2026-12-24): adım 1 `kolay-mac` deposunda `tek-uygulama` dalında; Mac'e kuruldu, elle kullanım denemesi sürüyor, yayınlanmadı. Eski uygulamaların güncelleyici yönlendirmesi yapılmadı. Sıradaki: adım 0'ın Android tarafı.
+
+Geliştirme ortamı: Android ve protokol işi Linux sunucuda yürür. Mac her zaman açık değildir; derleme, test ve protokol çalışması Mac'e bağlı olmamalı. Mac modülü yalnız Mac'te derlenir (AppKit), Mac açıkken ele alınır. O zamana kadar protokol, `PROTOCOL.md` ve sunucuda çalışan küçük bir deneme karşı ucu ile doğrulanabilir.
 
 ## Amaç
 KDE Connect'in sade hali: Android ↔ Mac pano paylaşımı, telefon bildirimlerini Mac'e gönderme, ara sıra dosya. İleride Windows.
