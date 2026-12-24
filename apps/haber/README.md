@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="https://github.com/makolay322/kolay-apps/releases/download/haber-latest/Kolay-Haber.apk"><img src="https://img.shields.io/badge/%E2%AC%87_Download_APK-2ea44f?style=for-the-badge" alt="⬇ Download APK"></a>
+</p>
+
 <p align="left">
   <img src="../../docs/assets/haber.png" width="72" alt="Kolay News">
 </p>

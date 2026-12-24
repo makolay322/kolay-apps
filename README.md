@@ -1,3 +1,13 @@
+<p align="center">
+  <a href="https://github.com/makolay322/kolay-apps/releases/download/qr-latest/Kolay-QR.apk"><img src="https://img.shields.io/badge/%E2%AC%87_QR-2ea44f?style=for-the-badge" alt="⬇ QR"></a>
+  <a href="https://github.com/makolay322/kolay-apps/releases/download/scan-latest/Kolay-Scan.apk"><img src="https://img.shields.io/badge/%E2%AC%87_Scan-2ea44f?style=for-the-badge" alt="⬇ Scan"></a>
+  <a href="https://github.com/makolay322/kolay-apps/releases/download/prayer-latest/Kolay-Prayer.apk"><img src="https://img.shields.io/badge/%E2%AC%87_Prayer-2ea44f?style=for-the-badge" alt="⬇ Prayer"></a>
+  <a href="https://github.com/makolay322/kolay-apps/releases/download/portal-latest/Kolay-Portal.apk"><img src="https://img.shields.io/badge/%E2%AC%87_Portal-2ea44f?style=for-the-badge" alt="⬇ Portal"></a>
+  <a href="https://github.com/makolay322/kolay-apps/releases/download/files-latest/Kolay-Dosyalar.apk"><img src="https://img.shields.io/badge/%E2%AC%87_Files-2ea44f?style=for-the-badge" alt="⬇ Files"></a>
+  <a href="https://github.com/makolay322/kolay-apps/releases/download/haber-latest/Kolay-Haber.apk"><img src="https://img.shields.io/badge/%E2%AC%87_News-2ea44f?style=for-the-badge" alt="⬇ News"></a>
+  <a href="https://github.com/makolay322/kolay-apps/releases/download/toolbox-latest/Toolbox.apk"><img src="https://img.shields.io/badge/%E2%AC%87_Toolbox-2ea44f?style=for-the-badge" alt="⬇ Toolbox"></a>
+</p>
+
 # Kolay Apps
 
 <p align="left">
