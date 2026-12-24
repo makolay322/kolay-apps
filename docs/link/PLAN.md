@@ -1,6 +1,6 @@
 # Kolay Link — plan (2026-12-24)
 
-Durum: yalnız plan; henüz kod yok.
+Durum: adım 1 `kolay-mac` deposunda `tek-uygulama` dalında yazıldı (derleniyor, öz testler geçiyor; henüz kurulup gerçek kullanımda denenmedi, yayınlanmadı). Eski uygulamaların güncelleyici yönlendirmesi yapılmadı. Adım 0 (telefonda deneme) bekliyor; Android derlemesi için JDK 17 + Android SDK gerekiyor.
 
 ## Amaç
 KDE Connect'in sade hali: Android ↔ Mac pano paylaşımı, telefon bildirimlerini Mac'e gönderme, ara sıra dosya. İleride Windows.
