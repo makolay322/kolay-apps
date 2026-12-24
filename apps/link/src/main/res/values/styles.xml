@@ -1,4 +1,6 @@
 <resources>
+    <style name="Theme.Link" parent="Theme.AppCompat.DayNight.NoActionBar" />
+
     <style name="Invisible" parent="android:style/Theme.Translucent.NoTitleBar">
         <item name="android:windowAnimationStyle">@null</item>
         <item name="android:windowDisablePreview">true</item>

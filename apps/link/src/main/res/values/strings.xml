@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Link</string>
+    <string name="share_label">Mac\'e gönder</string>
+    <string name="send_clipboard">Panoyu gönder</string>
+    <string name="pull_clipboard">Mac\'ten al</string>
+    <string name="pair_hint">Bilgisayarda \"Cihaz ekle\"yi açın, sonra listeden seçin ya da adresini yazın.</string>
+    <string name="address">Elle adres (adres veya adres:port)</string>
+    <string name="connect">Bağlan</string>
+    <string name="connecting">Bağlanıyor…</string>
+    <string name="bad_address">Adres geçersiz</string>
+    <string name="compare_code">Aynı kod bilgisayarda da görünüyor mu?</string>
+    <string name="codes_match">Kodlar aynı</string>
+    <string name="waiting_computer">Bilgisayarın onayı bekleniyor…</string>
+    <string name="cancel">İptal</string>
+    <string name="paired_with">Eşleşti: %1$s</string>
+    <string name="paired_log">Eşleştirme tamamlandı</string>
+    <string name="unpair">Eşleşmeyi kaldır</string>
+    <string name="unpair_body">Bu bilgisayarla pano paylaşımı durur. Yeniden kullanmak için tekrar eşleştirmek gerekir.</string>
+    <string name="unpaired">Eşleşme kaldırıldı</string>
+    <string name="unpaired_locally">Telefondan kaldırıldı; bilgisayardan da kaldırın</string>
+    <string name="overlay_grant">Üzerinde göster iznini aç</string>
+    <string name="overlay_hint">Bu izin olmadan alınan pano 30 saniye sonra temizlenemez.</string>
+    <string name="history">Geçmiş</string>
+    <string name="sent">Gönderildi • %1$d karakter</string>
+    <string name="received">Alındı • %1$d karakter</string>
+    <string name="nothing_to_send">Gönderilecek metin yok</string>
+    <string name="nothing_waiting">Bilgisayarda bekleyen pano yok</string>
+    <string name="no_focus">Kutucuk • odak alınamadı</string>
+    <string name="channel_clear">Pano temizleme</string>
+    <string name="clear_pending">Pano 30 saniye sonra temizlenecek</string>
+    <string name="cleared">Pano temizlendi</string>
+    <string name="skip_no_permission">İzin yok • temizleme atlandı</string>
+    <string name="skip_no_focus">Odak yok • temizleme atlandı</string>
+    <string name="skip_window">Pencere açılamadı • temizleme atlandı</string>
+    <string name="skip_lost">Odak veya izin kayboldu • temizleme atlandı</string>
+    <string name="skip_empty">Pano boş veya okunamadı • temizleme atlandı</string>
+    <string name="skip_changed">Pano değişti • temizleme atlandı</string>
+    <string name="error_no_peer">Önce bir bilgisayarla eşleştirin</string>
+    <string name="error_unreachable">Bilgisayara ulaşılamadı</string>
+    <string name="error_untrusted">Güvenlik: karşıdaki eşleşmiş bilgisayar değil</string>
+    <string name="error_unpaired">Bilgisayar bu telefonu tanımıyor; yeniden eşleştirin</string>
+    <string name="error_not_pairing">Bilgisayarda \"Cihaz ekle\" açık değil</string>
+    <string name="error_busy">Bilgisayar meşgul</string>
+    <string name="error_version">Sürümler uyumsuz; iki tarafı da güncelleyin</string>
+    <string name="error_too_large">Metin ya da mesaj çok büyük</string>
+    <string name="error_rejected">Bilgisayar kodu reddetti</string>
+    <string name="error_cancelled">Eşleştirme iptal edildi</string>
+    <string name="error_timeout">Süre doldu</string>
+    <string name="error_generic">İşlem başarısız</string>
+</resources>

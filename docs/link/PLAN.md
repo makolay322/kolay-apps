@@ -1,6 +1,23 @@
 # Kolay Link — plan (2026-12-24)
 
-Durum: adım 1 `kolay-mac` deposunda `tek-uygulama` dalında yazıldı (derleniyor, öz testler geçiyor; henüz kurulup gerçek kullanımda denenmedi, yayınlanmadı). Eski uygulamaların güncelleyici yönlendirmesi yapılmadı. Adım 0 (telefonda deneme) bekliyor; Android derlemesi için JDK 17 + Android SDK gerekiyor.
+Durum:
+- Adım 0: **yalnız emülatörde** kabul edildi (API 34). Gerçek telefonda denenmedi; sahibin kararı.
+- Adım 1: `kolay-mac` deposunda `tek-uygulama` dalında yazıldı (derleniyor, öz testler geçiyor; henüz kurulup gerçek kullanımda denenmedi, yayınlanmadı). Eski uygulamaların güncelleyici yönlendirmesi yapılmadı.
+- Adım 2, Android: yazıldı ve emülatörde sahte bilgisayarla (`tools/link/peer.py`) denendi: eşleştirme, ret, sabitlenmemiş sertifika, iki yönlü pano, 30 sn temizleme, bozuk/büyük çerçeve, eşleşme kaldırma. Gerçek telefonda ve gerçek Mac ile denenmedi; mDNS keşfi emülatörde denenemedi (elle adresle denendi). Yayınlanmadı.
+- Adım 2, Mac: yapılmadı.
+
+## Adım 2: Mac tarafında yapılacaklar
+Kaynak: `docs/link/PROTOCOL.md`.
+- [ ] P-256 anahtar + kendinden imzalı sertifika, Keychain'de. Security çatısında sertifika üreten genel API yok; bağımlılıksız yol sistemdeki `openssl` ile üretip PKCS#12 olarak içe aktarmak (denenmeli).
+- [ ] `NWListener` (port 47821, Bonjour `_kolaylink._tcp`), TLS 1.2+, istemci sertifikası zorunlu, doğrulama bloğunda DER sabitleme.
+- [ ] "Cihaz ekle": taahhüt/açıklama, 6 haneli kod, onay/ret; test vektörleri.
+- [ ] Menü ve kısayol: "Panoyu gönder" (120 sn bekletme), gelen `clip`'i `ConcealedType` ile yazma, 30 sn sonra `changeCount` değişmediyse temizleme.
+- [ ] Eşleşmeyi kaldırma; çerçeve ve zaman sınırları.
+- [ ] Risk 4: Xcode'suz imzalanan pakette bildirim izni, pano okuma uyarısı, ayrıca yerel ağ izni (`NSLocalNetworkUsageDescription`, `NSBonjourServices`) ve güvenlik duvarı sorusu denenmeli.
+- [ ] Gerçek telefon + Mac ile uçtan uca ve mDNS keşfi.
+
+## Yayından önce (Android)
+`YENI-UYGULAMA.md` maddeleri: ikon, 12 dil (şimdilik yalnız Türkçe), ayarlar ekranı (tema, sürüm, güncelleme), `:core:update`, sürüm dosyası, imza, CI ve katalog kayıtları.
 
 ## Amaç
 KDE Connect'in sade hali: Android ↔ Mac pano paylaşımı, telefon bildirimlerini Mac'e gönderme, ara sıra dosya. İleride Windows.
@@ -23,7 +40,7 @@ KDE Connect'in sade hali: Android ↔ Mac pano paylaşımı, telefon bildirimler
 ## Özellikler
 **Pano**
 - Android → Mac: Hızlı Ayarlar kutucuğu "Panoyu gönder" (görünmez bir ekran açılır, panoyu okur, gönderir). Paylaş menüsünde "Mac'e gönder".
-- Mac → Android: menüden "Panoyu gönder" ve kısayol.
+- Mac → Android: menüden "Panoyu gönder" ve kısayol; metin Mac'te en çok 120 sn bekler, telefonda "Mac'ten al" kutucuğuyla alınır (telefonda sürekli servis yok). Adım 3'te bildirim dinleyicisi süreci ayakta tutunca anlık itme eklenebilir.
 - Alan cihaz 30 sn sonra panoyu temizler; arada başka şey kopyalandıysa dokunmaz. Veri hassas işaretlenir (önizleme/pano geçmişi için).
 - Yalnız elle gönderim; otomatik eşitleme yok.
 
@@ -34,7 +51,7 @@ KDE Connect'in sade hali: Android ↔ Mac pano paylaşımı, telefon bildirimler
 ## Bilinen riskler (önce denenecek)
 1. Android 10+ arka planda pano **okutmuyor**. 30 sn sonraki "değişti mi?" kontrolü için "diğer uygulamaların üzerinde göster" izniyle anlık, görünmez bir odak penceresi gerekiyor. Çalışmazsa telefonda otomatik temizleme yapılmaz (kullanıcının yeni kopyasını silme riski alınmaz).
 2. Sideload uygulamada bildirim erişimi için "Kısıtlı ayarlara izin ver" adımı gerekir; Android 15 tek kullanımlık kod içeren bildirimleri gizleyebilir.
-3. Arka planda bağlantı için kalıcı bildirimli ön plan servisi ve pil kısıtlaması muafiyeti gerekebilir.
+3. Android yerel ağ izni ileride (hedef SDK 37+) zorunlu olacak; hedef yükseltilirken eklenmeli. Arka planda bağlantı için kalıcı bildirimli ön plan servisi ve pil kısıtlaması muafiyeti gerekebilir.
 4. macOS bildirim izni ve pano okuma uyarısı, Xcode'suz imzalanan paketle denenmeli.
 
 ## Sıra
@@ -45,4 +62,4 @@ KDE Connect'in sade hali: Android ↔ Mac pano paylaşımı, telefon bildirimler
 4. Dosya gönderimi.
 5. Windows (protokol belgesine göre).
 
-Her adım gerçek telefon + Mac üzerinde doğrulanmadan sonraki başlamaz.
+Her adım gerçek telefon + Mac üzerinde doğrulanmadan sonraki başlamaz (adım 0 için istisna yukarıda).

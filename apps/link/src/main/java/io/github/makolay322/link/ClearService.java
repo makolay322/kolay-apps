@@ -7,6 +7,7 @@ import android.app.Service;
 import android.content.ClipData;
 import android.content.ClipDescription;
 import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.PixelFormat;
 import android.os.Build;
@@ -21,10 +22,18 @@ import android.view.WindowManager;
 import java.util.UUID;
 
 public class ClearService extends Service {
-    private static final String SAMPLE = "Link deneme";
+    // Held only until the service writes it; never put in an Intent or a log.
+    private static String incoming;
+    private String written;
     private final Handler timer = new Handler(Looper.getMainLooper());
     private View overlay;
     private String label;
+
+    /** Writes a received text as sensitive and clears it 30 s later if still ours. Main thread. */
+    static void receive(Context context, String text) {
+        incoming = text;
+        context.startForegroundService(new Intent(context, ClearService.class));
+    }
 
     @Override public IBinder onBind(Intent intent) {
         return null;
@@ -32,26 +41,31 @@ public class ClearService extends Service {
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         reset();
-        getSystemService(NotificationManager.class).createNotificationChannel(
-                new NotificationChannel("test", "Pano denemesi", NotificationManager.IMPORTANCE_LOW));
-        startForeground(1, new Notification.Builder(this, "test")
+        getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel(
+                "clear", getString(R.string.channel_clear), NotificationManager.IMPORTANCE_LOW));
+        startForeground(1, new Notification.Builder(this, "clear")
                 .setSmallIcon(android.R.drawable.ic_menu_recent_history)
-                .setContentTitle("Pano 30 saniye sonra kontrol edilecek").build());
+                .setContentTitle(getString(R.string.clear_pending)).build());
+        written = incoming;
+        incoming = null;
+        if (written == null) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
 
         label = UUID.randomUUID().toString();
-        ClipData clip = ClipData.newPlainText(label, SAMPLE);
+        ClipData clip = ClipData.newPlainText(label, written);
         PersistableBundle extras = new PersistableBundle();
         extras.putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true);
         clip.getDescription().setExtras(extras);
         getSystemService(ClipboardManager.class).setPrimaryClip(clip);
-        MainActivity.record(this, "Hassas test • uzunluk " + SAMPLE.length());
         timer.postDelayed(this::requestFocus, 30_000);
         return START_NOT_STICKY;
     }
 
     private void requestFocus() {
         if (!Settings.canDrawOverlays(this)) {
-            done("İzin yok • temizleme atlandı");
+            done(R.string.skip_no_permission);
             return;
         }
         WindowManager.LayoutParams params = new WindowManager.LayoutParams(1, 1,
@@ -68,38 +82,40 @@ public class ClearService extends Service {
         try {
             getSystemService(WindowManager.class).addView(view, params);
             overlay = view;
-            timer.postDelayed(() -> done("Odak yok • temizleme atlandı"), 1500);
+            timer.postDelayed(() -> done(R.string.skip_no_focus), 1500);
         } catch (SecurityException | WindowManager.BadTokenException e) {
-            done("Pencere açılamadı • temizleme atlandı");
+            done(R.string.skip_window);
         }
     }
 
     private void check() {
         if (overlay == null || !overlay.hasWindowFocus() || !Settings.canDrawOverlays(this)) {
-            done("Odak veya izin kayboldu • temizleme atlandı");
+            done(R.string.skip_lost);
             return;
         }
         ClipboardManager manager = getSystemService(ClipboardManager.class);
         ClipData current = manager.getPrimaryClip();
         if (current == null) {
-            done("Pano boş veya okunamadı • temizleme atlandı");
+            done(R.string.skip_empty);
             return;
         }
         // Aynı metin yeniden kopyalansa da yalnız kendi yazımımızı temizle.
         boolean same = label.equals(current.getDescription().getLabel())
-                && current.getItemCount() == 1 && SAMPLE.equals(current.getItemAt(0).getText());
+                && current.getItemCount() == 1 && current.getItemAt(0).getText() != null
+                && written.contentEquals(current.getItemAt(0).getText());
         if (!same) {
-            done("Pano değişti • temizleme atlandı");
+            done(R.string.skip_changed);
             return;
         }
         if (Build.VERSION.SDK_INT >= 28) manager.clearPrimaryClip();
         else manager.setPrimaryClip(ClipData.newPlainText("", ""));
-        done("Eşleşti • temizlendi");
+        done(R.string.cleared);
     }
 
-    private void done(String result) {
+    private void done(int result) {
         reset();
-        MainActivity.record(this, result);
+        written = null;
+        MainActivity.record(this, getString(result));
         stopSelf();
     }
 
