@@ -13,9 +13,11 @@ A growing set of phone tools. The first one is an **app updater** for apps insta
 
 ## Tools
 
-- **App updater:** Lists apps that were not installed from Google Play, looks up the newest version on **Official** (APKMirror + APKPure, whichever has the newer version) or **Lite** (LiteAPKs); Kolay apps are updated straight from GitHub Releases, downloads it and installs it through Android's package installer. Plain APKs and split bundles (XAPK, APKM, APKS) are supported; the file is checked (package name, newer version, same signing certificate) and deleted after installation.
+- **App updater**, in two tabs:
+  - **Kolay** (default): lists the Kolay apps in the public [catalog](https://github.com/makolay322/makolay322/blob/main/catalog.json), installed or not, and installs or updates them from their signed GitHub Releases.
+  - **Other**: lists apps that were not installed from Google Play and looks up the newest version on **Official** (APKMirror + APKPure, whichever is newer) or **Lite** (LiteAPKs). Plain APKs and split bundles (XAPK, APKM, APKS) are supported; the file is checked (package name, newer version, same signing certificate) and deleted after installation.
 - Sources are read with a built-in browser (WebView) and small page scripts. When a site asks for a human check or the download does not start by itself, the page is shown so you can tap it.
-- Each app can be tracked or switched off, and its source can be changed per app.
+- In the **Other** tab each app can be tracked or switched off, and its source can be changed per app.
 
 ## Settings
 
@@ -31,3 +33,14 @@ A growing set of phone tools. The first one is an **app updater** for apps insta
 
 1. Download and install `Toolbox.apk` from [GitHub Releases](https://github.com/makolay322/kolay-apps/releases/tag/toolbox-latest).
 2. Open **Toolbox**, choose **App updater** and tap **Check and update**.
+
+## Development
+
+```bash
+./gradlew :apps:toolbox:testDebugUnitTest
+./gradlew :apps:toolbox:assembleRelease
+```
+
+## License
+
+Licensed under [GPL-3.0](../../LICENSE). See [NOTICE](../../NOTICE) for third-party attributions.

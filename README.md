@@ -44,7 +44,7 @@ All Kolay apps are distributed exclusively via [GitHub Releases](https://github.
 
 - **Zero tracking or ads:** No analytics SDKs, crash reporters, or ad networks.
 - **No embedded secrets:** No private IPs, server URLs, passwords, or API keys are committed to this repository or bundled in APKs.
-- **Local storage:** Local caches stay on-device. Haber fetches feeds and images directly from publishers. Credentials and API keys (for example in Portal, Dosyalar, and Prayer) are encrypted with **Android Keystore (`AES-256-GCM`)**.
+- **Local storage:** Local caches stay on-device. Kolay News fetches feeds and images directly from publishers. Credentials and API keys (for example in Portal, Files, and Prayer) are encrypted with **Android Keystore (`AES-256-GCM`)**.
 - **Minimal network access:** Offline apps such as Kolay QR use network access strictly for signed self-update checks on GitHub Releases (toggleable in **Settings**); other apps use network access only for their documented features and update checks.
 
 ## Development

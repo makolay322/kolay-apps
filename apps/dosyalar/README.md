@@ -7,7 +7,7 @@
 Local and Samba (SMB 2/3) file manager with archives, background transfers, and built-in media playback.
 
 - **Application ID:** `io.github.makolay322.dosyalar`
-- **Launcher label:** `Dosyalar`
+- **Launcher label:** `Files` (`Dosyalar` in Turkish)
 - **Minimum Android:** Android 8.0 (API 26)
 - **Release channel:** [`files-latest`](https://github.com/makolay322/kolay-apps/releases/tag/files-latest)
 
@@ -15,9 +15,9 @@ Local and Samba (SMB 2/3) file manager with archives, background transfers, and 
 
 - **Local, SAF & SMB 2/3 browsing:** Manage device folders, Storage Access Framework locations, and Samba shares over LAN or Tailscale with network discovery and saved server bookmarks.
 - **File operations & background transfers:** Copy, verified moves, numbered batch renaming, trash, favorites, recent folders, and reliable background transfers via `TransferService` with progress notifications.
-- **Archives & share target:** Browse ZIP and RAR files, open or extract individual entries, create and extract ZIP archives and receive files via Android's **"Save to Dosyalar"** share target.
+- **Archives & share target:** Browse ZIP and RAR files, open or extract individual entries, create and extract ZIP archives and receive files via Android's **"Save to Files"** share target.
 - **Built-in viewers & players:** Images, text and code, EPUB text, DOCX, XLSX, PPTX, CSV/TSV, ODT and ODS previews, and seekable local and SMB video/audio playback. Use Open with for other formats.
-- **Toolkit reader** (ported from Toolkit commit `b6e7dba`) opens documents from the browser and Android content URIs. PDF controls include continuous or paged reading, landscape spreads, pinch zoom, page thumbnails, outline navigation, text search with matching page links, fast scrolling, page jumps and per-document reading positions. Use the view menu for brightness, colors, rotation and volume keys.
+- **Document reader:** opens documents from the browser and Android content URIs. PDF controls include continuous or paged reading, landscape spreads, pinch zoom, page thumbnails, outline navigation, text search with matching page links, fast scrolling, page jumps and per-document reading positions. Use the view menu for brightness, colors, rotation and volume keys.
 - **Two themes:** **System** (light/dark) and **Takımyıldız** themes aligned with the shared Kolay UI kit.
 
 ## First use
