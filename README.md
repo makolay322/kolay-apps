@@ -24,7 +24,6 @@ Seven small, ad-free, privacy-first Android apps sharing a common design languag
 | <img src="docs/assets/haber.png" width="28" alt=""> **[Kolay News](apps/haber/README.md)** | Standalone Turkish RSS and Atom reader with offline summaries and local reading history | 8.0+ | [APK](https://github.com/makolay322/kolay-apps/releases/download/haber-latest/Kolay-Haber.apk) · [README](apps/haber/README.md) |
 | <img src="docs/assets/toolbox.png" width="28" alt=""> **[Kolay Toolbox](apps/toolbox/README.md)** | A growing set of phone tools; starts with an app updater for apps installed outside Google Play (APKMirror, APKPure, LiteAPKs) | 8.0+ | [APK](https://github.com/makolay322/kolay-apps/releases/download/toolbox-latest/Toolbox.apk) · [README](apps/toolbox/README.md) |
 
-Kolay Fit is archived and no longer developed; its [last release](https://github.com/makolay322/kolay-apps/releases/tag/fit-latest) stays available.
 
 All apps share two selectable themes: **System** (light/dark following Android) and **Takımyıldız** (night purple).
 
