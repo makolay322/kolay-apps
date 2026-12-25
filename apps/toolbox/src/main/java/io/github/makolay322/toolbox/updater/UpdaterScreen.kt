@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -93,7 +94,7 @@ fun UpdaterScreen(activity: Activity, onBack: () -> Unit, modifier: Modifier = M
         UpdaterTab.OTHER -> runner.otherItems.isNotEmpty()
     }
 
-    Box(modifier = modifier.fillMaxSize().background(k.bg)) {
+    Box(modifier = modifier.fillMaxSize().background(k.bg).safeDrawingPadding()) {
         // The WebView stays attached at full size, underneath, so pages render while it is invisible; when a site needs the
         // user it is shown under a banner with a cancel button and the tool content is taken out of the way.
         Column(modifier = Modifier.fillMaxSize()) {
