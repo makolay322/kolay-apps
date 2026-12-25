@@ -51,7 +51,9 @@ class MainActivity : AppCompatActivity() {
                             Text(label(R.string.empty))
                             TextButton(onClick = reader::reload) { Text(label(R.string.refresh)) }
                         }
-                        if (busy) LinearProgressIndicator(
+                        // First load has nothing to show yet: a centred spinner, not a blank screen.
+                        if (busy && stories.isEmpty()) CircularProgressIndicator(Modifier.align(Alignment.Center), color = colors.accent)
+                        if (busy && stories.isNotEmpty()) LinearProgressIndicator(
                             modifier = Modifier.fillMaxWidth(),
                             color = colors.accent,
                             trackColor = colors.surface2,
