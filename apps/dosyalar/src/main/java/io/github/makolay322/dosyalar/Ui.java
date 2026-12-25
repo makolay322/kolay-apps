@@ -174,8 +174,8 @@ public final class Ui {
         TextView b = text(c, label, 16, 0, 600);
         b.setGravity(Gravity.CENTER); b.setClickable(true); b.setFocusable(true);
         b.setPadding(c.dp(20), 0, c.dp(20), 0);
-        // fixed-height buttons: a long label shrinks (down to 12sp) instead of being cut off
-        b.setMaxLines(1);
+        // fixed-height buttons: a long label shrinks (down to 12sp) or wraps instead of being cut off
+        b.setMaxLines(2);
         b.setAutoSizeTextTypeUniformWithConfiguration(12, 16, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         style(c, b, st, k);
         press(b);
@@ -272,7 +272,9 @@ public final class Ui {
     /** Two equal-width views side by side with the standard gap. */
     public static LinearLayout pair(Ctx c, View a, View b, int heightDp) {
         LinearLayout row = new LinearLayout(c.a);
-        LinearLayout.LayoutParams la = new LinearLayout.LayoutParams(0, c.dp(heightDp), 1), lb = new LinearLayout.LayoutParams(0, c.dp(heightDp), 1);
+        // grows with the system font size so a wrapped button label still fits
+        int h = c.dp(heightDp * Math.max(1f, c.a.getResources().getConfiguration().fontScale));
+        LinearLayout.LayoutParams la = new LinearLayout.LayoutParams(0, h, 1), lb = new LinearLayout.LayoutParams(0, h, 1);
         lb.setMarginStart(c.dp(GAP));
         row.addView(a, la); row.addView(b, lb);
         return row;

@@ -39,11 +39,12 @@ public final class Ctx {
 
     /** Status bar icons dark (for light backgrounds) or light (over the home hero / dark theme). */
     public void lightBars(boolean darkIcons) {
-        android.view.View d = a.getWindow().getDecorView();
-        int f = d.getSystemUiVisibility() & ~(android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
-        if (darkIcons) f |= android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-        if (!p.dark) f |= android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-        d.setSystemUiVisibility(f);
+        // enableEdgeToEdge sets the appearance through the insets controller (following the system night mode), which
+        // overrides the legacy systemUiVisibility flags; the in-app light theme must use the same channel.
+        androidx.core.view.WindowInsetsControllerCompat bars =
+            new androidx.core.view.WindowInsetsControllerCompat(a.getWindow(), a.getWindow().getDecorView());
+        bars.setAppearanceLightStatusBars(darkIcons);
+        bars.setAppearanceLightNavigationBars(!p.dark);
     }
 
     public int dp(float v) { return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, a.getResources().getDisplayMetrics())); }
