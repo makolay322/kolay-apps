@@ -2,6 +2,7 @@ package app.kolay.panel;
 
 import android.app.Dialog;
 import android.graphics.Color;
+import android.graphics.Outline;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.net.ConnectivityManager;
@@ -9,6 +10,8 @@ import android.net.NetworkCapabilities;
 import android.os.Build;
 import android.text.InputType;
 import android.view.Gravity;
+import android.view.View;
+import android.view.ViewOutlineProvider;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.inputmethod.EditorInfo;
@@ -47,6 +50,10 @@ final class KolayView extends FrameLayout {
 
         ImageView logo = new ImageView(a);
         logo.setImageResource(R.drawable.ic_launcher);
+        logo.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), Ui.dp(20)); }
+        });
+        logo.setClipToOutline(true);
         col.addView(logo, new LinearLayout.LayoutParams(Ui.dp(84), Ui.dp(84)));
 
         TextView title = Ui.tv(a, Language.text("Connect to Panel", "Panele bağlan"), 24, Th.ink, true);
@@ -74,15 +81,16 @@ final class KolayView extends FrameLayout {
         pass = input(a, true);
         pass.setImeOptions(EditorInfo.IME_ACTION_DONE);
         pass.setOnEditorActionListener((v, id, ev) -> { if (id == EditorInfo.IME_ACTION_DONE) { connect(); return true; } return false; });
-        card.addView(pass, lp(6, 4));
         LinearLayout pr = new LinearLayout(a);
-        pr.setGravity(Gravity.END);
+        pr.setGravity(Gravity.CENTER_VERTICAL);
+        pr.addView(pass, new LinearLayout.LayoutParams(0, -2, 1f));
         showBtn = Ui.button(a, Language.text("Show", "Göster"), false);
         showBtn.setTextSize(14);
         showBtn.setPadding(Ui.dp(12), Ui.dp(6), Ui.dp(12), Ui.dp(6));
         showBtn.setOnClickListener(v -> togglePass());
-        pr.addView(showBtn);
-        card.addView(pr, lp(0, 6));
+        LinearLayout.LayoutParams sb = new LinearLayout.LayoutParams(-2, -2); sb.leftMargin = Ui.dp(8);
+        pr.addView(showBtn, sb);
+        card.addView(pr, lp(6, 4));
 
         status = Ui.tv(a, "", 14, Th.danger, false);
         status.setVisibility(GONE);

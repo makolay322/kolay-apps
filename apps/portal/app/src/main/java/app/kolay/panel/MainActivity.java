@@ -83,6 +83,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         Th.load(this);
         if (Th.light) setTheme(R.style.AppThemeLight);
+        else if (!Tm.TAKIM.equals(Th.name)) setTheme(R.style.AppThemeDark);
         super.onCreate(b);
         LegacyUpd.cleanup(this);
         Th.bars(getWindow(), Th.bg);
@@ -738,7 +739,7 @@ public class MainActivity extends Activity {
                     connect(path, true);
                     return;
                 }
-                showError(Language.text("Connection failed\n", "Bağlantı kurulamadı\n") + e.getDescription());
+                showError(Language.text("Connection failed\n\nCheck the network or the address in Settings.\n\n", "Bağlantı kurulamadı\n\nAğı ya da Ayarlar'daki adresi kontrol edin.\n\n") + e.getDescription());
             }
         }
         @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
