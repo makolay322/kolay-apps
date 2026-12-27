@@ -27,7 +27,8 @@ class ThemePreferencesTest {
         val prefs = ThemePreferences(context)
         assertEquals(ThemePreset.SYSTEM, prefs.state.value.preset)
         assertEquals(DarkModeChoice.SYSTEM, prefs.state.value.darkMode)
-        assertEquals(listOf(ThemePreset.SYSTEM, ThemePreset.TAKIMYILDIZ), ThemePreset.available())
+        assertEquals(25, ThemePreset.available().size)
+        assertEquals(12, ThemePreset.available().count { it.light == true })
     }
 
     @Test
@@ -68,5 +69,16 @@ class ThemePreferencesTest {
         assertTrue(purple.isDark)
         assertEquals(Color(0xFF100E1A), purple.bg)
         assertEquals(Color(0xFFB6A4FF), purple.primary)
+    }
+
+    @Test
+    fun fixedThemesIgnoreTheModeChoice() {
+        for (preset in ThemePreset.available().filterNot { it.followsMode }) {
+            assertEquals(preset, ThemePreset.fromKey(preset.key))
+            val colors = KolayPalettes.resolve(preset, dark = false)
+            assertEquals(preset.key, preset.light != true, colors.isDark)
+            val settings = AppearanceSettings(preset, DarkModeChoice.DARK)
+            assertEquals(preset.key, colors.isDark, settings.isDark(systemDark = preset.light == true))
+        }
     }
 }

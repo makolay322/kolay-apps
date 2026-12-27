@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
@@ -25,7 +24,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -57,9 +55,9 @@ import io.github.makolay322.core.ui.icons.KolayIconSpec
 import io.github.makolay322.core.ui.icons.KolayIcons
 import io.github.makolay322.core.ui.theme.AppearanceSettings
 import io.github.makolay322.core.ui.theme.DarkModeChoice
-import io.github.makolay322.core.ui.theme.KolayPalettes
 import io.github.makolay322.core.ui.theme.KolayThemeTokens
 import io.github.makolay322.core.ui.theme.ThemePreset
+import io.github.makolay322.core.ui.theme.followsMode
 
 @Composable
 fun SettingsScaffold(
@@ -110,28 +108,30 @@ fun SettingsScaffold(
 
         ThemePicker(appearance.preset, onSelectPreset)
 
-        Text(
-            text = stringResource(R.string.core_settings_mode),
-            style = MaterialTheme.typography.labelMedium,
-            color = k.ink2,
-            modifier = Modifier.padding(start = 4.dp, top = 2.dp),
-        )
-        Row(
-            Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            DarkModeChoice.entries.forEach { mode ->
-                val label = when (mode) {
-                    DarkModeChoice.SYSTEM -> R.string.core_mode_system
-                    DarkModeChoice.LIGHT -> R.string.core_mode_light
-                    DarkModeChoice.DARK -> R.string.core_mode_dark
+        if (appearance.preset.followsMode) {
+            Text(
+                text = stringResource(R.string.core_settings_mode),
+                style = MaterialTheme.typography.labelMedium,
+                color = k.ink2,
+                modifier = Modifier.padding(start = 4.dp, top = 2.dp),
+            )
+            Row(
+                Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                DarkModeChoice.entries.forEach { mode ->
+                    val label = when (mode) {
+                        DarkModeChoice.SYSTEM -> R.string.core_mode_system
+                        DarkModeChoice.LIGHT -> R.string.core_mode_light
+                        DarkModeChoice.DARK -> R.string.core_mode_dark
+                    }
+                    ChoiceChip(
+                        modifier = Modifier.weight(1f),
+                        label = stringResource(label),
+                        selected = appearance.darkMode == mode,
+                        onClick = { onSelectDarkMode(mode) },
+                    )
                 }
-                ChoiceChip(
-                    modifier = Modifier.weight(1f),
-                    label = stringResource(label),
-                    selected = appearance.darkMode == mode,
-                    onClick = { onSelectDarkMode(mode) },
-                )
             }
         }
 
@@ -264,51 +264,11 @@ fun SettingsScaffold(
 }
 
 @Composable
-private fun ThemePicker(selected: ThemePreset, onSelect: (ThemePreset) -> Unit) {
-    val k = KolayThemeTokens.colors
-    val context = LocalContext.current
-    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        KolaySectionTitle(stringResource(R.string.core_settings_appearance))
-        Row(
-            Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            val themes = listOf(
-                ThemePreset.SYSTEM to R.string.core_theme_default,
-                ThemePreset.TAKIMYILDIZ to R.string.core_theme_takimyildiz,
-            )
-            themes.forEach { (preset, name) ->
-                val palette = KolayPalettes.resolve(preset, k.isDark, context)
-                ChoiceChip(
-                    modifier = Modifier.weight(1f),
-                    label = stringResource(name),
-                    selected = selected == preset,
-                    onClick = { onSelect(preset) },
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(3.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(Modifier.size(11.dp).clip(CircleShape).background(palette.bg).border(1.dp, k.line, CircleShape))
-                        Box(Modifier.size(11.dp).clip(CircleShape).background(palette.primary).border(0.5.dp, k.line, CircleShape))
-                        Box(Modifier.size(11.dp).clip(CircleShape).background(palette.accent).border(0.5.dp, k.line, CircleShape))
-                        if (selected == preset) {
-                            KolayIcon(KolayIcons.Check, null, size = 12.dp, tint = k.primary)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun ChoiceChip(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    swatch: (@Composable () -> Unit)? = null,
 ) {
     val k = KolayThemeTokens.colors
     val shape = MaterialTheme.shapes.medium
@@ -332,13 +292,9 @@ private fun ChoiceChip(
             .border(1.dp, if (selected && k.line.alpha > 0f) k.primary else k.line, shape)
             .selectable(selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(
-            4.dp,
-            if (swatch != null) Alignment.Top else Alignment.CenterVertically,
-        ),
+        verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        swatch?.invoke()
         Text(
             text = label,
             style = textStyle,

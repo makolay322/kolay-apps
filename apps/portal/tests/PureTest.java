@@ -224,14 +224,14 @@ public class PureTest {
             && "sistem".equals(Tm.norm("x"))
             && "takimyildiz".equals(Tm.norm("takimyildiz"))
             && "gravur".equals(Tm.norm("gravur")), "Tm.norm eski/yeni tema degerleri");
-        boolean paletler = Palet.colors("sistem") == null && Palet.IDS.length == 15;
+        boolean paletler = Palet.colors("sistem") == null && Palet.IDS.length == 25;
         for (String id : Palet.IDS) {
             int[] c = Palet.colors(id);
             if ("sistem".equals(id)) continue;
             paletler &= c != null && c.length == 16 && id.equals(Tm.norm(id))
                 && kontrast(c[5], c[0]) >= 4.5 && kontrast(c[5], c[1]) >= 4.5 && kontrast(c[10], c[8]) >= 4.5;
         }
-        ok(paletler, "Palet: 15 tema, metin karsitligi");
+        ok(paletler, "Palet: 25 tema, metin karsitligi");
         String shared = Tm.sharedDomain("https://example.com", "https://desk.example.com");
         ok("example.com".equals(shared)
             && "example.com".equals(Tm.sharedDomain("https://portal.example.com", "https://desk.example.com"))

@@ -40,7 +40,7 @@ class MainActivity : AppCompatActivity() {
         SelfUpdater.checkOnLaunch(this, SelfUpdateConfig(BuildConfig.UPDATE_REPO_OWNER,
             BuildConfig.UPDATE_REPO_NAME, BuildConfig.UPDATE_TAG_PREFIX, BuildConfig.UPDATE_PUBKEY_B64))
         setContent {
-            ApplySystemBars(appearance.darkMode)
+            ApplySystemBars(appearance)
             KolayTheme(appearance.preset, appearance.darkMode) {
                 Surface(Modifier.fillMaxSize(), color = colors.bg, contentColor = colors.ink) {
                     Box(Modifier.safeDrawingPadding()) {

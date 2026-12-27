@@ -129,23 +129,14 @@ final class SettingsView extends LinearLayout {
         sec(b, Language.text("Theme", "Tema"));
         LinearLayout row = null;
         for (int i = 0; i < Palet.IDS.length; i++) {
-            final String id = Palet.IDS[i], label = Palet.name(id);
-            boolean sel = id.equals(Th.name);
-            if (i % 3 == 0) {
+            final String id = Palet.IDS[i];
+            if (i % 5 == 0) {
                 row = new LinearLayout(a);
                 LayoutParams temaSatiri = new LayoutParams(-1, -2);
-                if (i > 0) temaSatiri.topMargin = Ui.dp(8);
+                if (i > 0) temaSatiri.topMargin = Ui.dp(6);
                 b.addView(row, temaSatiri);
             }
-            TextView t = Ui.chip(a, label, sel);
-            t.setTextSize(13);
-            t.setGravity(Gravity.CENTER);
-            t.setPadding(Ui.dp(6), Ui.dp(6), Ui.dp(6), Ui.dp(6));
-            t.setMinHeight(Ui.dp(52));
-            t.setSingleLine(false);
-            t.setMaxLines(2);
-            t.setSelected(sel);
-            t.setContentDescription(Language.text("Theme: ", "Tema: ") + label + (sel ? Language.text(", selected", ", seçili") : ""));
+            ThemeTile t = new ThemeTile(a, id, id.equals(Th.name));
             t.setOnClickListener(v -> {
                 if (id.equals(Th.name)) return;
                 stashDraft();
@@ -153,8 +144,8 @@ final class SettingsView extends LinearLayout {
                 Store.setThemePending(a, id);
                 a.recreate();
             });
-            LayoutParams tp = new LayoutParams(0, Ui.dp(52), 1);
-            if (i % 3 > 0) tp.leftMargin = Ui.dp(8);
+            LayoutParams tp = new LayoutParams(0, -2, 1);
+            if (i % 5 > 0) tp.leftMargin = Ui.dp(4);
             row.addView(t, tp);
         }
 

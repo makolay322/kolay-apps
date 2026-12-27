@@ -4,20 +4,6 @@ import android.content.Context
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
-enum class ThemePreset(val key: String) {
-    SYSTEM("system"),
-    TAKIMYILDIZ("takimyildiz");
-
-    companion object {
-        fun fromKey(key: String?): ThemePreset = when (key?.trim()?.lowercase()) {
-            TAKIMYILDIZ.key -> TAKIMYILDIZ
-            else -> SYSTEM
-        }
-
-        fun available(): List<ThemePreset> = listOf(SYSTEM, TAKIMYILDIZ)
-    }
-}
-
 enum class DarkModeChoice(val key: String) {
     SYSTEM("system"),
     LIGHT("light"),
@@ -27,6 +13,17 @@ enum class DarkModeChoice(val key: String) {
         fun fromKey(key: String?): DarkModeChoice =
             entries.firstOrNull { it.key == key } ?: SYSTEM
     }
+}
+
+/** Only System and Takımyıldız have a light and a dark variant; the other themes are fixed. */
+val ThemePreset.followsMode: Boolean
+    get() = this == ThemePreset.SYSTEM || this == ThemePreset.TAKIMYILDIZ
+
+/** Whether the screen ends up dark: drives system bar icons and the Material scheme. */
+fun AppearanceSettings.isDark(systemDark: Boolean): Boolean = when {
+    !preset.followsMode -> preset.light == false
+    darkMode == DarkModeChoice.SYSTEM -> systemDark
+    else -> darkMode == DarkModeChoice.DARK
 }
 
 @Immutable
@@ -166,6 +163,7 @@ object KolayPalettes {
         return when (preset) {
             ThemePreset.SYSTEM -> if (dark) ClaudeDark else ClaudeLight
             ThemePreset.TAKIMYILDIZ -> if (dark) TakimyildizDark else TakimyildizLight
+            else -> FixedThemeColors.getValue(preset)
         }
     }
 }

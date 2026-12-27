@@ -12,11 +12,11 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import io.github.makolay322.core.ui.theme.DarkModeChoice
@@ -82,6 +82,19 @@ class SettingsScreenTest {
             assertEquals(key, ThemePreferences(compose.activity).state.value.preset.key)
         }
 
+        // All 25 tiles exist, are tappable and at least 48dp; a fixed theme hides the light/dark chips.
+        for (preset in ThemePreset.available().drop(1)) {
+            val name = if (preset == ThemePreset.TAKIMYILDIZ) "Takımyıldız" else preset.nameTr
+            val bounds = compose.onNodeWithText(name).performScrollTo().performClick().assertIsSelected()
+                .fetchSemanticsNode().boundsInRoot
+            assertTrue(name, bounds.width >= 48 * density && bounds.height >= 48 * density)
+            assertEquals(preset.key, ThemePreferences(compose.activity).state.value.preset.key)
+        }
+        compose.onNodeWithText("Takımyıldız").performScrollTo().performClick()
+        compose.onNodeWithText("Açık").assertExists()
+        compose.onNodeWithText("Mermer").performScrollTo().performClick()
+        compose.onNodeWithText("Açık").assertDoesNotExist()
+
         val variants = listOf(
             Triple("Varsayılan", DarkModeChoice.LIGHT, "system-light"),
             Triple("Varsayılan", DarkModeChoice.DARK, "system-dark"),
@@ -90,18 +103,10 @@ class SettingsScreenTest {
         for (percent in listOf(100, 150)) {
             compose.runOnIdle { scale.floatValue = percent / 100f }
             for ((themeLabel, mode, tag) in variants) {
+                compose.onNodeWithText(themeLabel).performScrollTo().performClick().assertIsSelected()
                 compose.onNodeWithText(if (mode == DarkModeChoice.LIGHT) "Açık" else "Koyu")
-                    .performClick().assertIsSelected()
-                compose.onNodeWithText(themeLabel).performClick().assertIsSelected()
-                val chips = themes.map { (name, _) ->
-                    compose.onNodeWithText(name).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-                }
-                chips.zipWithNext { a, b ->
-                    assertEquals(a.top, b.top, 1f)
-                    assertTrue(a.right <= b.left)
-                }
-                assertTrue(chips.all { it.width >= 48 * density && it.height >= 48 * density })
-                compose.onNodeWithText("2026.12.01 (123)").assertIsDisplayed()
+                    .performScrollTo().performClick().assertIsSelected()
+                compose.onNodeWithText("2026.12.01 (123)").assertExists()
                 val bitmap = captureActivityBitmap()
                 assertEquals(width * density, bitmap.width.toFloat(), 1f)
                 assertTrue(bitmap.height > 0)
@@ -131,10 +136,11 @@ class SettingsScreenTest {
                                 lineWidth <= layout.size.width + 1f,
                             )
                         }
-                        assertTrue(label, node.boundsInRoot.left >= -1f)
-                        assertTrue(label, node.boundsInRoot.right <= width * density + 1f)
-                        assertTrue(label, node.boundsInRoot.width >= layout.size.width - 1f)
-                        assertTrue(label, node.boundsInRoot.height >= layout.size.height - 1f)
+                        // Rows below the fold are clipped by the scroll, so measure the node itself.
+                        assertTrue(label, node.positionInRoot.x >= -1f)
+                        assertTrue(label, node.positionInRoot.x + node.size.width <= width * density + 1f)
+                        assertTrue(label, node.size.width >= layout.size.width - 1)
+                        assertTrue(label, node.size.height >= layout.size.height - 1)
                     }
                 }
             }

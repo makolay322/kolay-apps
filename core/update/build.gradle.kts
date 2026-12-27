@@ -27,6 +27,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:ui"))
     implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)
 }

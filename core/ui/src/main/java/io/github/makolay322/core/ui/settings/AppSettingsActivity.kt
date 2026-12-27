@@ -18,10 +18,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import io.github.makolay322.core.ui.i18n.AppLanguageManager
-import io.github.makolay322.core.ui.theme.DarkModeChoice
 import io.github.makolay322.core.ui.theme.KolayTheme
 import io.github.makolay322.core.ui.theme.KolayThemeTokens
 import io.github.makolay322.core.ui.theme.ThemePreferences
+import io.github.makolay322.core.ui.theme.isDark
 
 /** Shared settings for standalone apps. */
 abstract class AppSettingsActivity : AppCompatActivity() {
@@ -41,11 +41,7 @@ abstract class AppSettingsActivity : AppCompatActivity() {
                 var language by remember { mutableStateOf(AppLanguageManager.currentTag()) }
                 var autoUpdate by remember { mutableStateOf(if (autoUpdateSupported) isAutoUpdateEnabled() else true) }
                 val appearance by preferences.state.collectAsState()
-                val isDark = when (appearance.darkMode) {
-                    DarkModeChoice.SYSTEM -> isSystemInDarkTheme()
-                    DarkModeChoice.LIGHT -> false
-                    DarkModeChoice.DARK -> true
-                }
+                val isDark = appearance.isDark(isSystemInDarkTheme())
                 LaunchedEffect(isDark) {
                     val style = if (isDark) {
                         SystemBarStyle.dark(Color.TRANSPARENT)
