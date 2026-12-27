@@ -14,7 +14,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
 
-/** İki tema sözleşmesi: sistem (Claude açık/koyu) | takimyildiz (mor). */
+/** Etkin tema renkleri: sistem (Claude açık/koyu) ya da Palet'teki sabit paletlerden biri. */
 final class Th {
     private Th() {}
     static int bg, surface, surface2, well, line, ink, ink2, ink3, accent, accentInk, onAccent, accentSoft, ok, warn, danger, info;
@@ -26,11 +26,12 @@ final class Th {
         density = c.getResources().getDisplayMetrics().density;
         name = Store.theme(c);
         boolean sysDark = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        if (Tm.TAKIM.equals(name)) {
-            light = false;
-            bg = 0xFF100E1A; surface = 0xFF1C1930; surface2 = 0xFF28233F; well = 0xFF0D0B17; line = 0x24C8BEFF; ink = 0xFFECE9FF; ink2 = 0xFFB7B1D9; ink3 = 0xFFA19BCB;
-            accent = 0xFFB6A4FF; accentInk = 0xFFC3B5FF; onAccent = 0xFF17132B; accentSoft = 0x29B6A4FF;
-            ok = 0xFF8FF0C4; warn = 0xFFFFD27F; danger = 0xFFFFA3A3; info = 0xFF7FD1FF;
+        int[] p = Palet.colors(name);
+        if (p != null) {
+            bg = p[0]; surface = p[1]; surface2 = p[2]; well = p[3]; line = p[4]; ink = p[5]; ink2 = p[6]; ink3 = p[7];
+            accent = p[8]; accentInk = p[9]; onAccent = p[10]; accentSoft = p[11];
+            ok = p[12]; warn = p[13]; danger = p[14]; info = p[15];
+            light = Color.red(bg) + Color.green(bg) + Color.blue(bg) > 384;
         } else if (sysDark) {
             light = false;
             bg = 0xFF191512; surface = 0xFF221D19; surface2 = 0xFF2B2520; well = 0xFF14110E; line = 0x1AF0E1D2; ink = 0xFFF3EDE7; ink2 = 0xFFC2B7AB; ink3 = 0xFFA39789;

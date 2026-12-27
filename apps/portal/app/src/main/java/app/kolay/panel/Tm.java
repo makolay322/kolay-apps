@@ -24,10 +24,9 @@ final class Tm {
         "auth.", "sso.", "login.", "id.", "iam.", "keycloak.", "authentik.", "authelia.", "oauth.", "oidc."
     };
 
-    /** Kayıtlı değeri çevirir: açıkça seçilmiş "takimyildiz" korunur; eski sicak/atlas/kolay/wallpaper/portal ve kayıtsız -> sistem. */
+    /** Kayıtlı değeri çevirir: bilinen tema kimliği korunur; eski sicak/atlas/kolay/wallpaper/portal ve kayıtsız -> sistem. */
     static String norm(String raw) {
-        if (TAKIM.equals(raw)) return TAKIM;
-        return SISTEM;
+        return Palet.index(raw) >= 0 ? raw : SISTEM;
     }
 
     static boolean isIpOrLocal(String host) {

@@ -65,6 +65,9 @@ final class Dl {
         @JavascriptInterface public void openSettings() {
             if (act instanceof MainActivity) act.runOnUiThread(((MainActivity) act)::openSettingsFromWeb);
         }
+        @JavascriptInterface public void tema(String id) {
+            if (act instanceof MainActivity) act.runOnUiThread(() -> ((MainActivity) act).themeFromWeb(id));
+        }
         @JavascriptInterface public void openRemote(String which) {
             if (act instanceof MainActivity) act.runOnUiThread(() -> ((MainActivity) act).openRemoteFromWeb(which));
         }

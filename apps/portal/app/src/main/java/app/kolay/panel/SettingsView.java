@@ -127,30 +127,36 @@ final class SettingsView extends LinearLayout {
         b = (LinearLayout) adv.getParent();
 
         sec(b, Language.text("Theme", "Tema"));
-        LinearLayout th = new LinearLayout(a);
-        String[][] temalar = {{Tm.SISTEM, Language.text("System", "Sistem")}, {Tm.TAKIM, Language.text("Constellation", "Takımyıldız")}};
-        for (int i = 0; i < temalar.length; i++) {
-            final String id = temalar[i][0];
+        LinearLayout row = null;
+        for (int i = 0; i < Palet.IDS.length; i++) {
+            final String id = Palet.IDS[i], label = Palet.name(id);
             boolean sel = id.equals(Th.name);
-            TextView t = Ui.chip(a, temalar[i][1], sel);
+            if (i % 3 == 0) {
+                row = new LinearLayout(a);
+                LayoutParams temaSatiri = new LayoutParams(-1, -2);
+                if (i > 0) temaSatiri.topMargin = Ui.dp(8);
+                b.addView(row, temaSatiri);
+            }
+            TextView t = Ui.chip(a, label, sel);
             t.setTextSize(13);
-            t.setPadding(Ui.dp(8), Ui.dp(10), Ui.dp(8), Ui.dp(10));
-            t.setMinHeight(Ui.dp(48));
-            t.setSingleLine(true);
-            t.setEllipsize(TextUtils.TruncateAt.END);
+            t.setGravity(Gravity.CENTER);
+            t.setPadding(Ui.dp(6), Ui.dp(6), Ui.dp(6), Ui.dp(6));
+            t.setMinHeight(Ui.dp(52));
+            t.setSingleLine(false);
+            t.setMaxLines(2);
             t.setSelected(sel);
-            t.setContentDescription(Language.text("Theme: ", "Tema: ") + temalar[i][1] + (sel ? Language.text(", selected", ", seçili") : ""));
+            t.setContentDescription(Language.text("Theme: ", "Tema: ") + label + (sel ? Language.text(", selected", ", seçili") : ""));
             t.setOnClickListener(v -> {
                 if (id.equals(Th.name)) return;
                 stashDraft();
                 Store.setTheme(a, id);
+                Store.setThemePending(a, id);
                 a.recreate();
             });
-            LayoutParams tp = new LayoutParams(0, Ui.dp(48), 1);
-            if (i > 0) tp.leftMargin = Ui.dp(8);
-            th.addView(t, tp);
+            LayoutParams tp = new LayoutParams(0, Ui.dp(52), 1);
+            if (i % 3 > 0) tp.leftMargin = Ui.dp(8);
+            row.addView(t, tp);
         }
-        b.addView(th);
 
         sec(b, Language.text("Updates", "Güncellemeler"));
         LinearLayout updRow = new LinearLayout(a);

@@ -82,9 +82,9 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         Th.load(this);
-        if (Th.light) setTheme(R.style.AppThemeLight);
-        else if (!Tm.TAKIM.equals(Th.name)) setTheme(R.style.AppThemeDark);
+        applyStyle();
         super.onCreate(b);
+        getWindow().setBackgroundDrawable(new ColorDrawable(Th.bg));
         LegacyUpd.cleanup(this);
         Th.bars(getWindow(), Th.bg);
         themeCookies();
@@ -108,45 +108,7 @@ public class MainActivity extends Activity {
         web = createWeb();
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
 
-        prog = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        prog.setMax(100);
-        LayerDrawable ld = new LayerDrawable(new Drawable[]{
-            new ColorDrawable(Color.TRANSPARENT),
-            new ClipDrawable(new ColorDrawable(Th.accent), Gravity.START, ClipDrawable.HORIZONTAL)
-        });
-        ld.setId(0, android.R.id.background);
-        ld.setId(1, android.R.id.progress);
-        prog.setProgressDrawable(ld);
-        prog.setVisibility(View.GONE);
-        root.addView(prog, new FrameLayout.LayoutParams(-1, Math.max(1, Ui.dp(2)), Gravity.TOP));
-
-        err = buildErrorView();
-        root.addView(err, new FrameLayout.LayoutParams(-1, -1));
-
-        remoteFab = new ImageView(this);
-        remoteFab.setImageResource(R.drawable.ic_gear);
-        remoteFab.setColorFilter(Th.ink);
-        int fp = Ui.dp(10);
-        remoteFab.setPadding(fp, fp, fp, fp);
-        remoteFab.setContentDescription(Language.text("Settings", "Ayarlar"));
-        remoteFab.setBackground(Th.ripple(Th.alpha(Th.accent, 48), Th.box(Th.alpha(Th.surface, 230), 22, Th.line)));
-        remoteFab.setElevation(Ui.dp(4));
-        remoteFab.setOnClickListener(v -> openSettings());
-        remoteFab.setVisibility(View.GONE);
-        FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(Ui.dp(48), Ui.dp(48), Gravity.BOTTOM | Gravity.END);
-        rlp.rightMargin = Ui.dp(14);
-        rlp.bottomMargin = Ui.dp(16);
-        root.addView(remoteFab, rlp);
-
-        settings = new SettingsView(this);
-        settings.setVisibility(View.GONE);
-        settings.setElevation(Ui.dp(6));   // yüzen dişlinin (4dp) üstünde
-        root.addView(settings, new FrameLayout.LayoutParams(-1, -1));
-
-        kolay = new KolayView(this);
-        kolay.setVisibility(View.GONE);
-        kolay.setElevation(Ui.dp(8));
-        root.addView(kolay, new FrameLayout.LayoutParams(-1, -1));
+        buildChrome();
 
         setContentView(root);
 
@@ -189,6 +151,60 @@ public class MainActivity extends Activity {
         final String c = code;
         root.post(() -> KurUi.show(this, c));
         return true;
+    }
+
+    /** WebView dışındaki parçalar etkin temanın renkleriyle kurulur; tema web'den değişince yeniden kurulur. */
+    private void buildChrome() {
+        boolean settingsOpen = settings != null && settings.getVisibility() == View.VISIBLE;
+        boolean kolayOpen = kolay != null && kolay.getVisibility() == View.VISIBLE;
+        // açık bir ekran yazılan metni kaybetmesin: yalnız kapalı olanlar yeniden kurulur
+        if (settingsOpen || kolayOpen || customView != null) return;
+        int errShown = err != null ? err.getVisibility() : View.GONE, fabShown = remoteFab != null ? remoteFab.getVisibility() : View.GONE;
+        CharSequence errText = errMsg != null ? errMsg.getText() : "";
+        for (View v : new View[]{prog, err, remoteFab, settings, kolay}) if (v != null) root.removeView(v);
+
+        prog = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        prog.setMax(100);
+        LayerDrawable ld = new LayerDrawable(new Drawable[]{
+            new ColorDrawable(Color.TRANSPARENT),
+            new ClipDrawable(new ColorDrawable(Th.accent), Gravity.START, ClipDrawable.HORIZONTAL)
+        });
+        ld.setId(0, android.R.id.background);
+        ld.setId(1, android.R.id.progress);
+        prog.setProgressDrawable(ld);
+        prog.setVisibility(View.GONE);
+        root.addView(prog, new FrameLayout.LayoutParams(-1, Math.max(1, Ui.dp(2)), Gravity.TOP));
+
+        err = buildErrorView();
+        root.addView(err, new FrameLayout.LayoutParams(-1, -1));
+
+        remoteFab = new ImageView(this);
+        remoteFab.setImageResource(R.drawable.ic_gear);
+        remoteFab.setColorFilter(Th.ink);
+        int fp = Ui.dp(10);
+        remoteFab.setPadding(fp, fp, fp, fp);
+        remoteFab.setContentDescription(Language.text("Settings", "Ayarlar"));
+        remoteFab.setBackground(Th.ripple(Th.alpha(Th.accent, 48), Th.box(Th.alpha(Th.surface, 230), 22, Th.line)));
+        remoteFab.setElevation(Ui.dp(4));
+        remoteFab.setOnClickListener(v -> openSettings());
+        remoteFab.setVisibility(View.GONE);
+        FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(Ui.dp(48), Ui.dp(48), Gravity.BOTTOM | Gravity.END);
+        rlp.rightMargin = Ui.dp(14);
+        rlp.bottomMargin = Ui.dp(16);
+        root.addView(remoteFab, rlp);
+
+        settings = new SettingsView(this);
+        settings.setVisibility(View.GONE);
+        settings.setElevation(Ui.dp(6));   // yüzen dişlinin (4dp) üstünde
+        root.addView(settings, new FrameLayout.LayoutParams(-1, -1));
+
+        kolay = new KolayView(this);
+        kolay.setVisibility(View.GONE);
+        kolay.setElevation(Ui.dp(8));
+        root.addView(kolay, new FrameLayout.LayoutParams(-1, -1));
+        errMsg.setText(errText);
+        err.setVisibility(errShown);
+        remoteFab.setVisibility(fabShown);
     }
 
     private LinearLayout buildErrorView() {
@@ -291,6 +307,38 @@ public class MainActivity extends Activity {
             if (!activePanel.isEmpty() && !lanDown) openPanelPath(target);
             else connect(target, true);
         }
+    }
+
+    private void applyStyle() {
+        if (Th.light) setTheme(R.style.AppThemeLight);
+        else if (Tm.TAKIM.equals(Th.name)) setTheme(R.style.AppTheme);
+        else setTheme(R.style.AppThemeDark);
+    }
+
+    /** Sayfa temayı değiştirdi (ya da sunucudaki kaydı uyguladı): sayfayı yeniden yüklemeden yerel parçaları boya. */
+    void themeFromWeb(String id) {
+        // uygulamada yeni seçilen tema henüz iletilmediyse sunucunun eski değeri onu ezmesin
+        if (Store.themePending(this) != null || !isTrustedCurrentPage()) return;
+        if (!Tm.norm(id).equals(id) || id.equals(Th.name)) return;
+        Store.setTheme(this, id);
+        Th.load(this);
+        applyStyle();
+        themeCookies();
+        getWindow().setBackgroundDrawable(new ColorDrawable(Th.bg));
+        if (customView == null) Th.bars(getWindow(), Th.bg);
+        root.setBackgroundColor(Th.bg);
+        web.setBackgroundColor(Th.bg);
+        buildChrome();
+    }
+
+    /** Uygulama ayarlarında seçilen temayı sayfaya iletir; sayfa sunucudaki kişi kaydına yazar. */
+    private void pushTheme(WebView v) {
+        final String t = Store.themePending(this);
+        if (t == null || !isTrustedCurrentPage()) return;
+        v.evaluateJavascript("(function(){var T=window.Tema;if(!T||!T.esitle||T.liste.indexOf('" + Tm.norm(t)
+            + "')<0)return false;T.ayarla('" + Tm.norm(t) + "');return true})()", r -> {
+                if ("true".equals(r) && t.equals(Store.themePending(this))) Store.setThemePending(this, null);
+            });
     }
 
     @Override public void onConfigurationChanged(Configuration newConfig) {
@@ -725,6 +773,7 @@ public class MainActivity extends Activity {
             if (clearHistoryOnLoad && !"about:blank".equals(url)) { clearHistoryOnLoad = false; v.clearHistory(); }
             v.evaluateJavascript("document.documentElement.style.setProperty('--sai-t','0px','important')", null);
             v.evaluateJavascript(Dl.BLOB_SHIM, null);
+            pushTheme(v);
         }
         @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
             if (r.isForMainFrame()) {
