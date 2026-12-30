@@ -87,5 +87,5 @@
     <string name="history_clear_confirm_title">इतिहास हटाएँ?</string>
     <string name="history_clear_confirm_body">यह इस डिवाइस से सभी सहेजी गई एंट्री हटा देगा।</string>
     <string name="qr_privacy_text">Kolay QR आपके डिवाइस पर ऑफ़लाइन चलता है। कैमरा फ़्रेम केवल मेमोरी में डिकोड होते हैं। इतिहास स्थानीय रहता है और क्लाउड बैकअप से बाहर है।</string>
-    <string name="qr_licenses_text">Kolay QR — GNU General Public License v3.0 (GPL-3.0). App names and icons are excluded from the license.\n\nThird-party open-source libraries:\n• AndroidX (Core, AppCompat, Activity, Lifecycle, Compose, CameraX) — Apache License 2.0\n• ZXing Core — Apache License 2.0\n• Kotlin Standard Library, Coroutines, Serialization — Apache License 2.0\n• Sora Font — SIL Open Font License 1.1</string>
+    <string name="qr_licenses_text">Kolay QR — GNU General Public License v3.0 (GPL-3.0). App names and icons are excluded from the license.\n\nThird-party open-source libraries:\n• AndroidX (Core, AppCompat, Activity, Lifecycle, Compose, CameraX) — Apache License 2.0\n• ZXing Core, zxing-cpp — Apache License 2.0\n• Kotlin Standard Library, Coroutines, Serialization — Apache License 2.0\n• Sora Font — SIL Open Font License 1.1</string>
 </resources>

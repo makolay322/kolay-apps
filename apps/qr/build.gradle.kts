@@ -128,6 +128,7 @@ dependencies {
     implementation(libs.androidx.camera.view)
 
     implementation(libs.zxing.core)
+    implementation(libs.zxing.cpp)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
 
