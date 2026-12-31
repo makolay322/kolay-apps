@@ -16,13 +16,8 @@ class QrTileService : TileService() {
         tile.updateTile()
     }
 
-    override fun onClick() {
-        // On the lock screen the activity would stay hidden behind the keyguard: unlock first.
-        if (isLocked) unlockAndRun { openScanner() } else openScanner()
-    }
-
     @SuppressLint("StartActivityAndCollapseDeprecated")
-    private fun openScanner() {
+    override fun onClick() {
         val intent = Intent(this, MainActivity::class.java)
             .setAction(ACTION_QR_SCAN)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
