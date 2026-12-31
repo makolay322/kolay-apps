@@ -1,0 +1,41 @@
+<resources>
+    <string name="photos">Kompres foto</string>
+    <string name="photo_folder">Simpan salinan JPEG di Pictures/Kolay</string>
+    <string name="quality">Kualitas JPEG</string>
+    <string name="pick">Pilih foto</string>
+    <string name="write_permission">Izinkan akses penyimpanan untuk menyimpan salinan.</string>
+    <string name="photo_error">Foto %1$d tidak dapat dikompres.</string>
+    <string name="sizes">Foto %1$d · %2$s → %3$s</string>
+    <string name="larger">Ukuran salinan tidak lebih kecil.</string>
+    <string name="share">Bagikan</string>
+    <string name="youtube">Ringkasan YouTube</string>
+    <string name="youtube_privacy">Toolbox mengambil subtitel dari YouTube dan mengirim transkrip ke Google Gemini.</string>
+    <string name="api_key">Kunci API Gemini</string>
+    <string name="key_saved">Kunci disimpan</string>
+    <string name="key_error">Perubahan tidak dapat disimpan.</string>
+    <string name="remove_key">Hapus kunci</string>
+    <string name="save">Simpan</string>
+    <string name="no_key">Masukkan kunci API Gemini di setelan Toolbox.</string>
+    <string name="link">Tempel link YouTube</string>
+    <string name="summarize">Ringkas</string>
+    <string name="fetching">Mengambil transkrip…</string>
+    <string name="summarizing">Meringkas…</string>
+    <string name="copy">Salin</string>
+    <string name="invalid_link">Link YouTube tidak valid.</string>
+    <string name="offline">Tidak ada koneksi internet.</string>
+    <string name="timeout">Waktu koneksi habis.</string>
+    <string name="tls_error">Tidak dapat membuat koneksi aman.</string>
+    <string name="network">Tidak dapat terhubung ke server.</string>
+    <string name="captions_error">Transkrip video ini tidak tersedia.</string>
+    <string name="bad_key">Periksa kunci API Gemini di setelan.</string>
+    <string name="rejected">Gemini menolak permintaan.</string>
+    <string name="quota">Batas penggunaan tercapai. Coba lagi nanti.</string>
+    <string name="busy">Gemini sibuk. Coba lagi nanti.</string>
+    <string name="blocked">Tidak ada respons. Konten mungkin diblokir.</string>
+    <string name="empty_response">Gemini memberikan respons kosong.</string>
+    <string-array name="size_units">
+        <item>B</item>
+        <item>KB</item>
+        <item>MB</item>
+    </string-array>
+</resources>

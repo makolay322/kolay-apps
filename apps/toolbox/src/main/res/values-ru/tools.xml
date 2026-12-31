@@ -1,0 +1,41 @@
+<resources>
+    <string name="photos">Сжатие фотографий</string>
+    <string name="photo_folder">Сохранить копии JPEG в Pictures/Kolay</string>
+    <string name="quality">Качество JPEG</string>
+    <string name="pick">Выбрать фото</string>
+    <string name="write_permission">Разрешите доступ к хранилищу для сохранения копий.</string>
+    <string name="photo_error">Не удалось сжать фото %1$d.</string>
+    <string name="sizes">Фото %1$d · %2$s → %3$s</string>
+    <string name="larger">Размер копии не уменьшился.</string>
+    <string name="share">Поделиться</string>
+    <string name="youtube">Пересказ видео YouTube</string>
+    <string name="youtube_privacy">Toolbox получает субтитры с YouTube и отправляет расшифровку в Google Gemini.</string>
+    <string name="api_key">Ключ API Gemini</string>
+    <string name="key_saved">Ключ сохранён</string>
+    <string name="key_error">Не удалось сохранить изменения.</string>
+    <string name="remove_key">Удалить ключ</string>
+    <string name="save">Сохранить</string>
+    <string name="no_key">Введите ключ API Gemini в настройках Toolbox.</string>
+    <string name="link">Вставьте ссылку на YouTube</string>
+    <string name="summarize">Пересказать</string>
+    <string name="fetching">Загрузка расшифровки…</string>
+    <string name="summarizing">Создание пересказа…</string>
+    <string name="copy">Копировать</string>
+    <string name="invalid_link">Нет корректной ссылки на YouTube.</string>
+    <string name="offline">Нет подключения к интернету.</string>
+    <string name="timeout">Время подключения истекло.</string>
+    <string name="tls_error">Не удалось установить защищённое соединение.</string>
+    <string name="network">Не удалось подключиться к серверу.</string>
+    <string name="captions_error">Расшифровка видео недоступна.</string>
+    <string name="bad_key">Проверьте ключ API Gemini в настройках.</string>
+    <string name="rejected">Gemini отклонил запрос.</string>
+    <string name="quota">Лимит исчерпан. Повторите попытку позже.</string>
+    <string name="busy">Gemini перегружен. Повторите попытку позже.</string>
+    <string name="blocked">Нет ответа. Возможно, контент заблокирован.</string>
+    <string name="empty_response">Gemini вернул пустой ответ.</string>
+    <string-array name="size_units">
+        <item>Б</item>
+        <item>КБ</item>
+        <item>МБ</item>
+    </string-array>
+</resources>

@@ -1,0 +1,41 @@
+<resources>
+    <string name="photos">写真を圧縮</string>
+    <string name="photo_folder">JPEG のコピーを Pictures/Kolay に保存</string>
+    <string name="quality">JPEG 品質</string>
+    <string name="pick">写真を選択</string>
+    <string name="write_permission">コピーを保存するにはストレージへのアクセスを許可してください。</string>
+    <string name="photo_error">写真 %1$d を圧縮できませんでした。</string>
+    <string name="sizes">写真 %1$d · %2$s → %3$s</string>
+    <string name="larger">コピーのサイズは小さくなりませんでした。</string>
+    <string name="share">共有</string>
+    <string name="youtube">YouTube の要約</string>
+    <string name="youtube_privacy">Toolbox は YouTube から字幕を取得し、文字起こしを Google Gemini に送信します。</string>
+    <string name="api_key">Gemini API キー</string>
+    <string name="key_saved">キーを保存しました</string>
+    <string name="key_error">変更を保存できませんでした。</string>
+    <string name="remove_key">キーを削除</string>
+    <string name="save">保存</string>
+    <string name="no_key">Toolbox の設定で Gemini API キーを入力してください。</string>
+    <string name="link">YouTube リンクを貼り付け</string>
+    <string name="summarize">要約する</string>
+    <string name="fetching">文字起こしを取得中…</string>
+    <string name="summarizing">要約中…</string>
+    <string name="copy">コピー</string>
+    <string name="invalid_link">有効な YouTube リンクがありません。</string>
+    <string name="offline">インターネットに接続されていません。</string>
+    <string name="timeout">接続がタイムアウトしました。</string>
+    <string name="tls_error">安全な接続を確立できませんでした。</string>
+    <string name="network">サーバーに接続できませんでした。</string>
+    <string name="captions_error">この動画の文字起こしを取得できません。</string>
+    <string name="bad_key">設定で Gemini API キーを確認してください。</string>
+    <string name="rejected">Gemini がリクエストを拒否しました。</string>
+    <string name="quota">利用上限に達しました。後でもう一度お試しください。</string>
+    <string name="busy">Gemini が混雑しています。後でもう一度お試しください。</string>
+    <string name="blocked">応答がありません。コンテンツがブロックされた可能性があります。</string>
+    <string name="empty_response">Gemini の応答が空です。</string>
+    <string-array name="size_units">
+        <item>バイト</item>
+        <item>KB</item>
+        <item>MB</item>
+    </string-array>
+</resources>

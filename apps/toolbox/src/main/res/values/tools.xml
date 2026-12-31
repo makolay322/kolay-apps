@@ -1,0 +1,41 @@
+<resources>
+    <string name="photos">Compress photos</string>
+    <string name="photo_folder">Save JPEG copies to Pictures/Kolay</string>
+    <string name="quality">JPEG quality</string>
+    <string name="pick">Choose photos</string>
+    <string name="write_permission">Allow storage access to save copies.</string>
+    <string name="photo_error">Could not compress photo %1$d.</string>
+    <string name="sizes">Photo %1$d · %2$s → %3$s</string>
+    <string name="larger">The copy is not smaller.</string>
+    <string name="share">Share</string>
+    <string name="youtube">YouTube summary</string>
+    <string name="youtube_privacy">Toolbox fetches captions from YouTube and sends the transcript to Google Gemini.</string>
+    <string name="api_key">Gemini API key</string>
+    <string name="key_saved">Key saved</string>
+    <string name="key_error">Could not save changes.</string>
+    <string name="remove_key">Remove key</string>
+    <string name="save">Save</string>
+    <string name="no_key">Enter your Gemini API key in Toolbox settings.</string>
+    <string name="link">Paste a YouTube link</string>
+    <string name="summarize">Summarize</string>
+    <string name="fetching">Fetching transcript…</string>
+    <string name="summarizing">Summarizing…</string>
+    <string name="copy">Copy</string>
+    <string name="invalid_link">No valid YouTube link found.</string>
+    <string name="offline">No internet connection.</string>
+    <string name="timeout">Connection timed out.</string>
+    <string name="tls_error">Could not establish a secure connection.</string>
+    <string name="network">Could not connect to the server.</string>
+    <string name="captions_error">No accessible transcript for this video.</string>
+    <string name="bad_key">Check your Gemini API key in settings.</string>
+    <string name="rejected">Gemini rejected the request.</string>
+    <string name="quota">Usage limit reached. Try again later.</string>
+    <string name="busy">Gemini is busy. Try again later.</string>
+    <string name="blocked">No response. Content may be blocked.</string>
+    <string name="empty_response">Gemini returned an empty response.</string>
+    <string-array name="size_units">
+        <item>B</item>
+        <item>KB</item>
+        <item>MB</item>
+    </string-array>
+</resources>

@@ -49,6 +49,8 @@ fun ToolboxApp(
 
     // A tool takes the whole screen (no bottom bar) and goes back to the list.
     when (openTool) {
+        Tools.PHOTOS -> return ToolPage(R.string.photos, { openTool = null }) { PhotoScreen() }
+        Tools.YOUTUBE -> return ToolPage(R.string.youtube, { openTool = null }) { YoutubeScreen() }
         Tools.UPDATER -> {
             UpdaterScreen(activity = activity, onBack = { openTool = null })
             return

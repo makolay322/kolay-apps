@@ -36,7 +36,7 @@ fun ToolboxSettingsScreen(
         currentLanguageTag = currentLanguageTag,
         onSelectLanguage = onSelectLanguage,
         versionLabel = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-        privacySummary = stringResource(R.string.privacy_text) + " " + stringResource(R.string.privacy_github),
+        privacySummary = stringResource(R.string.privacy_text) + " " + stringResource(R.string.privacy_github) + " " + stringResource(R.string.youtube_privacy),
         licensesText = stringResource(R.string.licenses_text),
         autoUpdateEnabled = autoUpdate,
         onToggleAutoUpdate = { enabled ->
@@ -44,5 +44,6 @@ fun ToolboxSettingsScreen(
             SelfUpdater.setAutoUpdateEnabled(context, enabled)
         },
         modifier = modifier,
+        extraAppSection = { GeminiSettings() },
     )
 }
