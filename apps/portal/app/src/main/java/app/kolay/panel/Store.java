@@ -101,6 +101,9 @@ final class Store {
         return norm;
     }
     static void setTheme(Context c, String t) { plain(c).edit().putString("theme", Tm.norm(t)).apply(); }
+    /** Uygulama ayarlarında seçilip henüz web'e iletilmemiş tema; yoksa null. */
+    static String themePending(Context c) { return plain(c).getString("theme_pending", null); }
+    static void setThemePending(Context c, String t) { plain(c).edit().putString("theme_pending", t).apply(); }
     static SharedPreferences prefs(Context c) { return plain(c); }
 
     /** Sunucunun verdiği rol: "admin", "ev" (misafir) ya da "" (eski / elle kurulum = tam ayarlar). */

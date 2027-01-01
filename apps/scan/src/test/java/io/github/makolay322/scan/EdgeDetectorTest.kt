@@ -150,6 +150,34 @@ class EdgeDetectorTest {
     }
 
     @Test
+    fun autoCaptureDoesNotRepeatAPageWhoseOutlineFlickers() {
+        val tracker = AutoCaptureTracker()
+        val page = floatArrayOf(0.15f, 0.15f, 0.85f, 0.15f, 0.85f, 0.65f, 0.15f, 0.65f)
+        val flicker = floatArrayOf(0.15f, 0.15f, 0.85f, 0.15f, 0.85f, 0.65f, 0.15f, 0.76f)
+        var t = 10_000L
+        var shots = 0
+        fun frame(quad: FloatArray?) {
+            val r = tracker.onFrame(quad, 1f, autoEnabled = true, shooting = false, nowMs = t)
+            if (r.shouldCapture) {
+                shots++
+                tracker.markShotStarted(r.smoothQuad, t)
+            }
+            t += 100
+        }
+        repeat(20) { frame(page) }
+        assertEquals(1, shots)
+        // Alternating edges drop the outline lock while the same page stays in view.
+        repeat(60) { frame(if (it % 2 == 0) flicker else page) }
+        repeat(30) { frame(flicker) }
+        repeat(30) { frame(page) }
+        assertEquals(1, shots)
+        // Page removed, then the next one laid in the same place.
+        repeat(20) { frame(null) }
+        repeat(20) { frame(page) }
+        assertEquals(2, shots)
+    }
+
+    @Test
     fun idCardCompositionAndAllFiltersWork() {
         val front = Bitmap.createBitmap(320, 200, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.rgb(220, 230, 240)) }
         val back = Bitmap.createBitmap(320, 200, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.rgb(235, 225, 215)) }

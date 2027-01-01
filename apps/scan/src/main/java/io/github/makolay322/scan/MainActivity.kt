@@ -15,9 +15,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.makolay322.core.ui.i18n.AppLanguageManager
-import io.github.makolay322.core.ui.theme.DarkModeChoice
 import io.github.makolay322.core.ui.theme.KolayTheme
 import io.github.makolay322.core.ui.theme.ThemePreferences
+import io.github.makolay322.core.ui.theme.isDark
 import io.github.makolay322.core.update.SelfUpdateConfig
 import io.github.makolay322.core.update.SelfUpdater
 import io.github.makolay322.scan.data.DocumentLibraryStore
@@ -52,11 +52,7 @@ class MainActivity : AppCompatActivity() {
 
         setContent {
             val appearance by themePrefs.state.collectAsState()
-            val isDark = when (appearance.darkMode) {
-                DarkModeChoice.SYSTEM -> isSystemInDarkTheme()
-                DarkModeChoice.LIGHT -> false
-                DarkModeChoice.DARK -> true
-            }
+            val isDark = appearance.isDark(isSystemInDarkTheme())
             LaunchedEffect(isDark) {
                 val barStyle = if (isDark) {
                     SystemBarStyle.dark(Color.TRANSPARENT)

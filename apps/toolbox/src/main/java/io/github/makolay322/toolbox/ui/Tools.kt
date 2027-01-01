@@ -14,8 +14,12 @@ data class Tool(
 
 object Tools {
     const val UPDATER = "updater"
+    const val PHOTOS = "photos"
+    const val YOUTUBE = "youtube"
 
     val all: List<Tool> = listOf(
         Tool(UPDATER, R.string.tool_updater_title, R.string.tool_updater_sub, KolayIcons.Download),
+        Tool(PHOTOS, R.string.photos, R.string.photo_folder, KolayIcons.Gallery),
+        Tool(YOUTUBE, R.string.youtube, R.string.youtube_privacy, KolayIcons.Link),
     )
 }

@@ -3,4 +3,8 @@
     <style name="Theme.Toolbox" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:windowBackground">@android:color/transparent</item>
     </style>
+    <style name="Theme.Toolbox.Popup" parent="Theme.Toolbox">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
 </resources>

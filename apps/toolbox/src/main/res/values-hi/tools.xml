@@ -1,0 +1,41 @@
+<resources>
+    <string name="photos">फ़ोटो कंप्रेस करें</string>
+    <string name="photo_folder">JPEG कॉपी Pictures/Kolay में सेव करें</string>
+    <string name="quality">JPEG की क्वालिटी</string>
+    <string name="pick">फ़ोटो चुनें</string>
+    <string name="write_permission">कॉपी सेव करने के लिए स्टोरेज की अनुमति दें।</string>
+    <string name="photo_error">फ़ोटो %1$d कंप्रेस नहीं हो सकी।</string>
+    <string name="sizes">फ़ोटो %1$d · %2$s → %3$s</string>
+    <string name="larger">कॉपी का आकार छोटा नहीं हुआ।</string>
+    <string name="share">शेयर करें</string>
+    <string name="youtube">YouTube का सारांश</string>
+    <string name="youtube_privacy">Toolbox YouTube से कैप्शन लेता है और ट्रांसक्रिप्ट Google Gemini को भेजता है।</string>
+    <string name="api_key">Gemini API कुंजी</string>
+    <string name="key_saved">कुंजी सेव हो गई</string>
+    <string name="key_error">बदलाव सेव नहीं हुए।</string>
+    <string name="remove_key">कुंजी हटाएँ</string>
+    <string name="save">सेव करें</string>
+    <string name="no_key">Toolbox की सेटिंग में अपनी Gemini API कुंजी डालें।</string>
+    <string name="link">YouTube लिंक पेस्ट करें</string>
+    <string name="summarize">सारांश बनाएँ</string>
+    <string name="fetching">ट्रांसक्रिप्ट मिल रही है…</string>
+    <string name="summarizing">सारांश बन रहा है…</string>
+    <string name="copy">कॉपी करें</string>
+    <string name="invalid_link">मान्य YouTube लिंक नहीं मिला।</string>
+    <string name="offline">इंटरनेट कनेक्शन नहीं है।</string>
+    <string name="timeout">कनेक्शन का समय समाप्त हो गया।</string>
+    <string name="tls_error">सुरक्षित कनेक्शन नहीं बन सका।</string>
+    <string name="network">सर्वर से कनेक्ट नहीं हो सका।</string>
+    <string name="captions_error">इस वीडियो की ट्रांसक्रिप्ट उपलब्ध नहीं है।</string>
+    <string name="bad_key">सेटिंग में अपनी Gemini API कुंजी जाँचें।</string>
+    <string name="rejected">Gemini ने अनुरोध अस्वीकार कर दिया।</string>
+    <string name="quota">इस्तेमाल की सीमा पूरी हो गई। बाद में फिर कोशिश करें।</string>
+    <string name="busy">Gemini व्यस्त है। बाद में फिर कोशिश करें।</string>
+    <string name="blocked">जवाब नहीं मिला। शायद सामग्री ब्लॉक की गई है।</string>
+    <string name="empty_response">Gemini ने खाली जवाब दिया।</string>
+    <string-array name="size_units">
+        <item>बाइट</item>
+        <item>केबी</item>
+        <item>एमबी</item>
+    </string-array>
+</resources>

@@ -373,6 +373,7 @@ class AutoCaptureTracker {
     private var lastShotAt = 0L
     private var armed = true
     private var shotQuad: FloatArray? = null
+    private var awaySince = 0L
 
     data class UpdateResult(
         val smoothQuad: FloatArray?,
@@ -399,14 +400,10 @@ class AutoCaptureTracker {
             movedAt = nowMs
         }
         val smooth = stabilizer.update(rawQuad, nowMs, frameAspect)
+        if (!armed) rearmIfPageChanged(rawQuad, smooth, nowMs)
         if (smooth == null) {
             steadySince = 0L
-            armed = true
-            return UpdateResult(null, 0f, shouldCapture = false, armed = true)
-        }
-        val lastShot = shotQuad
-        if (!armed && lastShot != null && QuadStabilizer.dist(smooth, lastShot) > REARM) {
-            armed = true
+            return UpdateResult(null, 0f, shouldCapture = false, armed = armed)
         }
         if (rawQuad != null) {
             QuadStabilizer.align(rawQuad, smooth, aligned)
@@ -428,11 +425,29 @@ class AutoCaptureTracker {
         return UpdateResult(smooth, progress, shouldShoot, armed)
     }
 
+    /**
+     * The outline lock can drop while the captured page is still in front of the camera (the detector
+     * flickering between two edges), so a lost lock alone must not take the same page again. Re-arm when
+     * the outline moves elsewhere, or the captured one has not been detected for a while.
+     */
+    private fun rearmIfPageChanged(rawQuad: FloatArray?, smooth: FloatArray?, nowMs: Long) {
+        val shot = shotQuad
+        if (smooth != null && shot != null && QuadStabilizer.dist(smooth, shot) > REARM) {
+            armed = true
+        } else if (rawQuad == null || shot == null || QuadStabilizer.dist(rawQuad, shot) > REARM) {
+            if (awaySince == 0L) awaySince = nowMs
+            if (nowMs - awaySince >= REARM_AWAY_MS) armed = true
+        } else {
+            awaySince = 0L
+        }
+    }
+
     fun markShotStarted(currentSmooth: FloatArray?, nowMs: Long) {
         armed = false
         steadySince = 0L
         lastShotAt = nowMs
         shotQuad = currentSmooth?.copyOf()
+        awaySince = 0L
     }
 
     fun reset() {
@@ -450,6 +465,7 @@ class AutoCaptureTracker {
         const val FRAME_MOTION = 6f
         const val GYRO_MOTION = 0.25f
         const val REARM = 0.12f
+        const val REARM_AWAY_MS = 500L
         const val OUTLIER = 0.08f
     }
 }

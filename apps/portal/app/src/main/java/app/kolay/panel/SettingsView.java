@@ -127,30 +127,27 @@ final class SettingsView extends LinearLayout {
         b = (LinearLayout) adv.getParent();
 
         sec(b, Language.text("Theme", "Tema"));
-        LinearLayout th = new LinearLayout(a);
-        String[][] temalar = {{Tm.SISTEM, Language.text("System", "Sistem")}, {Tm.TAKIM, Language.text("Constellation", "Takımyıldız")}};
-        for (int i = 0; i < temalar.length; i++) {
-            final String id = temalar[i][0];
-            boolean sel = id.equals(Th.name);
-            TextView t = Ui.chip(a, temalar[i][1], sel);
-            t.setTextSize(13);
-            t.setPadding(Ui.dp(8), Ui.dp(10), Ui.dp(8), Ui.dp(10));
-            t.setMinHeight(Ui.dp(48));
-            t.setSingleLine(true);
-            t.setEllipsize(TextUtils.TruncateAt.END);
-            t.setSelected(sel);
-            t.setContentDescription(Language.text("Theme: ", "Tema: ") + temalar[i][1] + (sel ? Language.text(", selected", ", seçili") : ""));
+        LinearLayout row = null;
+        for (int i = 0; i < Palet.IDS.length; i++) {
+            final String id = Palet.IDS[i];
+            if (i % 5 == 0) {
+                row = new LinearLayout(a);
+                LayoutParams temaSatiri = new LayoutParams(-1, -2);
+                if (i > 0) temaSatiri.topMargin = Ui.dp(6);
+                b.addView(row, temaSatiri);
+            }
+            ThemeTile t = new ThemeTile(a, id, id.equals(Th.name));
             t.setOnClickListener(v -> {
                 if (id.equals(Th.name)) return;
                 stashDraft();
                 Store.setTheme(a, id);
+                Store.setThemePending(a, id);
                 a.recreate();
             });
-            LayoutParams tp = new LayoutParams(0, Ui.dp(48), 1);
-            if (i > 0) tp.leftMargin = Ui.dp(8);
-            th.addView(t, tp);
+            LayoutParams tp = new LayoutParams(0, -2, 1);
+            if (i % 5 > 0) tp.leftMargin = Ui.dp(4);
+            row.addView(t, tp);
         }
-        b.addView(th);
 
         sec(b, Language.text("Updates", "Güncellemeler"));
         LinearLayout updRow = new LinearLayout(a);

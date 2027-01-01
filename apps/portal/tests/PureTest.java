@@ -140,6 +140,20 @@ public class PureTest {
         return o.toByteArray();
     }
 
+    static double isik(int c) {
+        double t = 0;
+        double[] w = {0.2126, 0.7152, 0.0722};
+        for (int i = 0; i < 3; i++) {
+            double v = ((c >> (16 - 8 * i)) & 255) / 255.0;
+            t += w[i] * (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+        }
+        return t;
+    }
+    static double kontrast(int a, int b) {
+        double x = isik(a), y = isik(b);
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    }
+
     public static void main(String[] a) throws Exception {
         java.util.Locale.setDefault(java.util.Locale.ENGLISH);
         ok(Kolay.parse(404, "").error.contains("No Panel server"), "English error");
@@ -208,7 +222,16 @@ public class PureTest {
             && "sistem".equals(Tm.norm("sistem"))
             && "sistem".equals(Tm.norm(null))
             && "sistem".equals(Tm.norm("x"))
-            && "takimyildiz".equals(Tm.norm("takimyildiz")), "Tm.norm eski/yeni iki tema degerleri");
+            && "takimyildiz".equals(Tm.norm("takimyildiz"))
+            && "gravur".equals(Tm.norm("gravur")), "Tm.norm eski/yeni tema degerleri");
+        boolean paletler = Palet.colors("sistem") == null && Palet.IDS.length == 25;
+        for (String id : Palet.IDS) {
+            int[] c = Palet.colors(id);
+            if ("sistem".equals(id)) continue;
+            paletler &= c != null && c.length == 16 && id.equals(Tm.norm(id))
+                && kontrast(c[5], c[0]) >= 4.5 && kontrast(c[5], c[1]) >= 4.5 && kontrast(c[10], c[8]) >= 4.5;
+        }
+        ok(paletler, "Palet: 25 tema, metin karsitligi");
         String shared = Tm.sharedDomain("https://example.com", "https://desk.example.com");
         ok("example.com".equals(shared)
             && "example.com".equals(Tm.sharedDomain("https://portal.example.com", "https://desk.example.com"))

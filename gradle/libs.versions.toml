@@ -8,6 +8,7 @@ activityCompose = "1.10.1"
 lifecycle = "2.9.2"
 camerax = "1.4.2"
 zxing = "3.5.3"
+zxingCpp = "2.3.0"
 litert = "1.4.1"
 tesseract4android = "4.8.0"
 pdfboxAndroid = "2.0.27.0"
@@ -43,6 +44,7 @@ androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", 
 androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
 androidx-camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "camerax" }
 
+zxing-cpp = { group = "io.github.zxing-cpp", name = "android", version.ref = "zxingCpp" }
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 litert = { group = "com.google.ai.edge.litert", name = "litert", version.ref = "litert" }
 tesseract4android = { group = "com.github.adaptech-cz.Tesseract4Android", name = "tesseract4android-openmp", version.ref = "tesseract4android" }

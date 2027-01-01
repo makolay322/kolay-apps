@@ -1,0 +1,41 @@
+<resources>
+    <string name="photos">Comprimir fotos</string>
+    <string name="photo_folder">Guardar copias JPEG en Pictures/Kolay</string>
+    <string name="quality">Calidad JPEG</string>
+    <string name="pick">Elegir fotos</string>
+    <string name="write_permission">Permite el acceso al almacenamiento para guardar las copias.</string>
+    <string name="photo_error">No se pudo comprimir la foto %1$d.</string>
+    <string name="sizes">Foto %1$d · %2$s → %3$s</string>
+    <string name="larger">La copia no es más pequeña.</string>
+    <string name="share">Compartir</string>
+    <string name="youtube">Resumen de YouTube</string>
+    <string name="youtube_privacy">Toolbox obtiene los subtítulos de YouTube y envía la transcripción a Google Gemini.</string>
+    <string name="api_key">Clave de API de Gemini</string>
+    <string name="key_saved">Clave guardada</string>
+    <string name="key_error">No se pudieron guardar los cambios.</string>
+    <string name="remove_key">Eliminar clave</string>
+    <string name="save">Guardar</string>
+    <string name="no_key">Introduce tu clave de API de Gemini en los ajustes de Toolbox.</string>
+    <string name="link">Pega un enlace de YouTube</string>
+    <string name="summarize">Resumir</string>
+    <string name="fetching">Obteniendo la transcripción…</string>
+    <string name="summarizing">Resumiendo…</string>
+    <string name="copy">Copiar</string>
+    <string name="invalid_link">No se encontró un enlace válido de YouTube.</string>
+    <string name="offline">Sin conexión a Internet.</string>
+    <string name="timeout">Se agotó el tiempo de conexión.</string>
+    <string name="tls_error">No se pudo establecer una conexión segura.</string>
+    <string name="network">No se pudo conectar al servidor.</string>
+    <string name="captions_error">No hay una transcripción accesible para este vídeo.</string>
+    <string name="bad_key">Comprueba tu clave de API de Gemini en los ajustes.</string>
+    <string name="rejected">Gemini rechazó la solicitud.</string>
+    <string name="quota">Límite de uso alcanzado. Inténtalo más tarde.</string>
+    <string name="busy">Gemini está ocupado. Inténtalo más tarde.</string>
+    <string name="blocked">Sin respuesta. Puede que se haya bloqueado el contenido.</string>
+    <string name="empty_response">Gemini devolvió una respuesta vacía.</string>
+    <string-array name="size_units">
+        <item>B</item>
+        <item>KB</item>
+        <item>MB</item>
+    </string-array>
+</resources>

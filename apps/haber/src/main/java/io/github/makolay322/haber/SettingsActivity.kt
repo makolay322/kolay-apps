@@ -34,12 +34,8 @@ import io.github.makolay322.core.update.SelfUpdater
 internal val colors @Composable get() = KolayThemeTokens.colors
 
 @Composable
-internal fun AppCompatActivity.ApplySystemBars(darkMode: DarkModeChoice) {
-    val isDark = when (darkMode) {
-        DarkModeChoice.SYSTEM -> isSystemInDarkTheme()
-        DarkModeChoice.LIGHT -> false
-        DarkModeChoice.DARK -> true
-    }
+internal fun AppCompatActivity.ApplySystemBars(appearance: AppearanceSettings) {
+    val isDark = appearance.isDark(isSystemInDarkTheme())
     LaunchedEffect(isDark) {
         val style = if (isDark) {
             SystemBarStyle.dark(Color.TRANSPARENT)
@@ -68,7 +64,7 @@ class SettingsActivity : AppCompatActivity() {
         setContent {
             val appearance by theme.state.collectAsState()
             var auto by remember { mutableStateOf(SelfUpdater.isAutoUpdateEnabled(this)) }
-            ApplySystemBars(appearance.darkMode)
+            ApplySystemBars(appearance)
             KolayTheme(appearance.preset, appearance.darkMode) {
                 SettingsScaffold(appearance = appearance, onSelectPreset = theme::setPreset,
                     onSelectDarkMode = theme::setDarkMode, currentLanguageTag = AppLanguageManager.currentTag(),

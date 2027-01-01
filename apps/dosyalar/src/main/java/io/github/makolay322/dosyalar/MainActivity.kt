@@ -4,17 +4,20 @@ import app.kolay.app.viewer.Viewer
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Bundle
 import android.widget.FrameLayout
+import androidx.activity.SystemBarStyle
 import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.ui.graphics.toArgb
 import io.github.makolay322.core.ui.settings.AppSettingsActivity
-import io.github.makolay322.core.ui.theme.DarkModeChoice
 import io.github.makolay322.core.ui.theme.KolayColors
 import io.github.makolay322.core.ui.theme.KolayPalettes
 import io.github.makolay322.core.ui.theme.ThemePreferences
+import io.github.makolay322.core.ui.theme.ThemePreset
+import io.github.makolay322.core.ui.theme.isDark
 import io.github.makolay322.core.update.SelfUpdateConfig
 import io.github.makolay322.core.update.SelfUpdater
 
@@ -31,14 +34,16 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        val dark = when (appearance.darkMode) {
-            DarkModeChoice.DARK -> true
-            DarkModeChoice.LIGHT -> false
-            DarkModeChoice.SYSTEM -> resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
-                Configuration.UI_MODE_NIGHT_YES
+        val dark = appearance.isDark(
+            resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES,
+        )
+        val bars = if (dark) {
+            SystemBarStyle.dark(Color.TRANSPARENT)
+        } else {
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         }
-        val palette = Palette(ViewColors(KolayPalettes.resolve(appearance.preset, dark, this)))
+        enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+        val palette = Palette(ViewColors(KolayPalettes.resolve(appearance.preset, dark)))
         val root = FrameLayout(this).apply { setBackgroundColor(palette.bg) }
         context = Ctx(this, palette)
         nav = Nav(context, root)
@@ -136,7 +141,11 @@ internal class ViewColors(colors: KolayColors) {
     @JvmField val danger = colors.danger.toArgb()
 
     companion object {
-        @JvmStatic fun dark(context: Context) =
-            ViewColors(KolayPalettes.resolve(ThemePreferences(context).state.value.preset, true, context))
+        /** Colors over the video page, which is always dark: a fixed light theme falls back to the system dark. */
+        @JvmStatic fun dark(context: Context): ViewColors {
+            val preset = ThemePreferences(context).state.value.preset
+            val usable = if (preset.light == true) ThemePreset.SYSTEM else preset
+            return ViewColors(KolayPalettes.resolve(usable, true))
+        }
     }
 }

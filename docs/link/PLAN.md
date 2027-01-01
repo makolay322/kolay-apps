@@ -2,7 +2,7 @@
 
 Durum:
 - Adım 0: **yalnız emülatörde** kabul edildi (API 34). Gerçek telefonda denenmedi; sahibin kararı.
-- Adım 1: `kolay-mac` deposunda `tek-uygulama` dalında yazıldı (derleniyor, öz testler geçiyor; henüz kurulup gerçek kullanımda denenmedi, yayınlanmadı). Eski uygulamaların güncelleyici yönlendirmesi yapılmadı.
+- Adım 1: `kolay-mac` deposunda `tek-uygulama` dalında yazıldı (derleniyor, öz testler geçiyor; Mac üzerinde kuruldu, elle deneme sürüyor, yayınlanmadı). Eski uygulamaların güncelleyici yönlendirmesi yapılmadı.
 - Adım 2, Android: yazıldı ve emülatörde sahte bilgisayarla (`tools/link/peer.py`) denendi: eşleştirme, ret, sabitlenmemiş sertifika, iki yönlü pano, 30 sn temizleme, bozuk/büyük çerçeve, eşleşme kaldırma. Gerçek telefonda ve gerçek Mac ile denenmedi; mDNS keşfi emülatörde denenemedi (elle adresle denendi). Yayınlanmadı.
 - Adım 2, Mac: yapılmadı.
 
@@ -18,6 +18,8 @@ Kaynak: `docs/link/PROTOCOL.md`.
 
 ## Yayından önce (Android)
 `YENI-UYGULAMA.md` maddeleri: ikon, 12 dil (şimdilik yalnız Türkçe), ayarlar ekranı (tema, sürüm, güncelleme), `:core:update`, sürüm dosyası, imza, CI ve katalog kayıtları.
+
+Geliştirme ortamı: Android ve protokol işi Linux sunucuda yürür. Mac her zaman açık değildir; derleme, test ve protokol çalışması Mac'e bağlı olmamalı. Mac modülü yalnız Mac'te derlenir (AppKit), Mac açıkken ele alınır. O zamana kadar protokol, `PROTOCOL.md` ve sunucuda çalışan küçük bir deneme karşı ucu ile doğrulanabilir.
 
 ## Amaç
 KDE Connect'in sade hali: Android ↔ Mac pano paylaşımı, telefon bildirimlerini Mac'e gönderme, ara sıra dosya. İleride Windows.

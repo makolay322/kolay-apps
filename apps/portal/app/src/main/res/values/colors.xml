@@ -2,4 +2,8 @@
     <color name="ic_bg">#100E1A</color>
     <color name="takim_surface">#1C1930</color>
     <color name="atlas_bg">#F6F1E8</color>
+    <color name="takim_accent">#B6A4FF</color>
+    <color name="claude_dark_bg">#191512</color>
+    <color name="claude_dark_accent">#D97757</color>
+    <color name="claude_accent">#A8481F</color>
 </resources>

@@ -1,0 +1,41 @@
+<resources>
+    <string name="photos">Fotoğraf sıkıştır</string>
+    <string name="photo_folder">JPEG kopyalarını Pictures/Kolay klasörüne kaydet</string>
+    <string name="quality">JPEG kalitesi</string>
+    <string name="pick">Fotoğraf seç</string>
+    <string name="write_permission">Kopyaları kaydetmek için depolama izni verin.</string>
+    <string name="photo_error">%1$d. fotoğraf sıkıştırılamadı.</string>
+    <string name="sizes">%1$d. fotoğraf · %2$s → %3$s</string>
+    <string name="larger">Kopyanın boyutu küçülmedi.</string>
+    <string name="share">Paylaş</string>
+    <string name="youtube">YouTube özeti</string>
+    <string name="youtube_privacy">Toolbox, YouTube’dan altyazıları alır ve transkripti Google Gemini’ye gönderir.</string>
+    <string name="api_key">Gemini API anahtarı</string>
+    <string name="key_saved">Anahtar kaydedildi</string>
+    <string name="key_error">Değişiklikler kaydedilemedi.</string>
+    <string name="remove_key">Anahtarı kaldır</string>
+    <string name="save">Kaydet</string>
+    <string name="no_key">Gemini API anahtarınızı Toolbox ayarlarına girin.</string>
+    <string name="link">YouTube bağlantısı yapıştırın</string>
+    <string name="summarize">Özetle</string>
+    <string name="fetching">Transkript alınıyor…</string>
+    <string name="summarizing">Özetleniyor…</string>
+    <string name="copy">Kopyala</string>
+    <string name="invalid_link">Geçerli YouTube bağlantısı bulunamadı.</string>
+    <string name="offline">İnternet bağlantısı yok.</string>
+    <string name="timeout">Bağlantı zaman aşımına uğradı.</string>
+    <string name="tls_error">Güvenli bağlantı kurulamadı.</string>
+    <string name="network">Sunucuya bağlanılamadı.</string>
+    <string name="captions_error">Bu videonun transkriptine erişilemiyor.</string>
+    <string name="bad_key">Ayarlardaki Gemini API anahtarınızı kontrol edin.</string>
+    <string name="rejected">Gemini isteği reddetti.</string>
+    <string name="quota">Kullanım sınırı doldu. Daha sonra tekrar deneyin.</string>
+    <string name="busy">Gemini yoğun. Daha sonra tekrar deneyin.</string>
+    <string name="blocked">Yanıt yok. İçerik engellenmiş olabilir.</string>
+    <string name="empty_response">Gemini boş yanıt döndürdü.</string>
+    <string-array name="size_units">
+        <item>B</item>
+        <item>KB</item>
+        <item>MB</item>
+    </string-array>
+</resources>

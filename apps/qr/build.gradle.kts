@@ -64,6 +64,8 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            // Phones only: the x86 native libraries would add about 3 MB.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
             signingConfig = signingConfigs.findByName("releaseCustom") ?: signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -128,6 +130,7 @@ dependencies {
     implementation(libs.androidx.camera.view)
 
     implementation(libs.zxing.core)
+    implementation(libs.zxing.cpp)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
 

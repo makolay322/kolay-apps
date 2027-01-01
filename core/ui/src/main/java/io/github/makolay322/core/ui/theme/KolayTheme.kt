@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -120,13 +119,8 @@ fun KolayTheme(
     darkMode: DarkModeChoice = DarkModeChoice.SYSTEM,
     content: @Composable () -> Unit,
 ) {
-    val isDark = when (darkMode) {
-        DarkModeChoice.SYSTEM -> isSystemInDarkTheme()
-        DarkModeChoice.LIGHT -> false
-        DarkModeChoice.DARK -> true
-    }
-    val context = LocalContext.current
-    val k = KolayPalettes.resolve(preset, isDark, context)
+    val isDark = AppearanceSettings(preset, darkMode).isDark(isSystemInDarkTheme())
+    val k = KolayPalettes.resolve(preset, isDark)
     val materialScheme = if (isDark) {
         darkColorScheme(
             primary = k.primary,

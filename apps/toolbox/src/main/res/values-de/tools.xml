@@ -1,0 +1,41 @@
+<resources>
+    <string name="photos">Fotos komprimieren</string>
+    <string name="photo_folder">JPEG-Kopien in Pictures/Kolay speichern</string>
+    <string name="quality">JPEG-Qualität</string>
+    <string name="pick">Fotos auswählen</string>
+    <string name="write_permission">Zum Speichern Zugriff auf den Speicher erlauben.</string>
+    <string name="photo_error">Foto %1$d konnte nicht komprimiert werden.</string>
+    <string name="sizes">Foto %1$d · %2$s → %3$s</string>
+    <string name="larger">Die Kopie ist nicht kleiner.</string>
+    <string name="share">Teilen</string>
+    <string name="youtube">YouTube-Zusammenfassung</string>
+    <string name="youtube_privacy">Toolbox ruft Untertitel von YouTube ab und sendet das Transkript an Google Gemini.</string>
+    <string name="api_key">Gemini-API-Schlüssel</string>
+    <string name="key_saved">Schlüssel gespeichert</string>
+    <string name="key_error">Änderungen konnten nicht gespeichert werden.</string>
+    <string name="remove_key">Schlüssel entfernen</string>
+    <string name="save">Speichern</string>
+    <string name="no_key">Gib deinen Gemini-API-Schlüssel in den Toolbox-Einstellungen ein.</string>
+    <string name="link">YouTube-Link einfügen</string>
+    <string name="summarize">Zusammenfassen</string>
+    <string name="fetching">Transkript wird geladen…</string>
+    <string name="summarizing">Zusammenfassung wird erstellt…</string>
+    <string name="copy">Kopieren</string>
+    <string name="invalid_link">Kein gültiger YouTube-Link gefunden.</string>
+    <string name="offline">Keine Internetverbindung.</string>
+    <string name="timeout">Zeitüberschreitung.</string>
+    <string name="tls_error">Keine sichere Verbindung möglich.</string>
+    <string name="network">Keine Verbindung zum Server.</string>
+    <string name="captions_error">Kein Transkript für dieses Video verfügbar.</string>
+    <string name="bad_key">Prüfe den Gemini-API-Schlüssel in den Einstellungen.</string>
+    <string name="rejected">Gemini hat die Anfrage abgelehnt.</string>
+    <string name="quota">Nutzungslimit erreicht. Versuche es später erneut.</string>
+    <string name="busy">Gemini ist ausgelastet. Versuche es später erneut.</string>
+    <string name="blocked">Keine Antwort. Inhalt eventuell blockiert.</string>
+    <string name="empty_response">Gemini hat eine leere Antwort gesendet.</string>
+    <string-array name="size_units">
+        <item>B</item>
+        <item>KB</item>
+        <item>MB</item>
+    </string-array>
+</resources>

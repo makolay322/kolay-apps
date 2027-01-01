@@ -3,6 +3,10 @@ package io.github.makolay322.core.update
 import android.app.Activity
 import android.app.Dialog
 import android.content.Context
+import androidx.compose.ui.graphics.toArgb
+import io.github.makolay322.core.ui.theme.KolayPalettes
+import io.github.makolay322.core.ui.theme.ThemePreferences
+import io.github.makolay322.core.ui.theme.isDark
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
@@ -17,8 +21,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 /**
- * Custom themed confirmation dialog matching the active Kolay 2-theme palette
- * (System light/dark or Takımyıldız). Avoids stock AlertDialog.
+ * Custom themed confirmation dialog matching the active Kolay theme. Avoids stock AlertDialog.
  */
 internal object UpdateDialogs {
     private data class DialogColors(
@@ -33,29 +36,14 @@ internal object UpdateDialogs {
     )
 
     private fun resolveColors(context: Context): DialogColors {
-        val prefs = context.applicationContext.getSharedPreferences("kolay_appearance", Context.MODE_PRIVATE)
-        val preset = prefs.getString("theme_preset", "system")?.trim()?.lowercase()
-        val mode = prefs.getString("dark_mode", "system")?.trim()?.lowercase()
+        val appearance = ThemePreferences(context).state.value
         val systemDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
-        val dark = when (mode) {
-            "dark" -> true
-            "light" -> false
-            else -> systemDark
-        }
-        return if (preset == "takimyildiz") {
-            if (dark) {
-                DialogColors(true, 0xFF1C1930.toInt(), 0xFF28233F.toInt(), 0xFF3A3458.toInt(), 0xFFECE9FF.toInt(), 0xFFB7B1D9.toInt(), 0xFFB6A4FF.toInt(), 0xFF17132B.toInt())
-            } else {
-                DialogColors(false, 0xFFFFFFFF.toInt(), 0xFFE7E4F5.toInt(), 0xFFD5D0EA.toInt(), 0xFF18142E.toInt(), 0xFF484266.toInt(), 0xFF5641B8.toInt(), 0xFFFFFFFF.toInt())
-            }
-        } else {
-            if (dark) {
-                DialogColors(true, 0xFF221D19.toInt(), 0xFF2B2520.toInt(), 0xFF3A322B.toInt(), 0xFFF3EDE7.toInt(), 0xFFC2B7AB.toInt(), 0xFFD97757.toInt(), 0xFF1D0F08.toInt())
-            } else {
-                DialogColors(false, 0xFFFFFDF8.toInt(), 0xFFEFE8DC.toInt(), 0xFFD8CEBF.toInt(), 0xFF2A2119.toInt(), 0xFF5A4F46.toInt(), 0xFFA8481F.toInt(), 0xFFFFFFFF.toInt())
-            }
-        }
+        val k = KolayPalettes.resolve(appearance.preset, appearance.isDark(systemDark))
+        return DialogColors(
+            k.isDark, k.surface.toArgb(), k.surface2.toArgb(), k.line.toArgb(),
+            k.ink.toArgb(), k.ink2.toArgb(), k.primary.toArgb(), k.onPrimary.toArgb(),
+        )
     }
 
     private fun dp(context: Context, value: Float): Int =

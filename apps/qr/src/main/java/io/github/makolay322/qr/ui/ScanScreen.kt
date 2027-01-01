@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.util.Size
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -14,6 +15,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
@@ -513,17 +516,23 @@ private fun CameraXPreview(
                 val preview = Preview.Builder().build().also {
                     it.surfaceProvider = previewView.surfaceProvider
                 }
+                // The 640x480 default leaves under 2 px per module on dense (long text) codes.
+                val resolution = ResolutionSelector.Builder()
+                    .setResolutionStrategy(
+                        ResolutionStrategy(
+                            Size(1920, 1080),
+                            ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER,
+                        ),
+                    )
+                    .build()
                 val analysis = ImageAnalysis.Builder()
+                    .setResolutionSelector(resolution)
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                     .build()
                 analysis.setAnalyzer(analysisExecutor) { image ->
                     try {
                         if (!pausedRef) {
-                            val yPlane = image.planes[0]
-                            val buf = yPlane.buffer
-                            val bytes = ByteArray(buf.remaining())
-                            buf.get(bytes)
-                            val decoded = decoder.decodeYuv(bytes, yPlane.rowStride, image.width, image.height)
+                            val decoded = decoder.decodeFrame(image)
                             if (!decoded.isNullOrEmpty()) {
                                 mainExecutor.execute { onCodeRef(decoded) }
                             }
@@ -572,7 +581,7 @@ private fun decodeImageUri(context: Context, uri: Uri): String? {
         }
         val maxDim = max(boundsOpts.outWidth, boundsOpts.outHeight)
         var sampleSize = 1
-        while (maxDim / sampleSize > 1600) {
+        while (maxDim / sampleSize > 2500) {
             sampleSize *= 2
         }
         val opts = BitmapFactory.Options().apply { inSampleSize = sampleSize }

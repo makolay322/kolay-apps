@@ -1,0 +1,41 @@
+<resources>
+    <string name="photos">ضغط الصور</string>
+    <string name="photo_folder">حفظ نسخ JPEG في Pictures/Kolay</string>
+    <string name="quality">جودة JPEG</string>
+    <string name="pick">اختيار الصور</string>
+    <string name="write_permission">اسمح بالوصول إلى مساحة التخزين لحفظ النسخ.</string>
+    <string name="photo_error">تعذّر ضغط الصورة %1$d.</string>
+    <string name="sizes">الصورة %1$d · %2$s ← %3$s</string>
+    <string name="larger">لم يصغر حجم النسخة.</string>
+    <string name="share">مشاركة</string>
+    <string name="youtube">ملخص YouTube</string>
+    <string name="youtube_privacy">يجلب Toolbox الترجمة من YouTube ويرسل النص إلى Google Gemini.</string>
+    <string name="api_key">مفتاح Gemini API</string>
+    <string name="key_saved">تم حفظ المفتاح</string>
+    <string name="key_error">تعذّر حفظ التغييرات.</string>
+    <string name="remove_key">إزالة المفتاح</string>
+    <string name="save">حفظ</string>
+    <string name="no_key">أدخل مفتاح Gemini API في إعدادات Toolbox.</string>
+    <string name="link">ألصق رابط YouTube</string>
+    <string name="summarize">تلخيص</string>
+    <string name="fetching">جارٍ جلب النص…</string>
+    <string name="summarizing">جارٍ التلخيص…</string>
+    <string name="copy">نسخ</string>
+    <string name="invalid_link">لم يتم العثور على رابط YouTube صالح.</string>
+    <string name="offline">لا يوجد اتصال بالإنترنت.</string>
+    <string name="timeout">انتهت مهلة الاتصال.</string>
+    <string name="tls_error">تعذّر إنشاء اتصال آمن.</string>
+    <string name="network">تعذّر الاتصال بالخادم.</string>
+    <string name="captions_error">نص هذا الفيديو غير متاح.</string>
+    <string name="bad_key">تحقق من مفتاح Gemini API في الإعدادات.</string>
+    <string name="rejected">رفض Gemini الطلب.</string>
+    <string name="quota">تم بلوغ حد الاستخدام. حاول لاحقًا.</string>
+    <string name="busy">Gemini مشغول. حاول لاحقًا.</string>
+    <string name="blocked">لا توجد استجابة. ربما تم حظر المحتوى.</string>
+    <string name="empty_response">أعاد Gemini استجابة فارغة.</string>
+    <string-array name="size_units">
+        <item>بايت</item>
+        <item>ك.ب</item>
+        <item>م.ب</item>
+    </string-array>
+</resources>
