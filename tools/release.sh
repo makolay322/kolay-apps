@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
 # Builds, signs, and publishes a Kolay app release APK + manifest.json as GitHub Releases.
-# Usage: tools/release.sh [qr|scan|prayer|portal|dosyalar|haber|toolbox]
+# Usage: tools/release.sh [link|qr|scan|prayer|portal|dosyalar|haber|toolbox]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 APP="${1:-qr}"
 case "$APP" in
+  link)
+    MODULE=":apps:link"
+    APP_DIR="apps/link"
+    APK_NAME="Kolay-Link.apk"
+    TITLE_PREFIX="Kolay Link"
+    TAG_PREFIX="link"
+    ;;
   qr)
     MODULE=":apps:qr"
     APP_DIR="apps/qr"
@@ -59,7 +66,7 @@ case "$APP" in
     TAG_PREFIX="portal"
     ;;
   *)
-    echo "Unknown app: $APP (expected: qr, scan, prayer, portal, dosyalar, haber, toolbox)" >&2
+    echo "Unknown app: $APP (expected: link, qr, scan, prayer, portal, dosyalar, haber, toolbox)" >&2
     exit 2
     ;;
 esac

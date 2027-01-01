@@ -1,6 +1,6 @@
 # Kolay Apps — Module Index
 
-Technical reference for the seven Android apps in this monorepo. Each app has its own detailed guide under `docs/apps/<id>.md`.
+Technical reference for the eight Android apps in this monorepo. Guides are linked below.
 
 | App | Module | Application ID | Launcher Label | Min Android | Release Tag | Guide |
 |---|---|---|---|---|---|---|
@@ -11,10 +11,11 @@ Technical reference for the seven Android apps in this monorepo. Each app has it
 | **Kolay Files** | `:apps:dosyalar` | `io.github.makolay322.dosyalar` | `Files` (tr: `Dosyalar`) | Android 8.0 (API 26) | `files-latest` | [apps/dosyalar.md](apps/dosyalar.md) |
 | **Kolay News** | `:apps:haber` | `io.github.makolay322.haber` | `News` (tr: `Haber`) | Android 8.0 (API 26) | `haber-latest` | [apps/haber.md](apps/haber.md) |
 | **Kolay Toolbox** | `:apps:toolbox` | `io.github.makolay322.toolbox` | `Toolbox` | Android 8.0 (API 26) | `toolbox-latest` | [apps/toolbox.md](apps/toolbox.md) |
+| **Kolay Link** | `:apps:link` | `io.github.makolay322.link` | `Link` | Android 8.0 (API 26) | `link-latest` | [Link guide](../apps/link/README.md) |
 
 ## Shared Conventions
 
-- **Themes:** Two themes across all seven apps — **System** (follows OS light/dark) and **Takımyıldız** (night purple).
+- **Themes:** Two themes across all eight apps — **System** (follows OS light/dark) and **Takımyıldız** (night purple).
 - **Versioning:** `versionName` uses `YYYY.MM.NN` (monthly sequence); `versionCode` increases strictly monotonically.
 - **Distribution:** Distributed exclusively via GitHub Releases (single `debug`/`release` build variant per Gradle module; no product flavors).
 - **Updates:** Each app checks its own `<prefix>-latest/manifest.json` on launch (at most once every 6 hours, toggleable in Settings) and installs verified signed updates via `:core:update` (or `SelfUpdate` in Portal).

@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'apps/link/**'
       - 'apps/qr/**'
       - 'apps/scan/**'
       - 'apps/prayer/**'
@@ -19,12 +20,13 @@ on:
   workflow_dispatch:
     inputs:
       app:
-        description: 'App to release (all, qr, scan, prayer, portal, dosyalar, haber, or toolbox)'
+        description: 'App to release (all, link, qr, scan, prayer, portal, dosyalar, haber, or toolbox)'
         required: false
         default: 'all'
         type: choice
         options:
           - all
+          - link
           - qr
           - scan
           - prayer
@@ -83,18 +85,21 @@ jobs:
           ./gradlew --no-daemon \
             :core:ui:testDebugUnitTest \
             :core:update:testDebugUnitTest \
+            :apps:link:testDebugUnitTest \
             :apps:qr:testDebugUnitTest \
             :apps:scan:testDebugUnitTest \
             :apps:prayer:testDebugUnitTest \
             :apps:haber:testDebugUnitTest \
             :apps:dosyalar:testDebugUnitTest \
             :apps:toolbox:testDebugUnitTest \
+            :apps:link:lintDebug \
             :apps:qr:lintDebug \
             :apps:scan:lintDebug \
             :apps:prayer:lintDebug \
             :apps:haber:lintDebug \
             :apps:dosyalar:lintDebug \
             :apps:toolbox:lintDebug \
+            :apps:link:assembleRelease \
             :apps:qr:assembleRelease \
             :apps:scan:assembleRelease \
             :apps:prayer:assembleRelease \
@@ -104,7 +109,7 @@ jobs:
 
       - name: Verify release manifests include self-updater permissions
         run: |
-          for app in qr scan prayer dosyalar haber toolbox; do
+          for app in link qr scan prayer dosyalar haber toolbox; do
             M="apps/$app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml"
             test -f "$M"
             if ! grep -q 'core\.update\.UpdateReceiver' "$M" || ! grep -q 'android\.permission\.REQUEST_INSTALL_PACKAGES' "$M" || ! grep -q 'android\.permission\.INTERNET' "$M"; then
@@ -161,7 +166,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$TARGET_APP" = "all" ]; then
-            APPS=(dosyalar haber qr scan prayer toolbox portal)
+            APPS=(link dosyalar haber qr scan prayer toolbox portal)
           else
             APPS=("$TARGET_APP")
           fi

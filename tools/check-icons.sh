@@ -18,12 +18,12 @@ MODE=check; EXTERNAL=0
 for a in "$@"; do case "$a" in --update) MODE=update;; --external) EXTERNAL=1;; *) echo "usage: $0 [--update] [--external]" >&2; exit 2;; esac; done
 
 # app|surface|repo path|Elifba file under <app>/ ("raster:N" = play-512.png resized to N px, "-" = hash-locked only)
-map() {
+icon_sources() {
   local a r
-  for a in qr scan prayer portal dosyalar haber toolbox; do
+  for a in qr scan prayer portal dosyalar haber toolbox link; do
     echo "$a|README icon|docs/assets/$a.png|play-512.png"
   done
-  for a in qr scan prayer dosyalar haber toolbox; do
+  for a in qr scan prayer dosyalar haber toolbox link; do
     r=apps/$a/src/main/res
     local mm=mipmap-anydpi
     echo "$a|launcher adaptive|$r/$mm/ic_launcher.xml|android/res/mipmap-anydpi-v26/ic_launcher.xml"
@@ -52,6 +52,14 @@ map() {
   echo "portal|README banner|apps/portal/docs/assets/banner.svg|-"
 }
 
+# Link has a repo-native glyph until a matching external source exists.
+map() {
+  icon_sources | while IFS="|" read -r app surface path src; do
+    if [ "$app" = link ] && [ ! -d "$ELIFBA/link" ]; then src=-; fi
+    echo "$app|$surface|$path|$src"
+  done
+}
+
 sha() { sha256sum "$1" | cut -d' ' -f1; }
 # Resized PNGs must match every pixel. CI also checks their encoded SHA-256.
 pixok() {
@@ -66,11 +74,11 @@ bad() { fail=1; row "$1" "$2" "$3"; }
 for props in apps/*/version.properties; do
   appdir=${props%/version.properties}
   case ${appdir##*/} in
-    qr|scan|prayer|portal|dosyalar|haber|toolbox) ;;
+    link|qr|scan|prayer|portal|dosyalar|haber|toolbox) ;;
     *) bad "${appdir##*/}" "icon mapping" "FAIL new app needs an Elifba mapping";;
   esac
 done
-for a in qr scan prayer portal dosyalar haber toolbox; do
+for a in qr scan prayer portal dosyalar haber toolbox link; do
   base=apps/$a
   [ "$a" = portal ] && base=$base/app
   manifest=$base/src/main/AndroidManifest.xml
@@ -130,7 +138,7 @@ while IFS='|' read -r app surface path src; do
 done < <(map)
 
 # Stale leftovers: old icon file names and unmapped launcher files must not exist.
-for a in qr scan prayer portal dosyalar haber toolbox; do
+for a in qr scan prayer portal dosyalar haber toolbox link; do
   while IFS= read -r f; do
     [ -n "${SEEN[$f]:-}" ] && continue
     bad "$a" "stale icon file" "FAIL $f"

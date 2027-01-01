@@ -74,6 +74,7 @@ fun SettingsScaffold(
     showResolvedLanguage: Boolean = false,
     autoUpdateEnabled: Boolean? = null,
     onToggleAutoUpdate: ((Boolean) -> Unit)? = null,
+    presets: List<ThemePreset> = ThemePreset.available(),
     extraAppSection: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val k = KolayThemeTokens.colors
@@ -106,7 +107,7 @@ fun SettingsScaffold(
             modifier = Modifier.padding(start = 4.dp, bottom = 2.dp),
         )
 
-        ThemePicker(appearance.preset, onSelectPreset)
+        ThemePicker(appearance.preset, onSelectPreset, presets)
 
         if (appearance.preset.followsMode) {
             Text(

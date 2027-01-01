@@ -52,11 +52,11 @@ private const val COLUMNS = 5
 
 /** 5x5 matrix of static theme previews. */
 @Composable
-internal fun ThemePicker(selected: ThemePreset, onSelect: (ThemePreset) -> Unit) {
+internal fun ThemePicker(selected: ThemePreset, onSelect: (ThemePreset) -> Unit, presets: List<ThemePreset>) {
     val turkish = stringResource(R.string.core_ui_language_tag) == "tr"
     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         KolaySectionTitle(stringResource(R.string.core_settings_appearance))
-        ThemePreset.available().chunked(COLUMNS).forEach { row ->
+        presets.chunked(COLUMNS).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 row.forEach { preset ->
                     val name = when (preset) {
