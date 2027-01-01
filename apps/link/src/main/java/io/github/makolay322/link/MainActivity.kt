@@ -48,6 +48,7 @@ import java.util.Date
 class MainActivity : ComponentActivity() {
     private var peer by mutableStateOf<Peer?>(null)
     private var log by mutableStateOf("")
+    private var access by mutableStateOf(false)
     private var overlay by mutableStateOf(false)
     private var pairing: Pairing? = null
     private var connecting by mutableStateOf(false)
@@ -90,6 +91,8 @@ class MainActivity : ComponentActivity() {
     private fun refresh() {
         peer = Peer.load(this)
         log = history(this).getString("log", "")!!
+        access = getSystemService(android.app.NotificationManager::class.java)
+            .isNotificationListenerAccessGranted(android.content.ComponentName(this, Notifications::class.java))
         overlay = Settings.canDrawOverlays(this)
     }
 
@@ -215,6 +218,7 @@ class MainActivity : ComponentActivity() {
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        NotificationSettings(this, access)
         var asking by remember { mutableStateOf(false) }
         KolayTonalButton(
             stringResource(R.string.unpair), { asking = true }, Modifier.fillMaxWidth(), destructive = true,

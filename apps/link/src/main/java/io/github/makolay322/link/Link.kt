@@ -57,7 +57,7 @@ class Peer(val certificate: ByteArray, val name: String, val address: Address) {
     }
 
     companion object {
-        private fun prefs(context: Context) = context.getSharedPreferences("peer", Context.MODE_PRIVATE)
+        fun prefs(context: Context) = context.getSharedPreferences("peer", Context.MODE_PRIVATE)
 
         fun load(context: Context): Peer? = prefs(context).run {
             val certificate = getString("certificate", null) ?: return null
@@ -76,7 +76,14 @@ class Connection(private val pinned: ByteArray?, private val seconds: Long) : Cl
     private val raw = Socket()
     private val watchdog = Timer(true)
     private lateinit var tls: SSLSocket
-    private lateinit var input: DataInputStream
+    lateinit var input: DataInputStream
+        private set
+    val output get() = tls.outputStream
+    private var capabilities = emptySet<String>()
+
+    fun requireFeature(feature: String) {
+        if (feature !in capabilities) throw Protocol.Failure("version")
+    }
     private var limit = Protocol.PRE_LIMIT
     lateinit var certificate: ByteArray
         private set
@@ -95,7 +102,7 @@ class Connection(private val pinned: ByteArray?, private val seconds: Long) : Cl
         input = DataInputStream(tls.inputStream)
         send(
             message("hello").put("protocol", Protocol.VERSION)
-                .put("capabilities", JSONArray().put("clipboard"))
+                .put("capabilities", JSONArray().put("clipboard").put("notification"))
                 .put("name", Build.MODEL.take(64)).put("intent", intent)
         )
         val hello = expect("hello")
@@ -103,6 +110,10 @@ class Connection(private val pinned: ByteArray?, private val seconds: Long) : Cl
             send(message("error").put("code", "version"))
             throw Protocol.Failure("version")
         }
+        val features = hello.optJSONArray("capabilities") ?: throw Protocol.Failure("bad_message")
+        capabilities = (0 until features.length()).map {
+            features.opt(it) as? String ?: throw Protocol.Failure("bad_message")
+        }.toSet()
         peerName = Protocol.string(hello, "name").filterNot { it.isISOControl() }.take(64)
         if (intent == "session") limit = Protocol.LIMIT
         return this
@@ -234,16 +245,19 @@ object Link {
         return told
     }
 
-    private fun <T> session(context: Context, block: (Connection) -> T): T {
+    fun <T> session(context: Context, seconds: Long = 20, block: (Connection) -> T): T {
         val peer = Peer.load(context) ?: throw Protocol.Failure("no_peer")
-        return connect(context, peer).use(block)
+        return connect(context, peer, seconds).use {
+            if (!peer.certificate.contentEquals(Peer.load(context)?.certificate)) throw Protocol.Failure("unpaired")
+            block(it)
+        }
     }
 
     /** Stored address first, then whatever mDNS offers; only the pinned certificate is accepted. */
-    private fun connect(context: Context, peer: Peer): Connection {
+    private fun connect(context: Context, peer: Peer, seconds: Long): Connection {
         var untrusted = false
         fun attempt(address: Address): Connection? {
-            val connection = Connection(peer.certificate, 20)
+            val connection = Connection(peer.certificate, seconds)
             try {
                 return connection.open(address, "session")
             } catch (e: Protocol.Failure) {
@@ -263,7 +277,6 @@ object Link {
         Discovery(context) { _, address -> candidates.add(address) }.use { Thread.sleep(2500) }
         for (address in candidates.distinct().filter { it != peer.address }.take(4)) {
             attempt(address)?.let {
-                Peer(peer.certificate, peer.name, address).save(context)
                 return it
             }
         }

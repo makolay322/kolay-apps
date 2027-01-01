@@ -16,7 +16,7 @@
     <string name="paired_with">Eşleşti: %1$s</string>
     <string name="paired_log">Eşleştirme tamamlandı</string>
     <string name="unpair">Eşleşmeyi kaldır</string>
-    <string name="unpair_body">Bu bilgisayarla pano paylaşımı durur. Yeniden kullanmak için tekrar eşleştirmek gerekir.</string>
+    <string name="unpair_body">Bu bilgisayarla paylaşım durur. Yeniden kullanmak için tekrar eşleştirmek gerekir.</string>
     <string name="unpaired">Eşleşme kaldırıldı</string>
     <string name="unpaired_locally">Telefondan kaldırıldı; bilgisayardan da kaldırın</string>
     <string name="overlay_grant">Üzerinde göster iznini aç</string>
@@ -48,4 +48,7 @@
     <string name="error_cancelled">Eşleştirme iptal edildi</string>
     <string name="error_timeout">Süre doldu</string>
     <string name="error_generic">İşlem başarısız</string>
+    <string name="forward">Bildirimleri gönder</string>
+    <string name="forward_hint">Seçili uygulamaların bildirim başlığı ve içeriği eşleşmiş bilgisayara gönderilir.</string>
+    <string name="access">Bildirim erişimini aç</string>
 </resources>
