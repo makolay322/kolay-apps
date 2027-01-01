@@ -18,7 +18,7 @@ Kaynak: `docs/link/PROTOCOL.md`.
 - [x] Bildirimleri yerel olarak gösterme ve İndirilenler klasörüne iki yönlü dosya aktarımı (protokol §9).
 
 ## Android yayın hazırlığı
-Link için ikon, 12 dil, ayarlar, güncelleyici, sürüm, imza, CI ve depo kataloğu eklendi. Gerçek cihaz ve Mac doğrulaması bekleniyor. Yayın yapılmadı.
+Link için ikon, 12 dil, ayarlar, güncelleyici, sürüm, imza, CI ve depo kataloğu eklendi. İlk sürüm 2027.01.01 yayınlandı (`link-latest`); gerçek telefonda doğrulama bekleniyor.
 
 Geliştirme ortamı: Android ve protokol işi Linux sunucuda yürür. Mac her zaman açık değildir; derleme, test ve protokol çalışması Mac'e bağlı olmamalı. Mac modülü yalnız Mac'te derlenir (AppKit), Mac açıkken ele alınır. O zamana kadar protokol, `PROTOCOL.md` ve sunucuda çalışan küçük bir deneme karşı ucu ile doğrulanabilir.
 
