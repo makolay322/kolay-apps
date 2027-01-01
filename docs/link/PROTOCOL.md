@@ -45,7 +45,7 @@ Her ikili değer küçük harfli onaltılık yazılır (32 bayt = 64 karakter).
 |---|---|
 | TCP bağlantısı | 5 sn |
 | TLS el sıkışması ve her okuma | 10 sn |
-| Eşleşmiş bir işlemin tamamı | 20 sn |
+| Eşleşmiş bir işlemin tamamı (dosya hariç) | 20 sn |
 | Eşleştirmede kullanıcı onayı (kod göründükten sonra) | 60 sn |
 
 ## 6. Mesajlar
@@ -53,17 +53,17 @@ Her mesajda `type` (metin) vardır.
 
 ### 6.1 `hello` (TLS'ten hemen sonra; önce telefon, sonra bilgisayar)
 ```json
-{"type":"hello","protocol":1,"capabilities":["clipboard"],"name":"Telefon","intent":"session"}
+{"type":"hello","protocol":1,"capabilities":["clipboard","notification","file"],"name":"Telefon","intent":"session"}
 ```
 - `protocol`: tam sayı, bu belge 1. Farklıysa `error/version` ve kapat.
-- `capabilities`: metin dizisi. Bilinmeyenler yok sayılır. Sürüm 1'de tek değer `clipboard`.
+- `capabilities`: metin dizisi. Bilinmeyenler yok sayılır. Değerler: `clipboard`, `notification`, `file`.
 - `intent`: yalnız telefonunkinde; `"pair"` veya `"session"`.
 
 ### 6.2 `error`
 ```json
 {"type":"error","code":"unpaired"}
 ```
-Gönderen ardından bağlantıyı kapatır. Kodlar: `version`, `unpaired`, `not_pairing` (eşleştirme penceresi kapalı), `busy`, `too_large`, `bad_message`, `rejected` (kullanıcı kodu reddetti), `timeout`.
+Gönderen ardından bağlantıyı kapatır. Kodlar: `version`, `unpaired`, `not_pairing` (eşleştirme penceresi kapalı), `busy`, `too_large`, `bad_message`, `rejected` (kod veya dosya reddedildi), `timeout`.
 
 ### 6.3 Eşleştirme (`intent: "pair"`)
 `fpP` telefon, `fpD` bilgisayar parmak izi; ikisi de **TLS oturumunda görülen** sertifikalardan hesaplanır (mesajla taşınmaz). `nP`, `nD`: 32 rastgele bayt, her denemede yeni. `||` art arda ekleme; etiketler ASCII, sonlandırıcısız.
@@ -116,3 +116,31 @@ Sertifika yerine sabit ASCII baytlar kullanılır: `certP = "phone-certificate"`
 | `commit` | `4d4fa41bfee572e7cb02e41c0e3341e93f41daf1da908cb68097fd8a6a68a3ed` |
 | `kod` | `592454` |
 | çerçeve, `{"type":"pull"}` | `0000000f7b2274797065223a2270756c6c227d` |
+
+## 9. Bildirim ve dosya uzantıları (protocol 1)
+
+İki uç da `hello.capabilities` içinde desteklediklerini bildirir. Yeni işlemler yalnız ilgili yetenek **iki tarafta da** varsa başlatılır. Her işlem ayrı bir sabitlenmiş `session` kullanır. Uzunluklar aksi belirtilmedikçe UTF-16 kod birimi sayısıdır. İçerik, dosya adı ve bildirim alanları loglanmaz.
+
+### 9.1 `notification` (yalnız T→B)
+
+```json
+{"type":"notification","id":"n1","package":"example.chat","title":"Mesaj","body":"Merhaba"}
+```
+
+Alanların tümü zorunlu metindir. `package` Android paket adı (1–255), `title` 0–256, `body` 0–2048. En az birinin (başlık veya gövde) boşluk dışında içeriği olmalı. Telefon uzun alanları keser. Bilgisayar düz metin olarak yerel bildirim gösterir ve `{"type":"ack","id":"n1"}` döner. Eylem, yanıt, geçmiş eşitleme ve yeniden deneme yoktur. Telefon yalnız izin ve açık seçim varsa gönderir. Sürekli bildirimler, ön plan servisleri, grup özetleri, önem düzeyi DEFAULT altındakiler ve Rahatsız Etmeyin filtresini geçemeyenler atlanır.
+
+### 9.2 `file` (iki yön)
+
+- T→B paylaşımında ilk mesaj telefondan `file` olur. B→T için bilgisayar menü veya sürükle-bırak ile **tek** dosyayı bekletir (yeni seçim eskisinin yerine geçer, 120 sn içinde çekilmeli, eşleşme değişince silinir). Telefonda Dosya al işlemi `{"type":"pull_file"}` yollar. Bilgisayar `{"type":"empty"}` ile bitirir veya `file` gönderir. Pano kuyruğu ayrıdır.
+- Bir bağlantıda tek dosya. Bağlantı başına toplam 180 sn, her okuma için 10 sn. Aşağıdaki JSON mesajları normal çerçevedir. Aradaki **ham veri** uzunluk öneki veya Base64 içermez.
+
+| Sıra | Yön | İçerik |
+|---|---|---|
+| 1 | Gönderen → alan | `{"type":"file","id":"f1","filename":"rapor.pdf","size":3}` |
+| 2 | Alan → gönderen | Doğrulama ve hedef hazırlığından sonra `{"type":"ready","id":"f1"}` |
+| 3 | Gönderen → alan | Tam `size` bayt (örnekte üç bayt), hemen ardından `{"type":"end","id":"f1"}` |
+| 4 | Alan → gönderen | Yazma, kapatma ve İndirilenler içinde görünür kılma başarılıysa `{"type":"ack","id":"f1"}` |
+
+- `size` JSON tam sayısı, 0–67 108 864 (64 MiB) dahil. Sıfırda da `end` zorunlu. Kaynak boyutu değişirse gönderici bağlantıyı keser. Belleğe toplu okuma yapılmaz.
+- `filename` tek bir geçerli Unicode dosya adı, UTF-8 1–180 bayt. Baştaki veya sondaki boşluk, başta veya sonda nokta, Unicode Cc/Cf ve şu karakterler yasak: `/ \ : * ? " < > |`. Yol, URL veya kaçış dizisi olarak yorumlanmaz. Uzantıya güvenilmez, otomatik açılmaz. Sabit İndirilenler dizini dışına yazılmaz, bağlantılar izlenmez, mevcut dosyanın üzerine yazılmaz (benzersiz ad veya ret).
+- Her adımda aynı 1–64 uzunluklu metin `id` zorunludur. Ret için `error/rejected`, sınır için `error/too_large`, diğer hatalarda `error/bad_message` veya bağlantıyı kapatma. Hatalı üstveride `ready` gönderilmez. Eksik/fazla veri, yanlış `end`, zaman aşımı veya kopmada tamamlanmamış hedef kaldırılır. Gönderen yalnız doğru `ack` ile başarılı sayar ve bekleyen seçimi kaldırır. Kaynak dosya asla silinmez. ACK kaybolursa yeniden çekmek kopya oluşturabilir.

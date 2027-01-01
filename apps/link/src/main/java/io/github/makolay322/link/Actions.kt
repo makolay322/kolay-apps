@@ -44,6 +44,15 @@ object Transfers {
         if (received) context.getString(R.string.received, length) else context.getString(R.string.nothing_waiting)
     }
 
+    fun file(context: Context, uri: android.net.Uri, done: () -> Unit) = run(context, done) {
+        Files.send(context, uri)
+        context.getString(R.string.file_sent)
+    }
+
+    fun receiveFile(context: Context) = run(context, {}) {
+        context.getString(if (Files.pull(context)) R.string.saved else R.string.no_file)
+    }
+
     fun unpair(context: Context, done: () -> Unit) = run(context, done) {
         context.getString(if (Link.unpair(context)) R.string.unpaired else R.string.unpaired_locally)
     }
@@ -113,7 +122,15 @@ class ReadActivity : Activity() {
 class ShareActivity : Activity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        val text = if (intent.action == Intent.ACTION_SEND) {
+        if (intent.action != Intent.ACTION_SEND || state != null) return finish()
+        if (intent.hasExtra(Intent.EXTRA_STREAM)) {
+            @Suppress("DEPRECATION")
+            val uri = runCatching { intent.getParcelableExtra<android.net.Uri>(Intent.EXTRA_STREAM) }.getOrNull()
+            if (uri == null) return finish()
+            Transfers.file(this, uri, ::finish)
+            return
+        }
+        val text = if (intent.type == "text/plain") {
             intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
         } else null
         Transfers.send(this, text, ::finish)

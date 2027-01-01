@@ -46,6 +46,9 @@ import java.text.DateFormat
 import java.util.Date
 
 class MainActivity : ComponentActivity() {
+    private val storage = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { if (it) Transfers.receiveFile(this) }
     private var peer by mutableStateOf<Peer?>(null)
     private var log by mutableStateOf("")
     private var access by mutableStateOf(false)
@@ -206,6 +209,10 @@ class MainActivity : ComponentActivity() {
             stringResource(R.string.pull_clipboard),
             onClick = { Transfers.pull(this) {} }, modifier = Modifier.fillMaxWidth(),
         )
+        KolayTonalButton(stringResource(R.string.pull_file), {
+            if (android.os.Build.VERSION.SDK_INT < 29) storage.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            else Transfers.receiveFile(this)
+        }, Modifier.fillMaxWidth())
         if (!overlay) {
             Text(stringResource(R.string.overlay_hint), color = colors.ink2)
             KolayTonalButton(

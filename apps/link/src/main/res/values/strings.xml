@@ -43,7 +43,7 @@
     <string name="error_not_pairing">Bilgisayarda \"Cihaz ekle\" açık değil</string>
     <string name="error_busy">Bilgisayar meşgul</string>
     <string name="error_version">Sürümler uyumsuz; iki tarafı da güncelleyin</string>
-    <string name="error_too_large">Metin ya da mesaj çok büyük</string>
+    <string name="error_too_large">Boyut sınırı aşıldı</string>
     <string name="error_rejected">Bilgisayar kodu reddetti</string>
     <string name="error_cancelled">Eşleştirme iptal edildi</string>
     <string name="error_timeout">Süre doldu</string>
@@ -51,4 +51,8 @@
     <string name="forward">Bildirimleri gönder</string>
     <string name="forward_hint">Seçili uygulamaların bildirim başlığı ve içeriği eşleşmiş bilgisayara gönderilir.</string>
     <string name="access">Bildirim erişimini aç</string>
+    <string name="pull_file">Dosya al</string>
+    <string name="file_sent">Dosya gönderildi</string>
+    <string name="saved">İndirilenler klasörüne kaydedildi</string>
+    <string name="no_file">Bekleyen dosya yok</string>
 </resources>

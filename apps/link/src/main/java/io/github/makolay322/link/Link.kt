@@ -102,7 +102,7 @@ class Connection(private val pinned: ByteArray?, private val seconds: Long) : Cl
         input = DataInputStream(tls.inputStream)
         send(
             message("hello").put("protocol", Protocol.VERSION)
-                .put("capabilities", JSONArray().put("clipboard").put("notification"))
+                .put("capabilities", JSONArray().put("clipboard").put("notification").put("file"))
                 .put("name", Build.MODEL.take(64)).put("intent", intent)
         )
         val hello = expect("hello")

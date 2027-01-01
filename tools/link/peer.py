@@ -10,11 +10,26 @@ self-signed client certificate). State (key, certificate, pinned phone) lives in
 
 While serving, lines on stdin control it: `send TEXT` (queue a clipboard item),
 `sendbig N`, `unpair`, `raw HEX` (next session answers with these bytes).
+File commands: file PATH, badfile path|size|type|short|extra|id, reject (next upload).
+Uploads land in D/Downloads. Notification content is never printed.
 Received clipboard text is printed only as length and SHA-256 prefix.
 """
+from pathlib import Path
+import tempfile, unicodedata
 import argparse, hashlib, json, os, secrets, select, socket, ssl, struct, subprocess, sys, time
 
 PRE_LIMIT, LIMIT, TEXT_LIMIT, TTL = 4096, 2 * 1024 * 1024, 262144, 120
+
+
+FILE_LIMIT = 64 * 1024 * 1024
+
+
+def validate(name, size):
+    if (type(size) is not int or not 0 <= size <= FILE_LIMIT or not isinstance(name, str)
+            or not name.strip() or name.strip() != name or name.startswith(".") or name.endswith(".")
+            or len(name.encode()) > 180 or any(ch in '/\\:*?"<>|' or
+                unicodedata.category(ch) in ("Cc", "Cf") for ch in name)):
+        raise ValueError("invalid file")
 
 
 def sha(*parts):
@@ -80,7 +95,21 @@ class Conn:
         return msg
 
     def send(self, msg):
-        self.sock.sendall(frame(msg))
+        self.write(frame(msg))
+
+    def write(self, data):
+        from OpenSSL import SSL
+        deadline = time.monotonic() + 10
+        while data:
+            try:
+                data = data[self.sock.send(data):]
+            except SSL.WantWriteError:
+                if not select.select([], [self.sock], [], max(0, deadline - time.monotonic()))[1]:
+                    raise TimeoutError("write")
+
+    def expect_id(self, kind, ident):
+        if self.expect(kind).get("id") != ident:
+            raise ValueError("wrong id")
 
     def expect(self, kind, timeout=10):
         msg = self.read(timeout)
@@ -109,7 +138,10 @@ class Server:
         self.crt, self.key, self.der = identity(d)
         self.pin_path = os.path.join(d, "phone.der")
         self.pending = None
-        self.raw = None
+        self.raw = self.file = self.fault = None
+        self.reject = False
+        self.downloads = Path(d) / "Downloads"
+        self.downloads.mkdir(exist_ok=True)
         self.ctx = SSL.Context(SSL.TLS_SERVER_METHOD)
         self.ctx.set_min_proto_version(SSL.TLS1_2_VERSION)
         self.ctx.use_certificate_file(self.crt)
@@ -168,13 +200,49 @@ class Server:
         if intent != "pair" and not known:
             c.send({"type": "error", "code": "unpaired"})
             return say("rejected: unpaired certificate")
-        c.send({"type": "hello", "protocol": 1, "capabilities": ["clipboard"], "name": "peer.py"})
+        c.send({"type": "hello", "protocol": 1, "capabilities": ["clipboard", "notification", "file"], "name": "peer.py"})
         if intent == "pair":
             return self.do_pair(c, peer)
         c.limit = LIMIT
         msg = c.read()
         kind = msg["type"]
-        if kind == "clip":
+        ident = msg.get("id")
+        if kind in ("notification", "clip", "file") and (
+                not isinstance(ident, str) or not 1 <= len(ident) <= 64):
+            raise ValueError("invalid id")
+        if kind == "notification":
+            for key, limit in (("package", 255), ("title", 256), ("body", 2048)):
+                if not isinstance(msg[key], str) or len(msg[key].encode("utf-16-le")) > limit * 2:
+                    raise ValueError("invalid notification")
+            if not msg["package"] or not (msg["title"].strip() or msg["body"].strip()):
+                raise ValueError("empty notification")
+            c.send({"type": "ack", "id": ident})
+            say("received notification", len(msg["title"]), len(msg["body"]))
+        elif kind == "file":
+            if self.reject:
+                self.reject = False
+                return c.send({"type": "error", "code": "rejected"})
+            name, size = msg["filename"], msg["size"]
+            validate(name, size)
+            dest = self.downloads / name
+            if dest.exists():
+                return c.send({"type": "error", "code": "rejected"})
+            with tempfile.NamedTemporaryFile(dir=self.downloads) as out:
+                c.send({"type": "ready", "id": ident})
+                deadline = time.time() + 180
+                left = size
+                while left:
+                    data = c._exact(min(65536, left), min(deadline, time.time() + 10))
+                    out.write(data)
+                    left -= len(data)
+                c.expect_id("end", ident)
+                out.flush()
+                os.link(out.name, dest)
+            c.send({"type": "ack", "id": ident})
+            say("received file", size)
+        elif kind == "pull_file":
+            self.deliver(c)
+        elif kind == "clip":
             text = msg["text"].encode()
             if not 0 < len(text) <= TEXT_LIMIT:
                 raise ValueError("text size")
@@ -192,11 +260,47 @@ class Server:
                 say("pull: empty")
         elif kind == "unpair":
             c.send({"type": "ack", "id": ""})
+            self.file = self.pending = None
             os.remove(self.pin_path)
             say("unpaired by phone")
         else:
             c.send({"type": "error", "code": "bad_message"})
             say("bad message")
+
+    def deliver(self, c):
+        ident = secrets.token_hex(8)
+        fault, self.fault = self.fault, None
+        if fault:
+            name = "../invalid" if fault == "path" else "test.bin"
+            size = {"size": FILE_LIMIT + 1, "type": "1"}.get(fault, 1)
+            c.send({"type": "file", "filename": name, "size": size, "id": ident})
+            c.expect_id("ready", ident)
+            if fault != "short":
+                c.write(b"xx" if fault == "extra" else b"x")
+                c.send({"type": "end", "id": "wrong" if fault == "id" else ident})
+            return say("sent bad file", fault)
+        if not self.file or time.monotonic() - self.file[1] > TTL:
+            return c.send({"type": "empty"})
+        path = self.file[0]
+        with path.open("rb") as source:
+            size = os.fstat(source.fileno()).st_size
+            validate(path.name, size)
+            c.send({"type": "file", "filename": path.name, "size": size, "id": ident})
+            c.expect_id("ready", ident)
+            deadline = time.monotonic() + 180
+            left = size
+            while left:
+                chunk = source.read(min(65536, left))
+                if not chunk or time.monotonic() > deadline:
+                    raise ValueError("incomplete")
+                c.write(chunk)
+                left -= len(chunk)
+            if source.read(1):
+                raise ValueError("size changed")
+            c.send({"type": "end", "id": ident})
+            c.expect_id("ack", ident)
+            self.file = None
+            say("delivered file", size)
 
     def do_pair(self, c, peer):
         fp_p, fp_d = sha(peer), sha(self.der)
@@ -218,6 +322,7 @@ class Server:
         c.send({"type": "pair_confirm"})
         msg = c.read(60)
         if msg["type"] == "pair_confirm" and self.pair == "ok":
+            self.file = self.pending = None
             with open(self.pin_path, "wb") as f:
                 f.write(peer)
             say("paired")
@@ -226,13 +331,24 @@ class Server:
 
     def command(self, line):
         cmd, _, arg = line.rstrip("\n").partition(" ")
-        if cmd == "send":
+        if cmd == "file":
+            path = Path(arg)
+            validate(path.name, path.stat().st_size)
+            if not path.is_file():
+                raise ValueError("not a file")
+            self.file = path, time.monotonic()
+        elif cmd == "badfile" and arg in ("path", "size", "type", "short", "extra", "id"):
+            self.fault = arg
+        elif cmd == "reject":
+            self.reject = True
+        elif cmd == "send":
             self.pending = (secrets.token_hex(8), arg, time.time())
         elif cmd == "sendbig":
             self.pending = (secrets.token_hex(8), "a" * int(arg), time.time())
         elif cmd == "raw":
             self.raw = bytes.fromhex(arg)
         elif cmd == "unpair" and os.path.exists(self.pin_path):
+            self.file = self.pending = None
             os.remove(self.pin_path)
         say("ok", cmd)
 
@@ -245,7 +361,10 @@ class Server:
                     if ready is sys.stdin:
                         line = sys.stdin.readline()
                         if line:
-                            self.command(line)
+                            try:
+                                self.command(line)
+                            except (OSError, ValueError):
+                                say("invalid input")
                         else:
                             sources.remove(sys.stdin)
                         continue
@@ -254,7 +373,7 @@ class Server:
                     try:
                         self.handle(raw)
                     except Exception as e:
-                        say("connection failed:", type(e).__name__, str(e)[:80])
+                        say("connection failed:", type(e).__name__)
                     finally:
                         raw.close()
 
