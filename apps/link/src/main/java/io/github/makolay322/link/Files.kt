@@ -13,25 +13,28 @@ import java.io.OutputStream
 import java.util.UUID
 
 object Files {
-    const val LIMIT = 64 * 1024 * 1024
-
-    fun validate(name: String, size: Any?): Int {
-        if (size !is Int || size < 0 || name.isBlank() || name != name.trim() ||
+    /** No size limit; only the type and the name are checked. */
+    fun validate(name: String, size: Any?): Long {
+        val length = when (size) {
+            is Int -> size.toLong()
+            is Long -> size
+            else -> -1
+        }
+        if (length < 0 || name.isBlank() || name != name.trim() ||
             name.startsWith('.') || name.endsWith('.') || name.toByteArray().size > 180 ||
             !Charsets.UTF_8.newEncoder().canEncode(name) ||
             name.any { it.isISOControl() || it in "/\\:*?\"<>|" || it.category == CharCategory.FORMAT }) {
             throw Protocol.Failure("bad_message")
         }
-        if (size > LIMIT) throw Protocol.Failure("too_large")
-        return size
+        return length
     }
 
-    /** null means an unknown source length. Never read more than one byte past the bound. */
-    fun copy(input: InputStream, output: OutputStream, size: Int?, sourceFile: Boolean) {
+    /** null means an unknown source length. Never read more than one byte past a known size. */
+    fun copy(input: InputStream, output: OutputStream, size: Long?, sourceFile: Boolean) {
         val buffer = ByteArray(64 * 1024)
-        var left = size ?: LIMIT
+        var left = size ?: Long.MAX_VALUE
         while (left > 0) {
-            val n = input.read(buffer, 0, minOf(left, buffer.size))
+            val n = input.read(buffer, 0, minOf(left, buffer.size.toLong()).toInt())
             if (n < 0 && size == null) return
             if (n <= 0) throw Protocol.Failure("bad_message")
             output.write(buffer, 0, n)
@@ -51,16 +54,15 @@ object Files {
             it.getString(it.getColumnIndexOrThrow(OpenableColumns.DISPLAY_NAME)) to
                 if (index < 0 || it.isNull(index)) null else it.getLong(index)
         } ?: throw Protocol.Failure("bad_message")
-        if (length != null && length !in 0L..LIMIT.toLong()) throw Protocol.Failure("too_large")
-        validate(name, length?.toInt() ?: 0)
+        validate(name, length ?: 0L)
         val stream = resolver.openInputStream(uri) ?: throw Protocol.Failure("bad_message")
         stream.use { input ->
-            if (length != null) upload(context, peer, name, length.toInt(), input)
+            if (length != null) upload(context, peer, name, length, input)
             else {
                 val temp = File.createTempFile("share", null, context.cacheDir)
                 try {
                     temp.outputStream().use { copy(input, it, null, true) }
-                    temp.inputStream().use { upload(context, peer, name, temp.length().toInt(), it) }
+                    temp.inputStream().use { upload(context, peer, name, temp.length(), it) }
                 } finally {
                     temp.delete()
                 }
@@ -68,8 +70,8 @@ object Files {
         }
     }
 
-    private fun upload(context: Context, peer: Peer, name: String, size: Int, input: InputStream) {
-        Link.session(context, 180) { c ->
+    private fun upload(context: Context, peer: Peer, name: String, size: Long, input: InputStream) {
+        Link.session(context, null) { c ->
             c.requireFeature("file")
             if (!peer.certificate.contentEquals(c.certificate)) throw Protocol.Failure("unpaired")
             val id = UUID.randomUUID().toString()
@@ -81,7 +83,7 @@ object Files {
         }
     }
 
-    fun pull(context: Context): Boolean = Link.session(context, 180) { c ->
+    fun pull(context: Context): Boolean = Link.session(context, null) { c ->
         c.requireFeature("file")
         c.send(Connection.message("pull_file"))
         val msg = c.read()

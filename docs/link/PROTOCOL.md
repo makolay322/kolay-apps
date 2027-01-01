@@ -14,7 +14,7 @@ Bu belge tek kaynaktır: Mac (Swift: Network.framework, Security, CryptoKit) ve 
 - mDNS'ten gelen hiçbir şeye güvenilmez; kimlik yalnız sertifikadır.
 
 ## 3. Kimlik ve TLS
-- Her cihaz bir kez ECDSA **P-256** anahtarı ve kendinden imzalı X.509 sertifikası (SHA-256 imza) üretir. Özel anahtar cihazdan çıkmaz (Android Keystore, macOS Keychain). Konu adı ve geçerlilik tarihleri anlamsızdır, denetlenmez.
+- Her cihaz bir kez ECDSA **P-256** anahtarı ve kendinden imzalı X.509 sertifikası (SHA-256 imza) üretir. Özel anahtar cihazdan çıkmaz (Android Keystore; macOS'ta yalnız kullanıcının okuyabildiği dosya, çünkü Apple geliştirici kimliği olmayan uygulamada Keychain her güncellemede parola sorar). Konu adı ve geçerlilik tarihleri anlamsızdır, denetlenmez.
 - Parmak izi: `fp = SHA-256(sertifikanın DER baytları)` (32 bayt).
 - TLS **1.2 veya üstü**, **karşılıklı** kimlik doğrulama. Sunucu her zaman istemci sertifikası ister (CertificateRequest, `certificate_authorities` listesi boş). SNI, ALPN, ana bilgisayar adı doğrulaması ve CA zinciri yoktur.
 - Sabitleme (pinning): eşleşmiş cihazda karşı sertifikanın DER baytları kayıtlı olanla **birebir** aynı olmalıdır.
@@ -46,6 +46,7 @@ Her ikili değer küçük harfli onaltılık yazılır (32 bayt = 64 karakter).
 | TCP bağlantısı | 5 sn |
 | TLS el sıkışması ve her okuma | 10 sn |
 | Eşleşmiş bir işlemin tamamı (dosya hariç) | 20 sn |
+| Dosya aktarımının tamamı | sınır yok (yalnız okuma zaman aşımı) |
 | Eşleştirmede kullanıcı onayı (kod göründükten sonra) | 60 sn |
 
 ## 6. Mesajlar
@@ -132,7 +133,7 @@ Alanların tümü zorunlu metindir. `package` Android paket adı (1–255), `tit
 ### 9.2 `file` (iki yön)
 
 - T→B paylaşımında ilk mesaj telefondan `file` olur. B→T için bilgisayar menü veya sürükle-bırak ile **tek** dosyayı bekletir (yeni seçim eskisinin yerine geçer, 120 sn içinde çekilmeli, eşleşme değişince silinir). Telefonda Dosya al işlemi `{"type":"pull_file"}` yollar. Bilgisayar `{"type":"empty"}` ile bitirir veya `file` gönderir. Pano kuyruğu ayrıdır.
-- Bir bağlantıda tek dosya. Bağlantı başına toplam 180 sn, her okuma için 10 sn. Aşağıdaki JSON mesajları normal çerçevedir. Aradaki **ham veri** uzunluk öneki veya Base64 içermez.
+- Bir bağlantıda tek dosya. Toplam süre sınırı yoktur; yalnız her okuma için 10 sn. Aşağıdaki JSON mesajları normal çerçevedir. Aradaki **ham veri** uzunluk öneki veya Base64 içermez.
 
 | Sıra | Yön | İçerik |
 |---|---|---|
@@ -141,6 +142,6 @@ Alanların tümü zorunlu metindir. `package` Android paket adı (1–255), `tit
 | 3 | Gönderen → alan | Tam `size` bayt (örnekte üç bayt), hemen ardından `{"type":"end","id":"f1"}` |
 | 4 | Alan → gönderen | Yazma, kapatma ve İndirilenler içinde görünür kılma başarılıysa `{"type":"ack","id":"f1"}` |
 
-- `size` JSON tam sayısı, 0–67 108 864 (64 MiB) dahil. Sıfırda da `end` zorunlu. Kaynak boyutu değişirse gönderici bağlantıyı keser. Belleğe toplu okuma yapılmaz.
+- `size` negatif olmayan JSON tam sayısı (64 bit); boyut sınırı yoktur, alan taraf yer yoksa reddeder. Sıfırda da `end` zorunlu. Kaynak boyutu değişirse gönderici bağlantıyı keser. Belleğe toplu okuma yapılmaz.
 - `filename` tek bir geçerli Unicode dosya adı, UTF-8 1–180 bayt. Baştaki veya sondaki boşluk, başta veya sonda nokta, Unicode Cc/Cf ve şu karakterler yasak: `/ \ : * ? " < > |`. Yol, URL veya kaçış dizisi olarak yorumlanmaz. Uzantıya güvenilmez, otomatik açılmaz. Sabit İndirilenler dizini dışına yazılmaz, bağlantılar izlenmez, mevcut dosyanın üzerine yazılmaz (benzersiz ad veya ret).
-- Her adımda aynı 1–64 uzunluklu metin `id` zorunludur. Ret için `error/rejected`, sınır için `error/too_large`, diğer hatalarda `error/bad_message` veya bağlantıyı kapatma. Hatalı üstveride `ready` gönderilmez. Eksik/fazla veri, yanlış `end`, zaman aşımı veya kopmada tamamlanmamış hedef kaldırılır. Gönderen yalnız doğru `ack` ile başarılı sayar ve bekleyen seçimi kaldırır. Kaynak dosya asla silinmez. ACK kaybolursa yeniden çekmek kopya oluşturabilir.
+- Her adımda aynı 1–64 uzunluklu metin `id` zorunludur. Ret için `error/rejected`, diğer hatalarda `error/bad_message` veya bağlantıyı kapatma. Hatalı üstveride `ready` gönderilmez. Eksik/fazla veri, yanlış `end`, zaman aşımı veya kopmada tamamlanmamış hedef kaldırılır. Gönderen yalnız doğru `ack` ile başarılı sayar ve bekleyen seçimi kaldırır. Kaynak dosya asla silinmez. ACK kaybolursa yeniden çekmek kopya oluşturabilir.

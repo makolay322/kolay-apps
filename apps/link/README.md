@@ -1,10 +1,10 @@
 # Kolay Link
 
-Link shares text, files and selected Android notifications with one paired computer over mutual TLS. Android 8 or later. GPL-3.0. The desktop implementation is pending. The [test peer](../../tools/link/peer.py) implements the [wire protocol](../../docs/link/PROTOCOL.md).
+Link shares text, files and selected Android notifications with one paired computer over mutual TLS. Android 8 or later. GPL-3.0. The Mac side is the Link module of [Kolay Mac](https://github.com/makolay322/kolay-mac). The [test peer](../../tools/link/peer.py) implements the [wire protocol](../../docs/link/PROTOCOL.md).
 
 1. Open Add device on the computer. Choose it in Link or enter its address and optional port. Compare the six digits on both screens before confirming on both.
 2. Send text with the app, share sheet or Quick Settings tile. To receive, queue text on the computer and fetch it within 120 seconds. Optional overlay access lets Link check and clear the same clipboard item after 30 seconds.
-3. Share one file with Link, or queue one on the computer and tap **Get file** within 120 seconds. Maximum 64 MiB. Downloads are saved in Downloads. Android 8–9 require storage access for receiving.
+3. Share one file with Link, or queue one on the computer and tap **Get file** within 120 seconds. There is no size limit. Downloads are saved in Downloads. Android 8–9 require storage access for receiving.
 4. In Settings, enable notification forwarding, grant Android notification access and select apps. Only titles and text from selected apps are sent. They may contain sensitive information. Silent and ongoing notifications are skipped. Replies are unsupported. Android may restrict notification access for sideloaded apps or hide sensitive text.
 5. Unpair to clear the saved computer and notification choices. If offline, remove the phone on the computer too.
 

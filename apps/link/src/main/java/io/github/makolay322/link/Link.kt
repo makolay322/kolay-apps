@@ -71,8 +71,9 @@ class Peer(val certificate: ByteArray, val name: String, val address: Address) {
     }
 }
 
-/** One TLS connection; [seconds] caps its whole life so a trickling peer cannot hold it. */
-class Connection(private val pinned: ByteArray?, private val seconds: Long) : Closeable {
+/** One TLS connection; [seconds] caps its whole life so a trickling peer cannot hold it. null: file
+ *  transfers, where only each read is limited. */
+class Connection(private val pinned: ByteArray?, private val seconds: Long?) : Closeable {
     private val raw = Socket()
     private val watchdog = Timer(true)
     private lateinit var tls: SSLSocket
@@ -92,7 +93,8 @@ class Connection(private val pinned: ByteArray?, private val seconds: Long) : Cl
         private set
 
     fun open(address: Address, intent: String): Connection {
-        watchdog.schedule(seconds * 1000) { runCatching { raw.close() } }
+        // Pairing and short operations have a hard end; a file may take as long as it takes.
+        val cap = watchdog.schedule((seconds ?: 20) * 1000) { runCatching { raw.close() } }
         raw.connect(InetSocketAddress(address.host, address.port), 5000)
         raw.soTimeout = 10_000
         tls = Identity.context(pinned).socketFactory
@@ -117,6 +119,7 @@ class Connection(private val pinned: ByteArray?, private val seconds: Long) : Cl
         }.toSet()
         peerName = Protocol.string(hello, "name").filterNot { it.isISOControl() }.take(64)
         if (intent == "session") limit = Protocol.LIMIT
+        if (seconds == null) cap.cancel()
         return this
     }
 
@@ -248,7 +251,7 @@ object Link {
         return told
     }
 
-    fun <T> session(context: Context, seconds: Long = 20, block: (Connection) -> T): T {
+    fun <T> session(context: Context, seconds: Long? = 20, block: (Connection) -> T): T {
         val peer = Peer.load(context) ?: throw Protocol.Failure("no_peer")
         return connect(context, peer, seconds).use {
             if (!peer.certificate.contentEquals(Peer.load(context)?.certificate)) throw Protocol.Failure("unpaired")
@@ -257,7 +260,7 @@ object Link {
     }
 
     /** Stored address first, then whatever mDNS offers; only the pinned certificate is accepted. */
-    private fun connect(context: Context, peer: Peer, seconds: Long): Connection {
+    private fun connect(context: Context, peer: Peer, seconds: Long?): Connection {
         var untrusted = false
         fun attempt(address: Address): Connection? {
             val connection = Connection(peer.certificate, seconds)

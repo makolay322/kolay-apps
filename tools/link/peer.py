@@ -19,11 +19,10 @@ import tempfile, unicodedata
 import argparse, hashlib, json, os, secrets, select, socket, ssl, struct, subprocess, sys, time
 
 PRE_LIMIT, LIMIT, TEXT_LIMIT, TTL = 4096, 2 * 1024 * 1024, 262144, 120
-FILE_LIMIT = 64 * 1024 * 1024
 
 
 def validate(name, size):
-    if (type(size) is not int or not 0 <= size <= FILE_LIMIT or not isinstance(name, str)
+    if (type(size) is not int or size < 0 or not isinstance(name, str)
             or not name.strip() or name.strip() != name or name.startswith(".") or name.endswith(".")
             or len(name.encode()) > 180 or any(ch in '/\\:*?"<>|' or
                 unicodedata.category(ch) in ("Cc", "Cf") for ch in name)):
@@ -121,7 +120,8 @@ def identity(d, name="desktop"):
     crt, key = os.path.join(d, name + ".crt"), os.path.join(d, name + ".key")
     if not os.path.exists(crt):
         subprocess.run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt",
-                        "ec_paramgen_curve:prime256v1", "-nodes", "-days", "3650", "-sha256",
+                        "ec_paramgen_curve:prime256v1",
+                        "-pkeyopt", "ec_param_enc:named_curve", "-nodes", "-days", "3650", "-sha256",
                         "-subj", "/CN=Kolay Link", "-keyout", key, "-out", crt],
                        check=True, capture_output=True)
         os.chmod(key, 0o600)
@@ -235,10 +235,9 @@ class Server:
                 return c.send({"type": "error", "code": "rejected"})
             with tempfile.NamedTemporaryFile(dir=self.downloads) as out:
                 c.send({"type": "ready", "id": ident})
-                deadline = time.time() + 180
                 left = size
                 while left:
-                    data = c._exact(min(65536, left), min(deadline, time.time() + 10))
+                    data = c._exact(min(65536, left), time.time() + 10)
                     out.write(data)
                     left -= len(data)
                 c.expect_id("end", ident)
@@ -278,7 +277,7 @@ class Server:
         fault, self.fault = self.fault, None
         if fault:
             name = "../invalid" if fault == "path" else "test.bin"
-            size = {"size": FILE_LIMIT + 1, "type": "1"}.get(fault, 1)
+            size = {"size": -1, "type": "1"}.get(fault, 1)
             c.send({"type": "file", "filename": name, "size": size, "id": ident})
             c.expect_id("ready", ident)
             if fault != "short":
@@ -293,11 +292,10 @@ class Server:
             validate(path.name, size)
             c.send({"type": "file", "filename": path.name, "size": size, "id": ident})
             c.expect_id("ready", ident)
-            deadline = time.monotonic() + 180
             left = size
             while left:
                 chunk = source.read(min(65536, left))
-                if not chunk or time.monotonic() > deadline:
+                if not chunk:
                     raise ValueError("incomplete")
                 c.write(chunk)
                 left -= len(chunk)

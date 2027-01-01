@@ -11,20 +11,20 @@ class TransferTest {
             "x:y", "a\u0000", "a\u202Eb", "\uD800", "ü".repeat(91))) {
             assertThrows(Protocol.Failure::class.java) { Files.validate(name, 0) }
         }
-        for (size in listOf(null, "4", 1.0, -1, Files.LIMIT + 1, Long.MAX_VALUE)) {
+        for (size in listOf(null, "4", 1.0, -1, -1L)) {
             assertThrows(Protocol.Failure::class.java) { Files.validate("a", size) }
         }
-        assertEquals(Files.LIMIT, Files.validate("ü".repeat(90), Files.LIMIT))
-        assertEquals(0, Files.validate("a.txt", 0))
+        assertEquals(5_000_000_000L, Files.validate("ü".repeat(90), 5_000_000_000L))
+        assertEquals(0L, Files.validate("a.txt", 0))
     }
 
     @Test fun exactLength() {
         val out = ByteArrayOutputStream()
         val input = "data!".byteInputStream()
-        Files.copy(input, out, 4, false)
+        Files.copy(input, out, 4L, false)
         assertEquals("data", out.toString())
         assertEquals('!'.code, input.read())
-        for (size in listOf(0, 3, 5)) {
+        for (size in listOf(0L, 3L, 5L)) {
             assertThrows(Protocol.Failure::class.java) { Files.copy("data".byteInputStream(), out, size, true) }
         }
     }

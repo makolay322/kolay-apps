@@ -4,18 +4,18 @@ Durum:
 - Adım 0: **yalnız emülatörde** kabul edildi (API 34). Gerçek telefonda denenmedi; sahibin kararı.
 - Adım 1: `kolay-mac` deposunda `tek-uygulama` dalında yazıldı (derleniyor, öz testler geçiyor; Mac üzerinde kuruldu, elle deneme sürüyor, yayınlanmadı). Eski uygulamaların güncelleyici yönlendirmesi yapılmadı.
 - Adım 2, Android: yazıldı ve emülatörde sahte bilgisayarla (`tools/link/peer.py`) denendi: eşleştirme, ret, sabitlenmemiş sertifika, iki yönlü pano, 30 sn temizleme, bozuk/büyük çerçeve, eşleşme kaldırma. Gerçek telefonda ve gerçek Mac ile denenmedi; mDNS keşfi emülatörde denenemedi (elle adresle denendi). Yayınlanmadı.
-- Adım 2, Mac: yapılmadı.
+- Adım 2, Mac (2027-01-01): `kolay-mac` `tek-uygulama` dalında `KolayLink` modülü yazıldı, Mac'te sahte telefonla denendi (eşleştirme, iki yönlü pano ve dosya, bildirim, hatalı girdi). Gerçek telefon, arayüz düğmeleri ve bildirim görünümü denenmedi. Dosya boyutu ve toplam süre sınırı kaldırıldı.
 
 ## Mac tarafında yapılacaklar
 Kaynak: `docs/link/PROTOCOL.md`.
-- [ ] P-256 anahtar + kendinden imzalı sertifika, Keychain'de. Security çatısında sertifika üreten genel API yok; bağımlılıksız yol sistemdeki `openssl` ile üretip PKCS#12 olarak içe aktarmak (denenmeli).
-- [ ] `NWListener` (port 47821, Bonjour `_kolaylink._tcp`), TLS 1.2+, istemci sertifikası zorunlu, doğrulama bloğunda DER sabitleme.
-- [ ] "Cihaz ekle": taahhüt/açıklama, 6 haneli kod, onay/ret; test vektörleri.
-- [ ] Menü ve kısayol: "Panoyu gönder" (120 sn bekletme), gelen `clip`'i `ConcealedType` ile yazma, 30 sn sonra `changeCount` değişmediyse temizleme.
-- [ ] Eşleşmeyi kaldırma; çerçeve ve zaman sınırları.
+- [x] P-256 anahtar + kendinden imzalı sertifika, yalnız kullanıcının okuyabildiği dosyada (Keychain her güncellemede parola sorduğu için); sertifika uygulamada üretiliyor, `openssl` gerekmez.
+- [x] `NWListener` (port 47821, Bonjour `_kolaylink._tcp`), TLS 1.2+, istemci sertifikası zorunlu, doğrulama bloğunda DER sabitleme.
+- [x] "Cihaz ekle": taahhüt/açıklama, 6 haneli kod, onay/ret; test vektörleri.
+- [x] Menü ve kısayol: "Panoyu gönder" (120 sn bekletme), gelen `clip`'i `ConcealedType` ile yazma, 30 sn sonra `changeCount` değişmediyse temizleme.
+- [x] Eşleşmeyi kaldırma; çerçeve ve zaman sınırları.
 - [ ] Risk 4: Xcode'suz imzalanan pakette bildirim izni, pano okuma uyarısı, ayrıca yerel ağ izni (`NSLocalNetworkUsageDescription`, `NSBonjourServices`) ve güvenlik duvarı sorusu denenmeli.
 - [ ] Gerçek telefon + Mac ile uçtan uca ve mDNS keşfi.
-- [ ] Bildirimleri yerel olarak gösterme ve İndirilenler klasörüne iki yönlü dosya aktarımı (protokol §9).
+- [x] Bildirimleri yerel olarak gösterme ve İndirilenler klasörüne iki yönlü dosya aktarımı (protokol §9).
 
 ## Android yayın hazırlığı
 Link için ikon, 12 dil, ayarlar, güncelleyici, sürüm, imza, CI ve depo kataloğu eklendi. Gerçek cihaz ve Mac doğrulaması bekleniyor. Yayın yapılmadı.
