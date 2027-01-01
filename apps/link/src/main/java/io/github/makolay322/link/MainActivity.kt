@@ -7,12 +7,16 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.appcompat.app.AppCompatActivity
 import io.github.makolay322.core.ui.R as UiR
 import io.github.makolay322.core.ui.i18n.AppLanguageManager
 import io.github.makolay322.core.ui.settings.SettingsScaffold
-import io.github.makolay322.core.ui.theme.ThemePreset
+import io.github.makolay322.core.ui.theme.ThemePreferences
+import io.github.makolay322.core.ui.theme.isDark
 import io.github.makolay322.core.update.SelfUpdateConfig
 import io.github.makolay322.core.update.SelfUpdater
 import androidx.activity.compose.setContent
@@ -48,7 +52,6 @@ import io.github.makolay322.core.ui.components.KolayTextField
 import io.github.makolay322.core.ui.components.KolayTonalButton
 import io.github.makolay322.core.ui.theme.KolayTheme
 import io.github.makolay322.core.ui.theme.KolayThemeTokens
-import io.github.makolay322.core.ui.theme.ThemePreferences
 import java.text.DateFormat
 import java.util.Date
 
@@ -80,15 +83,25 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val appearance by preferences.state.collectAsState()
             var settings by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+            val isDark = appearance.isDark(isSystemInDarkTheme())
+            LaunchedEffect(isDark) {
+                val style = if (isDark) {
+                    SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
             KolayTheme(appearance.preset, appearance.darkMode) {
                 if (settings) {
                     BackHandler { settings = false }
                     var update by remember { mutableStateOf(SelfUpdater.isAutoUpdateEnabled(this)) }
                     Column(Modifier.fillMaxSize().background(KolayThemeTokens.colors.bg).safeDrawingPadding()) {
-                        KolayTonalButton(stringResource(R.string.app_name), { settings = false })
+                        KolayTonalButton(
+                            stringResource(R.string.app_name), { settings = false }, Modifier.padding(start = 16.dp, top = 8.dp),
+                        )
                         SettingsScaffold(
                             appearance = appearance,
-                            presets = listOf(ThemePreset.SYSTEM, ThemePreset.TAKIMYILDIZ),
                             onSelectPreset = preferences::setPreset,
                             onSelectDarkMode = preferences::setDarkMode,
                             currentLanguageTag = AppLanguageManager.currentTag(),
