@@ -84,6 +84,7 @@ class Connection(private val pinned: ByteArray?, private val seconds: Long) : Cl
     fun requireFeature(feature: String) {
         if (feature !in capabilities) throw Protocol.Failure("version")
     }
+
     private var limit = Protocol.PRE_LIMIT
     lateinit var certificate: ByteArray
         private set
@@ -212,6 +213,7 @@ object Link {
     fun send(context: Context, text: String) {
         if (!Protocol.validText(text)) throw Protocol.Failure("too_large")
         session(context) { connection ->
+            connection.requireFeature("clipboard")
             val id = UUID.randomUUID().toString()
             connection.send(Connection.message("clip").put("id", id).put("text", text))
             if (connection.expect("ack").opt("id") != id) throw Protocol.Failure("bad_message")
@@ -220,6 +222,7 @@ object Link {
 
     /** Returns false when the computer has nothing waiting. [apply] runs before the ack. */
     fun pull(context: Context, apply: (String) -> Unit): Boolean = session(context) { connection ->
+        connection.requireFeature("clipboard")
         connection.send(Connection.message("pull"))
         val reply = connection.read()
         when (reply.opt("type")) {
@@ -276,9 +279,7 @@ object Link {
         val candidates = CopyOnWriteArrayList<Address>()
         Discovery(context) { _, address -> candidates.add(address) }.use { Thread.sleep(2500) }
         for (address in candidates.distinct().filter { it != peer.address }.take(4)) {
-            attempt(address)?.let {
-                return it
-            }
+            attempt(address)?.let { return it }
         }
         throw Protocol.Failure(if (untrusted) "untrusted" else "unreachable")
     }

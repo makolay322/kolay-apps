@@ -19,8 +19,6 @@ import tempfile, unicodedata
 import argparse, hashlib, json, os, secrets, select, socket, ssl, struct, subprocess, sys, time
 
 PRE_LIMIT, LIMIT, TEXT_LIMIT, TTL = 4096, 2 * 1024 * 1024, 262144, 120
-
-
 FILE_LIMIT = 64 * 1024 * 1024
 
 
@@ -183,10 +181,14 @@ class Server:
 
     def talk(self, c, peer):
         hello = c.expect("hello")
-        if hello.get("protocol") != 1:
+        if type(hello.get("protocol")) is not int or hello["protocol"] != 1:
             c.send({"type": "error", "code": "version"})
             return say("rejected: version")
         intent = hello.get("intent")
+        capabilities = hello.get("capabilities")
+        if (intent not in ("session", "pair") or not isinstance(capabilities, list)
+                or not all(isinstance(item, str) for item in capabilities)):
+            raise ValueError("invalid hello")
         known = peer == self.pin()
         if self.raw is not None and known:
             data, self.raw = self.raw, None
@@ -206,9 +208,12 @@ class Server:
         c.limit = LIMIT
         msg = c.read()
         kind = msg["type"]
+        feature = {"pull_file": "file", "clip": "clipboard", "pull": "clipboard"}.get(kind, kind)
+        if kind != "unpair" and feature not in capabilities:
+            return c.send({"type": "error", "code": "bad_message"})
         ident = msg.get("id")
         if kind in ("notification", "clip", "file") and (
-                not isinstance(ident, str) or not 1 <= len(ident) <= 64):
+                not isinstance(ident, str) or not 2 <= len(ident.encode("utf-16-le")) <= 128):
             raise ValueError("invalid id")
         if kind == "notification":
             for key, limit in (("package", 255), ("title", 256), ("body", 2048)):
@@ -221,6 +226,7 @@ class Server:
         elif kind == "file":
             if self.reject:
                 self.reject = False
+                say("rejected upload")
                 return c.send({"type": "error", "code": "rejected"})
             name, size = msg["filename"], msg["size"]
             validate(name, size)
@@ -312,16 +318,17 @@ class Server:
             c.send({"type": "error", "code": "bad_message"})
             return say("commit mismatch")
         value = code(fp_p, fp_d, n_p, n_d)
-        if self.pair == "badcode":
+        mode, self.pair = self.pair, None
+        if mode == "badcode":
             value = "%06d" % ((int(value) + 1) % 1000000)
         say("code", value)
-        if self.pair == "reject":
+        if mode == "reject":
             time.sleep(3)
             c.send({"type": "error", "code": "rejected"})
             return say("rejected by desktop user")
         c.send({"type": "pair_confirm"})
         msg = c.read(60)
-        if msg["type"] == "pair_confirm" and self.pair == "ok":
+        if msg["type"] == "pair_confirm" and mode == "ok":
             self.file = self.pending = None
             with open(self.pin_path, "wb") as f:
                 f.write(peer)
@@ -344,6 +351,8 @@ class Server:
         elif cmd == "send":
             self.pending = (secrets.token_hex(8), arg, time.time())
         elif cmd == "sendbig":
+            if not 0 <= int(arg) <= LIMIT:
+                raise ValueError("invalid length")
             self.pending = (secrets.token_hex(8), "a" * int(arg), time.time())
         elif cmd == "raw":
             self.raw = bytes.fromhex(arg)
@@ -357,7 +366,11 @@ class Server:
             say("listening", port, "fp", sha(self.der).hex()[:16])
             sources = [s, sys.stdin]
             while True:
-                for ready in select.select(sources, [], [])[0]:
+                if self.pending and time.time() - self.pending[2] >= TTL:
+                    self.pending = None
+                if self.file and time.monotonic() - self.file[1] >= TTL:
+                    self.file = None
+                for ready in select.select(sources, [], [], 1)[0]:
                     if ready is sys.stdin:
                         line = sys.stdin.readline()
                         if line:

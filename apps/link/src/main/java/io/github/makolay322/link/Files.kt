@@ -42,6 +42,7 @@ object Files {
 
     fun send(context: Context, uri: Uri) {
         if (uri.scheme != "content" || uri.authority.isNullOrBlank()) throw Protocol.Failure("bad_message")
+        val peer = Peer.load(context) ?: throw Protocol.Failure("no_peer")
         val resolver = context.contentResolver
         val columns = arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE)
         val (name, length) = resolver.query(uri, columns, null, null, null)?.use {
@@ -54,12 +55,12 @@ object Files {
         validate(name, length?.toInt() ?: 0)
         val stream = resolver.openInputStream(uri) ?: throw Protocol.Failure("bad_message")
         stream.use { input ->
-            if (length != null) upload(context, name, length.toInt(), input)
+            if (length != null) upload(context, peer, name, length.toInt(), input)
             else {
                 val temp = File.createTempFile("share", null, context.cacheDir)
                 try {
                     temp.outputStream().use { copy(input, it, null, true) }
-                    temp.inputStream().use { upload(context, name, temp.length().toInt(), it) }
+                    temp.inputStream().use { upload(context, peer, name, temp.length().toInt(), it) }
                 } finally {
                     temp.delete()
                 }
@@ -67,9 +68,10 @@ object Files {
         }
     }
 
-    private fun upload(context: Context, name: String, size: Int, input: InputStream) {
+    private fun upload(context: Context, peer: Peer, name: String, size: Int, input: InputStream) {
         Link.session(context, 180) { c ->
             c.requireFeature("file")
+            if (!peer.certificate.contentEquals(c.certificate)) throw Protocol.Failure("unpaired")
             val id = UUID.randomUUID().toString()
             c.send(Connection.message("file").put("id", id).put("filename", name).put("size", size))
             if (c.expect("ready").opt("id") != id) throw Protocol.Failure("bad_message")

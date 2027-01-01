@@ -127,7 +127,7 @@ Sertifika yerine sabit ASCII baytlar kullanılır: `certP = "phone-certificate"`
 {"type":"notification","id":"n1","package":"example.chat","title":"Mesaj","body":"Merhaba"}
 ```
 
-Alanların tümü zorunlu metindir. `package` Android paket adı (1–255), `title` 0–256, `body` 0–2048. En az birinin (başlık veya gövde) boşluk dışında içeriği olmalı. Telefon uzun alanları keser. Bilgisayar düz metin olarak yerel bildirim gösterir ve `{"type":"ack","id":"n1"}` döner. Eylem, yanıt, geçmiş eşitleme ve yeniden deneme yoktur. Telefon yalnız izin ve açık seçim varsa gönderir. Sürekli bildirimler, ön plan servisleri, grup özetleri, önem düzeyi DEFAULT altındakiler ve Rahatsız Etmeyin filtresini geçemeyenler atlanır.
+Alanların tümü zorunlu metindir. `package` Android paket adı (1–255), `title` 0–256, `body` 0–2048. En az birinin (başlık veya gövde) boşluk dışında içeriği olmalı. Telefon uzun alanları keser. Bilgisayar düz metin olarak yerel bildirim gösterir ve `{"type":"ack","id":"n1"}` döner. Eylem, yanıt, geçmiş eşitleme ve yeniden deneme yoktur. Telefon yalnız izin ve açık seçim varsa gönderir. Sürekli bildirimler, ön plan servisleri, grup özetleri, önem düzeyi DEFAULT altındakiler, yalnız özeti seslendiren grupların alt bildirimleri ve Rahatsız Etmeyin filtresini geçemeyenler atlanır.
 
 ### 9.2 `file` (iki yön)
 

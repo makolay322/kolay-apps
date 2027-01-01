@@ -202,6 +202,7 @@ class MainActivity : AppCompatActivity() {
     @androidx.compose.runtime.Composable
     private fun Unpaired() {
         val colors = KolayThemeTokens.colors
+        var manual by remember { mutableStateOf("") }
         val shown = code
         if (shown != null) {
             KolayCard {
@@ -226,7 +227,6 @@ class MainActivity : AppCompatActivity() {
         found.forEach { (name, address) ->
             KolayListRow(title = name, subtitle = address.host, onClick = { pair(address) })
         }
-        var manual by remember { mutableStateOf("") }
         KolayTextField(manual, { manual = it.take(255) }, stringResource(R.string.address))
         KolayPrimaryButton(
             stringResource(R.string.connect),

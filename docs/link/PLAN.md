@@ -15,7 +15,6 @@ Kaynak: `docs/link/PROTOCOL.md`.
 - [ ] Eşleşmeyi kaldırma; çerçeve ve zaman sınırları.
 - [ ] Risk 4: Xcode'suz imzalanan pakette bildirim izni, pano okuma uyarısı, ayrıca yerel ağ izni (`NSLocalNetworkUsageDescription`, `NSBonjourServices`) ve güvenlik duvarı sorusu denenmeli.
 - [ ] Gerçek telefon + Mac ile uçtan uca ve mDNS keşfi.
-
 - [ ] Bildirimleri yerel olarak gösterme ve İndirilenler klasörüne iki yönlü dosya aktarımı (protokol §9).
 
 ## Android yayın hazırlığı
