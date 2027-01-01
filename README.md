@@ -11,6 +11,7 @@ Small, ad-free Android apps with no tracking, updated securely from GitHub Relea
 | <img src="docs/assets/dosyalar.png" width="28" alt=""> [Kolay Files](apps/dosyalar/README.md)<br>[**⬇ Download APK**](https://github.com/makolay322/kolay-apps/releases/download/files-latest/Kolay-Dosyalar.apk) | File manager for the phone and network (SMB) shares. |
 | <img src="docs/assets/haber.png" width="28" alt=""> [Kolay News](apps/haber/README.md)<br>[**⬇ Download APK**](https://github.com/makolay322/kolay-apps/releases/download/haber-latest/Kolay-Haber.apk) | Turkish RSS and Atom news reader that needs no server. |
 | <img src="docs/assets/toolbox.png" width="28" alt=""> [Kolay Toolbox](apps/toolbox/README.md)<br>[**⬇ Download APK**](https://github.com/makolay322/kolay-apps/releases/download/toolbox-latest/Toolbox.apk) | A small set of phone tools, starting with an updater for apps installed outside Google Play. |
+| <img src="docs/assets/link.png" width="28" alt=""> [Kolay Link](apps/link/README.md)<br>[**⬇ Download APK**](https://github.com/makolay322/kolay-apps/releases/download/link-latest/Kolay-Link.apk) | Share clipboard text, files and selected phone notifications with a paired computer. |
 
 Developer notes: [docs](docs/APPS.md). License: [GPL-3.0](LICENSE).
 

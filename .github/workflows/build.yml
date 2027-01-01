@@ -47,18 +47,21 @@ jobs:
           ./gradlew --no-daemon \
             :core:ui:testDebugUnitTest \
             :core:update:testDebugUnitTest \
+            :apps:link:testDebugUnitTest \
             :apps:qr:testDebugUnitTest \
             :apps:scan:testDebugUnitTest \
             :apps:prayer:testDebugUnitTest \
             :apps:haber:testDebugUnitTest \
             :apps:dosyalar:testDebugUnitTest \
             :apps:toolbox:testDebugUnitTest \
+            :apps:link:lintDebug \
             :apps:qr:lintDebug \
             :apps:scan:lintDebug \
             :apps:prayer:lintDebug \
             :apps:haber:lintDebug \
             :apps:dosyalar:lintDebug \
             :apps:toolbox:lintDebug \
+            :apps:link:assembleRelease \
             :apps:qr:assembleRelease \
             :apps:scan:assembleRelease \
             :apps:prayer:assembleRelease \
@@ -68,7 +71,7 @@ jobs:
 
       - name: Verify release manifests include self-updater permissions
         run: |
-          for app in qr scan prayer dosyalar haber toolbox; do
+          for app in link qr scan prayer dosyalar haber toolbox; do
             M="apps/$app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml"
             test -f "$M"
             if ! grep -q 'core\.update\.UpdateReceiver' "$M" || ! grep -q 'android\.permission\.REQUEST_INSTALL_PACKAGES' "$M" || ! grep -q 'android\.permission\.INTERNET' "$M"; then
@@ -90,6 +93,7 @@ jobs:
         with:
           name: kolay-release-apks
           path: |
+            apps/link/build/outputs/apk/release/*.apk
             apps/qr/build/outputs/apk/release/*.apk
             apps/scan/build/outputs/apk/release/*.apk
             apps/prayer/build/outputs/apk/release/*.apk

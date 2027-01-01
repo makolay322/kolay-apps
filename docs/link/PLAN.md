@@ -6,7 +6,7 @@ Durum:
 - Adım 2, Android: yazıldı ve emülatörde sahte bilgisayarla (`tools/link/peer.py`) denendi: eşleştirme, ret, sabitlenmemiş sertifika, iki yönlü pano, 30 sn temizleme, bozuk/büyük çerçeve, eşleşme kaldırma. Gerçek telefonda ve gerçek Mac ile denenmedi; mDNS keşfi emülatörde denenemedi (elle adresle denendi). Yayınlanmadı.
 - Adım 2, Mac: yapılmadı.
 
-## Adım 2: Mac tarafında yapılacaklar
+## Mac tarafında yapılacaklar
 Kaynak: `docs/link/PROTOCOL.md`.
 - [ ] P-256 anahtar + kendinden imzalı sertifika, Keychain'de. Security çatısında sertifika üreten genel API yok; bağımlılıksız yol sistemdeki `openssl` ile üretip PKCS#12 olarak içe aktarmak (denenmeli).
 - [ ] `NWListener` (port 47821, Bonjour `_kolaylink._tcp`), TLS 1.2+, istemci sertifikası zorunlu, doğrulama bloğunda DER sabitleme.
@@ -16,8 +16,10 @@ Kaynak: `docs/link/PROTOCOL.md`.
 - [ ] Risk 4: Xcode'suz imzalanan pakette bildirim izni, pano okuma uyarısı, ayrıca yerel ağ izni (`NSLocalNetworkUsageDescription`, `NSBonjourServices`) ve güvenlik duvarı sorusu denenmeli.
 - [ ] Gerçek telefon + Mac ile uçtan uca ve mDNS keşfi.
 
-## Yayından önce (Android)
-`YENI-UYGULAMA.md` maddeleri: ikon, 12 dil (şimdilik yalnız Türkçe), ayarlar ekranı (tema, sürüm, güncelleme), `:core:update`, sürüm dosyası, imza, CI ve katalog kayıtları.
+- [ ] Bildirimleri yerel olarak gösterme ve İndirilenler klasörüne iki yönlü dosya aktarımı (protokol §9).
+
+## Android yayın hazırlığı
+Link için ikon, 12 dil, ayarlar, güncelleyici, sürüm, imza, CI ve depo kataloğu eklendi. Gerçek cihaz ve Mac doğrulaması bekleniyor. Yayın yapılmadı.
 
 Geliştirme ortamı: Android ve protokol işi Linux sunucuda yürür. Mac her zaman açık değildir; derleme, test ve protokol çalışması Mac'e bağlı olmamalı. Mac modülü yalnız Mac'te derlenir (AppKit), Mac açıkken ele alınır. O zamana kadar protokol, `PROTOCOL.md` ve sunucuda çalışan küçük bir deneme karşı ucu ile doğrulanabilir.
 

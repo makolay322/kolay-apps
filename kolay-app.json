@@ -1,5 +1,7 @@
 {
   "apps": [
+    {"id": "link", "name": "Kolay Link", "package": "io.github.makolay322.link", "tagPrefix": "link", "pubkeyPath": "apps/link/update_pubkey.pem", "minSdk": 26,
+     "description": "Share clipboard text, files and selected phone notifications with a paired computer."},
     {"id": "qr", "name": "Kolay QR", "package": "io.github.makolay322.qr", "tagPrefix": "qr", "pubkeyPath": "apps/qr/update_pubkey.pem", "minSdk": 26,
      "description": "QR scanner and creator with safe link inspection and local-only history."},
     {"id": "scan", "name": "Kolay Scan", "package": "io.github.makolay322.scan", "tagPrefix": "scan", "pubkeyPath": "apps/scan/update_pubkey.pem", "minSdk": 26,

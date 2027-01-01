@@ -7,7 +7,14 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
-import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.appcompat.app.AppCompatActivity
+import io.github.makolay322.core.ui.R as UiR
+import io.github.makolay322.core.ui.i18n.AppLanguageManager
+import io.github.makolay322.core.ui.settings.SettingsScaffold
+import io.github.makolay322.core.ui.theme.ThemePreset
+import io.github.makolay322.core.update.SelfUpdateConfig
+import io.github.makolay322.core.update.SelfUpdater
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -45,7 +52,7 @@ import io.github.makolay322.core.ui.theme.ThemePreferences
 import java.text.DateFormat
 import java.util.Date
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     private val storage = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
     ) { if (it) Transfers.receiveFile(this) }
@@ -65,10 +72,43 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         enableEdgeToEdge()
+        SelfUpdater.checkOnLaunch(this, SelfUpdateConfig(
+            repoOwner = BuildConfig.UPDATE_REPO_OWNER, repoName = BuildConfig.UPDATE_REPO_NAME,
+            tagPrefix = BuildConfig.UPDATE_TAG_PREFIX, publicKeyB64 = BuildConfig.UPDATE_PUBKEY_B64,
+        ))
         val preferences = ThemePreferences(this)
         setContent {
             val appearance by preferences.state.collectAsState()
-            KolayTheme(appearance.preset, appearance.darkMode) { Screen() }
+            var settings by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+            KolayTheme(appearance.preset, appearance.darkMode) {
+                if (settings) {
+                    BackHandler { settings = false }
+                    var update by remember { mutableStateOf(SelfUpdater.isAutoUpdateEnabled(this)) }
+                    Column(Modifier.fillMaxSize().background(KolayThemeTokens.colors.bg).safeDrawingPadding()) {
+                        KolayTonalButton(stringResource(R.string.app_name), { settings = false })
+                        SettingsScaffold(
+                            appearance = appearance,
+                            presets = listOf(ThemePreset.SYSTEM, ThemePreset.TAKIMYILDIZ),
+                            onSelectPreset = preferences::setPreset,
+                            onSelectDarkMode = preferences::setDarkMode,
+                            currentLanguageTag = AppLanguageManager.currentTag(),
+                            onSelectLanguage = AppLanguageManager::setLanguage,
+                            showResolvedLanguage = true,
+                            versionLabel = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                            privacySummary = stringResource(R.string.privacy),
+                            licensesText = "GPL-3.0 · AndroidX (Apache-2.0)",
+                            autoUpdateEnabled = update,
+                            onToggleAutoUpdate = {
+                                update = it
+                                SelfUpdater.setAutoUpdateEnabled(this@MainActivity, it)
+                            },
+                            extraAppSection = {
+                                if (peer != null) NotificationSettings(this@MainActivity, access)
+                            },
+                        )
+                    }
+                } else Screen { settings = true }
+            }
         }
     }
 
@@ -88,14 +128,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        SelfUpdater.onResume(this)
         refresh()
     }
 
     private fun refresh() {
         peer = Peer.load(this)
         log = history(this).getString("log", "")!!
-        access = getSystemService(android.app.NotificationManager::class.java)
-            .isNotificationListenerAccessGranted(android.content.ComponentName(this, Notifications::class.java))
+        access = packageName in androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(this)
         overlay = Settings.canDrawOverlays(this)
     }
 
@@ -140,7 +180,7 @@ class MainActivity : ComponentActivity() {
     }
 
     @androidx.compose.runtime.Composable
-    private fun Screen() {
+    private fun Screen(settings: () -> Unit) {
         val colors = KolayThemeTokens.colors
         Column(
             Modifier.fillMaxSize().background(colors.bg).safeDrawingPadding()
@@ -148,6 +188,7 @@ class MainActivity : ComponentActivity() {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, color = colors.ink)
+            if (!connecting) KolayTonalButton(stringResource(UiR.string.core_settings_title), settings)
             val current = peer
             if (current == null) Unpaired() else Paired(current)
             status?.let { Text(stringResource(it), color = colors.danger) }
@@ -225,7 +266,6 @@ class MainActivity : ComponentActivity() {
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        NotificationSettings(this, access)
         var asking by remember { mutableStateOf(false) }
         KolayTonalButton(
             stringResource(R.string.unpair), { asking = true }, Modifier.fillMaxWidth(), destructive = true,
