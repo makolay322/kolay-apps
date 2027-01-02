@@ -12,7 +12,7 @@ The launcher label is **Link**. Settings includes System and Takımyıldız them
 
 ## Local verification
 
-Run `agir ./gradlew :apps:link:testDebugUnitTest :apps:link:lintDebug :apps:link:assembleRelease` from the repository root. Without release signing variables the build uses the debug certificate.
+Run `./gradlew :apps:link:testDebugUnitTest :apps:link:lintDebug :apps:link:assembleRelease` from the repository root. Without release signing variables the build uses the debug certificate.
 
 With Python, pyOpenSSL and OpenSSL installed, use a private scratch directory and run `python3 tools/link/peer.py serve --dir D --pair ok`. Keep the default loopback binding and use an emulator with a route to it. The test server auto-confirms one pairing. Restart it to pair again. Use only synthetic content.
 

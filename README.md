@@ -13,6 +13,25 @@ Small, ad-free Android apps with no tracking, updated securely from GitHub Relea
 | <img src="docs/assets/toolbox.png" width="28" alt=""> [Kolay Toolbox](apps/toolbox/README.md)<br>[**⬇ Download APK**](https://github.com/makolay322/kolay-apps/releases/download/toolbox-latest/Toolbox.apk) | A small set of phone tools, starting with an updater for apps installed outside Google Play. |
 | <img src="docs/assets/link.png" width="28" alt=""> [Kolay Link](apps/link/README.md)<br>[**⬇ Download APK**](https://github.com/makolay322/kolay-apps/releases/download/link-latest/Kolay-Link.apk) | Share clipboard text, files and selected phone notifications with a paired computer. |
 
-Developer notes: [docs](docs/APPS.md). License: [GPL-3.0](LICENSE).
+## Install & updates
+
+Install any APK directly (Android 8+; Portal supports Android 7+). Each app checks its signed GitHub Release manifest on launch and verifies the SHA-256 hash, ECDSA P-256 signature and signing certificate before installing an update.
+
+## Build from source
+
+Requires JDK 17 and the Android SDK (`compileSdk 36`).
+
+```sh
+./gradlew :apps:qr:assembleRelease   # Gradle modules
+apps/portal/build.sh                 # Portal (aapt2/javac)
+```
+
+Module index and conventions: [docs/APPS.md](docs/APPS.md). Security and update verification: [SECURITY.md](SECURITY.md).
+
+## License
+
+[GPL-3.0](LICENSE) (see also [NOTICE](NOTICE)).
+
+---
 
 Part of [Kolay](https://github.com/makolay322)
